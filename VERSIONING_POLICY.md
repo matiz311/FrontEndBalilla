@@ -1,0 +1,2 @@
+# Versioni
+SemVer separato per frontend e backend; 0.x indica sviluppo non stabile. API /v1 è un namespace di progetto, non promessa di stabilità prima dell'MVP. Contratto e vettori di test condivisi per versione; la release del frontend dichiara le versioni API compatibili. Tag vMAJOR.MINOR.PATCH solo dopo review e test. Nessuna release o deploy automatici autorizzati dal merge. Changelog e rollback obbligatori prima della pubblicazione.

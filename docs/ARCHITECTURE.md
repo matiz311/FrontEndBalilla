@@ -1,0 +1,6 @@
+# Architettura frontend — proposta
+PWA mobile-first TypeScript; scelta framework aperta (preferire bundle ridotto, valutare Flutter Web rispetto a una PWA TypeScript). Cloudflare Pages free previsto, non configurato; backend Worker separato. Backend autoritativo per Elo e stato. Contratto: https://github.com/matiz311/BackendBalilla ; allineare a revisione approvata del protocollo.
+WebAuthn richiede secure context e RP ID/origin stabili. Non memorizzare chiavi private, PIN, token di login o dati personali in localStorage; gestire sessioni in modo sicuro, verificare cross-origin, CSRF e CORS. Nessun segreto build-time nel bundle. QR contiene solo invito opaco temporaneo.
+UI non deve mostrare dichiarazioni altrui prima del proprio invio, né attribuire match a utente non autenticato. Conferma riepilogo e challenge WebAuthn con user verification. Il client non calcola rating ufficiale. Niente cache di risposte private/service worker prima di definire sicurezza, logout e invalidazione. Offline: mostra stato rete, nessuna finalizzazione fittizia.
+Link pubblici: sola lettura, dati minimizzati, token in fragment preferito (rimuovere dopo acquisizione); niente analytics o referrer contenenti token. UI deve gestire scadenza e revoca.
+Riferimento WebAuthn: https://www.w3.org/TR/webauthn-3/
