@@ -1,7 +1,12 @@
 # Roadmap
-Completato: README iniziale; baseline in PR da revisionare. Non esiste un'app installabile attiva.
-P0: definizione UX, wireframe e contratto backend; scelta framework PWA con test camera/WebAuthn su Android e iOS.
-P1: routing, registrazione e sessioni, QR e flusso partita; dati sintetici in sviluppo.
-P2: conferma, contestazioni, storico e classifica globale, condivisione, privacy e logout.
-P3: manifest, service worker con cache sicura, test installazione e accessibilità, e2e contro backend locale. Cloudflare Pages solo dopo autorizzazione.
-Fuori ambito: store a pagamento, deploy, raccolta dati reali prima della review. Gate mancanti: CI, protezioni GitHub, compatibilità reale, PR integrata.
+
+La baseline frontend contiene l'anteprima statica e la [guida UI per Android e iPhone](USER_FLOWS.md). Il riferimento per l'integrazione è la [candidata backend 0.1.0](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/API.md).
+
+| Priorità | Lavoro frontend | Criterio di completamento |
+| --- | --- | --- |
+| P0 | Scegliere framework PWA TypeScript e libreria QR. Preparare navigazione, installabilità e configurazione API. Provare camera e creazione/uso passkey. | La base della PWA si apre in Chrome Android e Safari iPhone. Il passaggio browser e app dalla Home è verificato su entrambi. |
+| P1 | Collegare registrazione, accesso, sessione e partita 1v1 dal QR alla firma. | Due account sintetici completano il singolo contro il Worker e D1 di prova. Invito revocato o scaduto e timeout dopo la firma hanno uno stato leggibile. |
+| P2 | Estendere il flusso al 2v2 e aggiungere contestazione, storico, classifica Elo, condivisioni revocabili e logout. | Il doppio si chiude dopo tutte e quattro le dichiarazioni, con almeno tre concordi per la conferma. Dissenso e scadenza vengono mostrati. Storico e classifica si aggiornano dopo un annullamento. Un link revocato diventa indisponibile. |
+| P3 | Completare recupero, associazione del secondo dispositivo, gestione offline e accessibilità. Registrare la matrice di compatibilità. | I flussi in checklist passano su dispositivi fisici, in browser e da icona Home. Sono verificati i fallback QR e condivisione, la ripresa della sessione e la cache dei soli asset. |
+
+Nei test locali usare dati sintetici e completare il flusso 1v1 prima di estenderlo al doppio. Per il pilota concordare origine HTTPS, RP ID, regole sui dati e finestra di contestazione. CI frontend, protezioni GitHub e deploy sono attività di verifica del pilota. [Setup locale](LOCAL_DEVELOPMENT.md) · [Coordinamento del pilota](https://github.com/matiz311/BackendBalilla/issues/18)

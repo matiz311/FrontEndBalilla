@@ -1,22 +1,21 @@
 # FrontEndBalilla
 
-Applicazione mobile-first per la piattaforma indipendente di calcio balilla. Repository privata; backend: https://github.com/matiz311/BackendBalilla.
+Applicazione mobile-first per il calcio balilla. Il primo rilascio è previsto come PWA installabile su Android e iPhone. Il repository contiene la specifica di sviluppo e un'anteprima HTML statica.
 
-**Stato:** bootstrap documentale, non operativo. Nessuna pubblicazione o integrazione Cloudflare effettuata.
+## Per sviluppare l'app
+
+- [Guida di sviluppo UI](docs/USER_FLOWS.md) con schermate, flussi, route API e prove su Android e iPhone.
+- [Avvio locale](docs/LOCAL_DEVELOPMENT.md) per l'anteprima e la configurazione PWA–Worker.
+- [Architettura](docs/ARCHITECTURE.md) e [roadmap](docs/ROADMAP.md) per l'ordine di implementazione.
+- [BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/API.md) con il contratto `/v1` della candidata 0.1.0 al commit `9ee0c03`.
 
 ## Requisiti condivisi
-- Identità permanente, profilo privato (nome e cognome) e alias pubblico; Elo globale iniziale 1000, nessuna classifica indipendente.
-- PWA installabile Android/iOS; niente store a pagamento nell'MVP.
-- Scansione reciproca QR temporanei, invio indipendente del risultato, conferma crittografica bilaterale e registrazione una sola volta.
-- Riconoscimento obbligatorio di una buona giocata dell'avversario (non propria), autogol auto-dichiarati e segnalazioni campo; metriche separate dall'Elo.
-- Storico personale e link di sola lettura revocabili per condividere partite/classifica senza account.
-- Nessuna blockchain pubblica: registro verificabile mediante hash come possibile evoluzione; firme non provano che la partita sia realmente avvenuta.
-- Budget infrastruttura 0 EUR: nessun piano a pagamento, dominio o deploy senza autorizzazione.
 
-## Architettura
-PWA con TypeScript e API WebAuthn; framework UI da valutare, priorità a semplicità, accessibilità e basso consumo di risorse. Hosting previsto su Cloudflare Pages, da autorizzare successivamente. Il client non decide l'Elo e non conserva segreti del backend; usa HTTPS, credenziali gestite dall'autenticatore e API versionate.
+- Identità giocatore permanente, alias pubblico e profilo privato facoltativo. Accesso, recupero e aggiunta di dispositivi tramite passkey.
+- Partite 1v1 e 2v2 con inviti QR temporanei per squadra e posto. Ogni giocatore firma la propria dichiarazione. Il backend determina consenso, registrazione del risultato ed Elo globale.
+- Riconoscimento obbligatorio di una buona giocata dell'avversario, propri autogol e segnalazione facoltativa del campo. Le metriche accessorie restano distinte dal rating.
+- Storico, classifica e condivisioni revocabili in sola lettura. Chi riceve un link può consultarlo senza account.
+- Registro verificabile mediante hash come possibile evoluzione. Le firme attestano la dichiarazione inviata dal giocatore.
+- Budget infrastruttura 0 EUR. Hosting previsto su Cloudflare Pages con Worker e D1 separati. Acquisti e pubblicazione richiedono l'autorizzazione del proprietario. [Decisione PWA](docs/adr/0001-pwa.md)
 
-## Schermate previste
-Registrazione/accesso, profilo e QR, avvio partita e conferma reciproca, risultato e riconoscimento avversario, autogol e problemi del campo, storico, classifica globale e condivisione in sola lettura. Stati espliciti per attesa, contestazione, scadenza e rete assente.
-
-Avvio e test: non ancora disponibili sulla baseline iniziale. Governance: https://github.com/matiz311/InitRepo; primo commit su main necessario per inizializzare il repository vuoto, successive modifiche via branch e PR.
+Le modifiche seguono la [governance InitRepo](https://github.com/matiz311/InitRepo) e le [regole del repository](AGENTS.md).
