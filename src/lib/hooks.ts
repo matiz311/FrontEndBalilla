@@ -6,11 +6,11 @@ import type {Page} from './types';
 /** Runs an authenticated call; a 401 or an expired session closes the in-memory session (the app returns to access). */
 export async function authed<T>(fn: (token: string) => Promise<T>): Promise<T> {
   const token = activeToken();
-  if (!token) { clearSession(); throw new ApiError(401, 'unauthorized'); }
+  if (!token) { clearSession('expired'); throw new ApiError(401, 'unauthorized'); }
   try {
     return await fn(token);
   } catch (e) {
-    if (e instanceof ApiError && e.status === 401) clearSession();
+    if (e instanceof ApiError && e.status === 401) clearSession('expired');
     throw e;
   }
 }

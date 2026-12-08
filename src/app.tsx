@@ -11,6 +11,8 @@ import {Match} from './screens/Match';
 import {Play} from './screens/Play';
 import {Profile} from './screens/Profile';
 import {Shared} from './screens/Shared';
+import {Info, Privacy, Terms} from './screens/Info';
+import {UpdateBanner} from './components/Updates';
 
 const tabs: Array<{to: Route; label: string; match: Route['name'][]}> = [
   {to: {name: 'play'}, label: 'Gioca', match: ['play', 'home', 'match', 'invite']},
@@ -25,9 +27,12 @@ export function App() {
   const visit = useStore(visitStore);
   const online = useOnline();
 
-  const publicView = r.name === 'shared' || r.name === 'device';
+  const publicView = ['shared', 'device', 'info', 'privacy', 'terms'].includes(r.name);
   let content;
   if (r.name === 'shared') content = <Shared key={visit} />;
+  else if (r.name === 'info') content = <Info />;
+  else if (r.name === 'privacy') content = <Privacy />;
+  else if (r.name === 'terms') content = <Terms />;
   else if (r.name === 'device') content = <Device key={visit} />;
   // Without a session every private route shows the access screen in place, then continues where the user was.
   else if (!s) content = <Access title={r.name === 'invite' ? 'Accedi per aprire l’invito' : 'Accedi a Balilla'} onDone={() => { if (r.name === 'access' || r.name === 'home') navigate({name: 'play'}, {replace: true}); }} />;
@@ -45,6 +50,7 @@ export function App() {
     <div class="app">
       <a class="skip" href="#main">Vai al contenuto</a>
       {!online && <p class="offline" role="status">Sei offline. Le azioni che richiedono rete riprenderanno al ritorno della connessione.</p>}
+      <UpdateBanner />
       <main id="main">{content}</main>
       {s && !publicView && (
         <nav class="tabbar" aria-label="Navigazione principale">

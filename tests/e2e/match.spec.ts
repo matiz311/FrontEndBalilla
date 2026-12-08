@@ -113,3 +113,18 @@ test('risposta persa dopo la firma: la rilettura di submittedByMe evita una seco
   await expect(a.getByText('Dichiarazione inviata e firmata')).toBeVisible();
   expect(confirms).toBe(1);
 });
+
+test('connessione persa durante la partita: stato leggibile e ripresa senza perdere il contesto', async ({browser}) => {
+  const a = await device(browser);
+  await signup(a, alias('net'));
+  await createMatch(a, '1v1');
+  await a.context().setOffline(true);
+  await expect(a.getByText('Sei offline.')).toBeVisible();
+  await a.getByRole('button', {name: 'Mostra QR di invito'}).click();
+  await expect(a.getByText('Connessione assente o lenta. Controlla la rete e riprova.')).toBeVisible();
+  await expect(a.getByText('In attesa dei giocatori').first()).toBeVisible();   // the match view stays open
+  await a.context().setOffline(false);
+  await expect(a.getByText('Sei offline.')).toHaveCount(0);
+  await a.getByRole('button', {name: 'Mostra QR di invito'}).click();
+  await expect(a.getByRole('img', {name: /QR di invito/})).toBeVisible();
+});

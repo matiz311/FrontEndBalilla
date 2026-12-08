@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
+import {useCritical} from '../lib/critical';
 import {clearAll} from '../lib/drafts';
 import {tokenLink} from '../lib/fragment';
 import {dateTime, fingerprint, remaining} from '../lib/format';
@@ -8,7 +9,8 @@ import {activeToken, clearSession} from '../lib/session';
 import type {ShareItem, TransferStatus} from '../lib/types';
 import {usePasskey} from '../lib/webauthn';
 import {QrCode} from '../components/QrCode';
-import {Busy, Copy, Message, Screen, useAction, useNow} from '../components/ui';
+import {VersionPanel} from '../components/Updates';
+import {Busy, Copy, Link, Message, Screen, useAction, useNow} from '../components/ui';
 
 const POLL_MS = 8000;
 
@@ -18,7 +20,7 @@ export function Profile() {
   const profile = useResource(() => authed(t => api.profile(t)), []);
   const logout = useAction(async () => {
     const token = activeToken();
-    try { if (token) await api.logout(token); } finally { clearAll(); clearSession(); }
+    try { if (token) await api.logout(token); } finally { clearAll(); clearSession('logout'); }
   });
   const p = profile.data;
   return (
@@ -35,6 +37,8 @@ export function Profile() {
       </div>
       <Transfer />
       <Shares />
+      <VersionPanel />
+      <div class="panel"><Link to={{name: 'info'}}>Informazioni, privacy e condizioni d'uso</Link></div>
       <div class="panel">
         <Message error={logout.error} />
         <Busy busy={logout.busy} class="danger" onClick={() => logout.run()}>Esci</Busy>
@@ -115,6 +119,7 @@ function Transfer() {
   });
 
   const expired = request && request.expiresAt <= now && status !== 'completed';
+  useCritical(!!request && !expired && status !== 'completed', 'trasferimento');
   const link = request && tokenLink('transfer', request.token);
   return (
     <div class="panel">

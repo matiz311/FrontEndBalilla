@@ -1,8 +1,10 @@
 import {useState} from 'preact/hooks';
 import {api} from '../lib/api';
-import {session} from '../lib/session';
+import {useCritical} from '../lib/critical';
+import {session, sessionEnd} from '../lib/session';
+import {useStore} from '../lib/store';
 import {createPasskey, passkeysSupported, usePasskey} from '../lib/webauthn';
-import {Busy, Copy, Message, Screen, useAction} from '../components/ui';
+import {Busy, Copy, Link, Message, Screen, useAction} from '../components/ui';
 import type {Session} from '../lib/types';
 
 type Mode = 'login' | 'signup' | 'recovery';
@@ -11,12 +13,14 @@ type Mode = 'login' | 'signup' | 'recovery';
 export function Access({onDone, title = 'Accedi a Balilla'}: {onDone: () => void; title?: string}) {
   const [mode, setMode] = useState<Mode>('login');
   const [recoveryCode, setRecoveryCode] = useState<{code: string; session: Session} | null>(null);
+  const ended = useStore(sessionEnd);
 
   if (recoveryCode) {
     return <RecoveryCodePanel code={recoveryCode.code} onContinue={() => { session.set(recoveryCode.session); onDone(); }} />;
   }
   return (
     <Screen title={title}>
+      {ended === 'expired' && <p class="notice" role="status">La sessione è scaduta o è stata chiusa. Accedi di nuovo con la passkey per continuare.</p>}
       {!passkeysSupported() && <p class="error" role="alert">Questo browser non supporta le passkey. Usa Chrome su Android o Safari su iPhone aggiornati.</p>}
       <div class="tabs" role="tablist" aria-label="Modalità di accesso">
         {([['login', 'Accedi'], ['signup', 'Crea account'], ['recovery', 'Recupera']] as const).map(([m, label]) => (
@@ -27,6 +31,7 @@ export function Access({onDone, title = 'Accedi a Balilla'}: {onDone: () => void
       {mode === 'signup' && <Signup onDone={r => setRecoveryCode({code: r.recoveryCode, session: r})} />}
       {mode === 'recovery' && <Recovery onDone={r => setRecoveryCode({code: r.recoveryCode, session: r})} />}
       <p class="hint">Per usare l'account su un nuovo telefono, apri <strong>Profilo → Associa un dispositivo</strong> su quello già collegato e inquadra il QR.</p>
+      <p class="hint"><Link to={{name: 'info'}}>Informazioni, privacy e condizioni d'uso</Link></p>
     </Screen>
   );
 }
@@ -100,6 +105,7 @@ function Recovery({onDone}: {onDone: (r: Session & {recoveryCode: string}) => vo
 /** Shown once after signup and recovery: the code is not stored by the app and cannot be shown again. */
 export function RecoveryCodePanel({code, onContinue}: {code: string; onContinue: () => void}) {
   const [saved, setSaved] = useState(false);
+  useCritical(true, 'codice di recupero');
   return (
     <Screen title="Codice di recupero">
       <div class="panel">

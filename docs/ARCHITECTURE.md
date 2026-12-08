@@ -18,7 +18,9 @@ PWA mobile-first in TypeScript con Preact e Vite. Framework e librerie sono desc
 | `src/lib/fragment.ts`, `router.ts` | Token di invito, trasferimento e condivisione letti dal fragment e rimossi dall'indirizzo. Percorsi con History API. |
 | `src/lib/session.ts`, `drafts.ts` | Sessione, dichiarazioni in corso e inviti creati, solo in memoria. |
 | `src/screens/` | Accesso, Gioca, Partita, Invito, Storico, Classifica, Profilo, Dispositivo, Link condiviso. |
-| `public/sw.js`, `manifest.webmanifest`, `_headers` | Service worker, manifest, intestazioni di sicurezza e CSP. |
+| `src/sw/sw-template.js`, `tools/release-plugin.ts` | Service worker e `/version.json` generati per ogni build. |
+| `src/lib/updates.ts`, `critical.ts`, `components/Updates.tsx` | Ciclo di aggiornamento, operazioni critiche, banner e pannello versione. [ADR 0003](adr/0003-aggiornamenti-in-app.md) |
+| `public/manifest.webmanifest`, `_headers`, `_routes.json` | Manifest, intestazioni di sicurezza, CSP e instradamento della Function. |
 | `functions/v1/[[path]].ts` | Pages Function che inoltra `/v1/*` al Worker interno con il Service Binding `BACKEND`. |
 
 ## Ingresso HTTPS
@@ -34,6 +36,6 @@ PWA mobile-first in TypeScript con Preact e Vite. Framework e librerie sono desc
 
 Per il primo incremento conservare sessione, token dei link e bozze in memoria. Usare link con fragment per inviti, trasferimenti e condivisioni. Rimuovere il fragment dall'indirizzo dopo la lettura e tenere token, dati privati e risposte API fuori da log e analytics. Le chiavi restano gestite dall'autenticatore e i segreti del Worker nel backend.
 
-Il service worker memorizza risorse statiche e vista offline generica. Le route API usano la rete e restituiscono `Cache-Control: no-store`. Le operazioni firmate richiedono una challenge valida e l'azione del giocatore.
+Il service worker memorizza la shell e gli asset di ogni build in una cache per versione e mostra una vista offline generica. Gli aggiornamenti seguono l'[ADR 0003](adr/0003-aggiornamenti-in-app.md). Le route API usano la rete e restituiscono `Cache-Control: no-store`. Le operazioni firmate richiedono una challenge valida e l'azione del giocatore.
 
 [Guida di sviluppo UI](USER_FLOWS.md) · [Avvio locale](LOCAL_DEVELOPMENT.md) · [Specifica WebAuthn](https://www.w3.org/TR/webauthn-3/)

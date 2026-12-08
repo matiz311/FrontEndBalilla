@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
+import {useCritical} from '../lib/critical';
 import {fingerprint, remaining} from '../lib/format';
 import {navigate, tokens} from '../lib/router';
 import {useStore} from '../lib/store';
@@ -15,6 +16,7 @@ export function Device() {
   const [candidate, setCandidate] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const now = useNow();
+  useCritical(!!token && status !== 'completed' && (!expiresAt || expiresAt > now), 'trasferimento');
 
   const refresh = useCallback(async () => {
     if (!token) return;

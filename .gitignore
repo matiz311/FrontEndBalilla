@@ -17,3 +17,4 @@ coverage/
 wrangler.toml
 test-results/
 playwright-report/
+dist-e2e/

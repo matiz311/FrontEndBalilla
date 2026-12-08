@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
+import {useCritical} from '../lib/critical';
 import {drafts, inviteTokens} from '../lib/drafts';
 import {isConflict, isNetwork} from '../lib/errors';
 import {tokenLink} from '../lib/fragment';
@@ -34,6 +35,9 @@ export function Match({matchId}: {matchId: string}) {
 
   // Poll while the match is waiting for other players and the page is visible.
   const m = detail.data;
+  // A match being formed (invite tokens in memory) or still waiting for my declaration must not be reloaded by an update.
+  const playing = !!m && (m.status === 'invited' || m.status === 'paired' || (m.status === 'pending' && !m.submittedByMe)) && m.expiresAt > now;
+  useCritical(playing, 'partita');
   useEffect(() => {
     if (!m || !WAITING.has(m.status)) return;
     const t = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) detail.reload(); }, 5000);

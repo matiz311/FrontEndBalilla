@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
+import {useCritical} from '../lib/critical';
 import {isNetwork} from '../lib/errors';
 import {remaining, teamLabel} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
@@ -20,6 +21,7 @@ export function Invite() {
 }
 
 function InvitePreview({token}: {token: string}) {
+  useCritical(true, 'invito');
   const preview = useResource(() => authed(t => api.inspectPairing(t, token)), [token]);
   const now = useNow();
   const [lost, setLost] = useState(false);

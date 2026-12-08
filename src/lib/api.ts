@@ -1,3 +1,4 @@
+import {beginCritical} from './critical';
 import type {
   ConfirmResult, ContestResult, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
   PairingAccepted, PairingCreated, PairingPreview, Profile, Session, ShareCreated, ShareItem, ShareScope, SharedView,
@@ -31,6 +32,8 @@ export function createApi(transport: Transport = defaultTransport()) {
     let url = transport.base + path;
     const params = Object.entries(opts.query ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== '');
     if (params.length) url += '?' + new URLSearchParams(params.map(([k, v]) => [k, String(v)])).toString();
+    // A mutation in flight is a critical operation: an update must not reload the page before its answer.
+    const endCritical = method === 'GET' ? () => undefined : beginCritical('richiesta');
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), transport.timeoutMs);
     let response: Response;
@@ -40,6 +43,7 @@ export function createApi(transport: Transport = defaultTransport()) {
       throw new ApiError(0, 'network');
     } finally {
       clearTimeout(timer);
+      endCritical();
     }
     let data: unknown = null;
     const text = await response.text().catch(() => '');
