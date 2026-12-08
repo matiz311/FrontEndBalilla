@@ -37,7 +37,7 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 ### Da completare
 
 - Collaudo su telefoni fisici secondo la [checklist](docs/HUMAN_TESTING.md): fotocamera, passkey della piattaforma, installazione e app dalla Home, aggiornamenti, VoiceOver e TalkBack. Matrice di compatibilità e versioni minime.
-- Configurazione Cloudflare del pilota secondo la [guida](docs/CLOUDFLARE.md): progetto Pages, Service Binding, rate limit con `CF-Connecting-IP` reale, assenza di accesso diretto al Worker.
+- Configurazione Cloudflare del pilota secondo la [guida](docs/CLOUDFLARE.md): progetto Pages, Service Binding, rate limit con `CF-Connecting-IP` reale, assenza di accesso diretto al Worker. Le verifiche dopo il deploy sono automatizzate da `tools/verify-pilot.sh`, provato in locale con `wrangler pages dev` e il Worker.
 - Protezioni del ramo `main`, approvazione delle bozze legali e [audit per l'apertura pubblica](docs/PUBLIC_RELEASE.md).
 
 ## Sviluppo

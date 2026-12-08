@@ -72,6 +72,15 @@ Nelle impostazioni del progetto:
 
 ## 6. Verifiche dopo ogni deploy
 
+Lo script esegue in sola lettura i controlli della tabella e termina con codice diverso da 0 se uno fallisce. È stato provato in locale con `wrangler pages dev`, binding verso il Worker e un'anteprima senza binding.
+
+```sh
+tools/verify-pilot.sh https://<progetto>.pages.dev --build-id <buildId dell'artefatto> \
+  --worker-url https://<worker>.<account>.workers.dev --preview-url https://pr-<n>.<progetto>.pages.dev --rate-limit
+```
+
+`--rate-limit` invia 25 richieste di login options e consuma il limite di identità di quell'IP per un minuto. Il controllo da un secondo IP e le prove sui telefoni restano manuali.
+
 | Verifica | Comando o azione | Atteso |
 | --- | --- | --- |
 | Versione | `curl -s https://<progetto>.pages.dev/version.json` | `buildId` dell'artefatto, `Cache-Control: no-store` |

@@ -41,4 +41,4 @@ Per ogni prova annotare modello, versione di sistema e browser, modalità (brows
 
 ## Esito
 
-Riportare nella issue del pilota una tabella con prova, dispositivo, modalità, versione e `buildId`, esito ✅/❌ e note, senza dati personali. Le prove fallite vanno riaperte come issue separate con i passi per riprodurle.
+Aprire una issue con il modello **Esito collaudo su smartphone** (`.github/ISSUE_TEMPLATE/collaudo-smartphone.yml`), una per dispositivo e modalità, oppure riportare nella issue del pilota una tabella con prova, dispositivo, modalità, versione e `buildId`, esito ✅/❌ e note, senza dati personali. Le prove fallite vanno riaperte come issue separate con i passi per riprodurle.
