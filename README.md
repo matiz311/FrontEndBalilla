@@ -21,7 +21,7 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 - 18 test Playwright superati contro il mock sintetico, con le risposte `/v1` verificate rispetto al contratto:
   - accessibilità con axe-core (WCAG 2.1 A e AA) su tutte le schermate, in tema chiaro e scuro: nessuna violazione;
   - emulazione Pixel 7: niente scorrimento orizzontale, bersagli tattili di almeno 44 px, barra di navigazione che non copre i comandi, PWA installabile secondo Chrome, avvio offline della shell.
-- Il progetto iPhone 14 su WebKit gira solo in CI (`E2E_WEBKIT=1`): il browser non è scaricabile nell'ambiente di sviluppo usato.
+- iPhone 14 su WebKit, solo in CI (`E2E_WEBKIT=1`): layout e bersagli tattili delle schermate pubbliche, registrazione del service worker e cache. L'avvio offline non è verificabile con il WebKit di Playwright e resta alle prove 11 e 21 sui telefoni. Le schermate con passkey non sono coperte, perché WebKit non ha un autenticatore virtuale.
 - Anteprima con mock nel browser provata senza richieste `/v1` in rete.
 - `npm audit`: 0 vulnerabilità. Ricerca dei token Balilla e di chiavi note nella cronologia Git con espressioni regolari: nessun risultato. Gitleaks non è stato eseguito in locale e lo esegue la CI.
 - 6 test Playwright di aggiornamento su tre build servite come deploy alternativi:
