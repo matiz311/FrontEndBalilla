@@ -1,6 +1,6 @@
 # Architettura frontend
 
-PWA mobile-first in TypeScript con Preact e Vite. Framework e librerie sono descritti nell'[ADR 0002](adr/0002-framework-pwa.md), in attesa di approvazione. L'hosting previsto è Cloudflare Pages con un ingresso HTTPS per PWA e API. BackendBalilla mantiene il Worker interno. Il backend decide stato, consenso e Elo. [ADR PWA](adr/0001-pwa.md) · [Contratto backend](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/API.md)
+PWA mobile-first in TypeScript con Preact e Vite. Framework e librerie sono descritti nell'[ADR 0002](adr/0002-framework-pwa.md), in attesa di approvazione. L'hosting previsto è Cloudflare Pages con un ingresso HTTPS per PWA e API. BackendBalilla mantiene il Worker interno. Il backend decide stato, consenso e Elo. [ADR PWA](adr/0001-pwa.md) · [Contratto pubblico](API.md)
 
 ## Componenti applicativi
 

@@ -4,7 +4,7 @@ Applicazione mobile-first per il calcio balilla, distribuita come PWA installabi
 
 ## Stato tecnico all'8 dicembre 2026
 
-La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`. Non è pubblicata: deploy Cloudflare, origine HTTPS e RP ID del pilota attendono l'autorizzazione del proprietario. [Contratto /v1](https://github.com/matiz311/BackendBalilla/blob/e8b981c178e54b9c756e1b3eeda9c5ad2850a11a/docs/API.md) · [Pilota #18](https://github.com/matiz311/BackendBalilla/issues/18)
+La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`. Non è pubblicata: deploy Cloudflare, origine HTTPS e RP ID del pilota attendono l'autorizzazione del proprietario. [Contratto /v1](docs/API.md) · [Guida Cloudflare](docs/CLOUDFLARE.md) · [Collaudo su smartphone](docs/HUMAN_TESTING.md)
 
 | Area | Stato |
 | --- | --- |
