@@ -43,12 +43,16 @@ self.addEventListener('activate', event => {
   })());
 });
 
+// ignoreVary: precache requests carry no Origin header while module scripts and fonts do, so a "Vary: Origin" or
+// "Vary: Accept-Encoding" answer would otherwise never match offline. Build assets are immutable and hashed.
+const MATCH = {ignoreVary: true};
+
 async function fromAnyBuild(request) {
-  const own = await (await caches.open(CACHE)).match(request);
+  const own = await (await caches.open(CACHE)).match(request, MATCH);
   if (own) return own;
   for (const name of await caches.keys()) {
     if (!name.startsWith(PREFIX) || name === STATE) continue;
-    const hit = await (await caches.open(name)).match(request);
+    const hit = await (await caches.open(name)).match(request, MATCH);
     if (hit) return hit;
   }
   return null;
@@ -62,7 +66,7 @@ self.addEventListener('fetch', event => {
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      const shell = await (await caches.open(CACHE)).match('/');
+      const shell = await (await caches.open(CACHE)).match('/', MATCH);
       if (shell) return shell;
       try { return await fetch(request); } catch {
         return new Response(OFFLINE, {headers: {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store'}});
