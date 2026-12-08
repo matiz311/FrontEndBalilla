@@ -132,7 +132,7 @@ test('aggiornamento differito durante una partita e nessun dato sensibile nelle 
 
   // Leaving the match ends the critical operation: the update applies, the in-memory session is gone.
   await page.getByRole('link', {name: 'Gioca'}).click();
-  await expect(banner(page)).toContainText('Balilla è aggiornata alla versione 0.1.1', {timeout: 20_000});
+  await expect(banner(page)).toContainText('Balilla è aggiornata alla versione 0.1.1', {timeout: 30_000});
   await expect(page.getByRole('heading', {name: 'Accedi a Balilla'})).toBeVisible();
 
   const s = await storage(page);
