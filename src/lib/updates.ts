@@ -150,7 +150,10 @@ function activate(worker: ServiceWorker, attempt: number): void {
     if (reloading) return;
     if (worker.state === 'activated') { done(); return; }
     const next = registration?.waiting;
-    if (next && attempt < 3) activate(next, attempt + 1);
+    if (next && attempt < 2) { activate(next, attempt + 1); return; }
+    // Chrome can keep the old worker busy and the new one waiting indefinitely (seen in tests after a navigation).
+    // Last resort: unregister and reload once; the page loads the deployed build from the network and registers it.
+    if (next && !isCritical()) void registration!.unregister().then(reloadOnce, reloadOnce);
   }, 4000);
 }
 
