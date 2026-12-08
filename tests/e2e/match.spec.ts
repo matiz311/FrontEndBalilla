@@ -121,6 +121,7 @@ test('connessione persa durante la partita: stato leggibile e ripresa senza perd
   const a = await device(browser);
   await signup(a, alias('net'));
   await createMatch(a, '1v1');
+  await expect(a.getByRole('button', {name: 'Mostra QR di invito'})).toBeVisible();   // detail loaded before going offline
   await a.context().setOffline(true);
   await expect(a.getByText('Sei offline.')).toBeVisible();
   await a.getByRole('button', {name: 'Mostra QR di invito'}).click();
