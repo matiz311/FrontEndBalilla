@@ -2,6 +2,8 @@
 
 Il primo rilascio di Balilla è una PWA mobile-first in TypeScript. La UI deve permettere di entrare con passkey, giocare una partita singola o doppia, firmare il proprio risultato e consultare lo storico e la classifica Elo globale. Il Worker è la fonte per identità, stato partita, consenso e rating. Questa guida si basa sulla candidata backend 0.1.0 al commit `9ee0c03`. [Contratto HTTP /v1][api]
 
+Nel pilota, usare percorsi relativi `/v1` sullo stesso host HTTPS della PWA. Il progetto Pages di FrontEndBalilla inoltra le richieste al Worker interno. [Architettura di deploy](ARCHITECTURE.md#ingresso-https)
+
 ## Schermate e navigazione
 
 Dopo l'accesso, usare quattro destinazioni principali come base del design. Inviti, partite e condivisioni devono avere una schermata di ingresso raggiungibile anche da un link esterno.

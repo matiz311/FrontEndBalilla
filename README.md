@@ -1,6 +1,6 @@
 # FrontEndBalilla
 
-Applicazione mobile-first per il calcio balilla. Il primo rilascio è previsto come PWA installabile su Android e iPhone. Il repository contiene la specifica di sviluppo e un'anteprima HTML statica.
+Applicazione mobile-first per il calcio balilla. Il primo rilascio è previsto come PWA installabile su Android e iPhone. Il repository contiene la specifica di sviluppo e un'anteprima HTML statica. L'app pubblica e l'ingresso per le chiamate API faranno capo al progetto Cloudflare Pages collegato a FrontEndBalilla.
 
 ## Per sviluppare l'app
 
@@ -16,6 +16,6 @@ Applicazione mobile-first per il calcio balilla. Il primo rilascio è previsto c
 - Riconoscimento obbligatorio di una buona giocata dell'avversario, propri autogol e segnalazione facoltativa del campo. Le metriche accessorie restano distinte dal rating.
 - Storico, classifica e condivisioni revocabili in sola lettura. Chi riceve un link può consultarlo senza account.
 - Registro verificabile mediante hash come possibile evoluzione. Le firme attestano la dichiarazione inviata dal giocatore.
-- Budget infrastruttura 0 EUR. Hosting previsto su Cloudflare Pages con Worker e D1 separati. Acquisti e pubblicazione richiedono l'autorizzazione del proprietario. [Decisione PWA](docs/adr/0001-pwa.md)
+- Budget infrastruttura 0 EUR. Hosting previsto su Cloudflare Pages. Le richieste API passano dal dominio di FrontEndBalilla al Worker interno, con D1 e segreti gestiti da BackendBalilla. Acquisti e pubblicazione richiedono l'autorizzazione del proprietario. [Decisione PWA](docs/adr/0001-pwa.md)
 
 Le modifiche seguono la [governance InitRepo](https://github.com/matiz311/InitRepo) e le [regole del repository](AGENTS.md).

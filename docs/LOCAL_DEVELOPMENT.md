@@ -27,4 +27,6 @@ Aprire `http://localhost:8000`. L'anteprima mostra il bootstrap. Le procedure so
 
 L'origine `localhost` è utilizzabile sullo stesso dispositivo che serve l'app. Per provare da telefoni fisici usare un'origine HTTPS raggiungibile dai due telefoni, un RP ID compatibile con il suo hostname e l'origine corrispondente in `BALILLA_ORIGINS`. La verifica locale esistente ha usato il Worker e passkey software con l'origine frontend dell'esempio. [Contesti sicuri](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts) · [WebAuthn](https://www.w3.org/TR/webauthn-3/)
 
-Per il pilota usare un Worker e un D1 di prova separati, con binding, segreti e cron configurati secondo la procedura backend. Concordare gli host e il RP ID prima di registrare le passkey di collaudo. [Procedura D1 del pilota](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/PILOT_D1.md)
+## Ingresso del pilota
+
+Il collegamento diretto a `localhost:8787` serve allo sviluppo locale. Sul pilota il browser usa `/v1` sullo stesso host HTTPS di FrontEndBalilla. Pages Functions inoltra le chiamate al Worker interno tramite Service Binding. Usare un Worker e un D1 di prova separati con segreti e cron configurati in BackendBalilla. Concordare l'host di FrontEndBalilla e il RP ID prima di registrare le passkey di collaudo. [Architettura di deploy](ARCHITECTURE.md#ingresso-https) · [Coordinamento del pilota](https://github.com/matiz311/BackendBalilla/issues/18)
