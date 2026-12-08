@@ -34,7 +34,7 @@ createServer((req, res) => {
     file = join(dir, 'index.html');                                                  // SPA fallback
   }
   const noCache = /\.(html)$/.test(file) || url.pathname === '/sw.js';
-  res.writeHead(200, {'Content-Type': types[extname(file)] ?? 'application/octet-stream',
+  res.writeHead(200, {'Content-Type': types[extname(file)] ?? 'application/octet-stream', Vary: 'Origin, Accept-Encoding',
     'Cache-Control': url.pathname === '/version.json' ? 'no-store' : noCache ? 'no-cache' : 'public, max-age=31536000, immutable'});
   createReadStream(file).pipe(res);
 }).listen(port, '127.0.0.1');
