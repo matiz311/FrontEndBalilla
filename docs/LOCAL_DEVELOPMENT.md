@@ -19,7 +19,7 @@ Le anteprime delle PR usano lo stesso mock dentro la scheda del browser (`VITE_B
 
 ## Collegare la PWA al Worker locale
 
-1. Avviare il Worker e applicare le migrazioni su D1 locale seguendo la [procedura di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/LOCAL_DEVELOPMENT.md). Conservare le chiavi di prova nel file locale del backend `.dev.vars`.
+1. Avviare il Worker e applicare le migrazioni su D1 locale seguendo la procedura locale di BackendBalilla (`docs/LOCAL_DEVELOPMENT.md` nella repository privata), oppure usare il mock. Conservare le chiavi di prova nel file locale del backend `.dev.vars`.
 2. Avviare il Worker ammettendo le origini della PWA (sviluppo `5173`, anteprima del build `4173`, `wrangler pages dev` `8788`):
 
    ```sh
@@ -49,4 +49,4 @@ Il Worker locale conta tutte le chiamate di identità non autenticate su un solo
 
 ## Ingresso del pilota
 
-Il collegamento diretto a `localhost:8787` serve allo sviluppo locale. Sul pilota il browser usa `/v1` sullo stesso host HTTPS di FrontEndBalilla. Pages Functions inoltra le chiamate al Worker interno tramite Service Binding. Usare un Worker e un D1 di prova separati con segreti e cron configurati in BackendBalilla. La configurazione Pages parte da `wrangler.pages.example.toml`, da copiare in `wrangler.toml` escluso da Git: le anteprime non hanno il binding e rispondono `503` su `/v1`. Concordare l'host di FrontEndBalilla e il RP ID prima di registrare le passkey di collaudo. [Architettura di deploy](ARCHITECTURE.md#ingresso-https) · [Coordinamento del pilota](https://github.com/matiz311/BackendBalilla/issues/18)
+Il collegamento diretto a `localhost:8787` serve allo sviluppo locale. Sul pilota il browser usa `/v1` sullo stesso host HTTPS di FrontEndBalilla. Pages Functions inoltra le chiamate al Worker interno tramite Service Binding. Usare un Worker e un D1 di prova separati con segreti e cron configurati in BackendBalilla. La configurazione Pages parte da `wrangler.pages.example.toml`, da copiare in `wrangler.toml` escluso da Git: le anteprime non hanno il binding e rispondono `503` su `/v1`. Procedura completa in [CLOUDFLARE.md](CLOUDFLARE.md). Concordare l'host di FrontEndBalilla e il RP ID prima di registrare le passkey di collaudo. [Architettura di deploy](ARCHITECTURE.md#ingresso-https) · [Coordinamento del pilota](https://github.com/matiz311/BackendBalilla/issues/18)

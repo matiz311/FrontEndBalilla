@@ -120,9 +120,9 @@ Fornire un manifest con `id`, `name`, `short_name`, `start_url`, `scope`, `displ
 
 Per ogni prova registrare modello, versione OS/browser, modalità di apertura ed esito, usando account e dati sintetici. Il Worker è stato verificato in D1 locale con passkey software. Fotocamera, installazione e passkey dei dispositivi richiedono ancora il collaudo fisico. Framework UI e versioni minime supportate si decidono dopo le prime prove. Per il pilota restano da concordare origine HTTPS, RP ID, finestra di contestazione e regole su testo libero, conservazione e cancellazione. [Setup locale](LOCAL_DEVELOPMENT.md) · [Roadmap frontend](ROADMAP.md) · [Pilota backend][pilot]
 
-[api]: https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/API.md
-[transfer]: https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/API.md#associazione-di-una-passkey-su-un-secondo-dispositivo
-[contest]: https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/src/storage/contest.mjs
+[api]: API.md
+[transfer]: API.md#associazione-di-un-secondo-dispositivo
+[contest]: API.md#semantica-essenziale
 [pilot]: https://github.com/matiz311/BackendBalilla/issues/18
 [webauthn]: https://www.w3.org/TR/webauthn-3/
 [camera]: https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia
