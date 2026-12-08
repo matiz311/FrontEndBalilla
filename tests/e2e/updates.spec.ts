@@ -1,5 +1,8 @@
 import {expect, test, type Page} from '@playwright/test';
 import {alias, createMatch, device, identityWindow, signup} from './helpers';
+import {contractViolations} from './helpers';
+
+test.afterEach(() => { expect(contractViolations.splice(0)).toEqual([]); });
 
 // Two builds A (0.1.0) and B (0.1.1) and a mandatory C (0.2.0, minimum 0.2.0) are switched on the server like
 // Pages deployments and rollbacks. Each test starts on A with a fresh browser context.

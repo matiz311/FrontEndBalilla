@@ -50,6 +50,7 @@ export function App() {
     <div class="app">
       <a class="skip" href="#main">Vai al contenuto</a>
       {!online && <p class="offline" role="status">Sei offline. Le azioni che richiedono rete riprenderanno al ritorno della connessione.</p>}
+      {import.meta.env.VITE_BALILLA_PREVIEW === '1' && <p class="preview-banner" role="note">Anteprima con dati sintetici: nessun collegamento al servizio reale, tutto si azzera ricaricando.</p>}
       <UpdateBanner />
       <main id="main">{content}</main>
       {s && !publicView && (

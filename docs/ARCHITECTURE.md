@@ -21,6 +21,8 @@ PWA mobile-first in TypeScript con Preact e Vite. Framework e librerie sono desc
 | `src/sw/sw-template.js`, `tools/release-plugin.ts` | Service worker e `/version.json` generati per ogni build. |
 | `src/lib/updates.ts`, `critical.ts`, `components/Updates.tsx` | Ciclo di aggiornamento, operazioni critiche, banner e pannello versione. [ADR 0003](adr/0003-aggiornamenti-in-app.md) |
 | `public/manifest.webmanifest`, `_headers`, `_routes.json` | Manifest, intestazioni di sicurezza, CSP e instradamento della Function. |
+| `contract/v1.json`, `docs/API.md` | Contratto pubblico `/v1` leggibile da macchine e persone. |
+| `mock/` | Backend sintetico del contratto per sviluppo, CI pubblica e anteprime (`src/preview/`). |
 | `functions/v1/[[path]].ts` | Pages Function che inoltra `/v1/*` al Worker interno con il Service Binding `BACKEND`. |
 
 ## Ingresso HTTPS

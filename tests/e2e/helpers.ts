@@ -1,8 +1,37 @@
-import {expect, type Browser, type Page} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+import {expect, type Browser, type BrowserContextOptions, type Page, type Response} from '@playwright/test';
+
+// Every /v1 answer seen by the app is checked against the public contract, whichever backend runs (Worker or mock).
+const contract = JSON.parse(readFileSync(new URL('../../contract/v1.json', import.meta.url), 'utf8')) as {
+  routes: Array<{id: string; method: string; path: string; status: number; response: string[] | 'array'}>;
+};
+const routes = contract.routes.map(r => ({...r, regex: new RegExp('^' + r.path.replace(/\{\w+\}/g, '[A-Za-z0-9_-]{1,128}') + '$')}));
+export const contractViolations: string[] = [];
+
+async function checkContract(res: Response) {
+  const url = new URL(res.url());
+  if (!url.pathname.startsWith('/v1/')) return;
+  const method = res.request().method();
+  const route = routes.find(r => r.method === method && r.regex.test(url.pathname));
+  if (!route) { contractViolations.push(`${method} ${url.pathname}: not in the contract`); return; }
+  if (res.headers()['cache-control'] !== 'no-store') contractViolations.push(`${route.id}: Cache-Control is not no-store`);
+  let body: unknown;
+  try { body = await res.json(); } catch { return; }       // aborted by the test (lost answer)
+  if (res.status() >= 400) {
+    if (typeof (body as {error?: {code?: unknown}})?.error?.code !== 'string') contractViolations.push(`${route.id}: error without code`);
+    return;
+  }
+  if (res.status() !== route.status) contractViolations.push(`${route.id}: status ${res.status()} instead of ${route.status}`);
+  if (route.response === 'array') { if (!Array.isArray(body)) contractViolations.push(`${route.id}: not an array`); return; }
+  for (const key of route.response) if (!Object.hasOwn(body as object, key)) contractViolations.push(`${route.id}: missing ${key}`);
+}
 
 /** A new browser context with its own virtual passkey authenticator: one context models one phone. */
-export async function device(browser: Browser): Promise<Page> {
-  const context = await browser.newContext();
+export async function device(browser: Browser, options: BrowserContextOptions = {}): Promise<Page> {
+  // Only the device options given (for example a mobile project's): the browser fixture adds the project defaults.
+  const keys = ['baseURL', 'viewport', 'userAgent', 'deviceScaleFactor', 'isMobile', 'hasTouch'] as const;
+  const context = await browser.newContext(Object.fromEntries(keys.filter(k => options[k] !== undefined).map(k => [k, options[k]])));
+  context.on('response', r => { void checkContract(r); });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send('WebAuthn.enable');
@@ -77,6 +106,6 @@ export async function declare(page: Page, scoreA: number, scoreB: number) {
     .or(page.getByText('Senza consenso').first())).toBeVisible();
 }
 
-/** The local Worker keys every unauthenticated identity call on one address ("local") with a 20/min limit:
- * each test waits for a fresh window before starting. Set E2E_IDENTITY_PAUSE_MS=0 with a higher local limit. */
-export const identityWindow = () => new Promise(r => setTimeout(r, Number(process.env.E2E_IDENTITY_PAUSE_MS ?? 61_000)));
+/** The local BackendBalilla Worker keys every unauthenticated identity call on one address ("local") with a 20/min
+ * limit: against it set E2E_IDENTITY_PAUSE_MS=61000 so that each test starts in a fresh window. The mock has no limit. */
+export const identityWindow = () => new Promise(r => setTimeout(r, Number(process.env.E2E_IDENTITY_PAUSE_MS ?? 0)));
