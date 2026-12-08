@@ -1,5 +1,5 @@
 import {readFileSync} from 'node:fs';
-import {expect, type Browser, type Page, type Response} from '@playwright/test';
+import {expect, type Browser, type BrowserContextOptions, type Page, type Response} from '@playwright/test';
 
 // Every /v1 answer seen by the app is checked against the public contract, whichever backend runs (Worker or mock).
 const contract = JSON.parse(readFileSync(new URL('../../contract/v1.json', import.meta.url), 'utf8')) as {
@@ -27,8 +27,10 @@ async function checkContract(res: Response) {
 }
 
 /** A new browser context with its own virtual passkey authenticator: one context models one phone. */
-export async function device(browser: Browser): Promise<Page> {
-  const context = await browser.newContext();
+export async function device(browser: Browser, options: BrowserContextOptions = {}): Promise<Page> {
+  // Only the device options given (for example a mobile project's): the browser fixture adds the project defaults.
+  const keys = ['baseURL', 'viewport', 'userAgent', 'deviceScaleFactor', 'isMobile', 'hasTouch'] as const;
+  const context = await browser.newContext(Object.fromEntries(keys.filter(k => options[k] !== undefined).map(k => [k, options[k]])));
   context.on('response', r => { void checkContract(r); });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
