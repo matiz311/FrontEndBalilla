@@ -10,7 +10,7 @@ export default defineConfig({
   timeout: 180_000,
   workers: 1,
   reporter: [['list']],
-  use: {channel: process.env.PW_CHANNEL ?? 'chrome', headless: true, trace: 'off'},
+  use: {channel: process.env.PW_CHANNEL || undefined, headless: true, trace: 'off'},
   projects: [
     {name: 'flows', testIgnore: /updates\.spec/, use: {baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:4173'}},
     {name: 'updates', testMatch: /updates\.spec/, use: {baseURL: 'http://localhost:4174'}},

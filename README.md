@@ -17,7 +17,9 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 
 ### Verifiche eseguite
 
-- `npm run build` (controllo TypeScript e bundle) e 19 test unitari Vitest.
+- `npm run build` (controllo TypeScript e bundle) e 20 test unitari Vitest, compreso il confronto tra client e contratto.
+- 12 test Playwright superati contro il mock sintetico, con le risposte `/v1` verificate rispetto al contratto. Anteprima con mock nel browser provata senza richieste `/v1` in rete.
+- `npm audit`: 0 vulnerabilità. Ricerca dei token Balilla e di chiavi note nella cronologia Git con espressioni regolari: nessun risultato. Gitleaks non è stato eseguito in locale e lo esegue la CI.
 - 6 test Playwright di aggiornamento su tre build servite come deploy alternativi:
   - da A a B con «Più tardi», un solo ricaricamento e cache per versione;
   - rollback da B ad A;
@@ -40,11 +42,25 @@ Node.js 22 o superiore.
 
 ```sh
 npm ci
-npm run dev        # http://localhost:5173, /v1 inoltrato al Worker locale su :8787
-npm test           # test unitari
+npm run mock       # backend sintetico del contratto pubblico su :8787 (oppure il Worker di BackendBalilla)
+npm run dev        # http://localhost:5173, /v1 inoltrato a :8787
+npm test           # test unitari, incluso il confronto tra client e contratto
 npm run build      # controllo dei tipi e bundle in dist/
-npm run test:e2e   # richiede il Worker locale, vedi docs/LOCAL_DEVELOPMENT.md
+npm run test:e2e   # end-to-end contro il backend su :8787
 ```
+
+Il build e i test non richiedono il codice di BackendBalilla. Il contratto pubblico è in [`contract/v1.json`](contract/v1.json) e [docs/API.md](docs/API.md). Il mock sintetico in `mock/` lo implementa senza dati reali e senza verifica delle firme.
+
+### CI
+
+| Workflow | Contenuto |
+| --- | --- |
+| [Frontend CI](.github/workflows/ci.yml) | PR e `main`: `npm ci`, type check di app e Pages Function, test unitari, build con build ID di CI, controlli sul bundle, artefatto con `SHA256SUMS`, end-to-end contro il mock, `npm audit` e ricerca di segreti con gitleaks in tutta la cronologia. Nessun segreto. |
+| [Frontend security](.github/workflows/security.yml) | Ogni lunedì: audit npm e ricerca di segreti. |
+| [Frontend release](.github/workflows/release.yml) | Manuale su `main`: prova senza pubblicazione oppure bozza di prerelease GitHub con artefatti e checksum, solo con lo SHA approvato dal proprietario. Nessun deploy. |
+| [Frontend preview](.github/workflows/preview.yml) | Anteprime delle PR su Pages con mock nel browser, disattivate finché il proprietario non imposta `PREVIEWS_ENABLED` e le credenziali. |
+
+I test contro il Worker reale fanno parte della CI privata di BackendBalilla. Clonano FrontEndBalilla e ne eseguono gli end-to-end, quindi questa repository non contiene credenziali né artefatti del backend.
 
 [Guida di sviluppo UI](docs/USER_FLOWS.md) · [Avvio locale](docs/LOCAL_DEVELOPMENT.md) · [Architettura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Decisione PWA](docs/adr/0001-pwa.md) · [Framework](docs/adr/0002-framework-pwa.md)
 

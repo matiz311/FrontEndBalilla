@@ -1,5 +1,8 @@
 import {expect, test} from '@playwright/test';
 import {accept, alias, createMatch, declare, device, identityWindow, inviteLink, signup} from './helpers';
+import {contractViolations} from './helpers';
+
+test.afterEach(() => { expect(contractViolations.splice(0)).toEqual([]); });
 
 test.beforeEach(identityWindow);
 
