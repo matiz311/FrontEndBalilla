@@ -1,0 +1,112 @@
+import type {
+  ConfirmResult, ContestResult, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
+  PairingAccepted, PairingCreated, PairingPreview, Profile, Session, ShareCreated, ShareItem, ShareScope, SharedView,
+  SignupResult, SubmissionChallenge, Team, TransferStatus,
+} from './types';
+
+/** Error with the HTTP status and the `error.code` of the contract; status 0 means network failure or timeout. */
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(`${status} ${code}`);
+    this.name = 'ApiError';
+  }
+  get network(): boolean { return this.status === 0; }
+}
+
+export interface Transport {fetch: typeof fetch; base: string; timeoutMs: number}
+
+const defaultTransport = (): Transport => ({fetch: (...args) => globalThis.fetch(...args), base: '/v1', timeoutMs: 20_000});
+
+type Json = Record<string, unknown>;
+
+export function createApi(transport: Transport = defaultTransport()) {
+  async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, opts: {body?: Json; bearer?: string; query?: Record<string, string | number | null | undefined>} = {}): Promise<T> {
+    const headers: Record<string, string> = {};
+    if (opts.bearer) headers.Authorization = `Bearer ${opts.bearer}`;
+    let body: string | undefined;
+    if (method === 'POST') {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(opts.body ?? {});
+    }
+    let url = transport.base + path;
+    const params = Object.entries(opts.query ?? {}).filter(([, v]) => v !== null && v !== undefined && v !== '');
+    if (params.length) url += '?' + new URLSearchParams(params.map(([k, v]) => [k, String(v)])).toString();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), transport.timeoutMs);
+    let response: Response;
+    try {
+      response = await transport.fetch(url, {method, headers, body, signal: controller.signal, cache: 'no-store', credentials: 'omit'});
+    } catch {
+      throw new ApiError(0, 'network');
+    } finally {
+      clearTimeout(timer);
+    }
+    let data: unknown = null;
+    const text = await response.text().catch(() => '');
+    if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+    if (!response.ok) {
+      const code = (data as {error?: {code?: unknown}} | null)?.error?.code;
+      throw new ApiError(response.status, typeof code === 'string' ? code : 'unexpected');
+    }
+    return data as T;
+  }
+
+  const page = (cursor?: string | null, limit?: number) => ({cursor: cursor ?? undefined, limit});
+
+  return {
+    // Identity
+    signupOptions: (alias: string) => call<Json>('POST', '/auth/signup/options', {body: {alias}}),
+    signupVerify: (response: unknown, profile?: {firstName?: string; lastName?: string}) =>
+      call<SignupResult>('POST', '/auth/signup/verify', {body: profile ? {response, profile} : {response} as Json}),
+    loginOptions: () => call<Json>('POST', '/auth/login/options'),
+    loginVerify: (response: unknown) => call<Session>('POST', '/auth/login/verify', {body: {response}}),
+    recoveryOptions: (recoveryCode: string) => call<Json>('POST', '/auth/recovery/options', {body: {recoveryCode}}),
+    recoveryVerify: (recoveryCode: string, response: unknown) =>
+      call<SignupResult>('POST', '/auth/recovery/verify', {body: {recoveryCode, response}}),
+    logout: (s: string) => call<{status: string}>('POST', '/auth/logout', {bearer: s}),
+    me: (s: string) => call<{playerId: string}>('GET', '/me', {bearer: s}),
+    profile: (s: string) => call<Profile>('GET', '/me/profile', {bearer: s}),
+
+    // Device transfer
+    transferStart: (s: string) => call<{transferToken: string; expiresAt: number}>('POST', '/auth/transfer/start', {bearer: s}),
+    transferStatus: (transferToken: string) => call<{status: TransferStatus; expiresAt: number}>('POST', '/auth/transfer/status', {body: {transferToken}}),
+    transferCandidateOptions: (transferToken: string) => call<Json>('POST', '/auth/transfer/candidate/options', {body: {transferToken}}),
+    transferCandidateVerify: (transferToken: string, response: unknown) =>
+      call<{status: TransferStatus; candidateKeySha256: string}>('POST', '/auth/transfer/candidate/verify', {body: {transferToken, response}}),
+    transferApproveOptions: (s: string, transferToken: string) =>
+      call<{publicKey: Json; candidateKeySha256: string}>('POST', '/auth/transfer/approve/options', {bearer: s, body: {transferToken}}),
+    transferApproveVerify: (s: string, transferToken: string, candidateKeySha256: string, response: unknown) =>
+      call<{status: TransferStatus}>('POST', '/auth/transfer/approve/verify', {bearer: s, body: {transferToken, candidateKeySha256, response}}),
+    transferProofOptions: (transferToken: string) => call<Json>('POST', '/auth/transfer/proof/options', {body: {transferToken}}),
+    transferProofVerify: (transferToken: string, response: unknown) =>
+      call<{status: TransferStatus}>('POST', '/auth/transfer/proof/verify', {body: {transferToken, response}}),
+    transferRevoke: (s: string, transferToken: string) => call<{status: string}>('POST', '/auth/transfer/revoke', {bearer: s, body: {transferToken}}),
+
+    // Matches
+    createMatch: (s: string, format: Format, requestId: string) => call<{matchId: string; status: string}>('POST', '/matches', {bearer: s, body: {format, requestId}}),
+    match: (s: string, matchId: string) => call<MatchDetail>('GET', `/matches/${encodeURIComponent(matchId)}`, {bearer: s}),
+    createPairing: (s: string, matchId: string, team: Team, slot: number) =>
+      call<PairingCreated>('POST', '/pairings', {bearer: s, body: {matchId, team, slot}}),
+    inspectPairing: (s: string, pairingToken: string) => call<PairingPreview>('POST', '/pairings/inspect', {bearer: s, body: {pairingToken}}),
+    acceptPairing: (s: string, pairingToken: string) => call<PairingAccepted>('POST', '/pairings/accept', {bearer: s, body: {pairingToken}}),
+    revokePairing: (s: string, pairingToken: string) => call<{revoked: boolean}>('POST', '/pairings/revoke', {bearer: s, body: {pairingToken}}),
+    submit: (s: string, matchId: string, input: DeclarationInput) =>
+      call<SubmissionChallenge>('POST', `/matches/${encodeURIComponent(matchId)}/submissions`, {bearer: s, body: {input: input as unknown as Json}}),
+    confirm: (s: string, matchId: string, challenge: string, assertion: unknown) =>
+      call<ConfirmResult>('POST', `/matches/${encodeURIComponent(matchId)}/confirm`, {bearer: s, body: {challenge, assertion}}),
+    contest: (s: string, matchId: string) => call<ContestResult>('POST', `/matches/${encodeURIComponent(matchId)}/contest`, {bearer: s}),
+    myMatches: (s: string, cursor?: string | null, limit?: number) => call<Page<MatchSummary>>('GET', '/me/matches', {bearer: s, query: page(cursor, limit)}),
+    myHistory: (s: string, cursor?: string | null, limit?: number) => call<Page<HistoryItem>>('GET', '/me/history', {bearer: s, query: page(cursor, limit)}),
+    leaderboard: (s: string, cursor?: string | null, limit?: number) => call<Page<LeaderboardItem>>('GET', '/leaderboard', {bearer: s, query: page(cursor, limit)}),
+
+    // Shares
+    createShare: (s: string, scope: ShareScope, subjectId?: string) =>
+      call<ShareCreated>('POST', '/shares', {bearer: s, body: subjectId ? {scope, subjectId} : {scope}}),
+    listShares: (s: string) => call<ShareItem[]>('GET', '/shares', {bearer: s}),
+    revokeShare: (s: string, shareId: string) => call<{revoked: boolean}>('DELETE', `/shares/${encodeURIComponent(shareId)}`, {bearer: s}),
+    readShared: (shareToken: string, cursor?: string | null) => call<SharedView>('GET', '/shared', {bearer: shareToken, query: page(cursor)}),
+  };
+}
+
+export type Api = ReturnType<typeof createApi>;
+export const api = createApi();

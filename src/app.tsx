@@ -1,0 +1,58 @@
+import {navigate, route as routeStore, visit as visitStore, type Route} from './lib/router';
+import {session} from './lib/session';
+import {useStore} from './lib/store';
+import {Link, useOnline} from './components/ui';
+import {Access} from './screens/Access';
+import {Device} from './screens/Device';
+import {History} from './screens/History';
+import {Invite} from './screens/Invite';
+import {Leaderboard} from './screens/Leaderboard';
+import {Match} from './screens/Match';
+import {Play} from './screens/Play';
+import {Profile} from './screens/Profile';
+import {Shared} from './screens/Shared';
+
+const tabs: Array<{to: Route; label: string; match: Route['name'][]}> = [
+  {to: {name: 'play'}, label: 'Gioca', match: ['play', 'home', 'match', 'invite']},
+  {to: {name: 'history'}, label: 'Storico', match: ['history']},
+  {to: {name: 'leaderboard'}, label: 'Classifica', match: ['leaderboard']},
+  {to: {name: 'profile'}, label: 'Profilo', match: ['profile']},
+];
+
+export function App() {
+  const r = useStore(routeStore);
+  const s = useStore(session);
+  const visit = useStore(visitStore);
+  const online = useOnline();
+
+  const publicView = r.name === 'shared' || r.name === 'device';
+  let content;
+  if (r.name === 'shared') content = <Shared key={visit} />;
+  else if (r.name === 'device') content = <Device key={visit} />;
+  // Without a session every private route shows the access screen in place, then continues where the user was.
+  else if (!s) content = <Access title={r.name === 'invite' ? 'Accedi per aprire l’invito' : 'Accedi a Balilla'} onDone={() => { if (r.name === 'access' || r.name === 'home') navigate({name: 'play'}, {replace: true}); }} />;
+  else switch (r.name) {
+    case 'home': case 'play': case 'access': content = <Play />; break;
+    case 'match': content = <Match key={r.matchId} matchId={r.matchId} />; break;
+    case 'invite': content = <Invite key={visit} />; break;
+    case 'history': content = <History />; break;
+    case 'leaderboard': content = <Leaderboard />; break;
+    case 'profile': content = <Profile />; break;
+    default: content = <section class="screen"><h1>Pagina non trovata</h1><Link to={{name: 'play'}}>Torna a Gioca</Link></section>;
+  }
+
+  return (
+    <div class="app">
+      <a class="skip" href="#main">Vai al contenuto</a>
+      {!online && <p class="offline" role="status">Sei offline. Le azioni che richiedono rete riprenderanno al ritorno della connessione.</p>}
+      <main id="main">{content}</main>
+      {s && !publicView && (
+        <nav class="tabbar" aria-label="Navigazione principale">
+          {tabs.map(t => (
+            <Link key={t.label} to={t.to} class={t.match.includes(r.name) ? 'active' : ''}>{t.label}</Link>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}

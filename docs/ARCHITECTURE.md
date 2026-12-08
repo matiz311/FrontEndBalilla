@@ -1,6 +1,6 @@
 # Architettura frontend
 
-La direzione del progetto è una PWA mobile-first in TypeScript. Valutare il framework con una prova su fotocamera, WebAuthn, accessibilità e dimensioni del bundle. L'hosting previsto è Cloudflare Pages con un ingresso HTTPS per PWA e API. BackendBalilla mantiene il Worker interno. Il backend decide stato, consenso e Elo. [ADR PWA](adr/0001-pwa.md) · [Contratto backend](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/API.md)
+PWA mobile-first in TypeScript con Preact e Vite. Framework e librerie sono descritti nell'[ADR 0002](adr/0002-framework-pwa.md), in attesa di approvazione. L'hosting previsto è Cloudflare Pages con un ingresso HTTPS per PWA e API. BackendBalilla mantiene il Worker interno. Il backend decide stato, consenso e Elo. [ADR PWA](adr/0001-pwa.md) · [Contratto backend](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/API.md)
 
 ## Componenti applicativi
 
@@ -9,9 +9,21 @@ La direzione del progetto è una PWA mobile-first in TypeScript. Valutare il fra
 - Adattatore WebAuthn per creazione e uso delle passkey. Origine e RP ID vanno concordati per ciascun ambiente.
 - Moduli UI per sessione e profilo, partite e inviti, dichiarazioni, storico, classifica e condivisioni. Mostrare gli stati letti dal server e recuperare l'esito della firma dal dettaglio della partita.
 
+## Struttura del codice
+
+| Percorso | Contenuto |
+| --- | --- |
+| `src/lib/api.ts`, `types.ts` | Client `/v1` tipizzato, errori con stato HTTP e `error.code`, timeout, paginazione. |
+| `src/lib/webauthn.ts` | Adattatore passkey per registrazione, accesso, trasferimento e firma della dichiarazione. |
+| `src/lib/fragment.ts`, `router.ts` | Token di invito, trasferimento e condivisione letti dal fragment e rimossi dall'indirizzo. Percorsi con History API. |
+| `src/lib/session.ts`, `drafts.ts` | Sessione, dichiarazioni in corso e inviti creati, solo in memoria. |
+| `src/screens/` | Accesso, Gioca, Partita, Invito, Storico, Classifica, Profilo, Dispositivo, Link condiviso. |
+| `public/sw.js`, `manifest.webmanifest`, `_headers` | Service worker, manifest, intestazioni di sicurezza e CSP. |
+| `functions/v1/[[path]].ts` | Pages Function che inoltra `/v1/*` al Worker interno con il Service Binding `BACKEND`. |
+
 ## Ingresso HTTPS
 
-- Il progetto Cloudflare Pages di FrontEndBalilla serve gli asset della PWA e inoltra `/v1/*` con Pages Functions. Il client usa il dominio della PWA anche per le API.
+- Il progetto Cloudflare Pages di FrontEndBalilla serve gli asset della PWA e inoltra `/v1/*` con Pages Functions (`_routes.json` limita la Function a quel percorso). Il client usa il dominio della PWA anche per le API.
 - Configurare il Service Binding del deploy principale per il Worker interno nello stesso account. Per le route API, preservare percorso, query, metodo, body e header richiesti dal contratto. Restituire lo stato HTTP e gli header del backend, incluso `Cache-Control: no-store`.
 - Il Worker resta autoritativo per autorizzazioni e dati. D1, chiavi, cron e log sono configurati in BackendBalilla. Il client riceve solo le risposte delle API previste dall'app.
 - Al collaudo verificare che l'ingresso propaghi il `CF-Connecting-IP` fornito da Cloudflare per il rate limit, che l'accesso diretto al Worker da Internet fallisca e che le anteprime Pages restino separate dal backend del pilota.
