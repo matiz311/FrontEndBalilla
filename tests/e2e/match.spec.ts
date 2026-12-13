@@ -132,3 +132,16 @@ test('connessione persa durante la partita: stato leggibile e ripresa senza perd
   await a.getByRole('button', {name: 'Mostra QR di invito'}).click();
   await expect(a.getByRole('img', {name: /QR di invito/})).toBeVisible();
 });
+
+test('invito della propria partita: messaggio chiaro invece di «scaduto»', async ({browser}) => {
+  const a = await device(browser);
+  await signup(a, alias('alba'));
+  await createMatch(a, '1v1');
+  const link = await inviteLink(a, /Squadra B, posto 1/);
+  await a.goto(link);
+  await a.getByRole('button', {name: 'Accedi con passkey'}).click();
+  await expect(a.getByText(/Sei già in questa partita/)).toBeVisible();
+  await expect(a.getByRole('button', {name: 'Accetta invito'})).toHaveCount(0);
+  await a.getByRole('button', {name: 'Apri la partita'}).click();
+  await expect(a.getByText('In attesa dei giocatori').first()).toBeVisible();
+});
