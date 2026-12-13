@@ -4,6 +4,18 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
 
+## 0.3.0 — 13 dicembre 2026
+
+**Partita in diretta.**
+
+- La partita si aggiorna da sola su tutti i telefoni: non serve più premere «Aggiorna».
+- Nuovo segnapunti: tocca «Gol!» quando segna la tua squadra e «Autogol» se ti scappa nella tua porta. Il punteggio compare subito anche sui telefoni degli altri.
+- Un tocco sbagliato? «Annulla il mio ultimo tocco» o «Correggi il punteggio».
+- A fine partita il risultato e i tuoi autogol sono già scritti nella dichiarazione: controlli, firmi e basta.
+- Dopo la prima firma il punteggio non si può più cambiare.
+
+**Distribuzione:** GitHub Release v0.3.0, aggiornamento automatico dall'app. Il segnapunti si attiva quando il server viene aggiornato. Fino ad allora la dichiarazione resta quella di sempre.
+
 ## 0.2.7 — 13 dicembre 2026
 
 **Inviti che portano all'app.**

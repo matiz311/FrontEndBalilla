@@ -2,7 +2,7 @@ import {beginCritical} from './critical';
 import {apiBase} from './platform';
 import type {
   ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
-  PairingAccepted, PairingCreated, PairingPreview, Profile, PublicBoard, Session, ShareCreated, ShareItem, ShareScope, SharedView,
+  PairingAccepted, PairingCreated, PairingPreview, Profile, PublicBoard, ScoreChanged, Session, ShareCreated, ShareItem, ShareScope, SharedView,
   SignupResult, SubmissionChallenge, Team, TransferStatus,
 } from './types';
 
@@ -111,6 +111,10 @@ export function createApi(transport: Transport = defaultTransport()) {
     contest: (s: string, matchId: string) => call<ContestResult>('POST', `/matches/${encodeURIComponent(matchId)}/contest`, {bearer: s}),
     activity: (s: string, matchId: string) =>
       call<{matchId: string; status: MatchStatus; expiresAt: number}>('POST', `/matches/${encodeURIComponent(matchId)}/activity`, {bearer: s}),
+    /** One goal more or less for a team, applied to the scoreboard revision seen on this device (ADR 0022). Never
+     * retried automatically: after a conflict or a lost answer the caller re-reads the match. */
+    score: (s: string, matchId: string, team: Team, delta: 1 | -1, revision: number) =>
+      call<ScoreChanged>('POST', `/matches/${encodeURIComponent(matchId)}/score`, {bearer: s, body: {team, delta, revision}}),
     myMatches: (s: string, cursor?: string | null, limit?: number) => call<Page<MatchSummary>>('GET', '/me/matches', {bearer: s, query: page(cursor, limit)}),
     myHistory: (s: string, cursor?: string | null, limit?: number) => call<Page<HistoryItem>>('GET', '/me/history', {bearer: s, query: page(cursor, limit)}),
     leaderboard: (s: string, cursor?: string | null, limit?: number) => call<Page<LeaderboardItem>>('GET', '/leaderboard', {bearer: s, query: page(cursor, limit)}),

@@ -37,6 +37,7 @@ Per ogni prova annotare modello, versione di sistema e browser, modalità (brows
 | 18 | Rollback | A2, I2 | Dopo il rollback del deploy compare «Versione ripristinata disponibile» e l'app torna alla versione precedente senza reinstallazione |
 | 19 | Accessibilità | A1 con TalkBack, I1 con VoiceOver | Titoli, stati e pulsanti letti correttamente, ordine di navigazione logico, messaggi di errore annunciati. Con testo ingrandito al 200% nessun contenuto tagliato |
 | 20 | Link diretti e indietro | A2, I2 | I link di invito, dispositivo e condivisione aprono l'app installata o il browser in modo coerente. Il tasto Indietro non riapre i token rimossi dall'indirizzo |
+| 22 | Segnapunti condiviso | A1 + A2, due account | Con la partita aperta su entrambi, alternare «Gol!», «Autogol» e «Annulla il mio ultimo tocco»: ogni variazione compare sull'altro telefono entro pochi secondi senza toccare «Aggiorna». Ripetere dopo modalità aereo e al ritorno in primo piano: nessun gol duplicato. Due tocchi quasi simultanei: al più uno passa, l'altro telefono mostra «Il punteggio era appena cambiato». Alla prima firma il segnapunti si blocca su entrambi; la dichiarazione propone punteggio e autogol. Richiede il backend con BackendBalilla #36 |
 | 21 | Dati sul dispositivo | A1 (Chrome remoto), I1 (Web Inspector) | Cache Storage con i soli file dell'app (`balilla-<buildId>`, `balilla-state`), nessun `/v1`. localStorage vuoto. Nessun token in sessionStorage o IndexedDB |
 
 ## Esito

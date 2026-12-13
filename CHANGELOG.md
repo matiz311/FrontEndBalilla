@@ -9,6 +9,39 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+### Sintesi
+Partita in diretta: la schermata si aggiorna da sola su tutti i telefoni e un segnapunti condiviso registra gol e autogol con un tocco ([#6](https://github.com/matiz311/FrontEndBalilla/issues/6), BackendBalilla ADR 0022).
+
+### Funzionalità
+- **Sincronizzazione automatica** (`src/lib/match-sync.ts`). Finché la partita può cambiare (`invited`, `paired`, `pending`) ogni telefono legge il dettaglio da solo:
+  - una richiesta alla volta, ogni 3 s nel singolo e 5 s nel doppio, solo con la schermata visibile e la rete attiva;
+  - subito al ritorno in primo piano o della rete;
+  - dopo errori di rete, `429` o `503` l'intervallo raddoppia fino a 30 s, senza avvisi rossi: lo stato è indicato sotto il segnapunti.
+
+  Le letture iniziate prima di un gol confermato vengono scartate. Il segnapunti non torna mai a una revisione precedente. «Aggiorna» resta disponibile ma non serve più.
+- **Segnapunti condiviso** (`src/components/LiveScore.tsx`) con `POST /v1/matches/{id}/score`, nuova route del contratto (`changeScore`), del client e del mock:
+  - tabellone grande con i colori delle squadre e animazione a ogni gol, anche quelli segnati sugli altri telefoni;
+  - pulsante «Gol!» per la propria squadra e pulsante «Autogol», che dà il gol agli avversari e lo conta tra i propri autogol;
+  - «Annulla il mio ultimo tocco» e «Correggi il punteggio» (±1 per squadra);
+  - vibrazione al tocco su Android.
+
+  Ogni tocco vale per la revisione mostrata e non viene mai ripetuto in automatico. Dopo un `409` o una risposta persa l'app rilegge la partita e dice se il tocco risulta registrato. La prima firma blocca il segnapunti su tutti i telefoni.
+- **Dichiarazione precompilata.** La dichiarazione propone il punteggio del segnapunti e gli autogol toccati su questo telefono, finché il giocatore non li modifica. Resta privata e firmata. Consenso ed Elo usano solo le dichiarazioni.
+
+### Correzioni
+- Il controllo periodico della partita mostrava «Attendere…» sul pulsante «Aggiorna» ogni 5 secondi e un errore rosso a ogni lettura fallita. Ora le letture in background sono silenziose.
+- Il controllo continuava anche offline o con il telefono in tasca senza rallentare dopo gli errori. Ora si ferma senza rete e fuori dal primo piano, e rallenta dopo gli errori.
+- Durante il gioco il modulo non mostra più l'errore «Due numeri interi diversi» per la parità proposta dal segnapunti, per esempio sullo 0–0.
+- End-to-end: i test della partita non premono più «Aggiorna» e attendono l'allineamento automatico (`SYNC` in `tests/e2e/helpers.ts`). È stato aggiunto il test a due telefoni del segnapunti. `E2E_REQUIRE_LIVE=1` rende obbligatorio il segnapunti nella verifica privata.
+
+### Limiti
+- Richiede BackendBalilla con la [PR #36](https://github.com/matiz311/BackendBalilla/pull/36) (migrazione 0015) distribuita. Senza, l'app mantiene la dichiarazione manuale e la sola sincronizzazione dello stato.
+- Il limite del Worker è di 120 richieste al minuto per indirizzo IP. I telefoni sulla stessa Wi‑Fi lo condividono: un doppio legge al più 48 volte al minuto. Più tavoli sulla stessa rete possono ricevere `429`, e in quel caso l'app rallenta da sola. Da misurare nel pilota.
+- Due gol distinti toccati nello stesso istante su due telefoni: ne passa uno, l'altro va ritoccato. È voluto, per evitare doppi conteggi.
+- Gli autogol toccati restano in memoria sul telefono: chiudendo l'app si perde il conteggio proposto, non il punteggio condiviso.
+- Da verificare su due Android fisici (prova 22 di docs/HUMAN_TESTING.md) e con l'E2E privato contro il Worker con la #36.
+
 ## [0.2.7] - 2026-12-13
 ### Correzioni
 - **#25 — Link e QR non aprono più il sito del server.** Decisione del proprietario del 13/12/2026: il sito del server del pilota non è pubblico e serve solo per `/v1` e `/.well-known`.

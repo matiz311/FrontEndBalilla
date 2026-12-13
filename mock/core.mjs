@@ -322,7 +322,8 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       }
       const createdAt = now();
       const m = {matchId: id(), format, status: 'invited', createdAt, expiresAt: createdAt + ttlMs, version: 1, score: null, decidedAt: null,
-        participants: [{playerId: accountId, team: 'A', slot: 0}], submissions: new Map(), drafts: new Map(), contests: new Set()};
+        participants: [{playerId: accountId, team: 'A', slot: 0}], submissions: new Map(), drafts: new Map(), contests: new Set(),
+        live: {a: 0, b: 0, revision: 0}};
       db.matches.set(m.matchId, m); db.requests.set(key, m.matchId);
       return {matchId: m.matchId, status: m.status};
     },
@@ -331,7 +332,22 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       return {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt,
         team: m.participants.find(p => p.playerId === accountId).team, score: m.status === 'confirmed' ? m.score : null,
         submittedByMe: m.submissions.has(accountId),
-        participants: sortParticipants(m.participants.map(p => ({playerId: p.playerId, alias: alias(p.playerId), team: p.team, slot: p.slot})))};
+        participants: sortParticipants(m.participants.map(p => ({playerId: p.playerId, alias: alias(p.playerId), team: p.team, slot: p.slot}))),
+        // Shared scoreboard (BackendBalilla ADR 0022): participants only, while pending; frozen by the first signature.
+        ...(m.status === 'pending' ? {live: {...m.live, locked: m.submissions.size > 0 || m.expiresAt <= now()}} : {})};
+    },
+    changeScore(req, {params, body, accountId}) {
+      const {team, delta, revision} = body;
+      if (!['A', 'B'].includes(team) || (delta !== 1 && delta !== -1) || !Number.isSafeInteger(revision) || revision < 0) fail(400, 'invalid_input');
+      const m = matchFor(params.matchId, accountId);
+      const key = team === 'A' ? 'a' : 'b';
+      // One change per revision seen: a replayed or concurrent tap on an old revision is refused, never applied twice.
+      if (m.status !== 'pending' || m.expiresAt <= now() || m.submissions.size || m.live.revision !== revision ||
+          m.live[key] + delta < 0 || m.live[key] + delta > 99) fail(409, 'state_conflict');
+      m.live[key] += delta;
+      m.live.revision++;
+      m.expiresAt = Math.max(m.expiresAt, now() + INACTIVITY_MS);   // a goal is activity (ADR 0020)
+      return {matchId: m.matchId, live: {...m.live, locked: false}, expiresAt: m.expiresAt};
     },
     createPairing(req, {body, accountId}) {
       const {matchId, team, slot, ttlMs = INVITE_TTL} = body;
