@@ -1,7 +1,8 @@
-// The hero table plays a match on a loop: 8-8, team A scores (9-8), the goalkeeper who conceded puts the ball back in
-// play, team B equalises (9-9), then a new match starts from 8-8. The ball follows a fixed script; the rods react to
-// it: the team in possession opens gaps and the holder keeps the ball at its feet, the other team shadows the ball a
-// little late and just misses it. Runs only while the table is on screen; nothing moves with reduced motion.
+// The hero table plays a match on a loop: 8-8, team A scores (9-8), the ball is served again at midfield from the side
+// of the team that conceded, team B equalises (9-9), then a new match starts from 8-8 with a serve at midfield. The ball
+// follows a fixed script; the rods react to it: the team in possession opens gaps and the holder keeps the ball at its
+// feet, the other team shadows the ball a little late and just misses it. Runs only while the table is on screen;
+// nothing moves with reduced motion.
 (() => {
   const svg = document.querySelector('svg.table');
   if (!svg || !window.matchMedia || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -20,25 +21,27 @@
   if (rods.length !== 8 || !ball || !beads.A || !beads.B) return;
 
   // Rods left to right: 0 A goalkeeper, 1 A defence, 2 B attack, 3 A midfield, 4 B midfield, 5 A attack, 6 B defence,
-  // 7 B goalkeeper. A ball held by a rod sits 27 px in front of it (just touching the feet).
+  // 7 B goalkeeper. A ball held by a rod sits 27 px in front of it (just touching the feet). The serve comes in through
+  // the side wall at the centre line, on the side of the team that conceded (team A's handles at the bottom, B's at the
+  // top), and rolls to midfield between the two five-man rods.
   const out = p => 1 - (1 - p) * (1 - p), inOut = p => p < 0.5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p), shot = p => 1 - Math.pow(1 - p, 1.4);
   const script = [
-    {appear: [168, 300], dur: 600, team: 'A', reset: true},             // A goalkeeper puts the ball in play
-    {to: [476, 250], dur: 1000, kick: 0, hold: 3, ease: out},           // clearance to midfield
-    {to: [476, 312], dur: 650, hold: 3, ease: inOut},                   // midfield drags the ball
+    {appear: [500, 506], dur: 300, team: 'A', reset: true},              // new match: serve from team A's side
+    {to: [476, 292], dur: 1100, team: 'A', ease: out},                  // rolls to midfield, A midfield takes it
+    {to: [476, 316], dur: 500, hold: 3, ease: inOut},                   // midfield drags the ball
     {to: [681, 232], dur: 650, kick: 3, hold: 5, ease: out},            // pass to the attack
     {to: [681, 330], dur: 480, hold: 5, ease: inOut},                   // pull
     {to: [925, 290], dur: 430, kick: 5, goal: 'A', ease: shot},         // shot: 9-8
     {pause: 1000},
-    {appear: [832, 300], dur: 600, team: 'B'},                          // the goalkeeper who conceded restarts
-    {to: [524, 336], dur: 1000, kick: 7, hold: 4, ease: out},
-    {to: [524, 262], dur: 650, hold: 4, ease: inOut},
+    {appear: [500, 94], dur: 300, team: 'B'},                           // serve from the side of B, who conceded
+    {to: [524, 308], dur: 1100, team: 'B', ease: out},                  // B midfield takes it
+    {to: [524, 262], dur: 600, hold: 4, ease: inOut},
     {to: [319, 318], dur: 650, kick: 4, hold: 2, ease: out},
     {to: [319, 238], dur: 480, hold: 2, ease: inOut},
     {to: [75, 312], dur: 430, kick: 2, goal: 'B', ease: shot},          // shot: 9-9
     {pause: 1500},
   ];
-  let t0 = 0, last = [168, 300];
+  let t0 = 0, last = [500, 506];
   for (const s of script) {
     s.t0 = t0; s.dur = s.dur ?? s.pause;
     if (s.appear) { s.from = s.appear; s.to = s.appear; }
