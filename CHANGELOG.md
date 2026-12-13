@@ -16,6 +16,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ### Modificato
 
+- Segnalazioni: i problemi segnalati nel collaudo si tracciano come issue con etichetta `segnalazione` (AGENTS.md). Le segnalazioni dalla 0.2.1 alla 0.2.6 sono registrate nelle issue #17-#24.
 - Informativa privacy: alias, Elo e partite del giorno sono visibili a chiunque sul sito del progetto.
 
 ## [0.2.6] - 2026-12-13

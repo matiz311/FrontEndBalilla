@@ -9,3 +9,10 @@ Baseline: [InitRepo](https://github.com/matiz311/InitRepo). Leggere README, poli
 - Le release dell'app si pubblicano in automatico dal ramo `release/app` secondo [VERSIONING_POLICY.md](VERSIONING_POLICY.md): aggiornare insieme `package.json`, `CHANGELOG.md` e `RELEASE_NOTES.it.md`. Non riscrivere release già pubblicate e non cambiare mai la chiave di firma.
 - La repository è pubblica dal 13/12/2026: niente riferimenti a file privati, ID di account o nomi di infrastruttura non necessari ([audit](docs/PUBLIC_RELEASE.md)). Il contratto `/v1` si modifica solo in `contract/v1.json` e `docs/API.md`, con revisione coordinata.
 - A ogni integrazione rivedere lo stato tecnico in README.md (la CI lo richiede per le modifiche tecniche).
+- Segnalazioni (decisione del proprietario del 13/12/2026): ogni problema segnalato dal proprietario o dai tester diventa una issue di questa repository con etichetta `segnalazione`, più `bug` o `enhancement`. La issue è una richiesta di supporto e riporta:
+  - versione dell'app e telefono;
+  - cosa succede e cosa ci si aspetta;
+  - causa e correzione, con versione o PR;
+  - stato: aperta finché la correzione non è verificata, poi chiusa come completata.
+
+  Le cause nel backend si correggono in BackendBalilla e qui si citano senza dettagli dell'infrastruttura. Le vulnerabilità di sicurezza non vanno in una issue pubblica: si segnalano in privato secondo SECURITY.md di BackendBalilla. Niente screenshot con dati personali.
