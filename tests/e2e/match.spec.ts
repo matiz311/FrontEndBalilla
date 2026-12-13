@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test';
-import {accept, alias, createMatch, declare, device, expectBoard, identityWindow, inviteLink, signup, SYNC} from './helpers';
+import {accept, alias, createMatch, declare, device, expectBoard, identityWindow, inviteLink, linkPhones, signup, SYNC} from './helpers';
 import {contractViolations} from './helpers';
 
 test.afterEach(() => { expect(contractViolations.splice(0)).toEqual([]); });
@@ -165,7 +165,7 @@ test('partita non iniziata: nuovo QR dopo averlo perso e annullamento', async ({
   await expect(a.getByRole('button', {name: 'Mostra QR di invito'})).toHaveCount(0);
 });
 
-test('segnapunti condiviso: gol, autogol e firma allineati sui due telefoni senza Aggiorna', async ({browser}) => {
+test('segnapunti tra i telefoni: collegamento diretto con i QR, gol e autogol senza server, firma', async ({browser}) => {
   const a = await device(browser), b = await device(browser);
   await signup(a, alias('gol'));
   await signup(b, alias('palo'));
@@ -173,50 +173,37 @@ test('segnapunti condiviso: gol, autogol e firma allineati sui due telefoni senz
   await accept(b, await inviteLink(a, /Squadra B, posto 1/), /Squadra B, posto 1/);
   // The author sees the opponent join by itself.
   await expect(a.getByText('Dichiarazioni aperte').first()).toBeVisible(SYNC);
-  await expect(b.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible(SYNC);
+  await expect(b.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);
 
-  // A backend without the scoreboard (before BackendBalilla #36) keeps the manual declaration. E2E_REQUIRE_LIVE=1
-  // makes its presence mandatory, for the private integration run on a backend that includes it.
-  const live = await b.getByRole('heading', {name: 'Segnapunti'}).isVisible();
-  if (!live) {
-    expect(process.env.E2E_REQUIRE_LIVE, 'segnapunti condiviso assente nel backend').not.toBe('1');
-    await declare(a, 3, 1);
-    await declare(b, 3, 1);
-    await expect(a.getByText('Risultato confermato').first()).toBeVisible(SYNC);
-    return;
-  }
-  const refreshes: string[] = [];
-  for (const p of [a, b]) p.on('request', r => { if (r.method() === 'GET' && /\/v1\/matches\/[^/]+$/.test(new URL(r.url()).pathname)) refreshes.push(p === a ? 'a' : 'b'); });
-
+  // The author's phone counts alone too; the other phone scores only once linked.
   await expectBoard(a, 0, 0);
+  await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
+  await linkPhones(a, b);
+  await expect(a.getByText('Collegamento diretto con 1 telefono, senza server.')).toBeVisible();
+
+  // From here the server is unreachable for both phones: every change still reaches the other phone, well
+  // within the 15 s between two reads of the match, because it travels on the direct link.
+  const server: string[] = [];
+  for (const p of [a, b]) await p.route('**/v1/**', route => { server.push(new URL(route.request().url()).pathname); return route.abort(); });
+  const direct = {timeout: 5_000};
   await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
-  await expectBoard(a, 1, 0);
-  await expectBoard(b, 1, 0);                               // the other phone follows by itself
+  await expectBoard(a, 1, 0, direct);
+  await expectBoard(b, 1, 0, direct);
   await b.getByRole('button', {name: 'Gol per la Squadra B'}).click();
-  await expectBoard(a, 1, 1);
+  await expectBoard(a, 1, 1, direct);
   await b.getByRole('button', {name: 'Autogol: un gol alla Squadra A'}).click();
-  await expectBoard(b, 2, 1);
-  await expectBoard(a, 2, 1);
+  await expectBoard(a, 2, 1, direct);
+  await expectBoard(b, 2, 1, direct);
   await expect(b.getByText(/I tuoi autogol: 1/)).toBeVisible();
   // A mistaken own goal undone on the same phone.
   await a.getByRole('button', {name: 'Autogol: un gol alla Squadra B'}).click();
-  await expectBoard(b, 2, 2);
+  await expectBoard(b, 2, 2, direct);
   await a.getByRole('button', {name: /Annulla il mio ultimo tocco \(autogol\)/}).click();
-  await expectBoard(a, 2, 1);
-  await expectBoard(b, 2, 1);
-
-  // A tap on a revision already overtaken is refused once and never replayed (ADR 0022).
-  let scoreCalls = 0;
-  await a.route('**/v1/matches/*/score', async route => {
-    scoreCalls++;
-    const body = route.request().postDataJSON() as {revision: number};
-    await route.continue({postData: JSON.stringify({...body, revision: Math.max(0, body.revision - 1)})});
-  });
-  await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
-  await expect(a.getByText(/Il punteggio era appena cambiato/)).toBeVisible();
-  expect(scoreCalls).toBe(1);
-  await a.unroute('**/v1/matches/*/score');
-  await expectBoard(a, 2, 1);
+  await expectBoard(a, 2, 1, direct);
+  await expectBoard(b, 2, 1, direct);
+  // The only calls attempted meanwhile are the slow reads of the match and the activity report: no score.
+  expect(server.filter(p => !/^\/v1\/matches\/[A-Za-z0-9_-]+(\/activity)?$/.test(p))).toEqual([]);
+  for (const p of [a, b]) await p.unroute('**/v1/**');
 
   // The declaration proposes the scoreboard and each player's own goals.
   await expect(a.getByRole('spinbutton', {name: 'Squadra A'})).toHaveValue('2');
@@ -224,12 +211,38 @@ test('segnapunti condiviso: gol, autogol e firma allineati sui due telefoni senz
   await expect(a.getByLabel('I miei autogol')).toHaveValue('0');
   await expect(b.getByLabel('I miei autogol')).toHaveValue('1');
   await declare(a);
-  // The first signature freezes the scoreboard on every phone.
-  await expect(b.getByText(/Un giocatore ha firmato: il segnapunti è fermo sul 2 – 1/)).toBeVisible(SYNC);
+  // The first signature freezes the scoreboard on the other phone over the direct link.
+  await expect(b.getByText(/Un giocatore ha firmato: il segnapunti è fermo sul 2 – 1/)).toBeVisible(direct);
   await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toHaveCount(0);
   await declare(b);
   await expect(b.locator('.score')).toHaveText(/2 – 1/);
-  await expect(a.getByText('Risultato confermato').first()).toBeVisible(SYNC);
+  // The last signature tells the author's phone to read the server once: no waiting for the next read.
+  await expect(a.getByText('Risultato confermato').first()).toBeVisible(direct);
   await expect(a.locator('.score')).toHaveText(/2 – 1/);
-  expect(refreshes.length).toBeGreaterThan(0);            // reads happened, all automatic: the test never clicks Aggiorna
+});
+
+test('doppio: segnapunti a stella sul telefono dell’autore, ogni gol su tutti e quattro', async ({browser}) => {
+  const players = await Promise.all([0, 1, 2, 3].map(() => device(browser)));
+  const [a, mate, b0, b1] = players as [typeof players[0], typeof players[0], typeof players[0], typeof players[0]];
+  for (const [i, p] of players.entries()) await signup(p, alias(`stella${i}`));
+  await createMatch(a, '2v2');
+  const links = [await inviteLink(a, /Squadra A, posto 2/), await inviteLink(a, /Squadra B, posto 1/), await inviteLink(a, /Squadra B, posto 2/)];
+  await accept(mate, links[0]!, /Squadra A, posto 2/);
+  await accept(b0, links[1]!, /Squadra B, posto 1/);
+  await accept(b1, links[2]!, /Squadra B, posto 2/);
+  await expect(a.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);
+  for (const p of [mate, b0, b1]) {
+    await expect(p.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);
+    await linkPhones(a, p);
+  }
+  await expect(a.getByText('Collegamento diretto con 3 telefoni, senza server.')).toBeVisible();
+  await expect(a.getByRole('button', {name: /^Collega/})).toHaveCount(0);   // everybody linked
+
+  const direct = {timeout: 5_000};
+  await b1.getByRole('button', {name: 'Gol per la Squadra B'}).click();       // relayed by the author's phone
+  await mate.getByRole('button', {name: 'Gol per la Squadra A'}).click();
+  await b0.getByRole('button', {name: 'Autogol: un gol alla Squadra A'}).click();
+  for (const p of players) await expectBoard(p, 2, 1, direct);
+  await expect(b0.getByLabel('I miei autogol')).toHaveValue('1');
+  await expect(b1.getByLabel('I miei autogol')).toHaveValue('0');
 });

@@ -433,25 +433,6 @@
       ]
     },
     {
-      "id": "changeScore",
-      "method": "POST",
-      "path": "/v1/matches/{matchId}/score",
-      "auth": "session",
-      "body": {
-        "required": [
-          "team",
-          "delta",
-          "revision"
-        ]
-      },
-      "status": 200,
-      "response": [
-        "matchId",
-        "live",
-        "expiresAt"
-      ]
-    },
-    {
       "id": "createPairing",
       "method": "POST",
       "path": "/v1/pairings",

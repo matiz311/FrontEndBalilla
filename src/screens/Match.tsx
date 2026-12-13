@@ -6,13 +6,14 @@ import {isConflict, isNetwork} from '../lib/errors';
 import {tokenLink} from '../lib/fragment';
 import {dateTime, remaining, scoreText, statusLabel, teamLabel} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
-import {liveScore, myTaps} from '../lib/live';
 import {useMatchSync} from '../lib/match-sync';
+import {ownGoalsOf} from '../lib/p2p/board';
+import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
 import {activeToken, playerId} from '../lib/session';
 import type {DeclarationInput, MatchDetail, MatchStatus, Participant} from '../lib/types';
 import {signChallenge} from '../lib/webauthn';
-import {LiveScoreboard} from '../components/LiveScore';
+import {LiveScoreboard, useLiveSession} from '../components/LiveScore';
 import {QrCode} from '../components/QrCode';
 import {Busy, Copy, Message, Screen, ShareButton, useAction, useNow} from '../components/ui';
 
@@ -33,19 +34,29 @@ const explanation: Partial<Record<MatchStatus, string>> = {
 
 export function Match({matchId}: {matchId: string}) {
   const me = useResource(() => authed(t => playerId(t, api.me)), []);
-  // Automatic sync on every phone of the table (lib/match-sync.ts): no «Aggiorna» needed while the match can change.
-  const detail = useMatchSync(matchId);
+  // Server state (roster, signatures, outcome) kept up to date by lib/match-sync.ts; the live score travels directly
+  // between the phones (lib/p2p, ADR 0006), which also tell each other when to read the server again.
+  const [linked, setLinked] = useState(false);
+  const detail = useMatchSync(matchId, linked);
   const refresh = detail.refresh;
   const now = useNow();
 
   const m = detail.data;
+  const live = useLiveSession(m, me.data);
+  useEffect(() => { setLinked(!!live?.connected); });
+  useEffect(() => live?.onHint(refresh), [live, refresh]);
+  // A closed match no longer needs its links: a short delay lets the last hint reach the other phones.
+  useEffect(() => {
+    if (!m || m.status === 'pending' || !liveSessions.get(m.matchId)) return;
+    const t = setTimeout(() => liveSessions.end(m.matchId), 3000);
+    return () => clearTimeout(t);
+  }, [m?.matchId, m?.status]);
   // A match being formed (invite tokens in memory) or still waiting for my declaration must not be reloaded by an update.
   const playing = !!m && (m.status === 'invited' || m.status === 'paired' || (m.status === 'pending' && !m.submittedByMe)) && m.expiresAt > now;
   useCritical(playing, 'partita');
   // A declaration draft is useless once the match no longer accepts it (signed, expired, confirmed, contested...).
   useEffect(() => {
     if (m && (m.status !== 'pending' || m.submittedByMe || m.expiresAt <= now)) drafts.clear(m.matchId);
-    if (m && m.status !== 'pending') myTaps.clear(m.matchId);
   }, [m?.matchId, m?.status, m?.submittedByMe, m && m.expiresAt <= now]);
 
   // ADR 0020: a complete match closes 30 minutes after the last change. Opening it and editing the declaration are
@@ -69,15 +80,14 @@ export function Match({matchId}: {matchId: string}) {
       {m && (
         <>
           {/* While playing the scoreboard comes first: it is what the players look at between goals. */}
-          {m.live && m.status === 'pending' && <LiveScoreboard match={m} online={detail.online} state={detail.state}
-            syncedAt={detail.syncedAt} onScored={detail.applyScore} onReread={detail.refreshNow} />}
+          {live && m.status === 'pending' && <LiveScoreboard match={m} session={live} onTap={() => reportActivity()} />}
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
             {WAITING.has(m.status) && m.expiresAt > now && <p class="hint">{deadlineText(m)} {dateTime(m.expiresAt)} (tra {remaining(m.expiresAt, now)}).</p>}
             {/* Background read failures only slow the sync down (indicator below): no alert for them. */}
             {detail.error && !transient(detail.error) ? <Message error={detail.error} /> : null}
-            {WAITING.has(m.status) && !m.live && <p class={`hint sync sync-${detail.state}`}>{detail.state === 'offline'
+            {WAITING.has(m.status) && !live && <p class={`hint sync sync-${detail.state}`}>{detail.state === 'offline'
               ? 'Sei offline: la partita si riallinea al ritorno della rete.'
               : 'La partita si aggiorna da sola su tutti i telefoni.'}</p>}
             <Busy busy={detail.loading} class="secondary" onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
@@ -87,8 +97,9 @@ export function Match({matchId}: {matchId: string}) {
             <Invites match={m} now={now} />}
           {m.status === 'pending' && me.data && (m.submittedByMe
             ? <p class="panel info" role="status">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
-            : m.expiresAt > now ? <Declaration match={m} me={me.data} onChange={refresh} onActivity={reportActivity} /> : null)}
-          {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) && <Contest match={m} onDone={refresh} />}
+            : m.expiresAt > now ? <Declaration match={m} me={me.data} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
+          {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
+            <Contest match={m} onDone={() => { live?.hint(); refresh(); }} />}
           <ShareMatch matchId={m.matchId} />
         </>
       )}
@@ -176,13 +187,14 @@ function deadlineText(m: MatchDetail): string {
   return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Nessun limite per giocare: senza modifiche la partita si chiude alle';
 }
 
-function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me: string; onChange: () => void; onActivity: () => void}) {
+function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetail; me: string; live: LiveSession | null; onChange: () => void; onActivity: () => void}) {
   const saved = drafts.get(match.matchId);
   const opp = opponents(match.participants, match.team);
   // With the shared scoreboard the result and my own goals are proposed from the match; the player can still edit
   // them, and from then on the proposal stops following the scoreboard. The signed declaration is what counts.
-  const proposed = match.live ? liveScore(match.live) : null;
-  const myOwnGoals = myTaps.ownGoals(match.matchId);
+  const board = live?.board;
+  const proposed: [number, number] | null = board && (board.seq > 0 || live!.connected) ? [board.a, board.b] : null;
+  const myOwnGoals = board ? ownGoalsOf(board, me) : 0;
   const [scoreA, setScoreA] = useState(saved ? String(saved.score[0]) : proposed ? String(proposed[0]) : '');
   const [scoreB, setScoreB] = useState(saved ? String(saved.score[1]) : proposed ? String(proposed[1]) : '');
   const [scoreEdited, setScoreEdited] = useState(false);
@@ -220,6 +232,8 @@ function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me:
       const assertion = await signChallenge(challenge.challenge);
       const result = await authed(t => api.confirm(t, match.matchId, challenge.challenge, assertion));
       drafts.clear(match.matchId);
+      // The first signature freezes the scoreboard on every phone; the others read the server once.
+      live?.lock(); live?.hint();
       setInfo(result.finalizationStatus === 'retry_required'
         ? 'Dichiarazione salvata. La registrazione del risultato verrà ritentata automaticamente.'
         : 'Dichiarazione inviata.');
@@ -231,7 +245,7 @@ function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me:
         if (token) {
           try {
             const fresh = await api.match(token, match.matchId);
-            if (fresh.submittedByMe) { drafts.clear(match.matchId); onChange(); return; }
+            if (fresh.submittedByMe) { drafts.clear(match.matchId); live?.lock(); live?.hint(); onChange(); return; }
           } catch { /* keep the original error */ }
         }
         onChange();

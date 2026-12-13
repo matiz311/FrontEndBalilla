@@ -1,5 +1,5 @@
 import {beginCritical} from './critical';
-import {myTaps} from './live';
+import {liveSessions} from './p2p/session';
 import type {DeclarationInput} from './types';
 
 // In-memory state that must survive navigation inside the session, never persisted:
@@ -44,4 +44,4 @@ export const inviteTokens = {
   clear: (matchId: string, team: string, slot: number) => invites.delete(key(matchId, team, slot)),
 };
 
-export function clearAll(): void { declarations.clear(); invites.clear(); myTaps.clearAll(); syncDraft(); }
+export function clearAll(): void { declarations.clear(); invites.clear(); liveSessions.endAll(); syncDraft(); }

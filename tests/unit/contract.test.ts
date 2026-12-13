@@ -23,7 +23,7 @@ describe('client ↔ public contract v1', () => {
       api.transferApproveOptions(s, t), api.transferApproveVerify(s, t, 'ab', r), api.transferProofOptions(t), api.transferProofVerify(t, r),
       api.transferRevoke(s, t), api.createMatch(s, '1v1', 'r'.repeat(16)), api.match(s, 'm1'), api.createPairing(s, 'm1', 'B', 0),
       api.inspectPairing(s, 'pairing.x'), api.acceptPairing(s, 'pairing.x'), api.revokePairing(s, 'pairing.x'),
-      api.submit(s, 'm1', {score: [1, 0], praisedPlayer: 'p', praise: 'x', ownGoals: 0}), api.confirm(s, 'm1', 'c', r), api.contest(s, 'm1'), api.activity(s, 'm1'), api.score(s, 'm1', 'B', -1, 3),
+      api.submit(s, 'm1', {score: [1, 0], praisedPlayer: 'p', praise: 'x', ownGoals: 0}), api.confirm(s, 'm1', 'c', r), api.contest(s, 'm1'), api.activity(s, 'm1'),
       api.myMatches(s, 'c', 20), api.myHistory(s), api.leaderboard(s, null, 100), api.createShare(s, 'match', 'm1'), api.listShares(s),
       api.revokeShare(s, 'sh1'), api.readShared('share.x', 'c'), api.publicBoard(),
     ]);

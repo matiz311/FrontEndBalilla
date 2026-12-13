@@ -9,15 +9,9 @@ export interface SignupResult extends Session {recoveryCode: string}
 export interface Participant {playerId: string; alias: string | null; team: Team; slot: number}
 export interface PublicParticipant {alias: string | null; team: Team; slot: number}
 
-/** Provisional shared scoreboard of a pending match (BackendBalilla ADR 0022). Never evidence for the outcome. */
-export interface LiveScore {a: number; b: number; revision: number; locked: boolean}
-export interface ScoreChanged {matchId: string; live: LiveScore; expiresAt: number}
-
 export interface MatchDetail {
   matchId: string; format: Format; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
   score: [number, number] | null; submittedByMe: boolean; participants: Participant[];
-  /** Present only while pending, for participants, on backends with the shared scoreboard. */
-  live?: LiveScore;
 }
 export interface MatchSummary {
   matchId: string; format: Format; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;

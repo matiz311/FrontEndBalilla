@@ -6,15 +6,15 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 ## 0.3.0 — 13 dicembre 2026
 
-**Partita in diretta.**
+**Partita in diretta, da telefono a telefono.**
 
-- La partita si aggiorna da sola su tutti i telefoni: non serve più premere «Aggiorna».
-- Nuovo segnapunti: tocca «Gol!» quando segna la tua squadra e «Autogol» se ti scappa nella tua porta. Il punteggio compare subito anche sui telefoni degli altri.
+- Nuovo segnapunti: tocca «Gol!» quando segna la tua squadra e «Autogol» se ti scappa nella tua porta.
+- Collega i telefoni del tavolo con due QR: chi ha creato la partita tocca «Collega i telefoni» e gli altri inquadrano. Da lì ogni gol compare subito su tutti i telefoni, senza passare da internet. Basta essere sulla stessa Wi‑Fi o sull'hotspot di uno dei telefoni.
 - Un tocco sbagliato? «Annulla il mio ultimo tocco» o «Correggi il punteggio».
 - A fine partita il risultato e i tuoi autogol sono già scritti nella dichiarazione: controlli, firmi e basta.
-- Dopo la prima firma il punteggio non si può più cambiare.
+- La partita si aggiorna da sola: non serve più premere «Aggiorna».
 
-**Distribuzione:** GitHub Release v0.3.0, aggiornamento automatico dall'app. Il segnapunti si attiva quando il server viene aggiornato. Fino ad allora la dichiarazione resta quella di sempre.
+**Distribuzione:** GitHub Release v0.3.0, aggiornamento automatico dall'app.
 
 ## 0.2.7 — 13 dicembre 2026
 

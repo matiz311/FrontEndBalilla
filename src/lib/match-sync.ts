@@ -1,18 +1,31 @@
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {api, ApiError} from './api';
 import {authed} from './hooks';
-import {acceptRead, shouldSync, syncInterval} from './live';
-import type {MatchDetail, ScoreChanged} from './types';
+import type {MatchDetail, MatchStatus} from './types';
+
+// The server keeps the state of the match (roster, signatures, outcome), never the live score: that travels directly
+// between the phones (ADR 0006). While the roster is being formed nobody is linked yet, so the view reads every 5 s.
+// Once the match is pending it reads rarely: every 15 s, every 60 s while a direct link is up, because the other
+// phones say over the link when the server state changed (a signature, a contest) and the view reads it at once.
+const LIVE_STATES = new Set<MatchStatus>(['invited', 'paired', 'pending']);
+export const shouldSync = (m: Pick<MatchDetail, 'status'> | null | undefined) => !!m && LIVE_STATES.has(m.status);
+export const MAX_INTERVAL_MS = 60_000;
+
+/** Delay before the next read, doubled at each consecutive failure up to 60 s. */
+export function syncInterval(status: MatchStatus, linked: boolean, failures: number): number {
+  const base = status === 'pending' ? (linked ? 60_000 : 15_000) : 5_000;
+  return Math.min(base * 2 ** Math.min(Math.max(failures, 0), 4), MAX_INTERVAL_MS);
+}
 
 export type SyncState = 'live' | 'offline' | 'slowed' | 'idle';
 
 /**
- * Keeps a match in sync on every phone of the table without «Aggiorna»: one read at a time, every 3 s (single) or
- * 5 s (double) while the match can still change, the view is visible and the phone is online; immediately when the
- * view comes back to the foreground or the network returns. Failed reads (network, 429, 503) double the delay up to
- * 30 s and the last good detail stays on screen. Background reads never show a spinner.
+ * Keeps the server state of a match up to date without «Aggiorna»: one read at a time, only while the match can still
+ * change, the view is visible and the phone is online; immediately when the view comes back to the foreground, the
+ * network returns or another phone sends a hint. Failed reads (network, 429, 503) slow down and the last good detail
+ * stays on screen. Background reads never show a spinner.
  */
-export function useMatchSync(matchId: string) {
+export function useMatchSync(matchId: string, linked = false) {
   const [data, setData] = useState<MatchDetail | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);     // first load or a manual refresh
@@ -22,7 +35,8 @@ export function useMatchSync(matchId: string) {
   const dataRef = useRef<MatchDetail | null>(null);
   const inFlight = useRef(false);
   const again = useRef(false);                       // a read was requested while another was running
-  const generation = useRef(0);                      // moves on with every applied score change
+  const linkedRef = useRef(linked);
+  linkedRef.current = linked;
   const failuresRef = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const alive = useRef(true);
@@ -37,7 +51,8 @@ export function useMatchSync(matchId: string) {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     const m = dataRef.current;
     if (!alive.current || !shouldSync(m) || document.visibilityState !== 'visible') return;
-    timer.current = setTimeout(() => { timer.current = null; void readRef.current(false); }, syncInterval(m!.format, failuresRef.current));
+    timer.current = setTimeout(() => { timer.current = null; void readRef.current(false); },
+      syncInterval(m!.status, linkedRef.current, failuresRef.current));
   }, []);
 
   const read = useCallback(async (manual: boolean): Promise<MatchDetail | null> => {
@@ -45,12 +60,10 @@ export function useMatchSync(matchId: string) {
     if (!manual && !navigator.onLine) { schedule(); return dataRef.current; }
     inFlight.current = true;
     if (manual || !dataRef.current) setLoading(true);
-    const started = generation.current;
     try {
       const next = await authed(t => api.match(t, matchId));
       if (!alive.current || currentId.current !== matchId) return next;   // the view moved to another match
-      if (acceptRead(dataRef.current, next, started, generation.current)) commit(next);
-      else again.current = true;                    // superseded by a score change: read once more
+      commit(next);
       failuresRef.current = 0; setFailures(0); setError(null); setSyncedAt(Date.now());
       return next;
     } catch (e) {
@@ -71,21 +84,13 @@ export function useMatchSync(matchId: string) {
   }, [matchId, schedule]);
   readRef.current = read;
 
-  /** Applies the answer of a score change at once; reads that started before it are discarded. */
-  const applyScore = useCallback((r: ScoreChanged) => {
-    generation.current++;
-    const m = dataRef.current;
-    if (m && m.matchId === r.matchId && m.status === 'pending') commit({...m, live: r.live, expiresAt: r.expiresAt});
-    setSyncedAt(Date.now());
-  }, []);
-
   const refresh = useCallback(() => { void read(false); }, [read]);
   /** «Aggiorna»: shows the spinner and the error of this read. */
   const refreshNow = useCallback(() => read(true).catch(() => null), [read]);
 
   useEffect(() => {
     alive.current = true;
-    generation.current = 0; failuresRef.current = 0; commit(null);
+    failuresRef.current = 0; commit(null);
     void read(false);
     const resume = () => {
       setOnline(navigator.onLine);
@@ -105,8 +110,8 @@ export function useMatchSync(matchId: string) {
   }, [matchId]);
 
   // A state that can still change (for example pending after a sign) keeps the timer going; a final one stops it.
-  useEffect(() => { if (!inFlight.current) schedule(); }, [data?.status, schedule]);
+  useEffect(() => { if (!inFlight.current) schedule(); }, [data?.status, linked, schedule]);
 
   const state: SyncState = !shouldSync(data) ? 'idle' : !online ? 'offline' : failures > 0 ? 'slowed' : 'live';
-  return {data, error, loading, refresh, refreshNow, applyScore, state, online, syncedAt, setData: commit};
+  return {data, error, loading, refresh, refreshNow, state, online, syncedAt, setData: commit};
 }

@@ -52,7 +52,6 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 | `POST /v1/matches/{matchId}/confirm` | sessione | `{challenge, assertion}` | 200 · `status, matchVersion, declarationSha256, finalizationStatus` |
 | `POST /v1/matches/{matchId}/contest` | sessione | `{}` | 200 · `kind, matchId, effect, status` |
 | `POST /v1/matches/{matchId}/activity` | sessione | `{}` | 200 · `matchId, status, expiresAt` |
-| `POST /v1/matches/{matchId}/score` | sessione | `{team, delta, revision}` | 200 · `matchId, live, expiresAt` |
 | `POST /v1/pairings` | sessione | `{matchId, team, slot, ttlMs?}` | 201 · `pairingToken, expiresAt` |
 | `POST /v1/pairings/inspect` | sessione | `{pairingToken}` | 200 · `matchId, format, team, slot, creatorAlias, expiresAt, state` |
 | `POST /v1/pairings/accept` | sessione | `{pairingToken}` | 200 · `matchId, team, slot, status` |
@@ -79,7 +78,6 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 ## Semantica essenziale
 
 - **Partite.** `format` vale `1v1` o `2v2`. Chi crea occupa `A/0` e invita gli altri posti con un QR per posto, valido per una sola accettazione. Gli stati sono `invited` → `paired` → `pending` → `confirmed`, `contested`, `expired`, `cancelled` o `voided`. Riusando lo stesso `requestId` la creazione restituisce la stessa partita. `ttlMs` fissa il tempo per completare la squadra: l'app usa 10 minuti, il server senza valore 60. Quando la squadra è completa (`pending`) `expiresAt` diventa l'ultima attività più 30 minuti: `POST .../activity` la sposta a ogni modifica, finché nessuno ha firmato. La prima firma la fissa ad adesso più 15 minuti (BackendBalilla ADR 0020). L'autore di un invito ancora attivo può chiederne uno nuovo per lo stesso posto, e il precedente smette di funzionare. Un invito attivo creato da un altro partecipante occupa il posto (`409`).
-- **Segnapunti condiviso** (BackendBalilla ADR 0022, [PR #36](https://github.com/matiz311/BackendBalilla/pull/36), estensione compatibile). Durante `pending` il dettaglio della partita include `live: {a, b, revision, locked}`, visibile solo ai partecipanti. `POST .../score` applica un solo `delta` `+1` o `-1` alla squadra `A` o `B`, partendo dalla `revision` letta sul dispositivo, con totali tra 0 e 99. Risponde con il nuovo `live`, `matchId` ed `expiresAt`: ogni gol conta come attività (ADR 0020). La prima firma blocca il segnapunti (`locked: true`). Il `409` segnala una revisione superata, un limite raggiunto, una partita chiusa o le firme iniziate. Il client rilegge il dettaglio e **non ripete mai il gol in automatico**. Le dichiarazioni restano private: il punteggio in diretta serve solo a proporre il risultato da firmare. Consenso ed Elo usano esclusivamente le dichiarazioni firmate. Se `live` manca, il backend non ha ancora la funzione e l'app mantiene la dichiarazione manuale.
 - **Bacheca pubblica.** `GET /v1/public/board` serve al sito vetrina e non richiede account (BackendBalilla ADR 0021). Contiene:
   - la classifica, primi 100;
   - le partite in corso (`pending`, non scadute) con `since`, `signing` e i giocatori;

@@ -91,8 +91,8 @@ export async function accept(page: Page, link: string, place: RegExp) {
   await page.waitForURL(/\/partita\//);
 }
 
-/** Longest wait for a change made on another phone: one read every 3-5 s, slowed down after transient errors. */
-export const SYNC = {timeout: 20_000};
+/** Longest wait for a server change made on another phone without a direct link: one read every 5 s while the roster forms, every 15 s once the match is pending. */
+export const SYNC = {timeout: 30_000};
 
 /** Declares and signs. Without scores the proposal of the shared scoreboard is kept (it must already be shown). The
  * form appears by itself when the last player joins: the view syncs without «Aggiorna». */
@@ -112,17 +112,36 @@ export async function declare(page: Page, scoreA?: number, scoreB?: number) {
     .or(page.getByText('Senza consenso').first())).toBeVisible();
 }
 
-/** Goals shown by the shared scoreboard of a phone, as [A, B]. */
+/** Goals shown by the scoreboard of a phone. */
 export const board = (page: Page) => ({
   a: page.locator('.board-team.team-A .board-goals'),
   b: page.locator('.board-team.team-B .board-goals'),
 });
 
 /** Waits until a phone shows the given scoreboard, without touching «Aggiorna». */
-export async function expectBoard(page: Page, a: number, b: number) {
+export async function expectBoard(page: Page, a: number, b: number, options = SYNC) {
   const goals = board(page);
-  await expect(goals.a).toHaveText(String(a), SYNC);
-  await expect(goals.b).toHaveText(String(b), SYNC);
+  await expect(goals.a).toHaveText(String(a), options);
+  await expect(goals.b).toHaveText(String(b), options);
+}
+
+/** Links a phone to the author's one directly (ADR 0006), exchanging the two QR codes as text: offer, then answer. */
+export async function linkPhones(author: Page, other: Page) {
+  await author.getByRole('button', {name: /^Collega (i telefoni|un altro telefono)$/}).click();
+  const step = author.locator('.link-step');
+  await step.getByText('Non riesci a inquadrare? Usa il codice').click();
+  const offer = await step.getByLabel('Codice da copiare').inputValue();
+  expect(offer).toMatch(/^balilla-p2p:/);
+  await other.getByText('Oppure incolla il codice').click();
+  await other.getByLabel('Codice dell’altro telefono').fill(offer);
+  await other.getByRole('button', {name: 'Usa il codice'}).click();
+  const answerStep = other.locator('.link-step');
+  await answerStep.getByText('Non riesci a inquadrare? Usa il codice').click();
+  const answer = await answerStep.getByLabel('Codice da copiare').inputValue();
+  await step.getByText('Oppure incolla il codice').click();
+  await step.getByLabel('Codice dell’altro telefono').fill(answer);
+  await step.getByRole('button', {name: 'Usa il codice'}).click();
+  await expect(other.getByText('Collegamento diretto con il telefono dell’autore, senza server.')).toBeVisible();
 }
 
 /** The local BackendBalilla Worker keys every unauthenticated identity call on one address ("local") with a 20/min
