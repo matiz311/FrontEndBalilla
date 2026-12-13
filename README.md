@@ -6,7 +6,7 @@ Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita 
 
 | Area | Stato |
 | --- | --- |
-| Build | Workflow [Android](.github/workflows/android.yml) a ogni push e PR: APK firmato con la chiave del progetto (segreti `BALILLA_KEYSTORE_BASE64` e `BALILLA_KEYSTORE_PASSWORD`), APK di debug senza segreti. `tools/app-build.sh` compila la parte web per l'app e la copia in `android/`. |
+| Build | Workflow [Android](.github/workflows/android.yml) senza chiave di produzione: APK di debug. Il build ufficiale è riservato al workflow Publish. `tools/app-build.sh` compila la parte web dell'app. |
 | Passkey | Credential Manager di Android tramite `@capgo/capacitor-passkey`. RP ID `bou5p2d.pages.dev`, che pubblica `/.well-known/assetlinks.json` con l'impronta della chiave. Il Worker accetta l'origine `android:apk-key-hash:` con `BALILLA_APP_ORIGINS` ([BackendBalilla #24](https://github.com/matiz311/BackendBalilla/pull/24)). |
 | Sessione | Salvata nell'archivio protetto dal Keystore (`capacitor-secure-storage-plugin`): si resta collegati. La passkey serve all'accesso e alle firme. |
 | Chiamate API | HTTP nativo di Capacitor verso `https://bou5p2d.pages.dev/v1`, senza `Origin` e con token di sessione. |
@@ -14,6 +14,8 @@ Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita 
 | Release | Pubblicazione automatica dal ramo `release/app` con il workflow [Publish](.github/workflows/publish.yml): tag `vX.Y.Z`, release `Balilla vX.Y.Z` con APK firmato e verificato rispetto ad `assetlinks.json`, `update.json`, `SHA256SUMS.txt`, `BUILD_INFO.json` e note dal [CHANGELOG](CHANGELOG.md). Versioni storiche da `release/history.json`. [Politica delle versioni](VERSIONING_POLICY.md) · [Note per i giocatori](RELEASE_NOTES.it.md) |
 | Decisioni | [ADR 0004](docs/adr/0004-app-android.md): Capacitor, chiave di firma unica, passkey native, sessione persistente solo nell'app, aggiornamenti e release. |
 | Da verificare sul telefono | Passkey con il Credential Manager, aggiornamento senza finestra e riapertura dopo l'aggiornamento, fotocamera per i QR nella WebView. iPhone sospeso: nessun dispositivo Apple disponibile. |
+
+**Consolidamento CI/CD (#9):** la proposta di hardening richiede un candidato già integrato in `main`, CI completa e environment di firma `android-release`. Configurazione amministrativa, integrazione privata e collaudo Android restano da verificare. [Runbook](docs/RELEASE_SECURITY.md).
 
 ## Stato tecnico della PWA all'8 dicembre 2026
 
