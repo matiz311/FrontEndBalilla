@@ -1,0 +1,79 @@
+# Release of the Android app on FrontEndBalilla: started by pushing a tag app-vX.Y.Z on the commit approved by the
+# owner. Publishes the signed APK, update.json (read by the installed apps to update themselves), SHA256SUMS.txt and
+# BUILD_INFO.json as the latest GitHub release. Requires the signing secrets: never publishes an APK with another key.
+name: App release
+
+on:
+  push:
+    tags: ['app-v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Versione del tag
+        id: v
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "app-v${version}" ]; then echo "Il tag ${GITHUB_REF_NAME} non corrisponde a package.json (${version})"; exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Build web dell'app
+        env:
+          BALILLA_BUILD_ID: ${{ steps.v.outputs.version }}+app.${{ github.run_number }}.${{ github.run_attempt }}
+        run: BALILLA_BUILD_ID="${BALILLA_BUILD_ID}.${GITHUB_SHA::12}" tools/app-build.sh
+      - name: APK firmato
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.BALILLA_KEYSTORE_BASE64 }}
+          BALILLA_KEYSTORE_PASSWORD: ${{ secrets.BALILLA_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$BALILLA_KEYSTORE_PASSWORD" ]; then echo 'Segreti di firma mancanti'; exit 1; fi
+          export BALILLA_KEYSTORE="$RUNNER_TEMP/balilla.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$BALILLA_KEYSTORE"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          ./gradlew --no-daemon assembleRelease
+          rm -f "$BALILLA_KEYSTORE"
+      - name: Verifica della firma
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
+          expected="$(node -p "require('./public/.well-known/assetlinks.json')[0].target.sha256_cert_fingerprints[0].replace(/:/g,'').toLowerCase()")"
+          grep -qi "SHA-256 digest: ${expected}" "$RUNNER_TEMP/certs.txt" || { echo 'APK firmato con una chiave diversa da assetlinks.json'; exit 1; }
+      - name: File della release
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          out="$RUNNER_TEMP/release"; mkdir -p "$out"
+          apk="balilla-${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$out/$apk"
+          cp dist/version.json "$out/BUILD_INFO.json"
+          node tools/app-update-json.mjs "$out/$apk" "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${apk}" dist/version.json > "$out/update.json"
+          (cd "$out" && sha256sum "$apk" update.json BUILD_INFO.json > SHA256SUMS.txt && cat SHA256SUMS.txt update.json)
+      - name: Pubblica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          out="$RUNNER_TEMP/release"
+          node -e "const v=require('./dist/version.json');const c=(v.changelog||[]).find(r=>r.version===process.env.VERSION);console.log(c?c.items.map(i=>'- '+i).join('\n'):'Versione '+process.env.VERSION)" > "$out/notes.md"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Balilla ${VERSION} (Android)" \
+            --notes-file "$out/notes.md" --latest \
+            "$out/balilla-${VERSION}.apk" "$out/update.json" "$out/SHA256SUMS.txt" "$out/BUILD_INFO.json"

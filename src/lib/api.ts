@@ -1,4 +1,5 @@
 import {beginCritical} from './critical';
+import {apiBase} from './platform';
 import type {
   ConfirmResult, ContestResult, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
   PairingAccepted, PairingCreated, PairingPreview, Profile, Session, ShareCreated, ShareItem, ShareScope, SharedView,
@@ -16,7 +17,7 @@ export class ApiError extends Error {
 
 export interface Transport {fetch: typeof fetch; base: string; timeoutMs: number}
 
-const defaultTransport = (): Transport => ({fetch: (...args) => globalThis.fetch(...args), base: '/v1', timeoutMs: 20_000});
+const defaultTransport = (): Transport => ({fetch: (...args) => globalThis.fetch(...args), base: apiBase(), timeoutMs: 20_000});
 
 type Json = Record<string, unknown>;
 
@@ -38,7 +39,11 @@ export function createApi(transport: Transport = defaultTransport()) {
     const timer = setTimeout(() => controller.abort(), transport.timeoutMs);
     let response: Response;
     try {
-      response = await transport.fetch(url, {method, headers, body, signal: controller.signal, cache: 'no-store', credentials: 'omit'});
+      // The race also bounds transports that ignore AbortSignal (the native HTTP bridge of the Android app).
+      response = await Promise.race([
+        transport.fetch(url, {method, headers, body, signal: controller.signal, cache: 'no-store', credentials: 'omit'}),
+        new Promise<never>((_, reject) => controller.signal.addEventListener('abort', () => reject(new Error('timeout')))),
+      ]);
     } catch {
       throw new ApiError(0, 'network');
     } finally {

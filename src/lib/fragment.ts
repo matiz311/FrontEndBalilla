@@ -1,3 +1,4 @@
+import {publicOrigin} from './platform';
 // Tokens for invites, device transfer and shares travel in the URL fragment, which browsers do not send to servers.
 // The fragment is read once and removed from the address bar; the token then lives in memory only.
 const TOKEN = /^(pairing|transfer|share)\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/;
@@ -25,6 +26,6 @@ export function takeFragmentToken(kind: TokenKind, loc: Location = location, his
 
 export const linkPaths = {pairing: '/invito', transfer: '/dispositivo', share: '/condiviso'} as const;
 
-export function tokenLink(kind: TokenKind, token: string, origin: string = location.origin): string {
+export function tokenLink(kind: TokenKind, token: string, origin: string = publicOrigin()): string {
   return `${origin}${linkPaths[kind]}#${token}`;
 }

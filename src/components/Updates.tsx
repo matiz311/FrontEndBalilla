@@ -3,7 +3,7 @@ import {dateTime} from '../lib/format';
 import {installed} from '../lib/release';
 import {session} from '../lib/session';
 import {useStore} from '../lib/store';
-import {apply, check, dismiss, updates} from '../lib/updates';
+import {apply, check, dismiss, grantPermission, updates} from '../lib/updates';
 
 const criticalLabel: Record<string, string> = {
   partita: 'la partita in corso', dichiarazione: 'la dichiarazione da firmare', firma: 'la firma', passkey: "l'operazione con la passkey",
@@ -19,6 +19,20 @@ export function UpdateBanner() {
 
   if (u.appliedElsewhere) {
     return <div class="update-banner" role="status">Nuova versione attivata in un'altra scheda. Questa pagina si ricaricherà al termine di {describe(labels) || "dell'operazione"}.</div>;
+  }
+  if (u.status === 'installing' && u.available) {
+    return <div class="update-banner" role="status">Aggiornamento alla versione {u.available.version} in corso: Balilla si riavvierà da sola.</div>;
+  }
+  if (u.status === 'permission' && u.available) {
+    return (
+      <div class="update-banner" role="alert">
+        <p><strong>Aggiornamento disponibile</strong> · versione {u.available.version}. Per installarlo in automatico, consenti a Balilla di installare app (serve una volta sola).</p>
+        <div class="row">
+          <button type="button" class="primary" onClick={() => grantPermission()}>Consenti</button>
+          {!u.mandatory && <button type="button" class="secondary" onClick={dismiss}>Più tardi</button>}
+        </div>
+      </div>
+    );
   }
   if (u.justUpdated) {
     return (
@@ -57,6 +71,8 @@ const statusText = (s: ReturnType<typeof updates.get>): string => {
     case 'ready': return `Versione ${s.available?.version ?? ''} pronta per l'installazione.`;
     case 'offline': return 'Sei offline: impossibile verificare gli aggiornamenti.';
     case 'error': return 'Verifica non riuscita. Riprova più tardi.';
+    case 'installing': return `Installazione della versione ${s.available?.version ?? ''} in corso…`;
+    case 'permission': return 'Per aggiornarsi da sola, Balilla deve poter installare app: tocca «Consenti».';
     case 'unsupported': return s.kind ? `Versione ${s.available?.version ?? ''} disponibile: ricarica la pagina per usarla.` : 'Aggiornamenti automatici non disponibili in questo browser o in sviluppo.';
     default: return 'Verifica non ancora eseguita.';
   }

@@ -14,7 +14,9 @@ export type UpdateStatus =
   | 'current'       // the deployed build is the installed one
   | 'downloading'   // a different build is deployed, its worker is installing
   | 'ready'         // the new build is installed and waiting for activation
-  | 'offline' | 'error';
+  | 'offline' | 'error'
+  | 'installing'    // Android app: the new APK is downloading or installing, the app will restart
+  | 'permission';   // Android app: the user must allow Balilla to install apps once
 
 export interface UpdateState {
   status: UpdateStatus;
@@ -35,6 +37,18 @@ export const updates = store<UpdateState>({
 });
 
 const patch = (p: Partial<UpdateState>) => updates.set({...updates.get(), ...p});
+export const patchUpdates = patch;
+
+/** Alternative update mechanism (the Android app updates its APK instead of a service worker). */
+export interface UpdateEngine {
+  check(opts: {manual?: boolean; force?: boolean}): Promise<void>;
+  apply(): Promise<void>;
+  /** Opens the system setting that lets the app install its updates. */
+  grantPermission?(): Promise<void>;
+}
+let engine: UpdateEngine | null = null;
+export function setUpdateEngine(e: UpdateEngine): void { engine = e; }
+export async function grantPermission(): Promise<void> { await engine?.grantPermission?.(); }
 
 /** Pure decision for a deployed build compared to the installed one. */
 export function decide(current: {version: string; buildId: string; api: string}, info: ReleaseInfo) {
@@ -86,6 +100,7 @@ function reloadOnce(): void {
 
 /** Fetches /version.json and starts the download of a different build. Never reports "current" without an answer. */
 export async function check({manual = false, force = false} = {}): Promise<void> {
+  if (engine) return engine.check({manual, force});
   const s = updates.get();
   if (s.status === 'unsupported' && !manual) return;
   if (!manual && !force && s.lastCheck && Date.now() - s.lastCheck < AUTO_INTERVAL_MS) return;
@@ -118,6 +133,7 @@ export async function check({manual = false, force = false} = {}): Promise<void>
 
 /** "Aggiorna ora": activates the waiting build now, or as soon as no critical operation is running. */
 export async function apply(): Promise<void> {
+  if (engine) return engine.apply();
   wantApply = true;
   const s = updates.get();
   if (!registration) {

@@ -1,0 +1,13 @@
+{
+  "appId": "io.github.matiz311.balilla",
+  "appName": "Balilla",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "CapacitorHttp": {"enabled": true},
+    "CapacitorPasskey": {"origin": "https://bou5p2d.pages.dev", "domains": ["bou5p2d.pages.dev"]}
+  }
+}
