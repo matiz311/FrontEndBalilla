@@ -1,0 +1,39 @@
+# Balilla — Note di rilascio
+
+Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGELOG.md). Le voci elencate sotto ogni versione compaiono anche nell'app, in **Profilo** e **Informazioni**.
+
+> **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
+
+## 0.2.1 — 13 dicembre 2026
+
+**Rifinitura della prima app.** Balilla ha la sua icona e la sua schermata di avvio. Se Android non riesce a creare o usare una passkey, l'app ti dice perché invece di mostrare un errore generico.
+
+- Icona e schermata di avvio di Balilla.
+- Se Android non riesce a creare o usare una passkey, l'app mostra il motivo.
+- Prima versione che arriva come aggiornamento automatico dalla 0.2.0.
+
+**Distribuzione:** GitHub Release v0.2.1 con l'APK firmato. Chi ha la 0.2.0 la riceve in automatico.
+
+## 0.2.0 — 13 dicembre 2026
+
+**Balilla diventa un'app Android.** Si installa dall'APK. Resti collegato anche chiudendo l'app e la passkey del telefono serve per accedere la prima volta e per firmare i risultati. L'app si aggiorna da sola quando non stai giocando. La prima volta Android chiede di consentire a Balilla di installare app.
+
+- App Android installabile dall'APK delle release.
+- Resti collegato anche chiudendo l'app; la passkey serve per accedere e per firmare.
+- Aggiornamenti automatici quando non stai giocando o firmando.
+- Se apri un invito della tua stessa partita, l'app te lo dice e ti porta alla partita.
+
+Le passkey create sul sito non valgono nell'app: registrati di nuovo oppure usa il tuo codice di recupero.
+
+**Distribuzione:** GitHub Release v0.2.0 con l'APK firmato.
+
+## 0.1.0 — 12 dicembre 2026
+
+**Prima versione, solo web.** Balilla si usa dal browser e si può aggiungere alla schermata Home.
+
+- Accesso con passkey, codice di recupero e associazione di un secondo telefono.
+- Partite singole e doppie con inviti QR, risultato firmato con la passkey e contestazione.
+- Storico, variazioni Elo e classifica, con link in sola lettura revocabili.
+- Avviso di nuova versione, con «Aggiorna ora» o «Più tardi», senza interrompere una partita.
+
+**Distribuzione:** pilota web e GitHub Release v0.1.0 con il pacchetto web.

@@ -32,7 +32,11 @@ Non sono disponibili dispositivi Apple.
    - dove Android chiede conferma compare quella standard;
    - Android rifiuta gli APK firmati con un'altra chiave;
    - `versionCode` = MAJOR·10000 + MINOR·100 + PATCH, quindi un rollback è una nuova versione.
-7. **Release.** Il proprietario pubblica su GitHub una release con il tag `app-vX.Y.Z` sul commit approvato. `app-release.yml` controlla che la firma corrisponda ad `assetlinks.json` e allega APK, `update.json`, `SHA256SUMS.txt` e `BUILD_INFO.json`. La pubblicazione della release vale come approvazione della versione.
+7. **Release automatiche** (decisione del proprietario del 13/12/2026, schema di WinNAT-UI):
+   - un push sul ramo `release/app` pubblica la versione di `package.json` come release `Balilla vX.Y.Z` (tag `vX.Y.Z`), se non esiste già;
+   - la release contiene APK firmato, `update.json`, `SHA256SUMS.txt` e `BUILD_INFO.json`, con le note della sezione di `CHANGELOG.md`;
+   - il workflow `publish.yml` verifica che la firma corrisponda ad `assetlinks.json`;
+   - non serve più l'approvazione per singola versione: restano obbligatori test e note complete ([VERSIONING_POLICY.md](../../VERSIONING_POLICY.md)).
 
 ## Conseguenze e verifiche aperte
 

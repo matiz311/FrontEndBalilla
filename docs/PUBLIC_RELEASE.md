@@ -10,7 +10,7 @@ La visibilità della repository cambia solo per decisione del proprietario. Prim
 | Gateway `/v1` (Pages Function), routing, header di sicurezza | `functions/`, `public/_routes.json`, `public/_headers` |
 | Contratto API pubblico | `contract/v1.json`, `docs/API.md` |
 | Sviluppo e test senza backend | `mock/`, CI su mock, anteprime con mock nel browser |
-| Changelog pubblico, pagine informative | `CHANGELOG.md`, `/info`, `/privacy`, `/condizioni` (bozze) |
+| Changelog pubblico, pagine informative | `CHANGELOG.md`, `RELEASE_NOTES.it.md`, `/info`, `/privacy`, `/condizioni` (bozze) |
 | Guida al deploy e al collaudo | `docs/CLOUDFLARE.md`, `docs/HUMAN_TESTING.md` |
 
 I test con il Worker reale girano nella CI privata di BackendBalilla, che clona FrontEndBalilla. In questa repository non ci sono credenziali, artefatti o codice del backend.

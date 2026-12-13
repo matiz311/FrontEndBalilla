@@ -1,21 +1,66 @@
 # Changelog
 
-Note di rilascio pubbliche di FrontEndBalilla. Le sezioni `## x.y.z — data` sono incluse in `/version.json` e mostrate nell'app (Profilo e Informazioni): scriverle per i giocatori, senza riferimenti a infrastruttura o dati interni.
+Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [Semantic Versioning](https://semver.org/lang/it/). Regole in [VERSIONING_POLICY.md](VERSIONING_POLICY.md):
 
-## 0.2.1 — app Android di prova
-- Icona e schermata di avvio di Balilla al posto di quelle generiche.
-- Prima versione distribuita come aggiornamento automatico dall'app.
-- Se Android non riesce a creare o usare una passkey, l'app mostra il motivo invece di un errore generico.
+- **MINOR**: richiede le sezioni **Sintesi**, **Funzionalità**, **Correzioni** e **Limiti**.
+- **PATCH**: richiede **Correzioni** e **Limiti e verifica**.
 
-## 0.2.0 — app Android di prova
-- Balilla diventa un'app per Android: si installa dall'APK delle release di FrontEndBalilla.
-- Resti collegato anche chiudendo l'app; la passkey serve per accedere la prima volta e per firmare.
-- L'app si aggiorna da sola quando non stai giocando. La prima volta Android chiede di consentire a Balilla di installare app.
-- Se apri un invito della tua stessa partita, l'app ti avvisa invece di dire che l'invito è scaduto.
+Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
-## 0.1.0 — candidata, non pubblicata
-- Accesso con passkey, codice di recupero e associazione di un secondo telefono.
-- Partite singole e doppie con inviti QR, dichiarazione firmata del risultato e contestazione.
+## [0.2.1] - 2026-12-13
+### Correzioni
+- **#7 — Identità dell'app:** icona adattiva, icone classiche e schermata di avvio di Balilla al posto di quelle generiche di Capacitor (PR #8).
+- **#7 — Passkey native:** gli errori del Credential Manager mostrano il codice DOM e il messaggio di Android, per esempio `UnknownError` o `NotAllowedError`, invece del generico «Operazione non riuscita». `NotFoundError` ha un messaggio dedicato (PR #8).
+- **#7 — Release:** pubblicazione automatica dal ramo `release/app`, con tag `vX.Y.Z`, note tratte da questo file e verifica della chiave di firma rispetto ad `assetlinks.json` (decisione del proprietario del 13 dicembre 2026).
+
+### Limiti e verifica
+- La creazione di una passkey non va a buon fine su uno Xiaomi con Android 16 e Gestore delle password di Google. Con questa versione l'errore diventa leggibile, ma la causa non è ancora corretta.
+- Il workflow Android compila e verifica la firma. Restano da collaudare sul telefono l'aggiornamento senza finestra da 0.2.0 a 0.2.1 e la riapertura dopo l'aggiornamento.
+- APK firmato con la chiave del progetto, non distribuito tramite Google Play.
+
+## [0.2.0] - 2026-12-13
+### Sintesi
+Prima versione dell'app Android. Lo stesso codice della PWA 0.1.0 è racchiuso con Capacitor in un'app firmata con la chiave del progetto. La sessione resta salvata e l'app si aggiorna da sola dalle release di FrontEndBalilla ([ADR 0004](docs/adr/0004-app-android.md)). Il contratto `/v1` non cambia. Il backend accetta l'origine delle passkey dell'app con `BALILLA_APP_ORIGINS` ([BackendBalilla #24](https://github.com/matiz311/BackendBalilla/pull/24)).
+
+### Funzionalità
+- Progetto Android `io.github.matiz311.balilla` (Capacitor 9, minSdk 26, targetSdk 37), con `versionCode` ricavato da SemVer (#7, PR #8).
+- Passkey con il Credential Manager di Android (`@capgo/capacitor-passkey`) e `/.well-known/assetlinks.json` su `bou5p2d.pages.dev` (#7).
+- Sessione persistente nell'archivio protetto dal Keystore. La passkey resta obbligatoria per accesso, firme e autorizzazioni (#7).
+- Aggiornamento dall'app (#7):
+  - legge `update.json` dell'ultima release;
+  - verifica host, dimensione e SHA-256 dell'APK;
+  - installa con `PackageInstaller` e `USER_ACTION_NOT_REQUIRED` fuori dalle operazioni critiche.
+- Workflow Android con APK firmato come artefatto di ogni build (#7).
+
+### Correzioni
+- Un invito della propria partita, o di una partita già accettata, mostra «Sei già in questa partita» con il pulsante per aprirla, invece di «Invito scaduto, revocato o già usato». C'è un test end-to-end (#6).
+- Il timeout delle chiamate API vale anche per i trasporti che ignorano `AbortSignal` (#7).
+
+### Limiti
+- Solo Android: iPhone è sospeso per mancanza di dispositivi Apple.
+- Le passkey create sul sito non valgono nell'app. Bisogna registrarsi di nuovo o usare il codice di recupero.
+- Collaudo reale su un Samsung con Android 17:
+  - riusciti recupero, partita, invito e contestazione;
+  - non verificati l'aggiornamento silenzioso e la fotocamera per i QR.
+
+## [0.1.0] - 2026-12-12
+### Sintesi
+Prima versione, solo web: PWA installabile da browser, pubblicata sul pilota Cloudflare `bou5p2d.pages.dev` il 12 dicembre 2026. È l'ingresso pubblico `/v1` verso il Worker interno di BackendBalilla tramite Service Binding.
+
+### Funzionalità
+- Accesso con passkey, codice di recupero, associazione di un secondo dispositivo e profilo privato facoltativo cifrato sul server.
+- Partite singole e doppie:
+  - inviti QR per posto;
+  - dichiarazione del risultato firmata con passkey;
+  - contestazione e rilettura della propria dichiarazione dopo una risposta persa.
 - Storico, variazioni Elo e classifica globale, con link in sola lettura revocabili.
-- Aggiornamenti dall'app: avviso di nuova versione, «Aggiorna ora» o «Più tardi», senza interrompere una partita o una firma.
-- Installabile su Android e iPhone, con pagina offline e informazioni su privacy e condizioni d'uso (bozze).
+- Aggiornamenti dall'app con service worker per build, `/version.json`, «Aggiorna ora» e «Più tardi», differimento durante le operazioni critiche ([ADR 0003](docs/adr/0003-aggiornamenti-in-app.md)).
+- Pages Function per `/v1/*`, intestazioni di sicurezza e CSP. Contratto pubblico `contract/v1.json` e mock sintetico per la CI.
+
+### Correzioni
+- Nessuna: prima versione.
+
+### Limiti
+- Sessione solo in memoria: ricaricando la pagina si accede di nuovo.
+- Privacy e condizioni d'uso sono bozze.
+- Collaudo su due telefoni reali il 12 e 13 dicembre 2026: registrazione, partita e QR riusciti.

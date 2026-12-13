@@ -5,7 +5,8 @@ name: Android
 
 on:
   push:
-    branches: ['**']
+    # release/app is built by Publish; deploy/pilot only deploys the website.
+    branches-ignore: [release/app, deploy/pilot]
     tags-ignore: ['**']
   pull_request:
   workflow_dispatch:
