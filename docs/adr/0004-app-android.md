@@ -17,7 +17,7 @@ Non sono disponibili dispositivi Apple.
 ## Decisione
 
 1. **Capacitor 9** racchiude lo stesso codice Preact in un'app Android (`android/`, `io.github.matiz311.balilla`). La parte web dell'app si compila con `VITE_NATIVE=1` (`tools/app-build.sh`). Il codice nativo non entra nel bundle della PWA. iPhone è sospeso.
-2. **Firma.** Una sola chiave EC del progetto, generata il 13/12/2026 e conservata dal proprietario e nei segreti `BALILLA_KEYSTORE_BASE64` e `BALILLA_KEYSTORE_PASSWORD`. Non cambia mai, perché da lei dipendono passkey e aggiornamenti. Deroga voluta dal proprietario alla regola «CI senza segreti»: i segreti servono solo ai workflow `android.yml` e `app-release.yml` e non sono disponibili alle PR da fork.
+2. **Firma.** Una sola chiave EC del progetto, generata il 13/12/2026 e conservata dal proprietario e nei segreti `BALILLA_KEYSTORE_BASE64` e `BALILLA_KEYSTORE_PASSWORD`. Non cambia mai, perché da lei dipendono passkey e aggiornamenti. Consolidamento #9: le build ordinarie usano chiavi di debug; la chiave ufficiale è riservata al job `publish` nell'environment protetto `android-release`, da configurare prima dell'attivazione.
 3. **Passkey native** con il Credential Manager (`@capgo/capacitor-passkey`):
    - RP ID `bou5p2d.pages.dev`, con `/.well-known/assetlinks.json` (relazione `get_login_creds`, impronta della chiave);
    - l'origine firmata è `android:apk-key-hash:<SHA-256>`, accettata dal Worker solo per WebAuthn tramite `BALILLA_APP_ORIGINS` (BackendBalilla #24);
@@ -33,7 +33,7 @@ Non sono disponibili dispositivi Apple.
    - Android rifiuta gli APK firmati con un'altra chiave;
    - `versionCode` = MAJOR·10000 + MINOR·100 + PATCH, quindi un rollback è una nuova versione.
 7. **Release automatiche** (decisione del proprietario del 13/12/2026, schema di WinNAT-UI):
-   - un push sul ramo `release/app` pubblica la versione di `package.json` come release `Balilla vX.Y.Z` (tag `vX.Y.Z`), se non esiste già;
+   - la promozione di un commit già integrato in `main` sul ramo `release/app` protetto, dopo la CI, pubblica la versione di `package.json` come release `Balilla vX.Y.Z` (tag `vX.Y.Z`), se non esiste già;
    - la release contiene APK firmato, `update.json`, `SHA256SUMS.txt` e `BUILD_INFO.json`, con le note della sezione di `CHANGELOG.md`;
    - il workflow `publish.yml` verifica che la firma corrisponda ad `assetlinks.json`;
    - non serve più l'approvazione per singola versione: restano obbligatori test e note complete ([VERSIONING_POLICY.md](../../VERSIONING_POLICY.md)).

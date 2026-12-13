@@ -46,16 +46,20 @@ Se i client precedenti non possono più usare il servizio, alzare `minimumVersio
 ## Pubblicazione automatica (decisione del proprietario del 13 dicembre 2026)
 
 1. Aggiornare `package.json`, la sezione `## [X.Y.Z] - data` di `CHANGELOG.md` e la sezione `## X.Y.Z — data` di `RELEASE_NOTES.it.md`.
-2. Portare il commit sul ramo `release/app`. Il workflow [Publish](.github/workflows/publish.yml):
-   - esegue typecheck e test;
+2. Integrare il candidato verificato in `main`, poi promuovere lo stesso commit sul ramo `release/app` protetto. Il workflow [Publish](.github/workflows/publish.yml):
+   - controlla provenienza da `main` ed esegue la CI frontend completa prima di accedere alla firma;
    - compila l'APK firmato e verifica che la chiave corrisponda a `public/.well-known/assetlinks.json`;
    - crea il tag `vX.Y.Z` sul commit;
    - pubblica la release `Balilla vX.Y.Z` con APK, `update.json`, `SHA256SUMS.txt` e `BUILD_INFO.json`, segnata come più recente.
 3. Le app installate trovano `update.json` dell'ultima release e si aggiornano da sole.
 
-Una versione già pubblicata non viene mai sovrascritta. Il commit successivo produce solo un artefatto, finché la versione non aumenta. Le versioni storiche elencate in [`release/history.json`](release/history.json) vengono pubblicate una sola volta dal commit indicato, senza diventare la release più recente.
+Una versione già pubblicata non viene mai sovrascritta. Il commit successivo produce solo un artefatto, finché la versione non aumenta. Le versioni storiche già pubblicate non vengono ricostruite. Un eventuale recupero di artefatti storici mancanti richiede revisione separata.
 
 Il proprietario ha autorizzato la pubblicazione senza approvazione per singola versione. Restano obbligatori test, firma corretta e note complete. Si torna indietro solo con una nuova versione, perché `versionCode` deve crescere.
+
+## Gate e configurazione
+
+Il job di pubblicazione usa l'environment `android-release`. La sua configurazione effettiva, la rimozione delle copie dei segreti a livello repository, la compatibilità attestata dal backend privato e il collaudo fisico sono prerequisiti operativi descritti in [RELEASE_SECURITY](docs/RELEASE_SECURITY.md). Nessuna nuova versione applicativa per la sola modifica alla pipeline.
 
 ## Sito web e rollback
 
