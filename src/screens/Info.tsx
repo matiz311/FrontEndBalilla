@@ -31,7 +31,7 @@ export function Privacy() {
       <div class="panel prose">
         <h2>Dati trattati</h2>
         <ul>
-          <li><strong>Alias pubblico</strong>: visibile agli altri giocatori, nelle partite, nella classifica e nei link condivisi.</li>
+          <li><strong>Alias pubblico</strong>: visibile agli altri giocatori, nelle partite, nella classifica e nei link condivisi. Sul sito del progetto chiunque, anche senza app, vede la classifica (alias ed Elo) e le partite del giorno (alias, punteggio e variazione Elo).</li>
           <li><strong>Nome, cognome</strong> (facoltativi): visibili solo al titolare dell'account, conservati cifrati sul server.</li>
           <li><strong>Passkey</strong>: il server conserva solo la chiave pubblica e i dati tecnici della credenziale. La chiave privata resta nel dispositivo o nel gestore di password.</li>
           <li><strong>Partite</strong>: roster, dichiarazioni firmate (punteggio, giocata dell'avversario, autogol, eventuale segnalazione del campo), esito, variazioni Elo e contestazioni.</li>

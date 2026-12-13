@@ -14,6 +14,10 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 - Contratto `/v1`: `GET /v1/public/board` (BackendBalilla ADR 0021), con il client `publicBoard()` e il mock. Fornisce classifica e partite di oggi al sito vetrina senza account.
 - Dopo ogni release il workflow Publish avvia il workflow Site su `main`, che aggiorna il sito vetrina su GitHub Pages con le note e l'APK della nuova versione.
 
+### Modificato
+
+- Informativa privacy: alias, Elo e partite del giorno sono visibili a chiunque sul sito del progetto.
+
 ## [0.2.6] - 2026-12-13
 ### Correzioni
 - **#6/#7 — Durata della partita** ([BackendBalilla ADR 0020](https://github.com/matiz311/BackendBalilla/pull/27)), decisione del proprietario del 13/12/2026:
