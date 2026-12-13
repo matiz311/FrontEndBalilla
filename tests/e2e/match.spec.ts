@@ -158,6 +158,7 @@ test('partita non iniziata: nuovo QR dopo averlo perso e annullamento', async ({
   await expect(a.getByRole('img', {name: /QR di invito/})).toBeVisible();
   await a.getByRole('button', {name: 'Annulla questa partita'}).click();
   await a.getByRole('button', {name: 'Annulla la partita'}).click();
-  await expect(a.getByText('Partita annullata.')).toBeVisible();
+  // The panel disappears with the cancellation: the status of the match tells the outcome.
+  await expect(a.getByText('La partita è stata chiusa prima di un risultato valido.')).toBeVisible();
   await expect(a.getByRole('button', {name: 'Mostra QR di invito'})).toHaveCount(0);
 });
