@@ -9,3 +9,5 @@ Baseline: [InitRepo](https://github.com/matiz311/InitRepo). Leggere README, poli
 - Le release dell'app si pubblicano in automatico dal ramo `release/app` secondo [VERSIONING_POLICY.md](VERSIONING_POLICY.md): aggiornare insieme `package.json`, `CHANGELOG.md` e `RELEASE_NOTES.it.md`. Non riscrivere release già pubblicate e non cambiare mai la chiave di firma.
 - La repository è pubblica dal 13/12/2026: niente riferimenti a file privati, ID di account o nomi di infrastruttura non necessari ([audit](docs/PUBLIC_RELEASE.md)). Il contratto `/v1` si modifica solo in `contract/v1.json` e `docs/API.md`, con revisione coordinata.
 - A ogni integrazione rivedere lo stato tecnico in README.md (la CI lo richiede per le modifiche tecniche).
+
+- Per decisione del proprietario del 13/12/2026 (#12), Claude opera sul frontend; se occorre una modifica server, usare `[backend-required]` nella PR, senza modificare il backend. ChatGPT gestisce la valutazione e il lavoro server. Non promuovere candidati senza `backend/compatibility` sullo SHA esatto. [Handoff](docs/BACKEND_HANDOFF.md).

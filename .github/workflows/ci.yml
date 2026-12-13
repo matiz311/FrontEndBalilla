@@ -48,6 +48,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
+      - run: node tools/check-backend-compatibility.mjs --self-test
       - run: npm ci --no-audit --no-fund
       - run: npm run typecheck
       - name: Type check della Pages Function
