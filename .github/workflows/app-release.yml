@@ -57,7 +57,7 @@ jobs:
       - name: Verifica della firma
         run: |
           apk=android/app/build/outputs/apk/release/app-release.apk
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
           expected="$(node -p "require('./public/.well-known/assetlinks.json')[0].target.sha256_cert_fingerprints[0].replace(/:/g,'').toLowerCase()")"
           grep -qi "SHA-256 digest: ${expected}" "$RUNNER_TEMP/certs.txt" || { echo 'APK firmato con una chiave diversa da assetlinks.json'; exit 1; }
       - name: File della release

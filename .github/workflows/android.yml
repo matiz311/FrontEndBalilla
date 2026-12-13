@@ -63,7 +63,7 @@ jobs:
           suffix=""; case "$apk" in *debug*) suffix="-debug" ;; esac
           cp "$apk" "$RUNNER_TEMP/apk/balilla-${version}${suffix}.apk"
           (cd "$RUNNER_TEMP/apk" && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$RUNNER_TEMP/apk/"*.apk | grep -E 'SHA-256|Signer' || true
+          "$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs "$RUNNER_TEMP/apk/"*.apk | grep -E 'SHA-256|Signer' || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: balilla-android-${{ github.run_number }}
