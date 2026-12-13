@@ -199,6 +199,18 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   const leaderboard = () => [...db.accounts.values()].filter(a => a.status === 'active')
     .sort((a, b) => b.ratingMilli - a.ratingMilli || a.id.localeCompare(b.id)).map((a, i) => ({rank: i + 1, alias: a.alias, ratingMilli: a.ratingMilli}));
 
+  // Public board (backend ADR 0021): the Rome calendar day, its local midnight in UTC.
+  const zoneOffset = ms => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'Europe/Rome', hourCycle: 'h23', year: 'numeric', month: '2-digit',
+      day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(ms).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+  };
+  const boardDay = t => {
+    const local = new Date(t + zoneOffset(t)), midnight = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+    return {day: local.toISOString().slice(0, 10), start: midnight - zoneOffset(midnight - zoneOffset(t))};
+  };
+  const byTeam = (a, b) => a.team.localeCompare(b.team) || a.slot - b.slot;
+
   // ---- operations -----------------------------------------------------------------------------------------------
   const ops = {
     signupOptions(req, {body}) {
@@ -421,6 +433,19 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       .map(refresh).sort((a, b) => b.createdAt - a.createdAt).map(m => matchItem(m, accountId)), query, route, 20),
     listHistory: (req, {accountId, query, route}) => paginate(historyItems(accountId, false), query, route, 20),
     leaderboard: (req, {query, route}) => paginate(leaderboard(), query, route, 50),
+    publicBoard() {
+      const t = now(), {day, start} = boardDay(t), all = [...db.matches.values()].map(refresh);
+      const live = all.filter(m => m.status === 'pending' && m.expiresAt > t).sort((a, b) => b.createdAt - a.createdAt).slice(0, 50)
+        .map(m => ({format: m.format, since: m.createdAt, signing: m.submissions.size > 0,
+          players: [...m.participants].sort(byTeam).map(p => ({alias: alias(p.playerId), team: p.team, slot: p.slot}))}));
+      const results = all.filter(m => m.status === 'confirmed' && m.decidedAt >= start && m.decidedAt <= t).sort((a, b) => b.decidedAt - a.decidedAt).slice(0, 50)
+        .map(m => {
+          const e = db.events.find(x => x.matchId === m.matchId && !x.voided);
+          return {format: m.format, decidedAt: m.decidedAt, score: m.score, players: [...m.participants].sort(byTeam).map(p => ({alias: alias(p.playerId),
+            team: p.team, slot: p.slot, deltaMilli: e?.changes.find(c => c.accountId === p.playerId)?.deltaMilli ?? null}))};
+        });
+      return {generatedAt: t, day, timeZone: 'Europe/Rome', leaderboard: leaderboard().slice(0, 100), live, results};
+    },
 
     createShare(req, {body, accountId}) {
       const {scope, subjectId = null, ttlMs = SHARE_TTL} = body;
@@ -509,6 +534,10 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       }
       const data = await ops[route.id](req, {body, query, token, accountId, params: m.groups ?? {}, route});
       checkResponse(route, data);
+      if (route.id === 'publicBoard') {   // public, read-only: any origin, briefly cacheable, not indexed (backend ADR 0021)
+        return new Response(JSON.stringify(data), {status: 200, headers: {...headers, 'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'public, max-age=30', 'Access-Control-Allow-Origin': '*', 'X-Robots-Tag': 'noindex'}});
+      }
       return send(route.status, data);
     } catch (e) {
       if (e instanceof HttpError) return send(e.status, {error: {code: e.code}});

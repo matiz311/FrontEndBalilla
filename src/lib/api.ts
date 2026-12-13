@@ -2,7 +2,7 @@ import {beginCritical} from './critical';
 import {apiBase} from './platform';
 import type {
   ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
-  PairingAccepted, PairingCreated, PairingPreview, Profile, Session, ShareCreated, ShareItem, ShareScope, SharedView,
+  PairingAccepted, PairingCreated, PairingPreview, Profile, PublicBoard, Session, ShareCreated, ShareItem, ShareScope, SharedView,
   SignupResult, SubmissionChallenge, Team, TransferStatus,
 } from './types';
 
@@ -121,6 +121,9 @@ export function createApi(transport: Transport = defaultTransport()) {
     listShares: (s: string) => call<ShareItem[]>('GET', '/shares', {bearer: s}),
     revokeShare: (s: string, shareId: string) => call<{revoked: boolean}>('DELETE', `/shares/${encodeURIComponent(shareId)}`, {bearer: s}),
     readShared: (shareToken: string, cursor?: string | null) => call<SharedView>('GET', '/shared', {bearer: shareToken, query: page(cursor)}),
+
+    // Public board (no account): leaderboard and today's matches, used by the showcase website (backend ADR 0021).
+    publicBoard: () => call<PublicBoard>('GET', '/public/board'),
   };
 }
 

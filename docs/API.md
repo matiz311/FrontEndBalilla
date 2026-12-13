@@ -64,6 +64,7 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 | `GET /v1/me/matches` | sessione | query `cursor`, `limit` ≤ 50 | 200 · `items, nextCursor` |
 | `GET /v1/me/history` | sessione | query `cursor`, `limit` ≤ 50 | 200 · `items, nextCursor` |
 | `GET /v1/leaderboard` | sessione | query `cursor`, `limit` ≤ 100 | 200 · `items, nextCursor` |
+| `GET /v1/public/board` | nessuna | — | 200 · `generatedAt, day, timeZone, leaderboard, live, results` |
 
 ## Condivisioni
 
@@ -77,6 +78,12 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 ## Semantica essenziale
 
 - **Partite.** `format` vale `1v1` o `2v2`. Chi crea occupa `A/0` e invita gli altri posti con un QR per posto, valido per una sola accettazione. Gli stati sono `invited` → `paired` → `pending` → `confirmed`, `contested`, `expired`, `cancelled` o `voided`. Riusando lo stesso `requestId` la creazione restituisce la stessa partita. `ttlMs` fissa il tempo per completare la squadra: l'app usa 10 minuti, il server senza valore 60. Quando la squadra è completa (`pending`) `expiresAt` diventa l'ultima attività più 30 minuti: `POST .../activity` la sposta a ogni modifica, finché nessuno ha firmato. La prima firma la fissa ad adesso più 15 minuti (BackendBalilla ADR 0020). L'autore di un invito ancora attivo può chiederne uno nuovo per lo stesso posto, e il precedente smette di funzionare. Un invito attivo creato da un altro partecipante occupa il posto (`409`).
+- **Bacheca pubblica.** `GET /v1/public/board` serve al sito vetrina e non richiede account (BackendBalilla ADR 0021). Contiene:
+  - la classifica, primi 100;
+  - le partite in corso (`pending`, non scadute) con `since`, `signing` e i giocatori;
+  - le partite confermate oggi nel fuso Europe/Rome, con punteggio e `deltaMilli` per giocatore.
+
+  Mostra solo alias, mai ID o dati del profilo. Risponde a qualsiasi origine con `Cache-Control: public, max-age=30` e `X-Robots-Tag: noindex`.
 - **Dichiarazioni.** `input` è `{score: [A, B], praisedPlayer, praise, ownGoals, tableIssue?}`: due interi diversi tra 0 e 99, un avversario del roster, un testo fino a 500 caratteri e da 0 a 99 autogol. La prima bozza è immutabile. Il client firma la `challenge` con la passkey e la invia a `confirm`. Dopo una risposta persa, `submittedByMe` nel dettaglio dice se la firma è registrata. Il consenso richiede 2 dichiarazioni su 2 nel singolo e almeno 3 su 4 nel doppio.
 - **Contestazione.** Su una partita non ancora iniziata (`invited`, `paired`) la annulla per tutti e revoca gli inviti aperti (`kind: cancelled`, nessuna contestazione registrata; dal 13/12/2026, BackendBalilla #25). Su una partita `pending` la annulla (`cancelled`). Su un risultato `confirmed` lo annulla (`voided`) e l'Elo viene ricalcolato. Su `contested` o `expired` viene solo registrata.
 - **Associazione.** Gli stati sono `awaiting_candidate`, `awaiting_approval`, `awaiting_proof` e `completed`. Il token dura 5 minuti. Il dispositivo autorizzato confronta `candidateKeySha256` con quello mostrato sul nuovo prima di approvare.

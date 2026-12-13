@@ -11,6 +11,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ### Aggiunto
 
+- Contratto `/v1`: `GET /v1/public/board` (BackendBalilla ADR 0021), con il client `publicBoard()` e il mock. Fornisce classifica e partite di oggi al sito vetrina senza account.
 - Dopo ogni release il workflow Publish avvia il workflow Site su `main`, che aggiorna il sito vetrina su GitHub Pages con le note e l'APK della nuova versione.
 
 ## [0.2.6] - 2026-12-13
