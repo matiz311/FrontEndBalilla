@@ -1,0 +1,37 @@
+/* Shared by every page of the showcase website: fonts (SIL OFL, licences in fonts/), colours, type and footer. */
+@font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-display: swap; src: url(fonts/display-800.woff2) format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-weight: 600; font-display: swap; src: url(fonts/display-600.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(fonts/text-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(fonts/text-700.woff2) format("woff2"); }
+
+:root {
+  --felt: #0f5132;
+  --felt-light: #146240;
+  --chalk: #e9efe6;
+  --wood: #b07a45;
+  --team-a: #7db7f5;
+  --team-b: #f59a7b;
+  --paper: #f4f6f4;
+  --ink: #17201b;
+  --ink-soft: #46554c;
+  --rule: #cdd6d0;
+  --focus: #f0a500;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --text: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 var(--text); }
+a { color: var(--felt); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+.measure { max-width: 38rem; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 0.95; letter-spacing: 0.005em; margin: 0; }
+h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
+h3 { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+p { margin: 0.75rem 0 0; }
+
+footer { background: var(--felt); color: var(--chalk); padding-block: 2.5rem; font-size: 0.95rem; }
+footer a { color: var(--chalk); }
+footer p { margin: 0.35rem 0 0; }
