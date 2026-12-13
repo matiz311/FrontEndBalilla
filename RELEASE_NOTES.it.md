@@ -4,6 +4,15 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
 
+## 0.2.2 — 13 dicembre 2026
+
+**Correzione di accesso e firma nell'app.** Ora puoi accedere con la passkey e firmare il risultato della partita anche dall'app Android. Prima registrazione e partita funzionavano, ma la firma dava «Operazione non riuscita».
+
+- Accesso con passkey e firma del risultato funzionano nell'app.
+- In caso di errore imprevisto l'app ne mostra il motivo, utile per le segnalazioni.
+
+**Distribuzione:** GitHub Release v0.2.2, aggiornamento automatico dall'app.
+
 ## 0.2.1 — 13 dicembre 2026
 
 **Rifinitura della prima app.** Balilla ha la sua icona e la sua schermata di avvio. Se Android non riesce a creare o usare una passkey, l'app ti dice perché invece di mostrare un errore generico.

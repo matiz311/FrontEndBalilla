@@ -30,7 +30,7 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 
 ### Verifiche eseguite
 
-- `npm run build` (controllo TypeScript e bundle) e 30 test unitari Vitest, compreso il confronto tra client e contratto e la validazione di `update.json` dell'app.
+- `npm run build` (controllo TypeScript e bundle) e 32 test unitari Vitest, compreso il confronto tra client e contratto e la validazione di `update.json` dell'app.
 - 18 test Playwright superati contro il mock sintetico, con le risposte `/v1` verificate rispetto al contratto:
   - accessibilità con axe-core (WCAG 2.1 A e AA) su tutte le schermate, in tema chiaro e scuro: nessuna violazione;
   - emulazione Pixel 7: niente scorrimento orizzontale, bersagli tattili di almeno 44 px, barra di navigazione che non copre i comandi, PWA installabile secondo Chrome, avvio offline della shell.

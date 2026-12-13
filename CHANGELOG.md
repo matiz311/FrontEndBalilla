@@ -7,6 +7,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
+## [0.2.2] - 2026-12-13
+### Correzioni
+- **#7 — Accesso e firma con passkey nell'app:** le richieste di autenticazione al plugin nativo ora includono `mediation: 'optional'`. Senza questo campo `@capgo/capacitor-passkey` le trattava come registrazioni e falliva prima di aprire Android (`TypeError` su `rp.id`). Ne erano colpiti accesso, firma delle dichiarazioni, contestazioni e approvazione dei dispositivi. C'è un test di regressione con il costruttore di richieste del plugin (PR #8).
+- **#7 — Diagnosi:** nell'app un errore imprevisto mostra nome e messaggio, per le segnalazioni dei tester.
+
+### Limiti e verifica
+- Su due telefoni reali (Samsung Android 17, Xiaomi Android 16) registrazione e creazione della partita riuscivano, mentre la firma falliva sempre. La correzione va verificata sugli stessi telefoni.
+- `assetlinks.json` con `handle_all_urls` è pubblicato dal 13/12/2026: dopo la correzione la passkey si crea anche sullo Xiaomi.
+
 ## [0.2.1] - 2026-12-13
 ### Correzioni
 - **#7 — Identità dell'app:** icona adattiva, icone classiche e schermata di avvio di Balilla al posto di quelle generiche di Capacitor (PR #8).

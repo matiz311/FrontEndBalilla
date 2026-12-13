@@ -16,6 +16,13 @@ const nativePasskey = async () => {
 
 export const passkeysSupported = () => native || browserSupportsWebAuthn();
 
+/**
+ * Options of a native assertion (login, declaration signature, approvals). @capgo/capacitor-passkey tells an
+ * assertion from a registration by the presence of `mediation`: without it the request is built as a creation and
+ * fails before reaching Android. Exported for the regression test.
+ */
+export const nativeGetOptions = (publicKey: unknown) => ({publicKey: publicKey as never, mediation: 'optional'});
+
 /** RP ID of this environment: the PWA host unless configured at build time (must match BALILLA_RP_ID on the Worker). */
 export const rpId = (): string => (import.meta.env.VITE_RP_ID as string | undefined) || location.hostname;
 
@@ -27,7 +34,7 @@ export async function createPasskey(options: unknown) {
 
 export async function usePasskey(options: unknown) {
   return duringCritical('passkey', async () => native
-    ? (await nativePasskey()).getCredential({publicKey: options as never})
+    ? (await nativePasskey()).getCredential(nativeGetOptions(options))
     : startAuthentication({optionsJSON: options as PublicKeyCredentialRequestOptionsJSON}));
 }
 
@@ -35,6 +42,6 @@ export async function usePasskey(options: unknown) {
 export async function signChallenge(challenge: string) {
   const optionsJSON: PublicKeyCredentialRequestOptionsJSON = {challenge, rpId: rpId(), userVerification: 'required', timeout: 120_000, allowCredentials: []};
   return duringCritical('firma', async () => native
-    ? (await nativePasskey()).getCredential({publicKey: optionsJSON as never})
+    ? (await nativePasskey()).getCredential(nativeGetOptions(optionsJSON))
     : startAuthentication({optionsJSON}));
 }

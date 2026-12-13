@@ -47,6 +47,10 @@ export function errorMessage(error: unknown): string {
       return `Passkey non creata o non usata da Android (${e.code}${e.message ? `: ${e.message.slice(0, 160)}` : ''}).`;
     }
   }
+  // In the Android app an unexpected error shows its message, so that a tester can report it.
+  if (import.meta.env.VITE_NATIVE === '1' && error instanceof Error && error.message) {
+    return `Operazione non riuscita (${error.name}: ${error.message.slice(0, 160)}). Riprova.`;
+  }
   return 'Operazione non riuscita. Riprova.';
 }
 
