@@ -9,15 +9,21 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
-### Aggiunto
-
-- Contratto `/v1`: `GET /v1/public/board` (BackendBalilla ADR 0021), con il client `publicBoard()` e il mock. Fornisce classifica e partite di oggi al sito vetrina senza account.
-- Dopo ogni release il workflow Publish avvia il workflow Site su `main`, che aggiorna il sito vetrina su GitHub Pages con le note e l'APK della nuova versione.
-
-### Modificato
-
+## [0.2.7] - 2026-12-13
+### Correzioni
+- **#25 — Link e QR non aprono più il sito del server.** Decisione del proprietario del 13/12/2026: il sito del server del pilota non è pubblico e serve solo per `/v1` e `/.well-known`.
+  - I link di invito, di nuovo dispositivo e di condivisione puntano al sito del progetto: `https://matiz311.github.io/FrontEndBalilla/invito/#token` (e `dispositivo/`, `condiviso/`). Il token resta nel frammento, che il browser non invia.
+  - Le pagine del sito aprono l'app con un intent Android `balilla://invito?t=…`. Se l'app manca tornano alla pagina con `?app=0` e spiegano come installarla. La pagina di condivisione mostra la vista in sola lettura leggendo `GET /v1/shared` (BackendBalilla ADR 0021).
+  - L'app riceve i link `balilla://invito`, `dispositivo` e `condiviso` (filtro intent in `AndroidManifest.xml`, `src/native/deep-link.ts`, test unitario). Lo scanner interno accetta sia i QR nuovi sia quelli delle versioni precedenti.
+- Informativa privacy: alias, Elo e partite del giorno sono visibili a chiunque sul sito del progetto (classifica e partite di oggi).
+- Contratto `/v1`: `GET /v1/public/board` (BackendBalilla ADR 0021), con il client `publicBoard()` e il mock. Serve al sito del progetto senza account.
+- Dopo ogni release il workflow Publish avvia il workflow Site su `main`, che aggiorna il sito del progetto con le note e l'APK della nuova versione.
 - Segnalazioni: i problemi segnalati nel collaudo si tracciano come issue con etichetta `segnalazione` (AGENTS.md). Le segnalazioni dalla 0.2.1 alla 0.2.6 sono registrate nelle issue #17-#24.
-- Informativa privacy: alias, Elo e partite del giorno sono visibili a chiunque sul sito del progetto.
+
+### Limiti e verifica
+- Se il browser blocca l'apertura automatica dell'app, resta il pulsante «Apri in Balilla». Su iPhone e computer la pagina invita ad aprire il link dal telefono Android.
+- Il sito del progetto non può dichiarare App Links (servirebbe `/.well-known` alla radice di `matiz311.github.io`): l'app si apre tramite l'intent e non direttamente dalla fotocamera.
+- Da verificare sul telefono: QR inquadrato con la fotocamera con e senza l'app installata, scanner interno, link di nuovo dispositivo e di condivisione.
 
 ## [0.2.6] - 2026-12-13
 ### Correzioni

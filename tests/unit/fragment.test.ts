@@ -21,7 +21,8 @@ describe('token links', () => {
 
   it('builds links with the token in the fragment only', () => {
     const link = tokenLink('share', `share.${body}`, 'https://balilla.example');
-    expect(link).toBe(`https://balilla.example/condiviso#share.${body}`);
+    expect(link).toBe(`https://balilla.example/condiviso/#share.${body}`);
+    expect(parseToken(tokenLink('pairing', `pairing.${body}`, 'https://matiz311.github.io/FrontEndBalilla'), 'pairing')).toBe(`pairing.${body}`);
     expect(new URL(link).search).toBe('');
   });
 

@@ -5,7 +5,7 @@ set -euo pipefail
 export VITE_NATIVE=1
 export VITE_API_BASE="${BALILLA_API_BASE:-https://bou5p2d.pages.dev/v1}"
 export VITE_RP_ID="${BALILLA_RP_ID:-bou5p2d.pages.dev}"
-export VITE_PUBLIC_ORIGIN="${BALILLA_PUBLIC_ORIGIN:-https://bou5p2d.pages.dev}"
+export VITE_PUBLIC_ORIGIN="${BALILLA_PUBLIC_ORIGIN:-https://matiz311.github.io/FrontEndBalilla}"
 export VITE_UPDATE_URL="${BALILLA_UPDATE_URL:-https://github.com/matiz311/FrontEndBalilla/releases/latest/download/update.json}"
 if [ -z "${BALILLA_BUILD_ID:-}" ]; then
   version="$(node -p "require('./package.json').version")"

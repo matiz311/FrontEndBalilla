@@ -1,6 +1,6 @@
 # ADR 0004 — App Android con Capacitor
 
-Stato: decisioni del proprietario del 13 dicembre 2026 ([#7](https://github.com/matiz311/FrontEndBalilla/issues/7)), da rivedere con la PR #8. Estende l'ADR 0002 (framework) e l'ADR 0003 (aggiornamenti) per l'app nativa.
+Stato: decisioni del proprietario del 13 dicembre 2026 ([#7](https://github.com/matiz311/FrontEndBalilla/issues/7)), da rivedere con la PR #8. I link dell'app e il sito del server sono cambiati con l'[ADR 0005](0005-link-sul-sito-del-progetto.md). Estende l'ADR 0002 (framework) e l'ADR 0003 (aggiornamenti) per l'app nativa.
 
 ## Contesto
 

@@ -8,6 +8,8 @@ import {session} from '../lib/session';
 import type {Session} from '../lib/types';
 import {patchUpdates, setUpdateEngine, updates} from '../lib/updates';
 import {validUpdate, type AppUpdateInfo} from './update-info';
+import {parseDeepLink} from './deep-link';
+import {navigate, tokens, visit} from '../lib/router';
 
 // Android app only (VITE_NATIVE=1). Loaded before the first render by main.tsx.
 
@@ -150,7 +152,21 @@ function startAppUpdates(): void {
   })();
 }
 
+/** Links handed over by the project website (balilla://invito?t=…): the token goes where a fragment link would put it. */
+function openDeepLinks(): void {
+  const open = (url: string | undefined) => {
+    const link = url ? parseDeepLink(url) : null;
+    if (!link) return;
+    tokens[link.kind].set(link.token);
+    visit.set(visit.get() + 1);
+    navigate({name: link.route});
+  };
+  void App.addListener('appUrlOpen', e => open(e.url));
+  App.getLaunchUrl().then(l => open(l?.url)).catch(() => undefined);
+}
+
 export async function initNative(): Promise<void> {
   await persistSession();
   startAppUpdates();
+  openDeepLinks();
 }

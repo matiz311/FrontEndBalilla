@@ -4,6 +4,17 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
 
+## 0.2.7 — 13 dicembre 2026
+
+**Inviti che portano all'app.**
+
+- Il QR di invito porta al sito di Balilla. Se l'app è installata la apre sull'invito, altrimenti spiega come scaricarla.
+- Lo stesso vale per il link per collegare un nuovo telefono.
+- I link di condivisione in sola lettura si aprono sul sito di Balilla anche per chi non ha l'app.
+- Sul sito di Balilla chiunque vede la classifica e le partite di oggi, con il solo alias dei giocatori.
+
+**Distribuzione:** GitHub Release v0.2.7, aggiornamento automatico dall'app.
+
 ## 0.2.6 — 13 dicembre 2026
 
 **Nuove regole di tempo per le partite.**

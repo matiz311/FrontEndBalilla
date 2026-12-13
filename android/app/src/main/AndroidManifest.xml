@@ -22,6 +22,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Links handed over by the project website (site/open-app.js): balilla://invito?t=…, dispositivo, condiviso. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="balilla" android:host="invito" />
+                <data android:scheme="balilla" android:host="dispositivo" />
+                <data android:scheme="balilla" android:host="condiviso" />
+            </intent-filter>
+
         </activity>
 
         <provider

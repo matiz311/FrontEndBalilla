@@ -26,6 +26,8 @@ export function takeFragmentToken(kind: TokenKind, loc: Location = location, his
 
 export const linkPaths = {pairing: '/invito', transfer: '/dispositivo', share: '/condiviso'} as const;
 
+/** Link carried by a QR or shared by the app. In the Android app the origin is the project website
+ * (…/invito/#token), which opens the app or explains how to install it; the token stays in the fragment. */
 export function tokenLink(kind: TokenKind, token: string, origin: string = publicOrigin()): string {
-  return `${origin}${linkPaths[kind]}#${token}`;
+  return `${origin}${linkPaths[kind]}/#${token}`;
 }
