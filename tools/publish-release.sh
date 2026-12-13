@@ -52,10 +52,6 @@ publish() {
   echo "::endgroup::"
 }
 
-while read -r v kind commit; do
-  if exists "$v"; then echo "v$v già pubblicata"; else publish "$v" "$kind" "$commit" false; fi
-done < <(node -e "for (const r of require('$root/release/history.json').releases) console.log(r.version, r.kind, r.commit)")
-
 current="$(node -p "require('$root/package.json').version")"
 if exists "$current"; then
   echo "v$current già pubblicata: solo build, nessuna nuova release. Aumentare la versione per pubblicare."
