@@ -1,0 +1,68 @@
+# Prepares a frontend release from main. It never deploys: publishing to Cloudflare Pages is a separate, owner-authorized
+# step (docs/CLOUDFLARE.md). Empty approved_sha = dry run (artifact only); the owner's full SHA = draft prerelease.
+name: Frontend release
+
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: SHA completo di main da pubblicare come bozza di release. Vuoto per la prova senza pubblicazione.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Controlla il commit selezionato e il proprietario
+        env:
+          APPROVED_SHA: ${{ inputs.approved_sha }}
+          OWNER: ${{ github.repository_owner }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then echo 'Selezionare main.'; exit 1; fi
+          if [[ -n "$APPROVED_SHA" && ( "$APPROVED_SHA" != "$GITHUB_SHA" || "$GITHUB_ACTOR" != "$OWNER" || "$TRIGGERING_ACTOR" != "$OWNER" ) ]]; then
+            echo 'La pubblicazione richiede il proprietario e lo SHA completo selezionato su main.'; exit 1
+          fi
+
+  verify:
+    needs: authorize
+    uses: ./.github/workflows/ci.yml
+    with:
+      release: true
+
+  draft:
+    needs: verify
+    if: inputs.approved_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: frontend-balilla-release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ${{ needs.verify.outputs.artifact_name }}
+          path: ${{ runner.temp }}/release
+      - name: Crea la bozza di prerelease con artefatti e checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="v${version}"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "La release $tag esiste già."; exit 1; fi
+          cd "${RUNNER_TEMP}/release"
+          (sha256sum -c SHA256SUMS.txt --quiet)
+          tar -czf "frontend-balilla-${version}.tar.gz" dist functions contract-v1.json
+          awk -v v="$version" '$0 ~ "^## "v" " {p=1; next} /^## / {p=0} p' "${GITHUB_WORKSPACE}/CHANGELOG.md" > notes.md
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --prerelease \
+            --title "FrontEndBalilla ${version}" --notes-file notes.md \
+            "frontend-balilla-${version}.tar.gz" SHA256SUMS.txt BUILD_INFO.json

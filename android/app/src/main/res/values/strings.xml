@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Balilla</string>
+    <string name="title_activity_main">Balilla</string>
+    <string name="package_name">io.github.matiz311.balilla</string>
+    <string name="custom_url_scheme">io.github.matiz311.balilla</string>
+</resources>

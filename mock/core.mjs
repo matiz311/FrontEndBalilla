@@ -1,0 +1,509 @@
+// Synthetic backend of the public /v1 contract (contract/v1.json), for development, public CI and isolated previews.
+// It keeps everything in memory and follows the contract's shapes, status codes and error codes, but it is NOT the
+// BackendBalilla implementation: it does not verify WebAuthn signatures (only that clientDataJSON carries the issued
+// challenge), uses a simple Elo and never touches real data. Never deploy it behind a production entry point.
+export const MOCK_MARKER = 'balilla-synthetic-mock';
+
+const enc = new TextEncoder();
+const b64url = bytes => {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+};
+const fromB64url = text => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/') + '='.repeat((4 - text.length % 4) % 4)), c => c.charCodeAt(0));
+const random = n => crypto.getRandomValues(new Uint8Array(n));
+const secret = purpose => `${purpose}.${b64url(random(32))}`;
+const id = () => b64url(random(16));
+const hex = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+const TOKEN = /^Bearer ((session|share)\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])$/;
+const MAX_BODY = 32768;
+const SESSION_TTL = 12 * 60 * 60 * 1000, CHALLENGE_TTL = 5 * 60 * 1000, INVITE_TTL = 10 * 60 * 1000;
+const MATCH_TTL = 60 * 60 * 1000, SHARE_TTL = 7 * 24 * 60 * 60 * 1000, TRANSFER_TTL = 5 * 60 * 1000;
+
+class HttpError extends Error { constructor(status, code) { super(code); this.status = status; this.code = code; } }
+const fail = (status, code) => { throw new HttpError(status, code); };
+
+function compileRoutes(contract) {
+  return contract.routes.map(r => ({
+    ...r,
+    regex: new RegExp('^' + r.path.replace(/\{(\w+)\}/g, '(?<$1>[A-Za-z0-9_-]{1,128})') + '$'),
+  }));
+}
+
+/** Validates a success body against the contract: every declared key must be present. */
+function checkResponse(route, data) {
+  if (route.response === 'array') { if (!Array.isArray(data)) throw new Error(`contract: ${route.id} must return an array`); return; }
+  for (const key of route.response) if (!Object.hasOwn(data, key)) throw new Error(`contract: ${route.id} misses "${key}"`);
+}
+
+export function createMockBackend({contract, rpId = null, now = () => Date.now()}) {
+  const routes = compileRoutes(contract);
+  const db = {
+    accounts: new Map(), aliases: new Map(), credentials: new Map(), sessions: new Map(), challenges: new Map(),
+    recovery: new Map(), matches: new Map(), requests: new Map(), pairings: new Map(), shares: new Map(),
+    transfers: new Map(), events: [], seq: 0,
+  };
+
+  // ---- helpers -------------------------------------------------------------------------------------------------
+  const issue = (kind, data = {}) => {
+    const challenge = b64url(random(32));
+    db.challenges.set(challenge, {kind, data, expiresAt: now() + CHALLENGE_TTL});
+    return challenge;
+  };
+  function clientData(response) {
+    try { return JSON.parse(new TextDecoder().decode(fromB64url(response.response.clientDataJSON))); } catch { return null; }
+  }
+  function takeChallenge(response, kind, type) {
+    const cd = clientData(response);
+    const entry = cd && db.challenges.get(cd.challenge);
+    if (!cd || cd.type !== type || !entry || entry.kind !== kind || entry.expiresAt <= now()) return null;
+    db.challenges.delete(cd.challenge);
+    return {...entry.data, challenge: cd.challenge};
+  }
+  const host = req => rpId ?? new URL(req.url).hostname;
+  const creation = (req, challenge, accountId, name, exclude = []) => ({
+    rp: {name: 'Balilla (simulazione)', id: host(req)}, user: {id: b64url(enc.encode(accountId)), name, displayName: name}, challenge,
+    pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}], timeout: CHALLENGE_TTL, attestation: 'none',
+    excludeCredentials: exclude.map(c => ({id: c, type: 'public-key'})),
+    authenticatorSelection: {residentKey: 'required', userVerification: 'required', requireResidentKey: true}, extensions: {credProps: true},
+  });
+  const request = (req, challenge, allow = []) => ({rpId: host(req), challenge, timeout: CHALLENGE_TTL, userVerification: 'required',
+    ...(allow.length ? {allowCredentials: allow.map(c => ({id: c, type: 'public-key'}))} : {})});
+
+  function newSession(accountId) {
+    const sessionToken = secret('session');
+    const expiresAt = now() + SESSION_TTL;
+    db.sessions.set(sessionToken, {accountId, expiresAt});
+    return {accountId, sessionToken, expiresAt};
+  }
+  function newRecovery(accountId) {
+    for (const [code, acc] of db.recovery) if (acc === accountId) db.recovery.delete(code);
+    const code = secret('recovery');
+    db.recovery.set(code, accountId);
+    return code;
+  }
+  const account = accountId => db.accounts.get(accountId);
+  const alias = accountId => account(accountId)?.alias ?? null;
+
+  function aliasKey(text) {
+    if (typeof text !== 'string') fail(400, 'invalid_alias');
+    const display = text.trim(), key = display.normalize('NFKC').toLowerCase();
+    if (display.length < 3 || display.length > 32 || /[\p{Cc}\p{Cf}]/u.test(display)) fail(400, 'invalid_alias');
+    return {display, key};
+  }
+  function profileOf(input) {
+    if (input === undefined) return null;
+    if (!input || typeof input !== 'object' || Array.isArray(input)) fail(400, 'invalid_profile');
+    const out = {};
+    for (const [k, v] of Object.entries(input)) {
+      if (!['firstName', 'lastName', 'email'].includes(k) || typeof v !== 'string' || !v.trim() || v.trim().length > 100) fail(400, 'invalid_profile');
+      out[k] = v.trim();
+    }
+    return out;
+  }
+
+  // ---- matches and rating ---------------------------------------------------------------------------------------
+  const seats = format => format === '1v1' ? 2 : 4;
+  function refresh(m) {
+    if (now() < m.expiresAt) return m;
+    if (m.status === 'invited' || m.status === 'paired') m.status = 'cancelled';
+    if (m.status === 'pending') m.status = m.submissions.size === seats(m.format) ? m.status : 'expired';
+    return m;
+  }
+  const matchFor = (matchId, accountId) => {
+    const m = db.matches.get(matchId);
+    if (!m || !m.participants.some(p => p.playerId === accountId)) fail(404, 'match_not_found');
+    return refresh(m);
+  };
+  const publicParticipants = m => m.participants.map(p => ({alias: alias(p.playerId), team: p.team, slot: p.slot}));
+  const sortParticipants = ps => [...ps].sort((a, b) => a.team.localeCompare(b.team) || a.slot - b.slot);
+  const ratingOf = accountId => account(accountId)?.ratingMilli ?? 1_000_000;
+
+  function recomputeRatings() {
+    for (const a of db.accounts.values()) a.ratingMilli = 1_000_000;
+    for (const e of db.events) {
+      if (e.voided) continue;
+      const m = db.matches.get(e.matchId);
+      const team = t => m.participants.filter(p => p.team === t).map(p => p.playerId);
+      const avg = ids => ids.reduce((s, x) => s + ratingOf(x), 0) / ids.length;
+      const ra = avg(team('A')), rb = avg(team('B'));
+      const expectedA = 1 / (1 + 10 ** ((rb - ra) / 1000 / 400));
+      const scoreA = e.score[0] > e.score[1] ? 1 : 0;
+      const delta = Math.round(32_000 * (scoreA - expectedA));
+      e.changes = [];
+      for (const p of m.participants) {
+        const before = ratingOf(p.playerId), d = p.team === 'A' ? delta : -delta;
+        account(p.playerId).ratingMilli = before + d;
+        e.changes.push({accountId: p.playerId, beforeMilli: before, deltaMilli: d, afterMilli: before + d});
+      }
+    }
+  }
+
+  function finalize(m) {
+    if (m.status !== 'pending' || m.submissions.size < seats(m.format)) return 'pending';
+    const counts = new Map();
+    for (const s of m.submissions.values()) { const k = s.score.join(':'); counts.set(k, (counts.get(k) ?? 0) + 1); }
+    const need = m.format === '1v1' ? 2 : 3;
+    const winner = [...counts.entries()].find(([, n]) => n >= need);
+    if (!winner) { m.status = 'contested'; return 'contested'; }
+    m.status = 'confirmed';
+    m.score = winner[0].split(':').map(Number);
+    m.decidedAt = now();
+    db.events.push({seq: ++db.seq, matchId: m.matchId, score: m.score, decidedAt: m.decidedAt, voided: false, changes: []});
+    recomputeRatings();
+    return 'confirmed';
+  }
+
+  function validDeclaration(m, accountId, input) {
+    if (!input || typeof input !== 'object') return false;
+    const mine = m.participants.find(p => p.playerId === accountId);
+    const opponents = m.participants.filter(p => p.team !== mine.team).map(p => p.playerId);
+    const s = input.score;
+    const scoreOk = Array.isArray(s) && s.length === 2 && s.every(x => Number.isSafeInteger(x) && x >= 0 && x <= 99) && s[0] !== s[1];
+    const issue = input.tableIssue ?? '';
+    const keys = Object.keys(input).every(k => ['score', 'praisedPlayer', 'praise', 'ownGoals', 'tableIssue'].includes(k));
+    return keys && scoreOk && opponents.includes(input.praisedPlayer) && typeof input.praise === 'string' && input.praise.trim() &&
+      input.praise.length <= 500 && Number.isSafeInteger(input.ownGoals) && input.ownGoals >= 0 && input.ownGoals <= 99 &&
+      typeof issue === 'string' && issue.length <= 500;
+  }
+
+  // ---- pagination -----------------------------------------------------------------------------------------------
+  function paginate(items, query, route, def) {
+    const limit = query.limit ?? def;
+    if (limit < 1 || limit > route.paginated.maxLimit) fail(400, 'invalid_limit');
+    let offset = 0;
+    if (query.cursor) {
+      try { const c = JSON.parse(new TextDecoder().decode(fromB64url(query.cursor))); offset = c.o; if (c.r !== route.id || !Number.isSafeInteger(offset)) throw 0; } catch { fail(400, 'invalid_cursor'); }
+    }
+    const page = items.slice(offset, offset + limit);
+    const next = offset + limit < items.length ? b64url(enc.encode(JSON.stringify({r: route.id, o: offset + limit}))) : null;
+    return {items: page, nextCursor: next};
+  }
+  const matchItem = (m, accountId) => {
+    const mine = m.participants.find(p => p.playerId === accountId);
+    return {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt, team: mine.team,
+      score: m.status === 'confirmed' ? m.score : null, decidedAt: m.status === 'confirmed' ? m.decidedAt : null, participants: sortParticipants(publicParticipants(m))};
+  };
+  const historyItems = (accountId, share) => db.events.filter(e => e.changes.some(c => c.accountId === accountId) || (e.voided && e.lastChanges?.some(c => c.accountId === accountId)))
+    .sort((a, b) => b.seq - a.seq).map(e => {
+      const m = db.matches.get(e.matchId);
+      const c = (e.voided ? e.lastChanges : e.changes).find(x => x.accountId === accountId);
+      return {eventSeq: e.seq, matchId: e.matchId, decidedAt: e.decidedAt, team: m.participants.find(p => p.playerId === accountId).team,
+        score: share && e.voided ? null : e.score, voided: e.voided, beforeMilli: c.beforeMilli, deltaMilli: c.deltaMilli,
+        afterMilli: c.afterMilli, participants: sortParticipants(publicParticipants(m))};
+    });
+  const leaderboard = () => [...db.accounts.values()].filter(a => a.status === 'active')
+    .sort((a, b) => b.ratingMilli - a.ratingMilli || a.id.localeCompare(b.id)).map((a, i) => ({rank: i + 1, alias: a.alias, ratingMilli: a.ratingMilli}));
+
+  // ---- operations -----------------------------------------------------------------------------------------------
+  const ops = {
+    signupOptions(req, {body}) {
+      const {display, key} = aliasKey(body.alias);
+      if (db.aliases.has(key)) fail(409, 'state_conflict');
+      const accountId = id();
+      return creation(req, issue('signup', {accountId, alias: display, key}), accountId, display);
+    },
+    signupVerify(req, {body}) {
+      const c = takeChallenge(body.response, 'signup', 'webauthn.create');
+      if (!c || typeof body.response.id !== 'string' || db.credentials.has(body.response.id)) fail(400, 'registration_failed');
+      if (db.aliases.has(c.key)) fail(409, 'state_conflict');
+      const profile = profileOf(body.profile);
+      db.accounts.set(c.accountId, {id: c.accountId, alias: c.alias, profile, status: 'active', ratingMilli: 1_000_000});
+      db.aliases.set(c.key, c.accountId);
+      db.credentials.set(body.response.id, c.accountId);
+      return {...newSession(c.accountId), recoveryCode: newRecovery(c.accountId)};
+    },
+    loginOptions: req => request(req, issue('login')),
+    loginVerify(req, {body}) {
+      const c = takeChallenge(body.response, 'login', 'webauthn.get');
+      const accountId = c && db.credentials.get(body.response.id);
+      if (!accountId || account(accountId).status !== 'active') fail(401, 'login_failed');
+      return newSession(accountId);
+    },
+    recoveryOptions(req, {body}) {
+      const accountId = db.recovery.get(body.recoveryCode);
+      if (!accountId) fail(401, 'recovery_failed');
+      return creation(req, issue('recovery', {accountId, code: body.recoveryCode}), accountId, alias(accountId));
+    },
+    recoveryVerify(req, {body}) {
+      const c = takeChallenge(body.response, 'recovery', 'webauthn.create');
+      if (!c || c.code !== body.recoveryCode || db.recovery.get(body.recoveryCode) !== c.accountId) fail(401, 'recovery_failed');
+      for (const [cred, acc] of db.credentials) if (acc === c.accountId) db.credentials.delete(cred);
+      for (const [t, s] of db.sessions) if (s.accountId === c.accountId) db.sessions.delete(t);
+      db.credentials.set(body.response.id, c.accountId);
+      return {...newSession(c.accountId), recoveryCode: newRecovery(c.accountId)};
+    },
+    logout(req, {token}) { db.sessions.delete(token); return {status: 'revoked'}; },
+    me: (req, {accountId}) => ({playerId: accountId}),
+    profile: (req, {accountId}) => ({playerId: accountId, alias: alias(accountId), profile: account(accountId).profile}),
+
+    transferStart(req, {accountId}) {
+      const transferToken = secret('transfer');
+      const t = {accountId, status: 'awaiting_candidate', expiresAt: now() + TRANSFER_TTL, candidate: null};
+      db.transfers.set(transferToken, t);
+      return {transferToken, expiresAt: t.expiresAt};
+    },
+    transferStatus: (req, {body}) => { const t = transfer(body.transferToken); return {status: t.status, expiresAt: t.expiresAt}; },
+    transferCandidateOptions(req, {body}) {
+      const t = transfer(body.transferToken);
+      if (t.status !== 'awaiting_candidate') fail(409, 'state_conflict');
+      const own = [...db.credentials].filter(([, a]) => a === t.accountId).map(([c]) => c);
+      return creation(req, issue('candidate', {token: body.transferToken}), t.accountId, alias(t.accountId), own);
+    },
+    async transferCandidateVerify(req, {body}) {
+      const t = transfer(body.transferToken);
+      const c = takeChallenge(body.response, 'candidate', 'webauthn.create');
+      if (!c || c.token !== body.transferToken) fail(400, 'transfer_verification_failed');
+      if (t.status !== 'awaiting_candidate') fail(409, 'state_conflict');
+      t.candidate = {credentialId: body.response.id, keySha256: await hex(`candidate:${body.response.id}`)};
+      t.status = 'awaiting_approval';
+      return {status: t.status, candidateKeySha256: t.candidate.keySha256};
+    },
+    transferApproveOptions(req, {body, accountId}) {
+      const t = transfer(body.transferToken, accountId);
+      if (t.status !== 'awaiting_approval') fail(409, 'state_conflict');
+      return {publicKey: request(req, issue('approve', {token: body.transferToken})), candidateKeySha256: t.candidate.keySha256};
+    },
+    transferApproveVerify(req, {body, accountId}) {
+      const t = transfer(body.transferToken, accountId);
+      const c = takeChallenge(body.response, 'approve', 'webauthn.get');
+      if (!c || c.token !== body.transferToken || db.credentials.get(body.response.id) !== accountId) fail(400, 'transfer_verification_failed');
+      if (t.status !== 'awaiting_approval' || body.candidateKeySha256 !== t.candidate.keySha256) fail(409, 'state_conflict');
+      t.status = 'awaiting_proof';
+      return {status: t.status};
+    },
+    transferProofOptions(req, {body}) {
+      const t = transfer(body.transferToken);
+      if (t.status !== 'awaiting_proof') fail(409, 'state_conflict');
+      return request(req, issue('proof', {token: body.transferToken}), [t.candidate.credentialId]);
+    },
+    transferProofVerify(req, {body}) {
+      const t = transfer(body.transferToken);
+      const c = takeChallenge(body.response, 'proof', 'webauthn.get');
+      if (!c || c.token !== body.transferToken || body.response.id !== t.candidate?.credentialId) fail(400, 'transfer_verification_failed');
+      if (t.status !== 'awaiting_proof') fail(409, 'state_conflict');
+      db.credentials.set(t.candidate.credentialId, t.accountId);
+      t.status = 'completed';
+      return {status: t.status};
+    },
+    transferRevoke(req, {body, accountId}) {
+      const t = transfer(body.transferToken, accountId);
+      if (t.status === 'completed') fail(409, 'state_conflict');
+      db.transfers.delete(body.transferToken);
+      return {status: 'revoked'};
+    },
+
+    createMatch(req, {body, accountId}) {
+      const {format, requestId, ttlMs = MATCH_TTL} = body;
+      if (!['1v1', '2v2'].includes(format) || typeof requestId !== 'string' || !/^[A-Za-z0-9_-]{16,128}$/.test(requestId) ||
+          !Number.isSafeInteger(ttlMs) || ttlMs < 1 || ttlMs > 7 * 24 * 3600 * 1000) fail(400, 'invalid_input');
+      const key = `${accountId}:${requestId}`;
+      const existing = db.requests.get(key);
+      if (existing) {
+        const m = db.matches.get(existing);
+        if (m.format !== format || m.expiresAt - m.createdAt !== ttlMs) fail(409, 'state_conflict');
+        return {matchId: m.matchId, status: refresh(m).status};
+      }
+      const createdAt = now();
+      const m = {matchId: id(), format, status: 'invited', createdAt, expiresAt: createdAt + ttlMs, version: 1, score: null, decidedAt: null,
+        participants: [{playerId: accountId, team: 'A', slot: 0}], submissions: new Map(), drafts: new Map(), contests: new Set()};
+      db.matches.set(m.matchId, m); db.requests.set(key, m.matchId);
+      return {matchId: m.matchId, status: m.status};
+    },
+    getMatch(req, {params, accountId}) {
+      const m = matchFor(params.matchId, accountId);
+      return {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt,
+        team: m.participants.find(p => p.playerId === accountId).team, score: m.status === 'confirmed' ? m.score : null,
+        submittedByMe: m.submissions.has(accountId),
+        participants: sortParticipants(m.participants.map(p => ({playerId: p.playerId, alias: alias(p.playerId), team: p.team, slot: p.slot})))};
+    },
+    createPairing(req, {body, accountId}) {
+      const {matchId, team, slot, ttlMs = INVITE_TTL} = body;
+      const m = db.matches.get(matchId);
+      if (!m || m.participants[0].playerId !== accountId) fail(404, 'match_not_found');
+      refresh(m);
+      if (!['A', 'B'].includes(team) || !Number.isSafeInteger(slot) || slot < 0 || slot >= seats(m.format) / 2 || (team === 'A' && slot === 0)) fail(400, 'invalid_slot');
+      if (!Number.isSafeInteger(ttlMs) || ttlMs < 1 || ttlMs > 3600_000) fail(400, 'invalid_ttl');
+      if (!['invited', 'paired'].includes(m.status) || m.participants.some(p => p.team === team && p.slot === slot)) fail(409, 'state_conflict');
+      // A live invitation of the same author is replaced (lost QR); one of another participant keeps the slot.
+      for (const p of db.pairings.values()) if (p.matchId === matchId && p.team === team && p.slot === slot && p.state === 'open' && p.expiresAt > now()) {
+        if (p.creator !== accountId) fail(409, 'state_conflict');
+        p.state = 'revoked';
+      }
+      const pairingToken = secret('pairing');
+      const expiresAt = Math.min(now() + ttlMs, m.expiresAt);
+      db.pairings.set(pairingToken, {matchId, team, slot, creator: accountId, expiresAt, state: 'open'});
+      return {pairingToken, expiresAt};
+    },
+    getPairing(req, {body}) {
+      const p = db.pairings.get(body.pairingToken);
+      const m = p && refresh(db.matches.get(p.matchId));
+      if (!p || p.state !== 'open' || p.expiresAt <= now() || !['invited', 'paired'].includes(m.status)) fail(404, 'pairing_unavailable');
+      return {matchId: p.matchId, format: m.format, team: p.team, slot: p.slot, creatorAlias: alias(p.creator), expiresAt: p.expiresAt, state: 'open'};
+    },
+    acceptPairing(req, {body, accountId}) {
+      const p = db.pairings.get(body.pairingToken);
+      const m = p && refresh(db.matches.get(p.matchId));
+      if (!p || p.state !== 'open' || p.expiresAt <= now() || !['invited', 'paired'].includes(m.status)) fail(404, 'pairing_unavailable');
+      if (m.participants.some(x => x.playerId === accountId)) fail(409, 'state_conflict');
+      p.state = 'used';
+      m.participants.push({playerId: accountId, team: p.team, slot: p.slot});
+      m.status = m.participants.length === seats(m.format) ? 'pending' : 'paired';
+      return {matchId: m.matchId, team: p.team, slot: p.slot, status: m.status};
+    },
+    revokePairing(req, {body, accountId}) {
+      const p = db.pairings.get(body.pairingToken);
+      if (!p || p.creator !== accountId || p.state !== 'open') return {revoked: false};
+      p.state = 'revoked';
+      return {revoked: true};
+    },
+    async submit(req, {params, body, accountId}) {
+      const m = matchFor(params.matchId, accountId);
+      if (m.status !== 'pending' || m.expiresAt <= now()) fail(409, 'state_conflict');
+      if (m.submissions.has(accountId)) fail(409, 'state_conflict');
+      if (!validDeclaration(m, accountId, body.input)) fail(400, 'invalid_declaration');
+      const input = body.input;
+      const summary = {v: 2, player: accountId, score: input.score, praisedPlayer: input.praisedPlayer, praise: input.praise.trim(),
+        ownGoals: input.ownGoals, tableIssue: (input.tableIssue ?? '').trim()};
+      const json = JSON.stringify(summary), declarationSha256 = await hex(json);
+      const draft = m.drafts.get(accountId);
+      if (draft && draft !== json) fail(409, 'state_conflict');
+      m.drafts.set(accountId, json);
+      const expiresAt = Math.min(now() + CHALLENGE_TTL, m.expiresAt);
+      const challenge = issue('submit', {matchId: m.matchId, accountId, declarationSha256});
+      return {challenge, expiresAt, matchVersion: m.version, declarationSha256, summary};
+    },
+    confirm(req, {params, body, accountId}) {
+      const m = matchFor(params.matchId, accountId);
+      const entry = db.challenges.get(body.challenge);
+      const cd = clientData(body.assertion);
+      if (!entry || entry.kind !== 'submit' || entry.data.accountId !== accountId || entry.data.matchId !== m.matchId || !cd ||
+          cd.challenge !== body.challenge || cd.type !== 'webauthn.get' || db.credentials.get(body.assertion.id) !== accountId) fail(400, 'invalid_declaration');
+      if (m.status !== 'pending' || m.submissions.has(accountId) || entry.expiresAt <= now()) fail(409, 'state_conflict');
+      db.challenges.delete(body.challenge);
+      m.submissions.set(accountId, JSON.parse(m.drafts.get(accountId)));
+      const finalizationStatus = finalize(m);
+      return {status: 'accepted', matchVersion: m.version, declarationSha256: entry.data.declarationSha256, finalizationStatus};
+    },
+    contest(req, {params, accountId}) {
+      const m = matchFor(params.matchId, accountId);
+      if (m.status === 'cancelled' || m.status === 'voided') return {kind: 'already-annulled', matchId: m.matchId, effect: null, status: m.status};
+      if (m.contests.has(accountId)) return {kind: 'already-contested', matchId: m.matchId, effect: null, status: m.status};
+      if (['invited', 'paired'].includes(m.status)) {
+        // Not started yet: cancelled for everybody, open invitations revoked, no contest recorded.
+        m.status = 'cancelled';
+        for (const p of db.pairings.values()) if (p.matchId === m.matchId && p.state === 'open') p.state = 'revoked';
+        return {kind: 'cancelled', matchId: m.matchId, effect: 'cancelled', status: 'cancelled'};
+      }
+      if (!['pending', 'confirmed', 'contested', 'expired'].includes(m.status)) fail(409, 'state_conflict');
+      m.contests.add(accountId);
+      let effect = null;
+      if (m.status === 'pending') { m.status = 'cancelled'; effect = 'cancelled'; }
+      else if (m.status === 'confirmed') {
+        m.status = 'voided'; effect = 'voided';
+        const e = db.events.find(x => x.matchId === m.matchId && !x.voided);
+        if (e) { e.lastChanges = e.changes; e.voided = true; recomputeRatings(); }
+      }
+      return {kind: 'contested', matchId: m.matchId, effect, status: m.status};
+    },
+    listMatches: (req, {accountId, query, route}) => paginate([...db.matches.values()].filter(m => m.participants.some(p => p.playerId === accountId))
+      .map(refresh).sort((a, b) => b.createdAt - a.createdAt).map(m => matchItem(m, accountId)), query, route, 20),
+    listHistory: (req, {accountId, query, route}) => paginate(historyItems(accountId, false), query, route, 20),
+    leaderboard: (req, {query, route}) => paginate(leaderboard(), query, route, 50),
+
+    createShare(req, {body, accountId}) {
+      const {scope, subjectId = null, ttlMs = SHARE_TTL} = body;
+      if (!['match', 'history', 'leaderboard'].includes(scope) || (scope === 'match') !== (subjectId !== null) ||
+          !Number.isSafeInteger(ttlMs) || ttlMs < 1 || ttlMs > 90 * 24 * 3600 * 1000) fail(400, 'invalid_input');
+      if (scope === 'match') matchFor(subjectId, accountId);
+      const share = {id: id(), scope, subjectId, owner: accountId, createdAt: now(), expiresAt: now() + ttlMs, revoked: false};
+      const shareToken = secret('share');
+      db.shares.set(shareToken, share);
+      return {id: share.id, scope, expiresAt: share.expiresAt, shareToken};
+    },
+    listShares: (req, {accountId}) => [...db.shares.values()].filter(s => s.owner === accountId && !s.revoked && s.expiresAt > now())
+      .sort((a, b) => b.createdAt - a.createdAt).map(s => ({id: s.id, scope: s.scope, subjectId: s.subjectId, createdAt: s.createdAt, expiresAt: s.expiresAt})),
+    revokeShare(req, {params, accountId}) {
+      const s = [...db.shares.values()].find(x => x.id === params.shareId && x.owner === accountId && !x.revoked);
+      if (s) s.revoked = true;
+      return {revoked: !!s};
+    },
+    readShare(req, {token, query, route}) {
+      const s = db.shares.get(token);
+      if (!s || s.revoked || s.expiresAt <= now() || account(s.owner)?.status !== 'active') fail(404, 'share_not_found');
+      const ownerAlias = alias(s.owner);
+      if (s.scope === 'match') {
+        const m = refresh(db.matches.get(s.subjectId));
+        return {scope: 'match', ownerAlias, nextCursor: null, match: {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt,
+          decidedAt: m.status === 'confirmed' ? m.decidedAt : null, score: m.status === 'confirmed' ? m.score : null, participants: sortParticipants(publicParticipants(m))}};
+      }
+      if (s.scope === 'history') return {scope: 'history', ownerAlias, ...paginate(historyItems(s.owner, true), query, route, 20)};
+      return {scope: 'leaderboard', ownerAlias, ...paginate(leaderboard(), query, route, 50)};
+    },
+  };
+
+  function transfer(token, owner = null) {
+    const t = typeof token === 'string' && db.transfers.get(token);
+    if (!t || t.expiresAt <= now() || (owner && t.accountId !== owner)) fail(404, 'transfer_unavailable');
+    return t;
+  }
+
+  // ---- HTTP boundary --------------------------------------------------------------------------------------------
+  async function readJson(req) {
+    if (req.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') fail(415, 'json_required');
+    const text = await req.text();
+    if (enc.encode(text).length > MAX_BODY) fail(413, 'body_too_large');
+    let body;
+    try { body = JSON.parse(text); } catch { fail(400, 'invalid_body'); }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) fail(400, 'invalid_body');
+    return body;
+  }
+
+  return async function handle(req) {
+    const headers = {'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Balilla-Backend': MOCK_MARKER};
+    const send = (status, data) => new Response(data === undefined ? null : JSON.stringify(data), {status,
+      headers: data === undefined ? headers : {...headers, 'Content-Type': 'application/json; charset=utf-8'}});
+    try {
+      const url = new URL(req.url);
+      const candidates = routes.map(r => ({r, m: r.regex.exec(url.pathname)})).filter(x => x.m);
+      if (!candidates.length) fail(404, 'not_found');
+      const hit = candidates.find(x => x.r.method === req.method);
+      if (!hit) fail(405, 'method_not_allowed');
+      const {r: route, m} = hit;
+      const query = {};
+      for (const [k, v] of url.searchParams) {
+        if (!route.paginated || Object.hasOwn(query, k)) fail(400, 'invalid_query');
+        if (k === 'cursor' && v.length > 0 && v.length <= 1024) query.cursor = v;
+        else if (k === 'limit' && /^[1-9][0-9]{0,2}$/.test(v)) query.limit = Number(v);
+        else fail(400, 'invalid_query');
+      }
+      let token = null, accountId = null;
+      if (route.auth !== 'none') {
+        const match = TOKEN.exec(req.headers.get('authorization') ?? '');
+        if (route.auth === 'share') { if (!match || match[2] !== 'share') fail(404, 'share_not_found'); token = match[1]; }
+        else {
+          if (!match || match[2] !== 'session') fail(401, 'unauthorized');
+          token = match[1];
+          const s = db.sessions.get(token);
+          if (!s || s.expiresAt <= now() || account(s.accountId)?.status !== 'active') fail(401, 'unauthorized');
+          accountId = s.accountId;
+        }
+      }
+      let body = {};
+      if (route.method === 'POST') {
+        body = await readJson(req);
+        const required = route.body?.required ?? [], optional = route.body?.optional ?? [];
+        if (required.some(k => !Object.hasOwn(body, k)) || Object.keys(body).some(k => !required.includes(k) && !optional.includes(k))) fail(400, 'invalid_body');
+        if (required.includes('response') && (!body.response || typeof body.response !== 'object')) fail(400, 'invalid_body');
+      }
+      const data = await ops[route.id](req, {body, query, token, accountId, params: m.groups ?? {}, route});
+      checkResponse(route, data);
+      return send(route.status, data);
+    } catch (e) {
+      if (e instanceof HttpError) return send(e.status, {error: {code: e.code}});
+      console.error(e);
+      return send(503, {error: {code: 'service_unavailable'}});
+    }
+  };
+}

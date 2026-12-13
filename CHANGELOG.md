@@ -1,0 +1,117 @@
+# Changelog
+
+Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [Semantic Versioning](https://semver.org/lang/it/). Regole in [VERSIONING_POLICY.md](VERSIONING_POLICY.md):
+
+- **MINOR**: richiede le sezioni **Sintesi**, **Funzionalità**, **Correzioni** e **Limiti**.
+- **PATCH**: richiede **Correzioni** e **Limiti e verifica**.
+
+Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
+
+## [0.2.5] - 2026-12-13
+### Correzioni
+- **#7 — Aggiornamenti e rete lenta o assente:**
+  - controllo di `update.json` con timeout di 15 s;
+  - download e installazione con timeout di 4 minuti e controllo che lo stato «in corso» non resti appeso;
+  - errori di rete con banner «Riprova» e nuovo tentativo automatico dopo 1, 5, 15 e 30 minuti;
+  - un controllo manuale riprova subito;
+  - un errore non blocca più gli aggiornamenti successivi (PR #8).
+- **#7 — Partita non iniziata:** «Annulla questa partita» per le partite `invited` e `paired`. Il server la chiude per tutti e revoca gli inviti ([BackendBalilla #25](https://github.com/matiz311/BackendBalilla/pull/25)).
+- **#7 — QR perso:** «Mostra QR di invito» crea un nuovo invito anche se il precedente è ancora attivo, per esempio dopo un riavvio dell'app. Il messaggio di conflitto ora riguarda solo gli inviti di altri giocatori. Il mock sintetico segue le stesse regole.
+- **Finestra della partita più breve:** l'app crea le partite con `ttlMs` di 30 minuti invece dei 60 predefiniti dal server (decisione del proprietario del 13/12/2026).
+- Nell'app il banner di aggiornamento dice che si resta collegati, invece di chiedere di accedere di nuovo.
+
+### Limiti e verifica
+- Dal collaudo sul Samsung: l'aggiornamento alla 0.2.3 era rimasto fermo fino al riavvio dell'app, e una partita in attesa non si poteva chiudere né invitare di nuovo.
+- I test end-to-end sul mock coprono nuovo QR e annullamento. Il comportamento con rete assente va verificato sul telefono.
+- Una finestra di 30 minuti comprende inviti, partita e firme: va valutata con partite vere.
+
+## [0.2.4] - 2026-12-13
+### Correzioni
+- **#7 — Doppio «Copia link»:** nella WebView di Android `navigator.share` non esiste, quindi `ShareButton` ripiegava su un secondo «Copia link» accanto a quello già presente nella partita e nello storico. Ora:
+  - l'app usa la condivisione di Android (`@capacitor/share`, caricato solo nell'app);
+  - la PWA usa Web Share dove disponibile;
+  - senza condivisione resta un solo «Copia link» (PR #8).
+
+### Limiti e verifica
+- Segnalato dal collaudo sul Samsung (Android 17) con la 0.2.2. La condivisione di Android è da verificare sul telefono.
+
+## [0.2.3] - 2026-12-13
+### Correzioni
+- **#3/#7 — Aggiornamento bloccato da una dichiarazione mai firmata:**
+  - la bozza in memoria di una dichiarazione restava un'operazione critica anche dopo la scadenza della partita, quindi il banner mostrava «In attesa…» per sempre;
+  - ora la bozza dura quanto la raccolta delle dichiarazioni (`expiresAt` della partita), scade da sola con un timer e si cancella appena la partita è firmata, scaduta, confermata o contestata;
+  - lo stesso difetto valeva per la PWA;
+  - ci sono test unitari su scadenza e timer (PR #8).
+
+### Limiti e verifica
+- Trovato sul Samsung (Android 17) con la 0.2.1: partita scaduta alle 04:47 con due bozze non firmate, aggiornamento alla 0.2.2 rimandato. Un'app ferma in quello stato si sblocca chiudendola del tutto e riaprendola.
+- Prova del punteggio discordante in singolo ancora da eseguire con la firma corretta (0.2.2 o successive).
+
+## [0.2.2] - 2026-12-13
+### Correzioni
+- **#7 — Accesso e firma con passkey nell'app:** le richieste di autenticazione al plugin nativo ora includono `mediation: 'optional'`. Senza questo campo `@capgo/capacitor-passkey` le trattava come registrazioni e falliva prima di aprire Android (`TypeError` su `rp.id`). Ne erano colpiti accesso, firma delle dichiarazioni, contestazioni e approvazione dei dispositivi. C'è un test di regressione con il costruttore di richieste del plugin (PR #8).
+- **#7 — Diagnosi:** nell'app un errore imprevisto mostra nome e messaggio, per le segnalazioni dei tester.
+
+### Limiti e verifica
+- Su due telefoni reali (Samsung Android 17, Xiaomi Android 16) registrazione e creazione della partita riuscivano, mentre la firma falliva sempre. La correzione va verificata sugli stessi telefoni.
+- `assetlinks.json` con `handle_all_urls` è pubblicato dal 13/12/2026: dopo la correzione la passkey si crea anche sullo Xiaomi.
+
+## [0.2.1] - 2026-12-13
+### Correzioni
+- **#7 — Identità dell'app:** icona adattiva, icone classiche e schermata di avvio di Balilla al posto di quelle generiche di Capacitor (PR #8).
+- **#7 — Passkey native:** gli errori del Credential Manager mostrano il codice DOM e il messaggio di Android, per esempio `UnknownError` o `NotAllowedError`, invece del generico «Operazione non riuscita». `NotFoundError` ha un messaggio dedicato (PR #8).
+- **#7 — Release:** pubblicazione automatica dal ramo `release/app`, con tag `vX.Y.Z`, note tratte da questo file e verifica della chiave di firma rispetto ad `assetlinks.json` (decisione del proprietario del 13 dicembre 2026).
+
+- **#7 — Passkey su Android:** `assetlinks.json` dichiara anche `delegate_permission/common.handle_all_urls`, come nell'esempio di Google per il Credential Manager. Su uno Xiaomi con il Gestore delle password di Google la registrazione falliva con `DataError: RP ID cannot be validated`. Il file è servito dal sito, quindi la correzione non richiede una nuova versione dell'app.
+
+### Limiti e verifica
+- La creazione di una passkey non va a buon fine su uno Xiaomi con Android 16 e Gestore delle password di Google. Con questa versione l'errore diventa leggibile, ma la causa non è ancora corretta.
+- Il workflow Android compila e verifica la firma. Restano da collaudare sul telefono l'aggiornamento senza finestra da 0.2.0 a 0.2.1 e la riapertura dopo l'aggiornamento.
+- APK firmato con la chiave del progetto, non distribuito tramite Google Play.
+
+## [0.2.0] - 2026-12-13
+### Sintesi
+Prima versione dell'app Android. Lo stesso codice della PWA 0.1.0 è racchiuso con Capacitor in un'app firmata con la chiave del progetto. La sessione resta salvata e l'app si aggiorna da sola dalle release di FrontEndBalilla ([ADR 0004](docs/adr/0004-app-android.md)). Il contratto `/v1` non cambia. Il backend accetta l'origine delle passkey dell'app con `BALILLA_APP_ORIGINS` ([BackendBalilla #24](https://github.com/matiz311/BackendBalilla/pull/24)).
+
+### Funzionalità
+- Progetto Android `io.github.matiz311.balilla` (Capacitor 9, minSdk 26, targetSdk 37), con `versionCode` ricavato da SemVer (#7, PR #8).
+- Passkey con il Credential Manager di Android (`@capgo/capacitor-passkey`) e `/.well-known/assetlinks.json` su `bou5p2d.pages.dev` (#7).
+- Sessione persistente nell'archivio protetto dal Keystore. La passkey resta obbligatoria per accesso, firme e autorizzazioni (#7).
+- Aggiornamento dall'app (#7):
+  - legge `update.json` dell'ultima release;
+  - verifica host, dimensione e SHA-256 dell'APK;
+  - installa con `PackageInstaller` e `USER_ACTION_NOT_REQUIRED` fuori dalle operazioni critiche.
+- Workflow Android con APK firmato come artefatto di ogni build (#7).
+
+### Correzioni
+- Un invito della propria partita, o di una partita già accettata, mostra «Sei già in questa partita» con il pulsante per aprirla, invece di «Invito scaduto, revocato o già usato». C'è un test end-to-end (#6).
+- Il timeout delle chiamate API vale anche per i trasporti che ignorano `AbortSignal` (#7).
+
+### Limiti
+- Solo Android: iPhone è sospeso per mancanza di dispositivi Apple.
+- Le passkey create sul sito non valgono nell'app. Bisogna registrarsi di nuovo o usare il codice di recupero.
+- Collaudo reale su un Samsung con Android 17:
+  - riusciti recupero, partita, invito e contestazione;
+  - non verificati l'aggiornamento silenzioso e la fotocamera per i QR.
+
+## [0.1.0] - 2026-12-12
+### Sintesi
+Prima versione, solo web: PWA installabile da browser, pubblicata sul pilota Cloudflare `bou5p2d.pages.dev` il 12 dicembre 2026. È l'ingresso pubblico `/v1` verso il Worker interno di BackendBalilla tramite Service Binding.
+
+### Funzionalità
+- Accesso con passkey, codice di recupero, associazione di un secondo dispositivo e profilo privato facoltativo cifrato sul server.
+- Partite singole e doppie:
+  - inviti QR per posto;
+  - dichiarazione del risultato firmata con passkey;
+  - contestazione e rilettura della propria dichiarazione dopo una risposta persa.
+- Storico, variazioni Elo e classifica globale, con link in sola lettura revocabili.
+- Aggiornamenti dall'app con service worker per build, `/version.json`, «Aggiorna ora» e «Più tardi», differimento durante le operazioni critiche ([ADR 0003](docs/adr/0003-aggiornamenti-in-app.md)).
+- Pages Function per `/v1/*`, intestazioni di sicurezza e CSP. Contratto pubblico `contract/v1.json` e mock sintetico per la CI.
+
+### Correzioni
+- Nessuna: prima versione.
+
+### Limiti
+- Sessione solo in memoria: ricaricando la pagina si accede di nuovo.
+- Privacy e condizioni d'uso sono bozze.
+- Collaudo su due telefoni reali il 12 e 13 dicembre 2026: registrazione, partita e QR riusciti.

@@ -1,22 +1,92 @@
 # FrontEndBalilla
 
-Applicazione mobile-first per la piattaforma indipendente di calcio balilla. Repository privata; backend: https://github.com/matiz311/BackendBalilla.
+Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita con Capacitor dallo stesso codice della PWA ([#7](https://github.com/matiz311/FrontEndBalilla/issues/7)). APK e file di aggiornamento sono pubblicati nelle release di questa repository. L'ingresso per le chiamate API e i file di fiducia delle passkey fanno capo al progetto Cloudflare Pages collegato a FrontEndBalilla.
 
-**Stato:** bootstrap documentale, non operativo. Nessuna pubblicazione o integrazione Cloudflare effettuata.
+## App Android al 13 dicembre 2026
+
+| Area | Stato |
+| --- | --- |
+| Build | Workflow [Android](.github/workflows/android.yml) a ogni push e PR: APK firmato con la chiave del progetto (segreti `BALILLA_KEYSTORE_BASE64` e `BALILLA_KEYSTORE_PASSWORD`), APK di debug senza segreti. `tools/app-build.sh` compila la parte web per l'app e la copia in `android/`. |
+| Passkey | Credential Manager di Android tramite `@capgo/capacitor-passkey`. RP ID `bou5p2d.pages.dev`, che pubblica `/.well-known/assetlinks.json` con l'impronta della chiave. Il Worker accetta l'origine `android:apk-key-hash:` con `BALILLA_APP_ORIGINS` ([BackendBalilla #24](https://github.com/matiz311/BackendBalilla/pull/24)). |
+| Sessione | Salvata nell'archivio protetto dal Keystore (`capacitor-secure-storage-plugin`): si resta collegati. La passkey serve all'accesso e alle firme. |
+| Chiamate API | HTTP nativo di Capacitor verso `https://bou5p2d.pages.dev/v1`, senza `Origin` e con token di sessione. |
+| Aggiornamenti | All'avvio, al ritorno in primo piano e ogni 10 minuti l'app legge `update.json` dell'ultima release. Se trova una versione più recente la installa da sola, fuori dalle operazioni critiche. Il plugin nativo `BalillaUpdater` scarica solo da `github.com/matiz311/FrontEndBalilla/releases`, verifica dimensione e SHA-256 e usa `PackageInstaller` con `USER_ACTION_NOT_REQUIRED` (Android 12+). La prima volta l'utente consente l'installazione di app. Sulle versioni precedenti o se Android lo richiede compare la conferma standard. Android rifiuta un APK firmato con un'altra chiave. |
+| Release | Pubblicazione automatica dal ramo `release/app` con il workflow [Publish](.github/workflows/publish.yml): tag `vX.Y.Z`, release `Balilla vX.Y.Z` con APK firmato e verificato rispetto ad `assetlinks.json`, `update.json`, `SHA256SUMS.txt`, `BUILD_INFO.json` e note dal [CHANGELOG](CHANGELOG.md). Versioni storiche da `release/history.json`. [Politica delle versioni](VERSIONING_POLICY.md) · [Note per i giocatori](RELEASE_NOTES.it.md) |
+| Decisioni | [ADR 0004](docs/adr/0004-app-android.md): Capacitor, chiave di firma unica, passkey native, sessione persistente solo nell'app, aggiornamenti e release. |
+| Da verificare sul telefono | Passkey con il Credential Manager, aggiornamento senza finestra e riapertura dopo l'aggiornamento, fotocamera per i QR nella WebView. iPhone sospeso: nessun dispositivo Apple disponibile. |
+
+## Stato tecnico della PWA all'8 dicembre 2026
+
+La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`. Non è pubblicata: deploy Cloudflare, origine HTTPS e RP ID del pilota attendono l'autorizzazione del proprietario. [Contratto /v1](docs/API.md) · [Guida Cloudflare](docs/CLOUDFLARE.md) · [Collaudo su smartphone](docs/HUMAN_TESTING.md)
+
+| Area | Stato |
+| --- | --- |
+| Accesso | Registrazione con alias e profilo privato facoltativo, accesso con passkey, recupero con rotazione del codice, logout. Sessione solo in memoria. |
+| Partite | Singolo e doppio con creazione idempotente, QR per posto, invito incollato o scansionato, anteprima e accettazione, revoca. Dichiarazione con riepilogo e firma passkey, rilettura di `submittedByMe` dopo una risposta persa, contestazione. |
+| Storico e classifica | Partite, variazioni Elo e classifica paginate. Link in sola lettura per partita, storico e classifica, elenco e revoca dal profilo. |
+| Dispositivi | Associazione assistita di un secondo dispositivo con confronto dell'impronta e prova della nuova passkey. |
+| PWA e ingresso | Manifest con icone, schermata offline, pagine informative con bozze di privacy e condizioni d'uso. Pages Function per `/v1/*` con Service Binding, intestazioni di sicurezza e CSP. |
+| Aggiornamenti | `/version.json` con versione, build ID e changelog. Service worker con cache per build. Controllo automatico e manuale, banner «Aggiorna ora» e «Più tardi». Differimento durante le operazioni critiche, rollback e aggiornamenti obbligatori. [ADR 0003](docs/adr/0003-aggiornamenti-in-app.md) |
+
+### Verifiche eseguite
+
+- `npm run build` (controllo TypeScript e bundle) e 34 test unitari Vitest, compreso il confronto tra client e contratto e la validazione di `update.json` dell'app.
+- 18 test Playwright superati contro il mock sintetico, con le risposte `/v1` verificate rispetto al contratto:
+  - accessibilità con axe-core (WCAG 2.1 A e AA) su tutte le schermate, in tema chiaro e scuro: nessuna violazione;
+  - emulazione Pixel 7: niente scorrimento orizzontale, bersagli tattili di almeno 44 px, barra di navigazione che non copre i comandi, PWA installabile secondo Chrome, avvio offline della shell.
+- iPhone 14 su WebKit, solo in CI (`E2E_WEBKIT=1`): layout e bersagli tattili delle schermate pubbliche, registrazione del service worker e cache. L'avvio offline non è verificabile con il WebKit di Playwright e resta alle prove 11 e 21 sui telefoni. Le schermate con passkey non sono coperte, perché WebKit non ha un autenticatore virtuale.
+- Anteprima con mock nel browser provata senza richieste `/v1` in rete.
+- `npm audit`: 0 vulnerabilità. Ricerca dei token Balilla e di chiavi note nella cronologia Git con espressioni regolari: nessun risultato. Gitleaks non è stato eseguito in locale e lo esegue la CI.
+- 6 test Playwright di aggiornamento su tre build servite come deploy alternativi:
+  - da A a B con «Più tardi», un solo ricaricamento e cache per versione;
+  - rollback da B ad A;
+  - aggiornamento obbligatorio;
+  - controllo offline e app avviata dalla cache;
+  - due schede aperte;
+  - differimento durante una partita in formazione, con verifica che Cache Storage, localStorage, sessionStorage e IndexedDB non contengano dati sensibili.
+- 5 test Playwright in Chrome headless con autenticatore virtuale, contro il Worker di BackendBalilla su D1 locale: singolo completo con Elo, condivisione e revoca; doppio con tre inviti, un dissenso su quattro e annullamento del risultato; risposta persa dopo la firma; recupero; associazione di un secondo dispositivo.
+- Il singolo è passato anche attraverso `wrangler pages dev` con la Pages Function e il Service Binding verso il Worker locale. Verificati `200` sulle opzioni di login, `401` su `/v1/me` senza sessione, fallback SPA, CSP e cache del service worker limitata agli asset.
+
+### Da completare
+
+- Collaudo su telefoni fisici secondo la [checklist](docs/HUMAN_TESTING.md): fotocamera, passkey della piattaforma, installazione e app dalla Home, aggiornamenti, VoiceOver e TalkBack. Matrice di compatibilità e versioni minime.
+- Configurazione Cloudflare del pilota secondo la [guida](docs/CLOUDFLARE.md): progetto Pages, Service Binding, rate limit con `CF-Connecting-IP` reale, assenza di accesso diretto al Worker. Le verifiche dopo il deploy sono automatizzate da `tools/verify-pilot.sh`, provato in locale con `wrangler pages dev` e il Worker.
+- Protezioni del ramo `main`, approvazione delle bozze legali e [audit per l'apertura pubblica](docs/PUBLIC_RELEASE.md).
+
+## Sviluppo
+
+Node.js 22 o superiore.
+
+```sh
+npm ci
+npm run mock       # backend sintetico del contratto pubblico su :8787 (oppure il Worker di BackendBalilla)
+npm run dev        # http://localhost:5173, /v1 inoltrato a :8787
+npm test           # test unitari, incluso il confronto tra client e contratto
+npm run build      # controllo dei tipi e bundle in dist/
+npm run test:e2e   # end-to-end contro il backend su :8787
+```
+
+Il build e i test non richiedono il codice di BackendBalilla. Il contratto pubblico è in [`contract/v1.json`](contract/v1.json) e [docs/API.md](docs/API.md). Il mock sintetico in `mock/` lo implementa senza dati reali e senza verifica delle firme.
+
+### CI
+
+| Workflow | Contenuto |
+| --- | --- |
+| [Frontend CI](.github/workflows/ci.yml) | PR e `main`: `npm ci`, type check di app e Pages Function, test unitari, build con build ID di CI, controlli sul bundle, artefatto con `SHA256SUMS`, end-to-end contro il mock, `npm audit` e ricerca di segreti con gitleaks in tutta la cronologia. Nessun segreto. |
+| [Frontend security](.github/workflows/security.yml) | Ogni lunedì: audit npm e ricerca di segreti. |
+| [Frontend release](.github/workflows/release.yml) | Manuale su `main`: prova senza pubblicazione oppure bozza di prerelease GitHub con artefatti e checksum, solo con lo SHA approvato dal proprietario. Nessun deploy. |
+| [Frontend preview](.github/workflows/preview.yml) | Anteprime delle PR su Pages con mock nel browser, disattivate finché il proprietario non imposta `PREVIEWS_ENABLED` e le credenziali. |
+
+I test contro il Worker reale fanno parte della CI privata di BackendBalilla. Clonano FrontEndBalilla e ne eseguono gli end-to-end, quindi questa repository non contiene credenziali né artefatti del backend.
+
+[Guida di sviluppo UI](docs/USER_FLOWS.md) · [Avvio locale](docs/LOCAL_DEVELOPMENT.md) · [Architettura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Decisione PWA](docs/adr/0001-pwa.md) · [Framework](docs/adr/0002-framework-pwa.md)
 
 ## Requisiti condivisi
-- Identità permanente, profilo privato (nome e cognome) e alias pubblico; Elo globale iniziale 1000, nessuna classifica indipendente.
-- PWA installabile Android/iOS; niente store a pagamento nell'MVP.
-- Scansione reciproca QR temporanei, invio indipendente del risultato, conferma crittografica bilaterale e registrazione una sola volta.
-- Riconoscimento obbligatorio di una buona giocata dell'avversario (non propria), autogol auto-dichiarati e segnalazioni campo; metriche separate dall'Elo.
-- Storico personale e link di sola lettura revocabili per condividere partite/classifica senza account.
-- Nessuna blockchain pubblica: registro verificabile mediante hash come possibile evoluzione; firme non provano che la partita sia realmente avvenuta.
-- Budget infrastruttura 0 EUR: nessun piano a pagamento, dominio o deploy senza autorizzazione.
 
-## Architettura
-PWA con TypeScript e API WebAuthn; framework UI da valutare, priorità a semplicità, accessibilità e basso consumo di risorse. Hosting previsto su Cloudflare Pages, da autorizzare successivamente. Il client non decide l'Elo e non conserva segreti del backend; usa HTTPS, credenziali gestite dall'autenticatore e API versionate.
+- Identità giocatore permanente, alias pubblico e profilo privato facoltativo. Accesso, recupero e aggiunta di dispositivi tramite passkey.
+- Partite 1v1 e 2v2 con inviti QR temporanei per squadra e posto. Ogni giocatore firma la propria dichiarazione. Il backend determina consenso, registrazione del risultato ed Elo globale.
+- Riconoscimento obbligatorio di una buona giocata dell'avversario, propri autogol e segnalazione facoltativa del campo. Le metriche accessorie restano distinte dal rating.
+- Storico, classifica e condivisioni revocabili in sola lettura. Chi riceve un link può consultarlo senza account.
+- Budget infrastruttura 0 EUR. Le richieste API passano dal dominio di FrontEndBalilla al Worker interno, con D1 e segreti gestiti da BackendBalilla. Acquisti e pubblicazione richiedono l'autorizzazione del proprietario.
 
-## Schermate previste
-Registrazione/accesso, profilo e QR, avvio partita e conferma reciproca, risultato e riconoscimento avversario, autogol e problemi del campo, storico, classifica globale e condivisione in sola lettura. Stati espliciti per attesa, contestazione, scadenza e rete assente.
-
-Avvio e test: non ancora disponibili sulla baseline iniziale. Governance: https://github.com/matiz311/InitRepo; primo commit su main necessario per inizializzare il repository vuoto, successive modifiche via branch e PR.
+Le modifiche seguono la [governance InitRepo](https://github.com/matiz311/InitRepo) e le [regole del repository](AGENTS.md).
