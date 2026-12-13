@@ -7,6 +7,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
+## [0.2.4] - 2026-12-13
+### Correzioni
+- **#7 — Doppio «Copia link»:** nella WebView di Android `navigator.share` non esiste, quindi `ShareButton` ripiegava su un secondo «Copia link» accanto a quello già presente nella partita e nello storico. Ora:
+  - l'app usa la condivisione di Android (`@capacitor/share`, caricato solo nell'app);
+  - la PWA usa Web Share dove disponibile;
+  - senza condivisione resta un solo «Copia link» (PR #8).
+
+### Limiti e verifica
+- Segnalato dal collaudo sul Samsung (Android 17) con la 0.2.2. La condivisione di Android è da verificare sul telefono.
+
 ## [0.2.3] - 2026-12-13
 ### Correzioni
 - **#3/#7 — Aggiornamento bloccato da una dichiarazione mai firmata:**

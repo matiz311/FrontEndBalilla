@@ -4,6 +4,14 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
 
+## 0.2.4 — 13 dicembre 2026
+
+**Condivisione dei link.** Nella partita e nello storico «Condividi» apre la condivisione di Android (WhatsApp, Telegram, email…) al posto del secondo pulsante «Copia link».
+
+- «Condividi» apre la condivisione di Android; un solo «Copia link».
+
+**Distribuzione:** GitHub Release v0.2.4, aggiornamento automatico dall'app.
+
 ## 0.2.3 — 13 dicembre 2026
 
 **Aggiornamenti non più bloccati.** Se una dichiarazione restava senza firma e la partita scadeva, l'app rimandava l'aggiornamento per sempre con il pulsante «In attesa…». Ora la dichiarazione non firmata smette di bloccare l'aggiornamento appena la partita si chiude.

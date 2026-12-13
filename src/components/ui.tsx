@@ -60,12 +60,19 @@ export function Copy({text, label = 'Copia'}: {text: string; label?: string}) {
   );
 }
 
-/** System share sheet when available, otherwise copy to clipboard. */
+/**
+ * System share sheet: Android's in the app (the WebView has no Web Share), the browser's on the PWA. Where there is no
+ * share sheet it renders nothing, because every caller already shows «Copia link» next to it.
+ */
 export function ShareButton({url, title}: {url: string; title: string}) {
+  if (import.meta.env.VITE_NATIVE === '1') {
+    const share = async () => (await import('@capacitor/share')).Share.share({title, url, dialogTitle: title}).catch(() => undefined);
+    return <button type="button" onClick={() => void share()}>Condividi</button>;
+  }
   if (typeof navigator.share === 'function') {
     return <button type="button" onClick={() => navigator.share({title, url}).catch(() => undefined)}>Condividi</button>;
   }
-  return <Copy text={url} label="Copia link" />;
+  return null;
 }
 
 export function useNow(intervalMs = 1000): number {

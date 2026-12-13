@@ -1,6 +1,6 @@
 {
   "name": "frontend-balilla",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "type": "module",
   "engines": {
@@ -19,6 +19,7 @@
   "dependencies": {
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/share": "^9.0.2",
     "@capgo/capacitor-passkey": "^9.0.1",
     "@simplewebauthn/browser": "^13.3.0",
     "capacitor-secure-storage-plugin": "^0.15.0",
