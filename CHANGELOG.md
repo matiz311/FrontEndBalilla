@@ -2,6 +2,10 @@
 
 Note di rilascio pubbliche di FrontEndBalilla. Le sezioni `## x.y.z — data` sono incluse in `/version.json` e mostrate nell'app (Profilo e Informazioni): scriverle per i giocatori, senza riferimenti a infrastruttura o dati interni.
 
+## 0.2.1 — app Android di prova
+- Icona e schermata di avvio di Balilla al posto di quelle generiche.
+- Prima versione distribuita come aggiornamento automatico dall'app.
+
 ## 0.2.0 — app Android di prova
 - Balilla diventa un'app per Android: si installa dall'APK delle release di FrontEndBalilla.
 - Resti collegato anche chiudendo l'app; la passkey serve per accedere la prima volta e per firmare.
