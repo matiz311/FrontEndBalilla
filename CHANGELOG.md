@@ -7,6 +7,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
+## [Unreleased]
+
+### Aggiunto
+
+- Sito vetrina su GitHub Pages (`site/`, `tools/site-build.mjs`, workflow Site): come si gioca, come si installa, ultime note di rilascio e download dell'APK più recente.
+
 ## [0.2.6] - 2026-12-13
 ### Correzioni
 - **#6/#7 — Durata della partita** ([BackendBalilla ADR 0020](https://github.com/matiz311/BackendBalilla/pull/27)), decisione del proprietario del 13/12/2026:

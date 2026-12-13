@@ -18,7 +18,7 @@ function releases(markdown, count = 3) {
     const m = /^(\d+\.\d+\.\d+)\s+—\s+(.+)$/.exec(head.trim());
     if (!m) return null;
     const body = rest.join('\n');
-    const lead = /^\*\*(.+?)\*\*\s*(.*)$/m.exec(body);
+    const lead = /^\*\*(.+?)\*\*[ \t]*(.*)$/m.exec(body);
     const items = [...body.matchAll(/^- (.+)$/gm)].map(x => x[1]);
     return {version: m[1], date: m[2], lead: lead ? `<b>${inline(lead[1])}</b> ${inline(lead[2])}` : '', items};
   }).filter(Boolean).slice(0, count);
