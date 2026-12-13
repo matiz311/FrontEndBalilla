@@ -1,0 +1,45 @@
+# Showcase website on GitHub Pages (https://matiz311.github.io/FrontEndBalilla/), owner decision of 13/12/2026.
+# Built from site/ and RELEASE_NOTES.it.md; every push to release/app publishes it on the gh-pages branch, so the page
+# follows each release. PRs only build it. No secrets: the page reads the latest release from the public GitHub API.
+name: Site
+
+on:
+  push:
+    branches: [release/app]
+  pull_request:
+    paths: ['site/**', 'tools/site-build.mjs', 'RELEASE_NOTES.it.md', '.github/workflows/site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node tools/site-build.mjs _site
+      - name: Pubblica su gh-pages
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "site: ${GITHUB_SHA::12}"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

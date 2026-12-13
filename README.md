@@ -2,6 +2,10 @@
 
 Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita con Capacitor dallo stesso codice della PWA ([#7](https://github.com/matiz311/FrontEndBalilla/issues/7)). APK e file di aggiornamento sono pubblicati nelle release di questa repository. L'ingresso per le chiamate API e i file di fiducia delle passkey fanno capo al progetto Cloudflare Pages collegato a FrontEndBalilla.
 
+## Sito vetrina
+
+[matiz311.github.io/FrontEndBalilla](https://matiz311.github.io/FrontEndBalilla/) presenta l'app, il suo funzionamento, l'installazione e le ultime note di rilascio, e offre il download dell'APK più recente. È costruito da `site/` con `tools/site-build.mjs`: illustrazione del tavolo, note da `RELEASE_NOTES.it.md`, caratteri e icone serviti dal sito stesso. La pagina legge l'ultima release dall'API pubblica di GitHub. Il workflow [Site](.github/workflows/site.yml) lo pubblica sul ramo `gh-pages` a ogni push su `release/app`.
+
 ## App Android al 13 dicembre 2026
 
 | Area | Stato |
