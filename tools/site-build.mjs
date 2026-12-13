@@ -2,7 +2,7 @@
 // of the latest release and the APK link of that version. Fonts (SIL Open Font License, licences in site/fonts) and
 // icons are served by the site itself; the page only calls the public GitHub API for the latest release.
 //   node tools/site-build.mjs <outDir> <RELEASE_NOTES.it.md of the latest release> <version X.Y.Z>
-import {cpSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {cpSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 
 const [out = '_site', notesFile, version] = process.argv.slice(2);
@@ -86,4 +86,11 @@ rmSync(out, {recursive: true, force: true});
 cpSync(join(root, 'site'), out, {recursive: true});
 writeFileSync(join(out, 'index.html'), html);
 writeFileSync(join(out, '.nojekyll'), '');
+// The inner pages (invitation, new device...) only carry the version and the APK link of the latest release.
+for (const file of readdirSync(out, {recursive: true}).filter(f => String(f).endsWith('.html') && String(f) !== 'index.html')) {
+  const path = join(out, String(file));
+  const page = readFileSync(path, 'utf8').replaceAll('{{VERSION}}', esc(version)).replaceAll('{{APK_URL}}', apkUrl);
+  if (/\{\{[A-Z_]+\}\}/.test(page)) throw new Error(`segnaposto non sostituito in ${file}`);
+  writeFileSync(path, page);
+}
 console.log(`Sito vetrina ${version} in ${out}`);

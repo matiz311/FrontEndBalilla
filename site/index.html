@@ -28,17 +28,8 @@
 .fine { font-size: 0.95rem; color: #c9dacd; margin-top: 1.25rem; max-width: 34ch; }
 .table { width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.35)); }
 
-/* The score abacus: beads on a wire, used for steps that are a real sequence. */
 .section { padding-block: 4.5rem; border-top: 1px solid var(--rule); }
 .section:first-of-type { border-top: 0; }
-.abacus { list-style: none; margin: 2.25rem 0 0; padding: 0; position: relative; max-width: 44rem; }
-.abacus::before { content: ""; position: absolute; left: 1.05rem; top: 0.9rem; bottom: 0.9rem; width: 3px; background: var(--wood); border-radius: 2px; }
-.abacus li { position: relative; padding: 0 0 1.75rem 3.5rem; }
-.abacus li:last-child { padding-bottom: 0; }
-.bead { position: absolute; left: 0; top: 0.1rem; width: 2.35rem; height: 1.75rem; border-radius: 999px; background: var(--team-a); border: 3px solid var(--paper); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: #17201b; }
-.abacus li:nth-child(even) .bead { background: var(--team-b); }
-.abacus h3 { font-size: 1.45rem; }
-.abacus p { margin-top: 0.3rem; color: var(--ink-soft); }
 
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 3.5rem; margin-top: 2.25rem; }
 .two p { color: var(--ink-soft); }

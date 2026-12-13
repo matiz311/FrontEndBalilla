@@ -13,56 +13,16 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../board.css">
 <style>
-.top { background: var(--felt); color: var(--chalk); padding-block: 1.5rem 2.25rem; }
-.brand { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--display); font-weight: 600; font-size: 1.35rem; color: var(--chalk); text-decoration: none; }
-.brand img { width: 2.25rem; height: 2.25rem; border-radius: 0.55rem; }
-.top h1 { font-size: clamp(2.8rem, 8vw, 5rem); margin-top: 1.5rem; max-width: 14ch; }
 .when { font-size: 1.2rem; color: #ffffff; margin-top: 0.6rem; }
 .updated { font-size: 0.95rem; color: #c9dacd; margin-top: 0.25rem; min-height: 1.5em; }
 
 .board { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem 4rem; padding-block: 2.75rem 4rem; align-items: start; }
 .board h2 { font-size: clamp(2.2rem, 4.5vw, 3rem); }
 .board h3 { font-size: 1.4rem; margin-top: 1.75rem; color: var(--accent); }
-.status { color: var(--ink-soft); }
-.status button { font: inherit; font-weight: 700; color: var(--accent); background: none; border: 2px solid var(--accent); border-radius: 999px; padding: 0.35rem 1rem; margin-left: 0.5rem; cursor: pointer; }
-
-/* A match reads like the table: team A on the left rail, team B on the right, the score on the centre line. */
-.matches { list-style: none; margin: 0.75rem 0 0; padding: 0; }
-.match { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.25rem 1rem; padding: 0.9rem 0; border-top: 1px solid var(--rule); }
-.match:last-child { border-bottom: 1px solid var(--rule); }
-.side { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-.side.a { border-left: 4px solid var(--team-a); padding-left: 0.7rem; }
-.side.b { border-right: 4px solid var(--team-b); padding-right: 0.7rem; text-align: right; align-items: flex-end; }
-.player { display: flex; gap: 0.5rem; align-items: baseline; max-width: 100%; }
-.side.b .player { flex-direction: row-reverse; }
-.alias { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.alias.unknown { font-weight: 400; color: var(--ink-soft); }
-.delta { font-size: 0.9rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.delta.up { color: var(--accent); }
-.delta.down { color: var(--down); }
-.centre { font-family: var(--display); font-weight: 800; font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; min-width: 5.5rem; }
-.centre .won { color: var(--ink); }
-.centre .lost { color: var(--muted); }
-.centre.live { font-size: 1.15rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
-.centre.live::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
-.meta { grid-column: 1 / -1; margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--ink-soft); text-align: center; }
-
-.ranking { width: 100%; border-collapse: collapse; margin-top: 1rem; font-variant-numeric: tabular-nums; }
-.ranking th { font-size: 0.9rem; font-weight: 400; color: var(--ink-soft); text-align: left; padding: 0 0 0.4rem; }
-.ranking td { padding: 0.55rem 0; border-top: 1px solid var(--rule); }
-.ranking .pos { width: 3.25rem; font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1; }
-.ranking tr:nth-child(-n+3) .pos { color: var(--wood); }
-.ranking .who { font-weight: 700; overflow-wrap: anywhere; }
-.ranking .elo, .ranking th:last-child { text-align: right; }
-.ranking .elo { font-family: var(--display); font-weight: 600; font-size: 1.35rem; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.empty { color: var(--ink-soft); margin-top: 0.75rem; }
-.board .note { font-size: 0.95rem; color: var(--ink-soft); margin-top: 1.5rem; }
-
 @media (max-width: 820px) {
   .board { grid-template-columns: 1fr; gap: 2.5rem; padding-block: 2rem 3rem; }
-  .centre { font-size: 2rem; min-width: 4.5rem; }
 }
 </style>
 </head>
@@ -98,7 +58,7 @@
       <tbody id="ranking-rows"></tbody>
     </table>
     <p class="empty" id="ranking-empty" hidden>Ancora nessuno in classifica: si entra con la prima partita confermata.</p>
-    <p class="note">Si vede solo l'alias scelto da ciascun giocatore. I risultati contano quando tutti li hanno firmati nell'app; una partita contestata sparisce e l'Elo torna com'era.</p>
+    <p class="note-soft">Si vede solo l'alias scelto da ciascun giocatore. I risultati contano quando tutti li hanno firmati nell'app; una partita contestata sparisce e l'Elo torna com'era.</p>
   </section>
 </main>
 
