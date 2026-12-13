@@ -23,6 +23,17 @@ export function UpdateBanner() {
   if (u.status === 'installing' && u.available) {
     return <div class="update-banner" role="status">Aggiornamento alla versione {u.available.version} in corso: Balilla si riavvierà da sola.</div>;
   }
+  if (u.status === 'error' && u.failure && u.available && u.kind) {
+    return (
+      <div class="update-banner" role="alert">
+        <p><strong>Aggiornamento alla versione {u.available.version}</strong> · {u.failure}</p>
+        <div class="row">
+          <button type="button" class="primary" onClick={() => apply()}>Riprova</button>
+          {!u.mandatory && <button type="button" class="secondary" onClick={dismiss}>Più tardi</button>}
+        </div>
+      </div>
+    );
+  }
   if (u.status === 'permission' && u.available) {
     return (
       <div class="update-banner" role="alert">
@@ -54,7 +65,9 @@ export function UpdateBanner() {
       </p>
       {u.deferred
         ? <p>L'aggiornamento verrà applicato al termine di {describe(labels) || "dell'operazione in corso"}.</p>
-        : signedIn && <p class="hint">L'app si ricarica: dovrai accedere di nuovo con la passkey. Le partite restano salvate sul server.</p>}
+        : signedIn && <p class="hint">{import.meta.env.VITE_NATIVE === '1'
+          ? 'Balilla si riavvia e resti collegato.'
+          : "L'app si ricarica: dovrai accedere di nuovo con la passkey. Le partite restano salvate sul server."}</p>}
       <div class="row">
         <button type="button" class="primary" disabled={u.deferred} onClick={() => apply()}>{u.deferred ? 'In attesa…' : 'Aggiorna ora'}</button>
         {!u.mandatory && <button type="button" class="secondary" onClick={dismiss}>Più tardi</button>}

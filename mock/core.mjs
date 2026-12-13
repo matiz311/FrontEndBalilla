@@ -326,7 +326,11 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       if (!['A', 'B'].includes(team) || !Number.isSafeInteger(slot) || slot < 0 || slot >= seats(m.format) / 2 || (team === 'A' && slot === 0)) fail(400, 'invalid_slot');
       if (!Number.isSafeInteger(ttlMs) || ttlMs < 1 || ttlMs > 3600_000) fail(400, 'invalid_ttl');
       if (!['invited', 'paired'].includes(m.status) || m.participants.some(p => p.team === team && p.slot === slot)) fail(409, 'state_conflict');
-      for (const p of db.pairings.values()) if (p.matchId === matchId && p.team === team && p.slot === slot && p.state === 'open' && p.expiresAt > now()) fail(409, 'state_conflict');
+      // A live invitation of the same author is replaced (lost QR); one of another participant keeps the slot.
+      for (const p of db.pairings.values()) if (p.matchId === matchId && p.team === team && p.slot === slot && p.state === 'open' && p.expiresAt > now()) {
+        if (p.creator !== accountId) fail(409, 'state_conflict');
+        p.state = 'revoked';
+      }
       const pairingToken = secret('pairing');
       const expiresAt = Math.min(now() + ttlMs, m.expiresAt);
       db.pairings.set(pairingToken, {matchId, team, slot, creator: accountId, expiresAt, state: 'open'});
@@ -386,6 +390,12 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       const m = matchFor(params.matchId, accountId);
       if (m.status === 'cancelled' || m.status === 'voided') return {kind: 'already-annulled', matchId: m.matchId, effect: null, status: m.status};
       if (m.contests.has(accountId)) return {kind: 'already-contested', matchId: m.matchId, effect: null, status: m.status};
+      if (['invited', 'paired'].includes(m.status)) {
+        // Not started yet: cancelled for everybody, open invitations revoked, no contest recorded.
+        m.status = 'cancelled';
+        for (const p of db.pairings.values()) if (p.matchId === m.matchId && p.state === 'open') p.state = 'revoked';
+        return {kind: 'cancelled', matchId: m.matchId, effect: 'cancelled', status: 'cancelled'};
+      }
       if (!['pending', 'confirmed', 'contested', 'expired'].includes(m.status)) fail(409, 'state_conflict');
       m.contests.add(accountId);
       let effect = null;

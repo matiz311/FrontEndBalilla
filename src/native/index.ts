@@ -42,71 +42,102 @@ async function persistSession(): Promise<void> {
   });
 }
 
+const CHECK_TIMEOUT_MS = 15_000;        // update.json
+const INSTALL_TIMEOUT_MS = 4 * 60_000;  // download + install: the app is replaced (and killed) well before
+const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 30 * 60_000];
+
+/** Rejects after `ms`: the native HTTP bridge and the plugin do not honour AbortSignal. */
+const withTimeout = <T>(p: Promise<T>, ms: number): Promise<T> =>
+  Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))]);
+
 function startAppUpdates(): void {
   let target: AppUpdateInfo | null = null;
-  let failedBuild: string | null = null;
   let current = 0;
+  let installStartedAt = 0;
+  let failures = 0;
+  let retryAt = 0;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Network errors and timeouts never leave the update stuck: the state goes back to an error with «Riprova» and an
+  // automatic retry with growing delays (1, 5, 15, 30 minutes); a manual check retries at once.
+  const fail = (message: string) => {
+    failures++;
+    const delay = RETRY_DELAYS_MS[Math.min(failures - 1, RETRY_DELAYS_MS.length - 1)]!;
+    retryAt = Date.now() + delay;
+    installStartedAt = 0;
+    patchUpdates({status: 'error', failure: message});
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => void check({force: true}), delay);
+  };
 
   const apply = async (): Promise<void> => {
     if (!target) return;
     if (isCritical()) { patchUpdates({deferred: true}); return; }
-    const {canInstall} = await Updater.info();
+    let canInstall = false;
+    try { canInstall = (await withTimeout(Updater.info(), CHECK_TIMEOUT_MS)).canInstall; } catch { /* checked again below */ }
     if (!canInstall) { patchUpdates({status: 'permission', deferred: false}); return; }
+    installStartedAt = Date.now();
     patchUpdates({status: 'installing', deferred: false, failure: null});
     try {
-      const r = await Updater.install({url: target.apk.url, sha256: target.apk.sha256, size: target.apk.size});
+      const r = await withTimeout(Updater.install({url: target.apk.url, sha256: target.apk.sha256, size: target.apk.size}), INSTALL_TIMEOUT_MS);
       if (r.status === 'failed') throw new Error(r.message);
       // 'installing': Android replaces the app and restarts it. 'user_action': Android asked for a confirmation.
-    } catch {
-      failedBuild = target.buildId;
-      patchUpdates({status: 'error', failure: 'Aggiornamento non riuscito. Riprova con «Controlla aggiornamenti».'});
+      // If nothing happens within the timeout, the watchdog below reports it.
+      setTimeout(() => {
+        if (installStartedAt && Date.now() - installStartedAt >= INSTALL_TIMEOUT_MS) fail('Aggiornamento non completato. Riprova.');
+      }, INSTALL_TIMEOUT_MS);
+    } catch (e) {
+      fail(e instanceof Error && e.message === 'timeout'
+        ? 'Download troppo lento o connessione assente. Riprovo da solo tra poco, oppure tocca «Riprova».'
+        : 'Aggiornamento non riuscito. Riprovo da solo tra poco, oppure tocca «Riprova».');
     }
   };
 
   const check = async ({manual = false, force = false}: {manual?: boolean; force?: boolean}): Promise<void> => {
     const s = updates.get();
-    if (s.status === 'checking' || s.status === 'installing') return;
+    if (s.status === 'checking') return;
+    if (s.status === 'installing' && installStartedAt && Date.now() - installStartedAt < INSTALL_TIMEOUT_MS) return;
     if (!manual && !force && s.lastCheck && Date.now() - s.lastCheck < AUTO_INTERVAL_MS) return;
+    if (!manual && retryAt && Date.now() < retryAt) return;
     patchUpdates({status: 'checking', failure: null});
     let info: unknown;
     try {
-      const res = await fetch(import.meta.env.VITE_UPDATE_URL!, {cache: 'no-store', credentials: 'omit'});
+      const res = await withTimeout(fetch(import.meta.env.VITE_UPDATE_URL!, {cache: 'no-store', credentials: 'omit'}), CHECK_TIMEOUT_MS);
       if (!res.ok) throw new Error(String(res.status));
-      info = JSON.parse(await res.text());
+      info = JSON.parse(await withTimeout(res.text(), CHECK_TIMEOUT_MS));
     } catch {
-      patchUpdates({status: navigator.onLine ? 'error' : 'offline', lastCheck: Date.now()});
+      patchUpdates({status: navigator.onLine ? 'error' : 'offline', lastCheck: Date.now(),
+        failure: navigator.onLine ? 'Controllo degli aggiornamenti non riuscito: connessione lenta o assente.' : null});
       return;
     }
     if (!validUpdate(info)) { patchUpdates({status: 'error', lastCheck: Date.now()}); return; }
     if (info.versionCode <= current) {
-      target = null;
+      target = null; failures = 0; retryAt = 0;
       patchUpdates({status: 'current', available: info, kind: null, mandatory: false, lastCheck: Date.now()});
       return;
     }
     const mandatory = (isSemver(info.minimumVersion) && compareSemver(installed.version, info.minimumVersion) < 0) || info.api !== installed.api;
     target = info;
     patchUpdates({status: 'ready', available: info, kind: 'update', mandatory, lastCheck: Date.now(), dismissed: false});
-    // Transparent update: installs on its own, outside critical operations, unless it already failed for this build.
-    if (manual || failedBuild !== info.buildId) await apply();
+    // Transparent update: installs on its own, outside critical operations.
+    await apply();
   };
 
   setUpdateEngine({
-    check, apply,
+    check,
+    apply: async () => { retryAt = 0; await apply(); },
     async grantPermission() { await Updater.openInstallSettings(); },
   });
 
   void (async () => {
-    try { current = (await Updater.info()).versionCode; } catch { patchUpdates({status: 'unsupported'}); return; }
+    try { current = (await withTimeout(Updater.info(), CHECK_TIMEOUT_MS)).versionCode; } catch { patchUpdates({status: 'unsupported'}); return; }
     try {
       const previous = localStorage.getItem(VERSION_KEY);
       if (previous && previous !== installed.version) patchUpdates({justUpdated: installed.version});
       localStorage.setItem(VERSION_KEY, installed.version);
     } catch { /* storage unavailable */ }
     void Updater.addListener('status', e => {
-      if (e.status === 'failed') {
-        failedBuild = target?.buildId ?? null;
-        patchUpdates({status: 'error', failure: 'Aggiornamento non riuscito. Riprova con «Controlla aggiornamenti».'});
-      }
+      if (e.status === 'failed') fail('Installazione non riuscita. Riprovo da solo tra poco, oppure tocca «Riprova».');
     });
     critical.subscribe(labels => { if (!labels.length && updates.get().deferred) void apply(); });
     void App.addListener('resume', () => {

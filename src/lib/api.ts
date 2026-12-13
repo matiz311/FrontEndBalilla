@@ -6,6 +6,9 @@ import type {
   SignupResult, SubmissionChallenge, Team, TransferStatus,
 } from './types';
 
+/** Window of a match: invitations, game and declarations. 30 minutes (owner decision of 13/12/2026, the server default is 60). */
+export const MATCH_WINDOW_MS = 30 * 60 * 1000;
+
 /** Error with the HTTP status and the `error.code` of the contract; status 0 means network failure or timeout. */
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string) {
@@ -92,7 +95,8 @@ export function createApi(transport: Transport = defaultTransport()) {
     transferRevoke: (s: string, transferToken: string) => call<{status: string}>('POST', '/auth/transfer/revoke', {bearer: s, body: {transferToken}}),
 
     // Matches
-    createMatch: (s: string, format: Format, requestId: string) => call<{matchId: string; status: string}>('POST', '/matches', {bearer: s, body: {format, requestId}}),
+    createMatch: (s: string, format: Format, requestId: string, ttlMs: number = MATCH_WINDOW_MS) =>
+      call<{matchId: string; status: string}>('POST', '/matches', {bearer: s, body: {format, requestId, ttlMs}}),
     match: (s: string, matchId: string) => call<MatchDetail>('GET', `/matches/${encodeURIComponent(matchId)}`, {bearer: s}),
     createPairing: (s: string, matchId: string, team: Team, slot: number) =>
       call<PairingCreated>('POST', '/pairings', {bearer: s, body: {matchId, team, slot}}),

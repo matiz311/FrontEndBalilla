@@ -4,6 +4,17 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
 
+## 0.2.5 — 13 dicembre 2026
+
+**Partite in attesa più gestibili e aggiornamenti più robusti.**
+
+- Puoi annullare una partita che non è ancora iniziata, per esempio se nessuno ha scansionato il QR.
+- Se perdi il QR di invito, ad esempio dopo un riavvio, puoi crearne subito uno nuovo: quello vecchio smette di funzionare.
+- Le nuove partite durano 30 minuti, tra inviti, gioco e firme.
+- Se la connessione è lenta o assente durante un aggiornamento, l'app non resta bloccata: riprova da sola o con «Riprova».
+
+**Distribuzione:** GitHub Release v0.2.5, aggiornamento automatico dall'app.
+
 ## 0.2.4 — 13 dicembre 2026
 
 **Condivisione dei link.** Nella partita e nello storico «Condividi» apre la condivisione di Android (WhatsApp, Telegram, email…) al posto del secondo pulsante «Copia link».

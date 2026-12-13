@@ -7,6 +7,24 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
+## [0.2.5] - 2026-12-13
+### Correzioni
+- **#7 — Aggiornamenti e rete lenta o assente:**
+  - controllo di `update.json` con timeout di 15 s;
+  - download e installazione con timeout di 4 minuti e controllo che lo stato «in corso» non resti appeso;
+  - errori di rete con banner «Riprova» e nuovo tentativo automatico dopo 1, 5, 15 e 30 minuti;
+  - un controllo manuale riprova subito;
+  - un errore non blocca più gli aggiornamenti successivi (PR #8).
+- **#7 — Partita non iniziata:** «Annulla questa partita» per le partite `invited` e `paired`. Il server la chiude per tutti e revoca gli inviti ([BackendBalilla #25](https://github.com/matiz311/BackendBalilla/pull/25)).
+- **#7 — QR perso:** «Mostra QR di invito» crea un nuovo invito anche se il precedente è ancora attivo, per esempio dopo un riavvio dell'app. Il messaggio di conflitto ora riguarda solo gli inviti di altri giocatori. Il mock sintetico segue le stesse regole.
+- **Finestra della partita più breve:** l'app crea le partite con `ttlMs` di 30 minuti invece dei 60 predefiniti dal server (decisione del proprietario del 13/12/2026).
+- Nell'app il banner di aggiornamento dice che si resta collegati, invece di chiedere di accedere di nuovo.
+
+### Limiti e verifica
+- Dal collaudo sul Samsung: l'aggiornamento alla 0.2.3 era rimasto fermo fino al riavvio dell'app, e una partita in attesa non si poteva chiudere né invitare di nuovo.
+- I test end-to-end sul mock coprono nuovo QR e annullamento. Il comportamento con rete assente va verificato sul telefono.
+- Una finestra di 30 minuti comprende inviti, partita e firme: va valutata con partite vere.
+
 ## [0.2.4] - 2026-12-13
 ### Correzioni
 - **#7 — Doppio «Copia link»:** nella WebView di Android `navigator.share` non esiste, quindi `ShareButton` ripiegava su un secondo «Copia link» accanto a quello già presente nella partita e nello storico. Ora:
