@@ -7,6 +7,7 @@
 <meta name="description" content="La classifica Elo di Balilla e le partite giocate oggi, aggiornate in diretta.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f5132">
+<meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://bou5p2d.pages.dev; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="../icon-192.png">
@@ -22,9 +23,9 @@
 
 .board { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 3rem 4rem; padding-block: 2.75rem 4rem; align-items: start; }
 .board h2 { font-size: clamp(2.2rem, 4.5vw, 3rem); }
-.board h3 { font-size: 1.4rem; margin-top: 1.75rem; color: var(--felt); }
+.board h3 { font-size: 1.4rem; margin-top: 1.75rem; color: var(--accent); }
 .status { color: var(--ink-soft); }
-.status button { font: inherit; font-weight: 700; color: var(--felt); background: none; border: 2px solid var(--felt); border-radius: 999px; padding: 0.35rem 1rem; margin-left: 0.5rem; cursor: pointer; }
+.status button { font: inherit; font-weight: 700; color: var(--accent); background: none; border: 2px solid var(--accent); border-radius: 999px; padding: 0.35rem 1rem; margin-left: 0.5rem; cursor: pointer; }
 
 /* A match reads like the table: team A on the left rail, team B on the right, the score on the centre line. */
 .matches { list-style: none; margin: 0.75rem 0 0; padding: 0; }
@@ -38,13 +39,13 @@
 .alias { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .alias.unknown { font-weight: 400; color: var(--ink-soft); }
 .delta { font-size: 0.9rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.delta.up { color: var(--felt); }
-.delta.down { color: #9a4a2e; }
+.delta.up { color: var(--accent); }
+.delta.down { color: var(--down); }
 .centre { font-family: var(--display); font-weight: 800; font-size: 2.4rem; line-height: 1; font-variant-numeric: tabular-nums; text-align: center; min-width: 5.5rem; }
 .centre .won { color: var(--ink); }
-.centre .lost { color: #8a968f; }
-.centre.live { font-size: 1.15rem; font-weight: 600; color: var(--felt); display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
-.centre.live::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 2px var(--felt); }
+.centre .lost { color: var(--muted); }
+.centre.live { font-size: 1.15rem; font-weight: 600; color: var(--accent); display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
+.centre.live::before { content: ""; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
 .meta { grid-column: 1 / -1; margin: 0.2rem 0 0; font-size: 0.9rem; color: var(--ink-soft); text-align: center; }
 
 .ranking { width: 100%; border-collapse: collapse; margin-top: 1rem; font-variant-numeric: tabular-nums; }
