@@ -13,6 +13,8 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 - **#7 — Passkey native:** gli errori del Credential Manager mostrano il codice DOM e il messaggio di Android, per esempio `UnknownError` o `NotAllowedError`, invece del generico «Operazione non riuscita». `NotFoundError` ha un messaggio dedicato (PR #8).
 - **#7 — Release:** pubblicazione automatica dal ramo `release/app`, con tag `vX.Y.Z`, note tratte da questo file e verifica della chiave di firma rispetto ad `assetlinks.json` (decisione del proprietario del 13 dicembre 2026).
 
+- **#7 — Passkey su Android:** `assetlinks.json` dichiara anche `delegate_permission/common.handle_all_urls`, come nell'esempio di Google per il Credential Manager. Su uno Xiaomi con il Gestore delle password di Google la registrazione falliva con `DataError: RP ID cannot be validated`. Il file è servito dal sito, quindi la correzione non richiede una nuova versione dell'app.
+
 ### Limiti e verifica
 - La creazione di una passkey non va a buon fine su uno Xiaomi con Android 16 e Gestore delle password di Google. Con questa versione l'errore diventa leggibile, ma la causa non è ancora corretta.
 - Il workflow Android compila e verifica la firma. Restano da collaudare sul telefono l'aggiornamento senza finestra da 0.2.0 a 0.2.1 e la riapertura dopo l'aggiornamento.
