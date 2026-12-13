@@ -6,11 +6,52 @@ import {authed, useResource} from '../lib/hooks';
 import {requestId} from '../lib/ids';
 import {navigate, tokens} from '../lib/router';
 import {remaining, statusLabel} from '../lib/format';
-import type {Format} from '../lib/types';
+import type {Format, MatchStatus, MatchSummary} from '../lib/types';
 import {Busy, Link, Message, Screen, useAction, useNow, useRefreshOnResume} from '../components/ui';
 import {Scanner} from '../components/Scanner';
 
 const OPEN = new Set(['invited', 'paired', 'pending']);
+const SEEN_KEY = 'balilla.openMatches';
+const CLOSED: Partial<Record<MatchStatus, string>> = {
+  expired: 'si è chiusa senza tutte le firme in tempo. L’Elo resta invariato.',
+  cancelled: 'è stata annullata: gli altri giocatori non sono entrati in tempo, oppure qualcuno l’ha annullata.',
+  contested: 'è contestata: le dichiarazioni non coincidono. L’Elo resta invariato.',
+  confirmed: 'è confermata: il risultato è registrato e l’Elo è aggiornato.',
+  voided: 'è stata annullata dopo la conferma: storico e classifica sono stati ricalcolati.',
+};
+const readSeen = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}') as Record<string, string>; } catch { return {}; } };
+const writeSeen = (v: Record<string, string>) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(v)); } catch { /* storage unavailable */ } };
+
+/**
+ * Notices for the matches seen open on this device that the server has closed since (expired for inactivity,
+ * cancelled, contested, confirmed): every player learns it at the next opening of Gioca (BackendBalilla ADR 0020).
+ */
+function ClosedNotices({items}: {items: MatchSummary[]}) {
+  const [, force] = useState(0);
+  const seen = readSeen();
+  let changed = false;
+  for (const m of items) if (OPEN.has(m.status) && seen[m.matchId] !== m.status) { seen[m.matchId] = m.status; changed = true; }
+  if (changed) writeSeen(seen);
+  const closed = items.filter(m => seen[m.matchId] && !OPEN.has(m.status) && CLOSED[m.status]);
+  if (!closed.length) return null;
+  const dismiss = (id: string) => { const s = readSeen(); delete s[id]; writeSeen(s); force(x => x + 1); };
+  return (
+    <div class="panel" role="status">
+      <h2>Partite chiuse</h2>
+      <ul class="list">
+        {closed.map(m => (
+          <li key={m.matchId}>
+            <Link to={{name: 'match', matchId: m.matchId}} class="item">
+              <span>{m.format === '1v1' ? 'Singolo' : 'Doppio'} · {statusLabel[m.status]}</span>
+              <small>La partita {CLOSED[m.status]}</small>
+            </Link>
+            <button type="button" class="link" onClick={() => dismiss(m.matchId)}>Ho capito</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Play() {
   const pendingId = useRef<{format: Format; id: string} | null>(null);
@@ -46,6 +87,7 @@ export function Play() {
 
   return (
     <Screen title="Gioca">
+      {open.data && <ClosedNotices items={open.data.items} />}
       <div class="panel">
         <h2>Nuova partita</h2>
         <p>Crei la partita e inviti gli altri giocatori con un QR temporaneo.</p>

@@ -14,10 +14,13 @@ test('singolo: registrazione, invito QR, dichiarazioni firmate, Elo, condivision
 
   await createMatch(a, '1v1');
   await expect(a.getByText('In attesa dei giocatori').first()).toBeVisible();
+  await expect(a.getByText(/Gli altri giocatori devono entrare entro le/)).toBeVisible();
   const link = await inviteLink(a, /Squadra B, posto 1/);
 
   await accept(b, link, /Squadra B, posto 1/);
   await expect(b.getByText('Dichiarazioni aperte').first()).toBeVisible();
+  // ADR 0020: once complete there is no time limit to play, only inactivity.
+  await expect(b.getByText(/Nessun limite per giocare/)).toBeVisible();
 
   // The same invite cannot be accepted twice.
   const c = await device(browser);

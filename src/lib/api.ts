@@ -1,13 +1,14 @@
 import {beginCritical} from './critical';
 import {apiBase} from './platform';
 import type {
-  ConfirmResult, ContestResult, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
+  ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
   PairingAccepted, PairingCreated, PairingPreview, Profile, Session, ShareCreated, ShareItem, ShareScope, SharedView,
   SignupResult, SubmissionChallenge, Team, TransferStatus,
 } from './types';
 
-/** Window of a match: invitations, game and declarations. 30 minutes (owner decision of 13/12/2026, the server default is 60). */
-export const MATCH_WINDOW_MS = 30 * 60 * 1000;
+/** Time to complete the roster (owner decision of 13/12/2026, the server default is 60 minutes). Once complete, the
+ * server closes the match 30 minutes after the last activity and 15 minutes after the first signature (ADR 0020). */
+export const MATCH_WINDOW_MS = 10 * 60 * 1000;
 
 /** Error with the HTTP status and the `error.code` of the contract; status 0 means network failure or timeout. */
 export class ApiError extends Error {
@@ -108,6 +109,8 @@ export function createApi(transport: Transport = defaultTransport()) {
     confirm: (s: string, matchId: string, challenge: string, assertion: unknown) =>
       call<ConfirmResult>('POST', `/matches/${encodeURIComponent(matchId)}/confirm`, {bearer: s, body: {challenge, assertion}}),
     contest: (s: string, matchId: string) => call<ContestResult>('POST', `/matches/${encodeURIComponent(matchId)}/contest`, {bearer: s}),
+    activity: (s: string, matchId: string) =>
+      call<{matchId: string; status: MatchStatus; expiresAt: number}>('POST', `/matches/${encodeURIComponent(matchId)}/activity`, {bearer: s}),
     myMatches: (s: string, cursor?: string | null, limit?: number) => call<Page<MatchSummary>>('GET', '/me/matches', {bearer: s, query: page(cursor, limit)}),
     myHistory: (s: string, cursor?: string | null, limit?: number) => call<Page<HistoryItem>>('GET', '/me/history', {bearer: s, query: page(cursor, limit)}),
     leaderboard: (s: string, cursor?: string | null, limit?: number) => call<Page<LeaderboardItem>>('GET', '/leaderboard', {bearer: s, query: page(cursor, limit)}),

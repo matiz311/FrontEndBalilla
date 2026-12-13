@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'preact/hooks';
+import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {useCritical} from '../lib/critical';
 import {drafts, inviteTokens} from '../lib/drafts';
@@ -50,6 +50,20 @@ export function Match({matchId}: {matchId: string}) {
     return () => clearInterval(t);
   }, [m?.status, detail.reload]);
 
+  // ADR 0020: a complete match closes 30 minutes after the last change. Opening it and editing the declaration are
+  // changes (later also the live score); at most one report per minute. When the deadline passes on screen, the
+  // report lets the server close the match at once and the screen shows it.
+  const lastActivity = useRef(0);
+  const reportActivity = useCallback((force = false) => {
+    if (!m || m.status !== 'pending' || m.submittedByMe) return;
+    if (!force && Date.now() - lastActivity.current < 60_000) return;
+    lastActivity.current = Date.now();
+    void authed(t => api.activity(t, m.matchId)).then(() => detail.reload(), () => undefined);
+  }, [m?.matchId, m?.status, m?.submittedByMe, detail.reload]);
+  useEffect(() => { reportActivity(); }, [m?.matchId, m?.status]);
+  const overdue = !!m && m.status === 'pending' && m.expiresAt <= now;
+  useEffect(() => { if (overdue) reportActivity(true); }, [overdue]);
+
   return (
     <Screen title={m ? `${m.format === '1v1' ? 'Singolo' : 'Doppio'} · ${statusLabel[m.status]}` : 'Partita'} back={{name: 'play'}}>
       {!m && detail.loading && <p role="status">Caricamento…</p>}
@@ -59,7 +73,7 @@ export function Match({matchId}: {matchId: string}) {
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
-            {WAITING.has(m.status) && <p class="hint">Raccolta aperta fino a {dateTime(m.expiresAt)} (tra {remaining(m.expiresAt, now)}).</p>}
+            {WAITING.has(m.status) && m.expiresAt > now && <p class="hint">{deadlineText(m)} {dateTime(m.expiresAt)} (tra {remaining(m.expiresAt, now)}).</p>}
             {detail.error ? <Message error={detail.error} /> : null}
             <Busy busy={detail.loading} class="secondary" onClick={refresh}>Aggiorna</Busy>
           </div>
@@ -68,7 +82,7 @@ export function Match({matchId}: {matchId: string}) {
             <Invites match={m} now={now} />}
           {m.status === 'pending' && me.data && (m.submittedByMe
             ? <p class="panel info" role="status">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
-            : m.expiresAt > now ? <Declaration match={m} me={me.data} onChange={refresh} /> : null)}
+            : m.expiresAt > now ? <Declaration match={m} me={me.data} onChange={refresh} onActivity={reportActivity} /> : null)}
           {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) && <Contest match={m} onDone={refresh} />}
           <ShareMatch matchId={m.matchId} />
         </>
@@ -149,7 +163,13 @@ function SeatInvite({matchId, seat, now}: {matchId: string; seat: Seat; now: num
 
 type Step = 'form' | 'review';
 
-function Declaration({match, me, onChange}: {match: MatchDetail; me: string; onChange: () => void}) {
+/** Meaning of expiresAt in each phase (BackendBalilla ADR 0020). */
+function deadlineText(m: MatchDetail): string {
+  if (m.status === 'invited' || m.status === 'paired') return 'Gli altri giocatori devono entrare entro le';
+  return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Nessun limite per giocare: senza modifiche la partita si chiude alle';
+}
+
+function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me: string; onChange: () => void; onActivity: () => void}) {
   const saved = drafts.get(match.matchId);
   const opp = opponents(match.participants, match.team);
   const [scoreA, setScoreA] = useState(saved ? String(saved.score[0]) : '');
@@ -229,9 +249,9 @@ function Declaration({match, me, onChange}: {match: MatchDetail; me: string; onC
       <fieldset class="score-input" disabled={locked}>
         <legend>Risultato</legend>
         <label for="score-a">Squadra A</label>
-        <input id="score-a" type="number" inputMode="numeric" min={0} max={99} required value={scoreA} onInput={e => setScoreA(e.currentTarget.value)} />
+        <input id="score-a" type="number" inputMode="numeric" min={0} max={99} required value={scoreA} onInput={e => { setScoreA(e.currentTarget.value); onActivity(); }} />
         <label for="score-b">Squadra B</label>
-        <input id="score-b" type="number" inputMode="numeric" min={0} max={99} required value={scoreB} onInput={e => setScoreB(e.currentTarget.value)} />
+        <input id="score-b" type="number" inputMode="numeric" min={0} max={99} required value={scoreB} onInput={e => { setScoreB(e.currentTarget.value); onActivity(); }} />
       </fieldset>
       {scoreA !== '' && scoreB !== '' && !validScore(a, b) && <p class="error" role="alert">Due numeri interi diversi tra 0 e 99.</p>}
       <fieldset disabled={locked}>

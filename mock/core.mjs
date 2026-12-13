@@ -37,6 +37,9 @@ function checkResponse(route, data) {
   for (const key of route.response) if (!Object.hasOwn(data, key)) throw new Error(`contract: ${route.id} misses "${key}"`);
 }
 
+const INACTIVITY_MS = 30 * 60 * 1000;  // BackendBalilla ADR 0020
+const SIGN_WINDOW_MS = 15 * 60 * 1000;
+
 export function createMockBackend({contract, rpId = null, now = () => Date.now()}) {
   const routes = compileRoutes(contract);
   const db = {
@@ -350,6 +353,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       p.state = 'used';
       m.participants.push({playerId: accountId, team: p.team, slot: p.slot});
       m.status = m.participants.length === seats(m.format) ? 'pending' : 'paired';
+      if (m.status === 'pending') m.expiresAt = now() + INACTIVITY_MS;  // ADR 0020: no limit to play, only inactivity
       return {matchId: m.matchId, team: p.team, slot: p.slot, status: m.status};
     },
     revokePairing(req, {body, accountId}) {
@@ -383,8 +387,14 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       if (m.status !== 'pending' || m.submissions.has(accountId) || entry.expiresAt <= now()) fail(409, 'state_conflict');
       db.challenges.delete(body.challenge);
       m.submissions.set(accountId, JSON.parse(m.drafts.get(accountId)));
+      if (m.submissions.size === 1) m.expiresAt = now() + SIGN_WINDOW_MS;  // the first signature opens the window
       const finalizationStatus = finalize(m);
       return {status: 'accepted', matchVersion: m.version, declarationSha256: entry.data.declarationSha256, finalizationStatus};
+    },
+    matchActivity(req, {params, accountId}) {
+      const m = matchFor(params.matchId, accountId);
+      if (m.status === 'pending' && !m.submissions.size && m.expiresAt > now()) m.expiresAt = Math.max(m.expiresAt, now() + INACTIVITY_MS);
+      return {matchId: m.matchId, status: m.status, expiresAt: m.expiresAt};
     },
     contest(req, {params, accountId}) {
       const m = matchFor(params.matchId, accountId);

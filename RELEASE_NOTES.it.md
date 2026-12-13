@@ -4,6 +4,17 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
 
+## 0.2.6 — 13 dicembre 2026
+
+**Nuove regole di tempo per le partite.**
+
+- Gli avversari hanno 10 minuti per entrare nella partita con il QR.
+- Una volta tutti dentro non c'è un limite per giocare: la partita si chiude solo dopo 30 minuti senza modifiche.
+- Dopo la prima firma gli altri hanno 15 minuti per firmare.
+- Quando apri «Gioca» vedi le tue partite chiuse nel frattempo: scadute, annullate, contestate o confermate.
+
+**Distribuzione:** GitHub Release v0.2.6, aggiornamento automatico dall'app.
+
 ## 0.2.5 — 13 dicembre 2026
 
 **Partite in attesa più gestibili e aggiornamenti più robusti.**

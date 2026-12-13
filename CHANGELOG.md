@@ -7,6 +7,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
+## [0.2.6] - 2026-12-13
+### Correzioni
+- **#6/#7 — Durata della partita** ([BackendBalilla ADR 0020](https://github.com/matiz311/BackendBalilla/pull/27)), decisione del proprietario del 13/12/2026:
+  - **10 minuti** per completare la squadra;
+  - nessun limite per giocare: la partita si chiude **30 minuti dopo l'ultima modifica**;
+  - **15 minuti** per le altre firme dopo la prima.
+- L'app segnala le modifiche con `POST /v1/matches/{id}/activity` (nuova route del contratto, con mock e test di contratto): apertura della partita e modifica del punteggio, al massimo una volta al minuto. Allo scadere sullo schermo la stessa richiesta fa chiudere subito la partita al server.
+- La scheda della partita spiega la scadenza della fase in corso. «Gioca» mostra le partite viste aperte e poi chiuse dal server (scadute, annullate, contestate o confermate), con «Ho capito».
+
+### Limiti e verifica
+- L'avviso arriva quando un giocatore apre l'app, non come notifica push: servirebbe un servizio esterno (Firebase Cloud Messaging) da decidere.
+- Senza punteggio in tempo reale l'attività è solo l'uso della partita nell'app. Una partita giocata senza toccare il telefono per più di 30 minuti viene chiusa.
+
 ## [0.2.5] - 2026-12-13
 ### Correzioni
 - **#7 — Aggiornamenti e rete lenta o assente:**

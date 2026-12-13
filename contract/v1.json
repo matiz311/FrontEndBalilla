@@ -37,6 +37,7 @@
     {"id": "submit", "method": "POST", "path": "/v1/matches/{matchId}/submissions", "auth": "session", "body": {"required": ["input"]}, "status": 200, "response": ["challenge", "expiresAt", "matchVersion", "declarationSha256", "summary"]},
     {"id": "confirm", "method": "POST", "path": "/v1/matches/{matchId}/confirm", "auth": "session", "body": {"required": ["challenge", "assertion"]}, "status": 200, "response": ["status", "matchVersion", "declarationSha256", "finalizationStatus"]},
     {"id": "contest", "method": "POST", "path": "/v1/matches/{matchId}/contest", "auth": "session", "body": {"required": []}, "status": 200, "response": ["kind", "matchId", "effect", "status"]},
+    {"id": "matchActivity", "method": "POST", "path": "/v1/matches/{matchId}/activity", "auth": "session", "body": {"required": []}, "status": 200, "response": ["matchId", "status", "expiresAt"]},
     {"id": "createPairing", "method": "POST", "path": "/v1/pairings", "auth": "session", "body": {"required": ["matchId", "team", "slot"], "optional": ["ttlMs"]}, "status": 201, "response": ["pairingToken", "expiresAt"]},
     {"id": "getPairing", "method": "POST", "path": "/v1/pairings/inspect", "auth": "session", "body": {"required": ["pairingToken"]}, "status": 200, "response": ["matchId", "format", "team", "slot", "creatorAlias", "expiresAt", "state"]},
     {"id": "acceptPairing", "method": "POST", "path": "/v1/pairings/accept", "auth": "session", "body": {"required": ["pairingToken"]}, "status": 200, "response": ["matchId", "team", "slot", "status"]},
