@@ -45,3 +45,21 @@ p { margin: 0.75rem 0 0; }
 footer { background: var(--felt); color: var(--chalk); padding-block: 2.5rem; font-size: 0.95rem; }
 footer a { color: var(--chalk); }
 footer p { margin: 0.35rem 0 0; }
+
+/* Header of the inner pages: the felt band with the brand back to the home. */
+.top { background: var(--felt); color: var(--chalk); padding-block: 1.5rem 2.25rem; }
+.top .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--display); font-weight: 600; font-size: 1.35rem; color: var(--chalk); text-decoration: none; }
+.top .brand img { width: 2.25rem; height: 2.25rem; border-radius: 0.55rem; }
+.top h1 { font-size: clamp(2.8rem, 8vw, 5rem); margin-top: 1.5rem; max-width: 14ch; }
+.top .lead { font-size: 1.2rem; line-height: 1.45; color: #ffffff; margin-top: 0.75rem; max-width: 34ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The score abacus: beads on a wire, used for steps that are a real sequence. */
+.abacus { list-style: none; margin: 2.25rem 0 0; padding: 0; position: relative; max-width: 44rem; }
+.abacus::before { content: ""; position: absolute; left: 1.05rem; top: 0.9rem; bottom: 0.9rem; width: 3px; background: var(--wood); border-radius: 2px; }
+.abacus li { position: relative; padding: 0 0 1.75rem 3.5rem; }
+.abacus li:last-child { padding-bottom: 0; }
+.bead { position: absolute; left: 0; top: 0.1rem; width: 2.35rem; height: 1.75rem; border-radius: 999px; background: var(--team-a); border: 3px solid var(--paper); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: #17201b; }
+.abacus li:nth-child(even) .bead { background: var(--team-b); }
+.abacus h3 { font-size: 1.45rem; }
+.abacus p { margin-top: 0.3rem; color: var(--ink-soft); }
