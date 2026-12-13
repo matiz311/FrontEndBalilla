@@ -17,6 +17,8 @@ Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita 
 
 **Consolidamento CI/CD (#9):** la proposta di hardening richiede un candidato già integrato in `main`, CI completa e environment di firma `android-release`. Configurazione amministrativa, integrazione privata e collaudo Android restano da verificare. [Runbook](docs/RELEASE_SECURITY.md).
 
+**Gate compatibilità API (#12):** proposta di controllo indipendente per SHA prima della firma, con handoff delle richieste server; broker e required check da attivare. [Procedura](docs/BACKEND_HANDOFF.md).
+
 ## Stato tecnico della PWA all'8 dicembre 2026
 
 La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`. Non è pubblicata: deploy Cloudflare, origine HTTPS e RP ID del pilota attendono l'autorizzazione del proprietario. [Contratto /v1](docs/API.md) · [Guida Cloudflare](docs/CLOUDFLARE.md) · [Collaudo su smartphone](docs/HUMAN_TESTING.md)

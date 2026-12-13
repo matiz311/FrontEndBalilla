@@ -59,6 +59,9 @@ Il proprietario ha autorizzato la pubblicazione senza approvazione per singola v
 
 ## Gate e configurazione
 
+Il gate `backend/compatibility` deve essere positivo sullo SHA esatto da pubblicare, recente e proveniente dall'identità configurata. Non basta la CI con mock. [Handoff backend](docs/BACKEND_HANDOFF.md).
+
+
 Il job di pubblicazione usa l'environment `android-release`. La sua configurazione effettiva, la rimozione delle copie dei segreti a livello repository, la compatibilità attestata dal backend privato e il collaudo fisico sono prerequisiti operativi descritti in [RELEASE_SECURITY](docs/RELEASE_SECURITY.md). Nessuna nuova versione applicativa per la sola modifica alla pipeline.
 
 ## Sito web e rollback
