@@ -6,6 +6,7 @@
 <title>Balilla — il calcio balilla tra amici, con un risultato che vale</title>
 <meta name="description" content="App gratuita per Android: crei la partita, gli avversari entrano con un QR, firmate il risultato con la passkey e la classifica Elo si aggiorna.">
 <meta name="theme-color" content="#0f5132">
+<meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'unsafe-inline'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="icon-192.png">
@@ -21,7 +22,7 @@
 .hero .lead { font-size: 1.3rem; line-height: 1.45; max-width: 24ch; color: #ffffff; margin-top: 1rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; margin-top: 2rem; }
 .download { display: inline-flex; flex-direction: column; justify-content: center; min-height: 3.5rem; padding: 0.6rem 1.4rem; border-radius: 999px; background: var(--chalk); color: var(--felt); text-decoration: none; font-weight: 700; font-size: 1.1rem; line-height: 1.2; box-shadow: 0 0 0 0 var(--chalk); transition: box-shadow 0.2s; }
-.download small { font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+.download small { font-weight: 400; font-size: 0.85rem; color: #46554c; }
 .download:hover { box-shadow: 0 0 0 5px rgba(233, 239, 230, 0.25); }
 .hero a.quiet { color: var(--chalk); font-weight: 700; }
 .fine { font-size: 0.95rem; color: #c9dacd; margin-top: 1.25rem; max-width: 34ch; }
@@ -34,16 +35,16 @@
 .abacus::before { content: ""; position: absolute; left: 1.05rem; top: 0.9rem; bottom: 0.9rem; width: 3px; background: var(--wood); border-radius: 2px; }
 .abacus li { position: relative; padding: 0 0 1.75rem 3.5rem; }
 .abacus li:last-child { padding-bottom: 0; }
-.bead { position: absolute; left: 0; top: 0.1rem; width: 2.35rem; height: 1.75rem; border-radius: 999px; background: var(--team-a); border: 3px solid var(--paper); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+.bead { position: absolute; left: 0; top: 0.1rem; width: 2.35rem; height: 1.75rem; border-radius: 999px; background: var(--team-a); border: 3px solid var(--paper); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: #17201b; }
 .abacus li:nth-child(even) .bead { background: var(--team-b); }
 .abacus h3 { font-size: 1.45rem; }
 .abacus p { margin-top: 0.3rem; color: var(--ink-soft); }
 
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 3.5rem; margin-top: 2.25rem; }
 .two p { color: var(--ink-soft); }
-.two h3 { color: var(--felt); }
+.two h3 { color: var(--accent); }
 
-.install { background: #e8eee9; }
+.install { background: var(--panel); }
 .note { margin-top: 2rem; padding: 1rem 1.25rem; border-left: 4px solid var(--wood); background: var(--paper); max-width: 44rem; }
 
 .release { margin-top: 2.25rem; max-width: 44rem; }
@@ -61,12 +62,8 @@
   .section { padding-block: 3.25rem; }
 }
 
-/* One orchestrated moment: the ball rolls across the table once and a bead slides on the abacus. */
-.ball { offset-path: path("M 160 300 C 360 120, 600 470, 905 280"); offset-distance: 100%; animation: roll 2.4s cubic-bezier(.3,.1,.2,1) 0.4s both; }
-.score-bead { animation: slide 0.5s ease-out 2.7s both; }
-@keyframes roll { from { offset-distance: 0%; } to { offset-distance: 100%; } }
-@keyframes slide { from { transform: translateY(120px); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .ball, .score-bead { animation: none; } }
+/* The table plays a match on a loop (match.js); the abacus beads slide when a goal is scored. */
+.bead9 { transition: transform 0.55s cubic-bezier(.3,.1,.2,1), opacity 0.55s; }
 </style>
 </head>
 <body>
@@ -162,6 +159,7 @@
   </div>
 </footer>
 
+<script src="match.js" defer></script>
 <script>
 // Latest release from the GitHub API (public, no credentials): version and APK of the download button. Without the
 // API the button keeps the APK of the version this page was built with.

@@ -18,11 +18,21 @@
   --focus: #f0a500;
   --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
   --text: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --accent: #0f5132;     /* green text and links on paper */
+  --panel: #e8eee9;
+  --down: #9a4a2e;
+  --muted: #8a968f;
+  color-scheme: light dark;
+}
+/* Dark theme of the phone or computer: the paper turns dark, felt, wood and team colours stay. Declaring it also keeps
+   the browser from inverting the page on its own. */
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0e1612; --ink: #e6ece7; --ink-soft: #a9b8ae; --rule: #26332c; --accent: #8fd3ad; --panel: #15211b; --down: #f0a080; --muted: #6f7d75; }
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 var(--text); }
-a { color: var(--felt); text-underline-offset: 0.18em; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
 .measure { max-width: 38rem; }
