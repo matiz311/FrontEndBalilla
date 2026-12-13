@@ -11,7 +11,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ### Aggiunto
 
-- Sito vetrina su GitHub Pages (`site/`, `tools/site-build.mjs`, workflow Site): come si gioca, come si installa, ultime note di rilascio e download dell'APK più recente.
+- Dopo ogni release il workflow Publish avvia il workflow Site su `main`, che aggiorna il sito vetrina su GitHub Pages con le note e l'APK della nuova versione.
 
 ## [0.2.6] - 2026-12-13
 ### Correzioni

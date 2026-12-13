@@ -4,7 +4,7 @@ Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita 
 
 ## Sito vetrina
 
-[matiz311.github.io/FrontEndBalilla](https://matiz311.github.io/FrontEndBalilla/) presenta l'app, il suo funzionamento, l'installazione e le ultime note di rilascio, e offre il download dell'APK più recente. È costruito da `site/` con `tools/site-build.mjs`: illustrazione del tavolo, note da `RELEASE_NOTES.it.md`, caratteri e icone serviti dal sito stesso. La pagina legge l'ultima release dall'API pubblica di GitHub. Il workflow [Site](.github/workflows/site.yml) lo pubblica con GitHub Actions (sorgente Pages: "GitHub Actions") a ogni push su `release/app`.
+[matiz311.github.io/FrontEndBalilla](https://matiz311.github.io/FrontEndBalilla/) presenta l'app, il suo funzionamento, l'installazione e le ultime note di rilascio, e offre il download dell'APK più recente. Il sito vive sul ramo `main` (`site/`, `tools/site-build.mjs`, workflow Site) ed è pubblicato con GitHub Actions; dopo ogni release il workflow Publish lo ricostruisce con le note e l'APK della nuova versione.
 
 ## App Android al 13 dicembre 2026
 

@@ -1,7 +1,9 @@
 # Automatic publication of Balilla releases (VERSIONING_POLICY.md, owner decision of 13 December 2026).
 # A push to release/app publishes the missing historical versions (release/history.json) and the version of
 # package.json as the latest GitHub release vX.Y.Z, with the signed APK, update.json, checksums and notes from
-# CHANGELOG.md. Existing releases are never overwritten. Needs the signing secrets.
+# CHANGELOG.md. Existing releases are never overwritten. Needs the signing secrets. Afterwards it starts the Site
+# workflow on main, so the showcase page shows the new version (releases made with the GITHUB_TOKEN do not trigger
+# other workflows, workflow_dispatch does).
 name: Publish
 
 on:
@@ -10,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: publish
@@ -43,3 +46,9 @@ jobs:
       - name: Rimuovi la chiave
         if: always()
         run: rm -f "$RUNNER_TEMP/balilla.p12"
+      - name: Aggiorna il sito vetrina
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            || echo '::warning::Sito vetrina non avviato, site.yml non è ancora su main'
