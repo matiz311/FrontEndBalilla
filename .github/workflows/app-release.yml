@@ -1,21 +1,24 @@
-# Release of the Android app on FrontEndBalilla: started by pushing a tag app-vX.Y.Z on the commit approved by the
-# owner. Publishes the signed APK, update.json (read by the installed apps to update themselves), SHA256SUMS.txt and
+# Release of the Android app on FrontEndBalilla. The owner publishes a GitHub release with the tag app-vX.Y.Z on the
+# approved commit (or pushes that tag); this workflow then builds and attaches the signed APK, update.json (read by the installed apps to update themselves), SHA256SUMS.txt and
 # BUILD_INFO.json as the latest GitHub release. Requires the signing secrets: never publishes an APK with another key.
 name: App release
 
 on:
   push:
     tags: ['app-v*']
+  release:
+    types: [published]
 
 permissions:
   contents: write
 
 concurrency:
-  group: app-release
+  group: app-release-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
   release:
+    if: startsWith(github.ref_name, 'app-v')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -74,6 +77,12 @@ jobs:
         run: |
           out="$RUNNER_TEMP/release"
           node -e "const v=require('./dist/version.json');const c=(v.changelog||[]).find(r=>r.version===process.env.VERSION);console.log(c?c.items.map(i=>'- '+i).join('\n'):'Versione '+process.env.VERSION)" > "$out/notes.md"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Balilla ${VERSION} (Android)" \
-            --notes-file "$out/notes.md" --latest \
-            "$out/balilla-${VERSION}.apk" "$out/update.json" "$out/SHA256SUMS.txt" "$out/BUILD_INFO.json"
+          files=("$out/balilla-${VERSION}.apk" "$out/update.json" "$out/SHA256SUMS.txt" "$out/BUILD_INFO.json")
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Release created by the owner on GitHub: attach the files and keep it as the latest release.
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --latest --prerelease=false --draft=false
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Balilla ${VERSION} (Android)" \
+              --notes-file "$out/notes.md" --latest "${files[@]}"
+          fi
