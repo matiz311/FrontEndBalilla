@@ -4,6 +4,14 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
 
+## 0.2.3 — 13 dicembre 2026
+
+**Aggiornamenti non più bloccati.** Se una dichiarazione restava senza firma e la partita scadeva, l'app rimandava l'aggiornamento per sempre con il pulsante «In attesa…». Ora la dichiarazione non firmata smette di bloccare l'aggiornamento appena la partita si chiude.
+
+- Una partita scaduta o chiusa non blocca più gli aggiornamenti.
+
+**Distribuzione:** GitHub Release v0.2.3, aggiornamento automatico dall'app.
+
 ## 0.2.2 — 13 dicembre 2026
 
 **Correzione di accesso e firma nell'app.** Ora puoi accedere con la passkey e firmare il risultato della partita anche dall'app Android. Prima registrazione e partita funzionavano, ma la firma dava «Operazione non riuscita».

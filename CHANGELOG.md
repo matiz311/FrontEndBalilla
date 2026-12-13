@@ -7,6 +7,18 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
+## [0.2.3] - 2026-12-13
+### Correzioni
+- **#3/#7 — Aggiornamento bloccato da una dichiarazione mai firmata:**
+  - la bozza in memoria di una dichiarazione restava un'operazione critica anche dopo la scadenza della partita, quindi il banner mostrava «In attesa…» per sempre;
+  - ora la bozza dura quanto la raccolta delle dichiarazioni (`expiresAt` della partita), scade da sola con un timer e si cancella appena la partita è firmata, scaduta, confermata o contestata;
+  - lo stesso difetto valeva per la PWA;
+  - ci sono test unitari su scadenza e timer (PR #8).
+
+### Limiti e verifica
+- Trovato sul Samsung (Android 17) con la 0.2.1: partita scaduta alle 04:47 con due bozze non firmate, aggiornamento alla 0.2.2 rimandato. Un'app ferma in quello stato si sblocca chiudendola del tutto e riaprendola.
+- Prova del punteggio discordante in singolo ancora da eseguire con la firma corretta (0.2.2 o successive).
+
 ## [0.2.2] - 2026-12-13
 ### Correzioni
 - **#7 — Accesso e firma con passkey nell'app:** le richieste di autenticazione al plugin nativo ora includono `mediation: 'optional'`. Senza questo campo `@capgo/capacitor-passkey` le trattava come registrazioni e falliva prima di aprire Android (`TypeError` su `rp.id`). Ne erano colpiti accesso, firma delle dichiarazioni, contestazioni e approvazione dei dispositivi. C'è un test di regressione con il costruttore di richieste del plugin (PR #8).

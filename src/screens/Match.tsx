@@ -38,6 +38,10 @@ export function Match({matchId}: {matchId: string}) {
   // A match being formed (invite tokens in memory) or still waiting for my declaration must not be reloaded by an update.
   const playing = !!m && (m.status === 'invited' || m.status === 'paired' || (m.status === 'pending' && !m.submittedByMe)) && m.expiresAt > now;
   useCritical(playing, 'partita');
+  // A declaration draft is useless once the match no longer accepts it (signed, expired, confirmed, contested...).
+  useEffect(() => {
+    if (m && (m.status !== 'pending' || m.submittedByMe || m.expiresAt <= now)) drafts.clear(m.matchId);
+  }, [m?.matchId, m?.status, m?.submittedByMe, m && m.expiresAt <= now]);
   useEffect(() => {
     if (!m || !WAITING.has(m.status)) return;
     const t = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) detail.reload(); }, 5000);
@@ -168,7 +172,7 @@ function Declaration({match, me, onChange}: {match: MatchDetail; me: string; onC
 
   const sign = useAction(async () => {
     const value = drafts.get(match.matchId) ?? input();
-    drafts.set(match.matchId, value);
+    drafts.set(match.matchId, value, match.expiresAt);
     setInfo(null);
     try {
       const challenge = await authed(t => api.submit(t, match.matchId, value));
