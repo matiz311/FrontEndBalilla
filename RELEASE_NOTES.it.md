@@ -12,6 +12,7 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 - Una volta tutti dentro non c'è un limite per giocare: la partita si chiude solo dopo 30 minuti senza modifiche.
 - Dopo la prima firma gli altri hanno 15 minuti per firmare.
 - Quando apri «Gioca» vedi le tue partite chiuse nel frattempo: scadute, annullate, contestate o confermate.
+- Nello storico le partite scadute o annullate sono nascoste; puoi mostrarle con un tocco.
 
 **Distribuzione:** GitHub Release v0.2.6, aggiornamento automatico dall'app.
 

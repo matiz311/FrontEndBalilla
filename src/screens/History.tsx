@@ -20,14 +20,25 @@ export function History() {
   );
 }
 
+// Matches that never produced a result (owner decision of 13/12/2026): hidden by default, shown on request.
+const NO_RESULT = new Set(['expired', 'cancelled']);
+
 function Matches() {
   const list = usePaged(c => authed(t => api.myMatches(t, c, 20)), []);
+  const [showAll, setShowAll] = useState(false);
+  const hidden = list.items.filter(m => NO_RESULT.has(m.status)).length;
+  const items = showAll ? list.items : list.items.filter(m => !NO_RESULT.has(m.status));
   return (
     <div class="panel">
       <Message error={list.error} />
-      {!list.loading && list.done && !list.items.length && <p>Nessuna partita.</p>}
-      <ul class="list">{list.items.map(m => <li key={m.matchId}><MatchLine m={m} link /></li>)}</ul>
+      {!list.loading && list.done && !items.length && <p>Nessuna partita.</p>}
+      <ul class="list">{items.map(m => <li key={m.matchId}><MatchLine m={m} link /></li>)}</ul>
       <MoreButton done={list.done} loading={list.loading} onMore={list.more} />
+      {(hidden > 0 || showAll) && (
+        <button type="button" class="link" onClick={() => setShowAll(v => !v)}>
+          {showAll ? 'Nascondi le partite scadute e annullate' : `Mostra anche le partite scadute e annullate (${hidden})`}
+        </button>
+      )}
     </div>
   );
 }

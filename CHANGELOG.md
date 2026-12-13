@@ -14,7 +14,8 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - nessun limite per giocare: la partita si chiude **30 minuti dopo l'ultima modifica**;
   - **15 minuti** per le altre firme dopo la prima.
 - L'app segnala le modifiche con `POST /v1/matches/{id}/activity` (nuova route del contratto, con mock e test di contratto): apertura della partita e modifica del punteggio, al massimo una volta al minuto. Allo scadere sullo schermo la stessa richiesta fa chiudere subito la partita al server.
-- La scheda della partita spiega la scadenza della fase in corso. «Gioca» mostra le partite viste aperte e poi chiuse dal server (scadute, annullate, contestate o confermate), con «Ho capito».
+- **Storico:** le partite scadute e annullate, senza risultato, sono nascoste, con il pulsante «Mostra anche le partite scadute e annullate» (richiesta del proprietario del 13/12/2026).
+- La scheda della partita spiega la scadenza della fase in corso. «Gioca» mostra le partite viste aperte e poi chiuse dal server (scadute, annullate, contestate o confermate), con «Ho capito». L'app ricorda quali partite ha visto aperte. La PWA lo tiene solo in memoria e non scrive nulla nel browser (test «nessun dato sensibile nelle cache»).
 
 ### Limiti e verifica
 - L'avviso arriva quando un giocatore apre l'app, non come notifica push: servirebbe un servizio esterno (Firebase Cloud Messaging) da decidere.

@@ -19,8 +19,17 @@ const CLOSED: Partial<Record<MatchStatus, string>> = {
   confirmed: 'è confermata: il risultato è registrato e l’Elo è aggiornato.',
   voided: 'è stata annullata dopo la conferma: storico e classifica sono stati ricalcolati.',
 };
-const readSeen = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}') as Record<string, string>; } catch { return {}; } };
-const writeSeen = (v: Record<string, string>) => { try { localStorage.setItem(SEEN_KEY, JSON.stringify(v)); } catch { /* storage unavailable */ } };
+// The app keeps the list across restarts; the PWA stores nothing in the browser (only in memory, as for the session).
+let memorySeen: Record<string, string> = {};
+const persistent = import.meta.env.VITE_NATIVE === '1';
+const readSeen = (): Record<string, string> => {
+  if (!persistent) return {...memorySeen};
+  try { return JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}') as Record<string, string>; } catch { return {}; }
+};
+const writeSeen = (v: Record<string, string>) => {
+  if (!persistent) { memorySeen = {...v}; return; }
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(v)); } catch { /* storage unavailable */ }
+};
 
 /**
  * Notices for the matches seen open on this device that the server has closed since (expired for inactivity,
