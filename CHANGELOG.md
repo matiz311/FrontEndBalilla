@@ -5,6 +5,7 @@ Note di rilascio pubbliche di FrontEndBalilla. Le sezioni `## x.y.z — data` so
 ## 0.2.1 — app Android di prova
 - Icona e schermata di avvio di Balilla al posto di quelle generiche.
 - Prima versione distribuita come aggiornamento automatico dall'app.
+- Se Android non riesce a creare o usare una passkey, l'app mostra il motivo invece di un errore generico.
 
 ## 0.2.0 — app Android di prova
 - Balilla diventa un'app per Android: si installa dall'APK delle release di FrontEndBalilla.

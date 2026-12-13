@@ -29,6 +29,7 @@ const passkeyMessages: Record<string, string> = {
   SecurityError: 'Il dominio non è valido per le passkey di Balilla.',
   NotSupportedError: 'Il browser non supporta le passkey richieste.',
   AbortError: 'Operazione con la passkey interrotta.',
+  NotFoundError: 'Nessuna passkey di Balilla su questo telefono. Registrati o usa il codice di recupero.',
 };
 
 export function errorMessage(error: unknown): string {
@@ -37,9 +38,14 @@ export function errorMessage(error: unknown): string {
       error.status === 429 || error.status === 503 ? messages.service_unavailable! : `Errore imprevisto (${error.code}).`);
   }
   if (error && typeof error === 'object' && 'name' in error) {
-    const e = error as {name: string; code?: string; cause?: {name?: string}};
+    const e = error as {name: string; code?: string; message?: string; cause?: {name?: string}};
     const name = e.cause?.name ?? e.name;
     if (passkeyMessages[name]) return passkeyMessages[name]!;
+    // Native passkeys (Android app): the plugin rejects with the DOM error name in `code` and Android's message.
+    if (typeof e.code === 'string' && passkeyMessages[e.code]) return passkeyMessages[e.code]!;
+    if (typeof e.code === 'string' && /^[A-Za-z]+Error$/.test(e.code)) {
+      return `Passkey non creata o non usata da Android (${e.code}${e.message ? `: ${e.message.slice(0, 160)}` : ''}).`;
+    }
   }
   return 'Operazione non riuscita. Riprova.';
 }

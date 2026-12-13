@@ -44,3 +44,14 @@ describe('api client', () => {
     expect((seen[0]!.init.headers as Record<string, string>).Authorization).toBe('Bearer share.y');
   });
 });
+
+import {errorMessage} from '../../src/lib/errors';
+
+describe('passkey errors of the Android app', () => {
+  it('maps the DOM error name in code and shows unknown native errors', () => {
+    const native = (code: string, message: string) => Object.assign(new Error(message), {code});
+    expect(errorMessage(native('NotAllowedError', 'Passkey registration was cancelled.'))).toMatch(/annullata/);
+    expect(errorMessage(native('UnknownError', 'Unable to create key'))).toBe('Passkey non creata o non usata da Android (UnknownError: Unable to create key).');
+    expect(errorMessage(new Error('x'))).toBe('Operazione non riuscita. Riprova.');
+  });
+});
