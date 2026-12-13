@@ -1,0 +1,44 @@
+import {dateTime, elo, eloDelta, scoreText, statusLabel, teamLabel} from '../lib/format';
+import type {HistoryItem, LeaderboardItem, MatchSummary, PublicParticipant, SharedMatch} from '../lib/types';
+import {Link} from './ui';
+
+const names = (ps: PublicParticipant[], team: 'A' | 'B') =>
+  ps.filter(p => p.team === team).map(p => p.alias ?? 'Giocatore').join(' e ') || '—';
+
+export function MatchLine({m, link}: {m: MatchSummary | SharedMatch; link?: boolean}) {
+  const body = (
+    <>
+      <span class="line-main">{names(m.participants, 'A')} <strong>{m.score ? scoreText(m.score) : 'vs'}</strong> {names(m.participants, 'B')}</span>
+      <small>{m.format} · {m.score ? dateTime(m.decidedAt ?? m.createdAt) : statusLabel[m.status]}</small>
+    </>
+  );
+  return link ? <Link to={{name: 'match', matchId: m.matchId}} class="item">{body}</Link> : <div class="item">{body}</div>;
+}
+
+export function HistoryLine({h}: {h: HistoryItem}) {
+  return (
+    <div class={h.voided ? 'item voided' : 'item'}>
+      <span class="line-main">{names(h.participants, 'A')} <strong>{h.score ? scoreText(h.score) : '—'}</strong> {names(h.participants, 'B')}</span>
+      <small>
+        {dateTime(h.decidedAt)} · {teamLabel(h.team)} · {h.voided ? 'Annullata, Elo non applicato' : `Elo ${elo(h.beforeMilli)} → ${elo(h.afterMilli)} (${eloDelta(h.deltaMilli)})`}
+      </small>
+    </div>
+  );
+}
+
+export function LeaderboardTable({items}: {items: LeaderboardItem[]}) {
+  return (
+    <table class="ranking">
+      <caption class="sr-only">Classifica Elo globale</caption>
+      <thead><tr><th scope="col">#</th><th scope="col">Giocatore</th><th scope="col">Elo</th></tr></thead>
+      <tbody>
+        {items.map(r => <tr key={r.rank}><td>{r.rank}</td><td>{r.alias ?? '—'}</td><td>{elo(r.ratingMilli)}</td></tr>)}
+      </tbody>
+    </table>
+  );
+}
+
+export function MoreButton({done, loading, onMore}: {done: boolean; loading: boolean; onMore: () => void}) {
+  if (done) return null;
+  return <button type="button" class="secondary" disabled={loading} aria-busy={loading} onClick={onMore}>{loading ? 'Caricamento…' : 'Carica altri'}</button>;
+}

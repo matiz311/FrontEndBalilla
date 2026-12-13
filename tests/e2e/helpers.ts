@@ -1,0 +1,82 @@
+import {expect, type Browser, type Page} from '@playwright/test';
+
+/** A new browser context with its own virtual passkey authenticator: one context models one phone. */
+export async function device(browser: Browser): Promise<Page> {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  await cdp.send('WebAuthn.addVirtualAuthenticator', {options: {
+    protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+    isUserVerified: true, automaticPresenceSimulation: true,
+  }});
+  return page;
+}
+
+let n = 0;
+/** Synthetic alias, unique per run. */
+export const alias = (who: string) => `${who}${Date.now().toString(36)}${(n++).toString(36)}`;
+
+export async function signup(page: Page, name: string): Promise<string> {
+  await page.goto('/');
+  await page.getByRole('tab', {name: 'Crea account'}).click();
+  await page.getByLabel('Alias pubblico').fill(name);
+  await page.getByLabel('Nome', {exact: true}).fill('Prova');
+  await page.getByRole('button', {name: 'Crea passkey e account'}).click();
+  await expect(page.getByRole('heading', {name: 'Codice di recupero'})).toBeVisible();
+  const code = (await page.getByLabel('Codice di recupero', {exact: true}).textContent())!.trim();
+  expect(code).toMatch(/^recovery\./);
+  await page.getByLabel('Ho salvato il codice di recupero').check();
+  await page.getByRole('button', {name: 'Continua'}).click();
+  await expect(page.getByRole('heading', {name: 'Gioca'})).toBeVisible();
+  return code;
+}
+
+/** Creates a match and returns its id (from the URL). */
+export async function createMatch(page: Page, format: '1v1' | '2v2'): Promise<string> {
+  await page.getByRole('link', {name: 'Gioca'}).click();
+  await page.getByRole('button', {name: format === '1v1' ? 'Singolo 1 contro 1' : 'Doppio 2 contro 2'}).click();
+  await page.waitForURL(/\/partita\//);
+  return page.url().split('/partita/')[1]!;
+}
+
+/** Shows the invite QR for a seat and returns the invite link shown to the user (copied from the clipboard fallback). */
+export async function inviteLink(page: Page, seatHeading: RegExp): Promise<string> {
+  const seat = page.locator('.seat').filter({has: page.getByRole('heading', {name: seatHeading})});
+  const created = page.waitForResponse(r => r.url().endsWith('/v1/pairings') && r.request().method() === 'POST');
+  await seat.getByRole('button', {name: 'Mostra QR di invito'}).click();
+  const body = await (await created).json() as {pairingToken: string};
+  await expect(seat.getByRole('img', {name: /QR di invito/})).toBeVisible();
+  return `${new URL(page.url()).origin}/invito#${body.pairingToken}`;
+}
+
+/** Opens an invite link as the system camera would: a cold start, so the in-memory session is gone and the
+ * app asks for the passkey before showing the invite. The fragment is removed from the address bar. */
+export async function accept(page: Page, link: string, place: RegExp) {
+  await page.goto(link);
+  expect(new URL(page.url()).hash).toBe('');
+  await expect(page.getByRole('heading', {name: 'Accedi per aprire l’invito'})).toBeVisible();
+  await page.getByRole('button', {name: 'Accedi con passkey'}).click();
+  await expect(page.getByText(place)).toBeVisible();
+  await page.getByRole('button', {name: 'Accetta invito'}).click();
+  await page.waitForURL(/\/partita\//);
+}
+
+export async function declare(page: Page, scoreA: number, scoreB: number) {
+  await page.getByRole('button', {name: 'Aggiorna'}).first().click();
+  await expect(page.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible();
+  await page.getByRole('spinbutton', {name: 'Squadra A'}).fill(String(scoreA));
+  await page.getByRole('spinbutton', {name: 'Squadra B'}).fill(String(scoreB));
+  await page.locator('input[name="praised"]').first().check();
+  await page.getByLabel('Descrivi la giocata').fill('Bella rullata dalla difesa');
+  await page.getByRole('button', {name: 'Continua al riepilogo'}).click();
+  await expect(page.getByRole('heading', {name: 'Riepilogo da firmare'})).toBeVisible();
+  await page.getByRole('button', {name: 'Firma e invia'}).click();
+  await expect(page.getByText('Dichiarazione inviata e firmata')
+    .or(page.getByText('Risultato confermato').first())
+    .or(page.getByText('Senza consenso').first())).toBeVisible();
+}
+
+/** The local Worker keys every unauthenticated identity call on one address ("local") with a 20/min limit:
+ * each test waits for a fresh window before starting. Set E2E_IDENTITY_PAUSE_MS=0 with a higher local limit. */
+export const identityWindow = () => new Promise(r => setTimeout(r, Number(process.env.E2E_IDENTITY_PAUSE_MS ?? 61_000)));

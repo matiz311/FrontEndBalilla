@@ -13,3 +13,8 @@ coverage/
 *.sqlite3
 *.db
 .DS_Store
+
+wrangler.toml
+test-results/
+playwright-report/
+dist-e2e/

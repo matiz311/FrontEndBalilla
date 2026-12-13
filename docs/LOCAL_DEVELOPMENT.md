@@ -1,24 +1,32 @@
 # Avvio locale
 
-## Anteprima statica
+## Avviare la PWA
 
-Dalla radice di FrontEndBalilla, avviare l'anteprima HTML.
+Node.js 22 o superiore. Dalla radice di FrontEndBalilla:
 
 ```sh
-python3 -m http.server 8000 --directory src
+npm ci
+npm run dev
 ```
 
-Aprire `http://localhost:8000`. L'anteprima mostra il bootstrap. Le procedure sotto si applicano allo sviluppo della PWA.
+Il server di sviluppo risponde su `http://localhost:5173` e inoltra `/v1` al Worker su `http://localhost:8787` (variabile `BALILLA_BACKEND` per un altro indirizzo). Il client usa percorsi relativi come sul pilota. Il RP ID è l'host della pagina, oppure `VITE_RP_ID` al build, e deve coincidere con `BALILLA_RP_ID` del Worker.
 
 ## Collegare la PWA al Worker locale
 
 1. Avviare il Worker e applicare le migrazioni su D1 locale seguendo la [procedura di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/9ee0c03ff24f671abfdbe62cea62fc157112371a/docs/LOCAL_DEVELOPMENT.md). Conservare le chiavi di prova nel file locale del backend `.dev.vars`.
-2. Avviare il server di sviluppo della PWA. Impostare nel client l'URL del Worker e il RP ID dell'ambiente. Configurare il Worker per ammettere l'origine completa della PWA, inclusi schema e porta.
+2. Avviare il Worker ammettendo le origini della PWA (sviluppo `5173`, anteprima del build `4173`, `wrangler pages dev` `8788`):
+
+   ```sh
+   npx --yes wrangler@4.171.0 dev --local --ip 127.0.0.1 --port 8787 --test-scheduled --config wrangler.local.jsonc \
+     --var "BALILLA_ORIGINS:http://localhost:8787,http://localhost:5173,http://localhost:4173,http://localhost:8788"
+   ```
+
+   Poi avviare la PWA con `npm run dev`.
 
 | Impostazione | Esempio locale verificato sul Worker |
 | --- | --- |
 | Origine PWA | `http://localhost:5173` |
-| URL base del backend | `http://localhost:8787` |
+| URL base del backend | `/v1` relativo, inoltrato da Vite a `http://localhost:8787` |
 | `BALILLA_ORIGINS` sul Worker | Includere `http://localhost:5173` |
 | RP ID nel client e `BALILLA_RP_ID` sul Worker | `localhost` |
 
@@ -27,6 +35,12 @@ Aprire `http://localhost:8000`. L'anteprima mostra il bootstrap. Le procedure so
 
 L'origine `localhost` è utilizzabile sullo stesso dispositivo che serve l'app. Per provare da telefoni fisici usare un'origine HTTPS raggiungibile dai due telefoni, un RP ID compatibile con il suo hostname e l'origine corrispondente in `BALILLA_ORIGINS`. La verifica locale esistente ha usato il Worker e passkey software con l'origine frontend dell'esempio. [Contesti sicuri](https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts) · [WebAuthn](https://www.w3.org/TR/webauthn-3/)
 
+## Test end-to-end
+
+Con il Worker avviato come sopra, `npm run test:e2e` compila la PWA, avvia `vite preview` su `4173` ed esegue Playwright in Chrome. Ogni contesto del browser ha un autenticatore WebAuthn virtuale e rappresenta un telefono. I test creano account sintetici sul D1 locale.
+
+Il Worker locale conta tutte le chiamate di identità non autenticate su un solo indirizzo, con 20 richieste al minuto. Per questo ogni test attende un minuto prima di iniziare (`E2E_IDENTITY_PAUSE_MS`). Per provare la Pages Function, eseguire `npm run build`, poi `npx --yes wrangler@4.171.0 pages dev dist --port 8788 --service BACKEND=backend-balilla-local` e `E2E_BASE_URL=http://localhost:8788 npm run test:e2e`.
+
 ## Ingresso del pilota
 
-Il collegamento diretto a `localhost:8787` serve allo sviluppo locale. Sul pilota il browser usa `/v1` sullo stesso host HTTPS di FrontEndBalilla. Pages Functions inoltra le chiamate al Worker interno tramite Service Binding. Usare un Worker e un D1 di prova separati con segreti e cron configurati in BackendBalilla. Concordare l'host di FrontEndBalilla e il RP ID prima di registrare le passkey di collaudo. [Architettura di deploy](ARCHITECTURE.md#ingresso-https) · [Coordinamento del pilota](https://github.com/matiz311/BackendBalilla/issues/18)
+Il collegamento diretto a `localhost:8787` serve allo sviluppo locale. Sul pilota il browser usa `/v1` sullo stesso host HTTPS di FrontEndBalilla. Pages Functions inoltra le chiamate al Worker interno tramite Service Binding. Usare un Worker e un D1 di prova separati con segreti e cron configurati in BackendBalilla. La configurazione Pages parte da `wrangler.pages.example.toml`, da copiare in `wrangler.toml` escluso da Git: le anteprime non hanno il binding e rispondono `503` su `/v1`. Concordare l'host di FrontEndBalilla e il RP ID prima di registrare le passkey di collaudo. [Architettura di deploy](ARCHITECTURE.md#ingresso-https) · [Coordinamento del pilota](https://github.com/matiz311/BackendBalilla/issues/18)
