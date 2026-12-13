@@ -1,7 +1,4 @@
-# Automatic publication of Balilla releases (VERSIONING_POLICY.md, owner decision of 13 December 2026).
-# A push to release/app publishes the missing historical versions (release/history.json) and the version of
-# package.json as the latest GitHub release vX.Y.Z, with the signed APK, update.json, checksums and notes from
-# CHANGELOG.md. Existing releases are never overwritten. Needs the signing secrets.
+# Automatic publication of the current integrated Android candidate. Existing releases are never overwritten.
 name: Publish
 
 on:
@@ -73,7 +70,7 @@ jobs:
           umask 077
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then echo 'Segreti di firma mancanti'; exit 1; fi
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/balilla.p12"
-      - name: Pubblica le versioni mancanti
+      - name: Pubblica il candidato
         env:
           GH_TOKEN: ${{ github.token }}
           BALILLA_KEYSTORE: ${{ runner.temp }}/balilla.p12
