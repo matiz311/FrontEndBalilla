@@ -37,6 +37,9 @@ function checkResponse(route, data) {
   for (const key of route.response) if (!Object.hasOwn(data, key)) throw new Error(`contract: ${route.id} misses "${key}"`);
 }
 
+const INACTIVITY_MS = 30 * 60 * 1000;  // BackendBalilla ADR 0020
+const SIGN_WINDOW_MS = 15 * 60 * 1000;
+
 export function createMockBackend({contract, rpId = null, now = () => Date.now()}) {
   const routes = compileRoutes(contract);
   const db = {
@@ -196,6 +199,18 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   const leaderboard = () => [...db.accounts.values()].filter(a => a.status === 'active')
     .sort((a, b) => b.ratingMilli - a.ratingMilli || a.id.localeCompare(b.id)).map((a, i) => ({rank: i + 1, alias: a.alias, ratingMilli: a.ratingMilli}));
 
+  // Public board (backend ADR 0021): the Rome calendar day, its local midnight in UTC.
+  const zoneOffset = ms => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: 'Europe/Rome', hourCycle: 'h23', year: 'numeric', month: '2-digit',
+      day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit'}).formatToParts(ms).map(x => [x.type, x.value]));
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+  };
+  const boardDay = t => {
+    const local = new Date(t + zoneOffset(t)), midnight = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+    return {day: local.toISOString().slice(0, 10), start: midnight - zoneOffset(midnight - zoneOffset(t))};
+  };
+  const byTeam = (a, b) => a.team.localeCompare(b.team) || a.slot - b.slot;
+
   // ---- operations -----------------------------------------------------------------------------------------------
   const ops = {
     signupOptions(req, {body}) {
@@ -326,7 +341,11 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       if (!['A', 'B'].includes(team) || !Number.isSafeInteger(slot) || slot < 0 || slot >= seats(m.format) / 2 || (team === 'A' && slot === 0)) fail(400, 'invalid_slot');
       if (!Number.isSafeInteger(ttlMs) || ttlMs < 1 || ttlMs > 3600_000) fail(400, 'invalid_ttl');
       if (!['invited', 'paired'].includes(m.status) || m.participants.some(p => p.team === team && p.slot === slot)) fail(409, 'state_conflict');
-      for (const p of db.pairings.values()) if (p.matchId === matchId && p.team === team && p.slot === slot && p.state === 'open' && p.expiresAt > now()) fail(409, 'state_conflict');
+      // A live invitation of the same author is replaced (lost QR); one of another participant keeps the slot.
+      for (const p of db.pairings.values()) if (p.matchId === matchId && p.team === team && p.slot === slot && p.state === 'open' && p.expiresAt > now()) {
+        if (p.creator !== accountId) fail(409, 'state_conflict');
+        p.state = 'revoked';
+      }
       const pairingToken = secret('pairing');
       const expiresAt = Math.min(now() + ttlMs, m.expiresAt);
       db.pairings.set(pairingToken, {matchId, team, slot, creator: accountId, expiresAt, state: 'open'});
@@ -346,6 +365,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       p.state = 'used';
       m.participants.push({playerId: accountId, team: p.team, slot: p.slot});
       m.status = m.participants.length === seats(m.format) ? 'pending' : 'paired';
+      if (m.status === 'pending') m.expiresAt = now() + INACTIVITY_MS;  // ADR 0020: no limit to play, only inactivity
       return {matchId: m.matchId, team: p.team, slot: p.slot, status: m.status};
     },
     revokePairing(req, {body, accountId}) {
@@ -379,13 +399,25 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       if (m.status !== 'pending' || m.submissions.has(accountId) || entry.expiresAt <= now()) fail(409, 'state_conflict');
       db.challenges.delete(body.challenge);
       m.submissions.set(accountId, JSON.parse(m.drafts.get(accountId)));
+      if (m.submissions.size === 1) m.expiresAt = now() + SIGN_WINDOW_MS;  // the first signature opens the window
       const finalizationStatus = finalize(m);
       return {status: 'accepted', matchVersion: m.version, declarationSha256: entry.data.declarationSha256, finalizationStatus};
+    },
+    matchActivity(req, {params, accountId}) {
+      const m = matchFor(params.matchId, accountId);
+      if (m.status === 'pending' && !m.submissions.size && m.expiresAt > now()) m.expiresAt = Math.max(m.expiresAt, now() + INACTIVITY_MS);
+      return {matchId: m.matchId, status: m.status, expiresAt: m.expiresAt};
     },
     contest(req, {params, accountId}) {
       const m = matchFor(params.matchId, accountId);
       if (m.status === 'cancelled' || m.status === 'voided') return {kind: 'already-annulled', matchId: m.matchId, effect: null, status: m.status};
       if (m.contests.has(accountId)) return {kind: 'already-contested', matchId: m.matchId, effect: null, status: m.status};
+      if (['invited', 'paired'].includes(m.status)) {
+        // Not started yet: cancelled for everybody, open invitations revoked, no contest recorded.
+        m.status = 'cancelled';
+        for (const p of db.pairings.values()) if (p.matchId === m.matchId && p.state === 'open') p.state = 'revoked';
+        return {kind: 'cancelled', matchId: m.matchId, effect: 'cancelled', status: 'cancelled'};
+      }
       if (!['pending', 'confirmed', 'contested', 'expired'].includes(m.status)) fail(409, 'state_conflict');
       m.contests.add(accountId);
       let effect = null;
@@ -401,6 +433,19 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       .map(refresh).sort((a, b) => b.createdAt - a.createdAt).map(m => matchItem(m, accountId)), query, route, 20),
     listHistory: (req, {accountId, query, route}) => paginate(historyItems(accountId, false), query, route, 20),
     leaderboard: (req, {query, route}) => paginate(leaderboard(), query, route, 50),
+    publicBoard() {
+      const t = now(), {day, start} = boardDay(t), all = [...db.matches.values()].map(refresh);
+      const live = all.filter(m => m.status === 'pending' && m.expiresAt > t).sort((a, b) => b.createdAt - a.createdAt).slice(0, 50)
+        .map(m => ({format: m.format, since: m.createdAt, signing: m.submissions.size > 0,
+          players: [...m.participants].sort(byTeam).map(p => ({alias: alias(p.playerId), team: p.team, slot: p.slot}))}));
+      const results = all.filter(m => m.status === 'confirmed' && m.decidedAt >= start && m.decidedAt <= t).sort((a, b) => b.decidedAt - a.decidedAt).slice(0, 50)
+        .map(m => {
+          const e = db.events.find(x => x.matchId === m.matchId && !x.voided);
+          return {format: m.format, decidedAt: m.decidedAt, score: m.score, players: [...m.participants].sort(byTeam).map(p => ({alias: alias(p.playerId),
+            team: p.team, slot: p.slot, deltaMilli: e?.changes.find(c => c.accountId === p.playerId)?.deltaMilli ?? null}))};
+        });
+      return {generatedAt: t, day, timeZone: 'Europe/Rome', leaderboard: leaderboard().slice(0, 100), live, results};
+    },
 
     createShare(req, {body, accountId}) {
       const {scope, subjectId = null, ttlMs = SHARE_TTL} = body;
@@ -489,6 +534,10 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       }
       const data = await ops[route.id](req, {body, query, token, accountId, params: m.groups ?? {}, route});
       checkResponse(route, data);
+      if (route.id === 'publicBoard') {   // public, read-only: any origin, briefly cacheable, not indexed (backend ADR 0021)
+        return new Response(JSON.stringify(data), {status: 200, headers: {...headers, 'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'public, max-age=30', 'Access-Control-Allow-Origin': '*', 'X-Robots-Tag': 'noindex'}});
+      }
       return send(route.status, data);
     } catch (e) {
       if (e instanceof HttpError) return send(e.status, {error: {code: e.code}});

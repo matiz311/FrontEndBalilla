@@ -38,6 +38,8 @@ Annotare il nome del Worker: serve al Service Binding.
 
 ## 4. Progetto Pages (FrontEndBalilla)
 
+> **Dal 13/12/2026 il progetto Pages del pilota non pubblica l'app web** ([ADR 0005](adr/0005-link-sul-sito-del-progetto.md), #25). Il deploy usa il bundle del gateway: `node tools/gateway-build.mjs <dir>`, poi `wrangler pages deploy public` dentro `<dir>`, con `wrangler.toml` ricavato da `<dir>/wrangler.pages.example.toml`. Il bundle contiene solo `/v1`, `/.well-known/assetlinks.json`, `robots.txt` e il service worker che rimuove la vecchia app; ogni altro indirizzo rimanda al sito del progetto. Verifiche: `tools/verify-gateway.sh https://<progetto>.pages.dev <build id>`. Le istruzioni sotto restano per lo sviluppo locale dell'app web.
+
 Il progetto usa **Direct Upload** con Wrangler. Il deploy parte da un artefatto verificato dalla CI e non da un push su Git, così ogni pubblicazione resta un'azione del proprietario. Un progetto Direct Upload non può passare in seguito all'integrazione Git.
 
 ```sh

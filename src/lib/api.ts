@@ -1,9 +1,14 @@
 import {beginCritical} from './critical';
+import {apiBase} from './platform';
 import type {
-  ConfirmResult, ContestResult, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
-  PairingAccepted, PairingCreated, PairingPreview, Profile, Session, ShareCreated, ShareItem, ShareScope, SharedView,
+  ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
+  PairingAccepted, PairingCreated, PairingPreview, Profile, PublicBoard, Session, ShareCreated, ShareItem, ShareScope, SharedView,
   SignupResult, SubmissionChallenge, Team, TransferStatus,
 } from './types';
+
+/** Time to complete the roster (owner decision of 13/12/2026, the server default is 60 minutes). Once complete, the
+ * server closes the match 30 minutes after the last activity and 15 minutes after the first signature (ADR 0020). */
+export const MATCH_WINDOW_MS = 10 * 60 * 1000;
 
 /** Error with the HTTP status and the `error.code` of the contract; status 0 means network failure or timeout. */
 export class ApiError extends Error {
@@ -16,7 +21,7 @@ export class ApiError extends Error {
 
 export interface Transport {fetch: typeof fetch; base: string; timeoutMs: number}
 
-const defaultTransport = (): Transport => ({fetch: (...args) => globalThis.fetch(...args), base: '/v1', timeoutMs: 20_000});
+const defaultTransport = (): Transport => ({fetch: (...args) => globalThis.fetch(...args), base: apiBase(), timeoutMs: 20_000});
 
 type Json = Record<string, unknown>;
 
@@ -38,7 +43,11 @@ export function createApi(transport: Transport = defaultTransport()) {
     const timer = setTimeout(() => controller.abort(), transport.timeoutMs);
     let response: Response;
     try {
-      response = await transport.fetch(url, {method, headers, body, signal: controller.signal, cache: 'no-store', credentials: 'omit'});
+      // The race also bounds transports that ignore AbortSignal (the native HTTP bridge of the Android app).
+      response = await Promise.race([
+        transport.fetch(url, {method, headers, body, signal: controller.signal, cache: 'no-store', credentials: 'omit'}),
+        new Promise<never>((_, reject) => controller.signal.addEventListener('abort', () => reject(new Error('timeout')))),
+      ]);
     } catch {
       throw new ApiError(0, 'network');
     } finally {
@@ -87,7 +96,8 @@ export function createApi(transport: Transport = defaultTransport()) {
     transferRevoke: (s: string, transferToken: string) => call<{status: string}>('POST', '/auth/transfer/revoke', {bearer: s, body: {transferToken}}),
 
     // Matches
-    createMatch: (s: string, format: Format, requestId: string) => call<{matchId: string; status: string}>('POST', '/matches', {bearer: s, body: {format, requestId}}),
+    createMatch: (s: string, format: Format, requestId: string, ttlMs: number = MATCH_WINDOW_MS) =>
+      call<{matchId: string; status: string}>('POST', '/matches', {bearer: s, body: {format, requestId, ttlMs}}),
     match: (s: string, matchId: string) => call<MatchDetail>('GET', `/matches/${encodeURIComponent(matchId)}`, {bearer: s}),
     createPairing: (s: string, matchId: string, team: Team, slot: number) =>
       call<PairingCreated>('POST', '/pairings', {bearer: s, body: {matchId, team, slot}}),
@@ -99,6 +109,8 @@ export function createApi(transport: Transport = defaultTransport()) {
     confirm: (s: string, matchId: string, challenge: string, assertion: unknown) =>
       call<ConfirmResult>('POST', `/matches/${encodeURIComponent(matchId)}/confirm`, {bearer: s, body: {challenge, assertion}}),
     contest: (s: string, matchId: string) => call<ContestResult>('POST', `/matches/${encodeURIComponent(matchId)}/contest`, {bearer: s}),
+    activity: (s: string, matchId: string) =>
+      call<{matchId: string; status: MatchStatus; expiresAt: number}>('POST', `/matches/${encodeURIComponent(matchId)}/activity`, {bearer: s}),
     myMatches: (s: string, cursor?: string | null, limit?: number) => call<Page<MatchSummary>>('GET', '/me/matches', {bearer: s, query: page(cursor, limit)}),
     myHistory: (s: string, cursor?: string | null, limit?: number) => call<Page<HistoryItem>>('GET', '/me/history', {bearer: s, query: page(cursor, limit)}),
     leaderboard: (s: string, cursor?: string | null, limit?: number) => call<Page<LeaderboardItem>>('GET', '/leaderboard', {bearer: s, query: page(cursor, limit)}),
@@ -109,6 +121,9 @@ export function createApi(transport: Transport = defaultTransport()) {
     listShares: (s: string) => call<ShareItem[]>('GET', '/shares', {bearer: s}),
     revokeShare: (s: string, shareId: string) => call<{revoked: boolean}>('DELETE', `/shares/${encodeURIComponent(shareId)}`, {bearer: s}),
     readShared: (shareToken: string, cursor?: string | null) => call<SharedView>('GET', '/shared', {bearer: shareToken, query: page(cursor)}),
+
+    // Public board (no account): leaderboard and today's matches, used by the showcase website (backend ADR 0021).
+    publicBoard: () => call<PublicBoard>('GET', '/public/board'),
   };
 }
 

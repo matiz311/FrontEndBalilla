@@ -1,0 +1,98 @@
+# Balilla — Note di rilascio
+
+Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGELOG.md). Le voci elencate sotto ogni versione compaiono anche nell'app, in **Profilo** e **Informazioni**.
+
+> **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
+
+## 0.2.7 — 13 dicembre 2026
+
+**Inviti che portano all'app.**
+
+- Il QR di invito porta al sito di Balilla. Se l'app è installata la apre sull'invito, altrimenti spiega come scaricarla.
+- Lo stesso vale per il link per collegare un nuovo telefono.
+- I link di condivisione in sola lettura si aprono sul sito di Balilla anche per chi non ha l'app.
+- Sul sito di Balilla chiunque vede la classifica e le partite di oggi, con il solo alias dei giocatori.
+
+**Distribuzione:** GitHub Release v0.2.7, aggiornamento automatico dall'app.
+
+## 0.2.6 — 13 dicembre 2026
+
+**Nuove regole di tempo per le partite.**
+
+- Gli avversari hanno 10 minuti per entrare nella partita con il QR.
+- Una volta tutti dentro non c'è un limite per giocare: la partita si chiude solo dopo 30 minuti senza modifiche.
+- Dopo la prima firma gli altri hanno 15 minuti per firmare.
+- Quando apri «Gioca» vedi le tue partite chiuse nel frattempo: scadute, annullate, contestate o confermate.
+- Nello storico le partite scadute o annullate sono nascoste; puoi mostrarle con un tocco.
+
+**Distribuzione:** GitHub Release v0.2.6, aggiornamento automatico dall'app.
+
+## 0.2.5 — 13 dicembre 2026
+
+**Partite in attesa più gestibili e aggiornamenti più robusti.**
+
+- Puoi annullare una partita che non è ancora iniziata, per esempio se nessuno ha scansionato il QR.
+- Se perdi il QR di invito, ad esempio dopo un riavvio, puoi crearne subito uno nuovo: quello vecchio smette di funzionare.
+- Le nuove partite durano 30 minuti, tra inviti, gioco e firme.
+- Se la connessione è lenta o assente durante un aggiornamento, l'app non resta bloccata: riprova da sola o con «Riprova».
+
+**Distribuzione:** GitHub Release v0.2.5, aggiornamento automatico dall'app.
+
+## 0.2.4 — 13 dicembre 2026
+
+**Condivisione dei link.** Nella partita e nello storico «Condividi» apre la condivisione di Android (WhatsApp, Telegram, email…) al posto del secondo pulsante «Copia link».
+
+- «Condividi» apre la condivisione di Android; un solo «Copia link».
+
+**Distribuzione:** GitHub Release v0.2.4, aggiornamento automatico dall'app.
+
+## 0.2.3 — 13 dicembre 2026
+
+**Aggiornamenti non più bloccati.** Se una dichiarazione restava senza firma e la partita scadeva, l'app rimandava l'aggiornamento per sempre con il pulsante «In attesa…». Ora la dichiarazione non firmata smette di bloccare l'aggiornamento appena la partita si chiude.
+
+- Una partita scaduta o chiusa non blocca più gli aggiornamenti.
+
+**Distribuzione:** GitHub Release v0.2.3, aggiornamento automatico dall'app.
+
+## 0.2.2 — 13 dicembre 2026
+
+**Correzione di accesso e firma nell'app.** Ora puoi accedere con la passkey e firmare il risultato della partita anche dall'app Android. Prima registrazione e partita funzionavano, ma la firma dava «Operazione non riuscita».
+
+- Accesso con passkey e firma del risultato funzionano nell'app.
+- In caso di errore imprevisto l'app ne mostra il motivo, utile per le segnalazioni.
+
+**Distribuzione:** GitHub Release v0.2.2, aggiornamento automatico dall'app.
+
+## 0.2.1 — 13 dicembre 2026
+
+**Rifinitura della prima app.** Balilla ha la sua icona e la sua schermata di avvio. Se Android non riesce a creare o usare una passkey, l'app ti dice perché invece di mostrare un errore generico.
+
+- Icona e schermata di avvio di Balilla.
+- Se Android non riesce a creare o usare una passkey, l'app mostra il motivo.
+- Prima versione che arriva come aggiornamento automatico dalla 0.2.0.
+
+**Distribuzione:** GitHub Release v0.2.1 con l'APK firmato. Chi ha la 0.2.0 la riceve in automatico.
+
+## 0.2.0 — 13 dicembre 2026
+
+**Balilla diventa un'app Android.** Si installa dall'APK. Resti collegato anche chiudendo l'app e la passkey del telefono serve per accedere la prima volta e per firmare i risultati. L'app si aggiorna da sola quando non stai giocando. La prima volta Android chiede di consentire a Balilla di installare app.
+
+- App Android installabile dall'APK delle release.
+- Resti collegato anche chiudendo l'app; la passkey serve per accedere e per firmare.
+- Aggiornamenti automatici quando non stai giocando o firmando.
+- Se apri un invito della tua stessa partita, l'app te lo dice e ti porta alla partita.
+
+Le passkey create sul sito non valgono nell'app: registrati di nuovo oppure usa il tuo codice di recupero.
+
+**Distribuzione:** GitHub Release v0.2.0 con l'APK firmato.
+
+## 0.1.0 — 12 dicembre 2026
+
+**Prima versione, solo web.** Balilla si usa dal browser e si può aggiungere alla schermata Home.
+
+- Accesso con passkey, codice di recupero e associazione di un secondo telefono.
+- Partite singole e doppie con inviti QR, risultato firmato con la passkey e contestazione.
+- Storico, variazioni Elo e classifica, con link in sola lettura revocabili.
+- Avviso di nuova versione, con «Aggiorna ora» o «Più tardi», senza interrompere una partita.
+
+**Distribuzione:** pilota web e GitHub Release v0.1.0 con il pacchetto web.

@@ -1,8 +1,26 @@
 # FrontEndBalilla
 
-Applicazione mobile-first per il calcio balilla, distribuita come PWA installabile su Android e iPhone. L'app pubblica e l'ingresso per le chiamate API fanno capo al progetto Cloudflare Pages collegato a FrontEndBalilla.
+Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita con Capacitor dallo stesso codice della PWA ([#7](https://github.com/matiz311/FrontEndBalilla/issues/7)). APK e file di aggiornamento sono pubblicati nelle release di questa repository. L'ingresso per le chiamate API e i file di fiducia delle passkey fanno capo al progetto Cloudflare Pages collegato a FrontEndBalilla.
 
-## Stato tecnico all'8 dicembre 2026
+## Sito vetrina
+
+[matiz311.github.io/FrontEndBalilla](https://matiz311.github.io/FrontEndBalilla/) presenta l'app, il suo funzionamento, l'installazione e le ultime note di rilascio, e offre il download dell'APK più recente. Il sito vive sul ramo `main` (`site/`, `tools/site-build.mjs`, workflow Site) ed è pubblicato con GitHub Actions; dopo ogni release il workflow Publish lo ricostruisce con le note e l'APK della nuova versione.
+
+## App Android al 13 dicembre 2026
+
+| Area | Stato |
+| --- | --- |
+| Build | Workflow [Android](.github/workflows/android.yml) a ogni push e PR: APK firmato con la chiave del progetto (segreti `BALILLA_KEYSTORE_BASE64` e `BALILLA_KEYSTORE_PASSWORD`), APK di debug senza segreti. `tools/app-build.sh` compila la parte web per l'app e la copia in `android/`. |
+| Passkey | Credential Manager di Android tramite `@capgo/capacitor-passkey`. RP ID `bou5p2d.pages.dev`, che pubblica `/.well-known/assetlinks.json` con l'impronta della chiave. Il Worker accetta l'origine `android:apk-key-hash:` con `BALILLA_APP_ORIGINS` ([BackendBalilla #24](https://github.com/matiz311/BackendBalilla/pull/24)). |
+| Sessione | Salvata nell'archivio protetto dal Keystore (`capacitor-secure-storage-plugin`): si resta collegati. La passkey serve all'accesso e alle firme. |
+| Chiamate API | HTTP nativo di Capacitor verso `https://bou5p2d.pages.dev/v1`, senza `Origin` e con token di sessione. |
+| Aggiornamenti | All'avvio, al ritorno in primo piano e ogni 10 minuti l'app legge `update.json` dell'ultima release. Se trova una versione più recente la installa da sola, fuori dalle operazioni critiche. Il plugin nativo `BalillaUpdater` scarica solo da `github.com/matiz311/FrontEndBalilla/releases`, verifica dimensione e SHA-256 e usa `PackageInstaller` con `USER_ACTION_NOT_REQUIRED` (Android 12+). La prima volta l'utente consente l'installazione di app. Sulle versioni precedenti o se Android lo richiede compare la conferma standard. Android rifiuta un APK firmato con un'altra chiave. |
+| Release | Pubblicazione automatica dal ramo `release/app` con il workflow [Publish](.github/workflows/publish.yml): tag `vX.Y.Z`, release `Balilla vX.Y.Z` con APK firmato e verificato rispetto ad `assetlinks.json`, `update.json`, `SHA256SUMS.txt`, `BUILD_INFO.json` e note dal [CHANGELOG](CHANGELOG.md). Versioni storiche da `release/history.json`. [Politica delle versioni](VERSIONING_POLICY.md) · [Note per i giocatori](RELEASE_NOTES.it.md) |
+| Link e QR | Dalla 0.2.7 i link di invito, nuovo dispositivo e condivisione puntano al [sito del progetto](https://matiz311.github.io/FrontEndBalilla/) (`invito/#token`…). Il sito apre l'app con `balilla://` oppure spiega come installarla; la condivisione si legge sul sito. Il sito del server del pilota serve solo `/v1` e `/.well-known` e rimanda tutto il resto al sito del progetto (`gateway/`, `tools/gateway-build.mjs`, `tools/verify-gateway.sh`). |
+| Decisioni | [ADR 0004](docs/adr/0004-app-android.md): Capacitor, chiave di firma unica, passkey native, sessione persistente solo nell'app, aggiornamenti e release. [ADR 0005](docs/adr/0005-link-sul-sito-del-progetto.md): link sul sito del progetto, server del pilota non pubblico. |
+| Da verificare sul telefono | Passkey con il Credential Manager, aggiornamento senza finestra e riapertura dopo l'aggiornamento, fotocamera per i QR nella WebView. iPhone sospeso: nessun dispositivo Apple disponibile. |
+
+## Stato tecnico della PWA all'8 dicembre 2026
 
 La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`. Non è pubblicata: deploy Cloudflare, origine HTTPS e RP ID del pilota attendono l'autorizzazione del proprietario. [Contratto /v1](docs/API.md) · [Guida Cloudflare](docs/CLOUDFLARE.md) · [Collaudo su smartphone](docs/HUMAN_TESTING.md)
 
@@ -17,7 +35,7 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 
 ### Verifiche eseguite
 
-- `npm run build` (controllo TypeScript e bundle) e 20 test unitari Vitest, compreso il confronto tra client e contratto.
+- `npm run build` (controllo TypeScript e bundle) e 34 test unitari Vitest, compreso il confronto tra client e contratto e la validazione di `update.json` dell'app.
 - 18 test Playwright superati contro il mock sintetico, con le risposte `/v1` verificate rispetto al contratto:
   - accessibilità con axe-core (WCAG 2.1 A e AA) su tutte le schermate, in tema chiaro e scuro: nessuna violazione;
   - emulazione Pixel 7: niente scorrimento orizzontale, bersagli tattili di almeno 44 px, barra di navigazione che non copre i comandi, PWA installabile secondo Chrome, avvio offline della shell.

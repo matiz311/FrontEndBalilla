@@ -14,10 +14,13 @@ test('singolo: registrazione, invito QR, dichiarazioni firmate, Elo, condivision
 
   await createMatch(a, '1v1');
   await expect(a.getByText('In attesa dei giocatori').first()).toBeVisible();
+  await expect(a.getByText(/Gli altri giocatori devono entrare entro le/)).toBeVisible();
   const link = await inviteLink(a, /Squadra B, posto 1/);
 
   await accept(b, link, /Squadra B, posto 1/);
   await expect(b.getByText('Dichiarazioni aperte').first()).toBeVisible();
+  // ADR 0020: once complete there is no time limit to play, only inactivity.
+  await expect(b.getByText(/Nessun limite per giocare/)).toBeVisible();
 
   // The same invite cannot be accepted twice.
   const c = await device(browser);
@@ -131,4 +134,34 @@ test('connessione persa durante la partita: stato leggibile e ripresa senza perd
   await expect(a.getByText('Sei offline.')).toHaveCount(0);
   await a.getByRole('button', {name: 'Mostra QR di invito'}).click();
   await expect(a.getByRole('img', {name: /QR di invito/})).toBeVisible();
+});
+
+test('invito della propria partita: messaggio chiaro invece di «scaduto»', async ({browser}) => {
+  const a = await device(browser);
+  await signup(a, alias('alba'));
+  await createMatch(a, '1v1');
+  const link = await inviteLink(a, /Squadra B, posto 1/);
+  await a.goto(link);
+  await a.getByRole('button', {name: 'Accedi con passkey'}).click();
+  await expect(a.getByText(/Sei già in questa partita/)).toBeVisible();
+  await expect(a.getByRole('button', {name: 'Accetta invito'})).toHaveCount(0);
+  await a.getByRole('button', {name: 'Apri la partita'}).click();
+  await expect(a.getByText('In attesa dei giocatori').first()).toBeVisible();
+});
+
+test('partita non iniziata: nuovo QR dopo averlo perso e annullamento', async ({browser}) => {
+  const a = await device(browser);
+  await signup(a, alias('bice'));
+  await createMatch(a, '1v1');
+  await inviteLink(a, /Squadra B, posto 1/);
+  // The QR lives only in memory: after a reload the author can ask for a new one for the same seat.
+  await a.reload();
+  await a.getByRole('button', {name: 'Accedi con passkey'}).click();
+  await a.getByRole('button', {name: 'Mostra QR di invito'}).click();
+  await expect(a.getByRole('img', {name: /QR di invito/})).toBeVisible();
+  await a.getByRole('button', {name: 'Annulla questa partita'}).click();
+  await a.getByRole('button', {name: 'Annulla la partita'}).click();
+  // The panel disappears with the cancellation: the status of the match tells the outcome.
+  await expect(a.getByText('La partita è stata chiusa prima di un risultato valido.')).toBeVisible();
+  await expect(a.getByRole('button', {name: 'Mostra QR di invito'})).toHaveCount(0);
 });

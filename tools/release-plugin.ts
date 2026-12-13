@@ -25,7 +25,7 @@ function commit(root: string): string | null {
   try { return execSync('git rev-parse --short=12 HEAD', {cwd: root, stdio: ['ignore', 'pipe', 'ignore']}).toString().trim(); } catch { return null; }
 }
 
-/** Public changelog: "## x.y.z — date" sections of CHANGELOG.md with their "- " items (max 5 releases). */
+/** Public changelog: "## x.y.z — date" sections of RELEASE_NOTES.it.md with their "- " items (max 5 releases). */
 export function parseChangelog(markdown: string): ReleaseMeta['changelog'] {
   const out: ReleaseMeta['changelog'] = [];
   let current: ReleaseMeta['changelog'][number] | null = null;
@@ -53,7 +53,7 @@ export function releaseMeta(root: string): ReleaseMeta {
   return {
     version, buildId, builtAt, commit: sha, api: cfg.api, compatibleBackend: cfg.compatibleBackend, minimumVersion,
     mandatoryReason: process.env.BALILLA_MANDATORY_REASON ?? cfg.mandatoryReason,
-    changelog: parseChangelog(readFileSync(resolve(root, 'CHANGELOG.md'), 'utf8')),
+    changelog: parseChangelog(readFileSync(resolve(root, 'RELEASE_NOTES.it.md'), 'utf8')),
   };
 }
 

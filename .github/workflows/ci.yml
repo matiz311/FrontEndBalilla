@@ -52,6 +52,11 @@ jobs:
       - run: npm run typecheck
       - name: Type check della Pages Function
         run: npx tsc --noEmit -p functions
+      - name: Gateway del pilota (ADR 0005)
+        run: |
+          npx tsc --noEmit -p gateway/functions
+          node tools/gateway-build.mjs "$RUNNER_TEMP/gateway" ci
+          bash -n tools/verify-gateway.sh
       - run: npm test
       - name: Build con identificativo CI
         run: |

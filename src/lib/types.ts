@@ -23,6 +23,12 @@ export interface HistoryItem {
 }
 export interface LeaderboardItem {rank: number; alias: string | null; ratingMilli: number}
 export interface Page<T> {items: T[]; nextCursor: string | null}
+export interface PublicBoard {
+  generatedAt: number; day: string; timeZone: string;
+  leaderboard: LeaderboardItem[];
+  live: Array<{format: Format; since: number; signing: boolean; players: PublicParticipant[]}>;
+  results: Array<{format: Format; decidedAt: number; score: [number, number]; players: Array<PublicParticipant & {deltaMilli: number | null}>}>;
+}
 
 export interface Profile {playerId: string; alias: string; profile: {firstName?: string; lastName?: string; email?: string} | null}
 
