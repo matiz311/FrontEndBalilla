@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../link.css">
 <script src="../open-app.js" defer></script>
+<script src="../download.js" defer></script>
 </head>
 <body data-kind="pairing" data-host="invito">
 <header class="top">
@@ -42,7 +43,7 @@
   <p class="measure">Due minuti, una volta sola. Poi torna qui per entrare nella partita.</p>
   <ol class="abacus">
     <li><span class="bead" aria-hidden="true">1</span><h3>Scarica Balilla</h3><p>Dal telefono Android su cui vuoi giocare.</p>
-      <a class="download" data-apk href="{{APK_URL}}">Scarica per Android<small data-apk-meta>Versione {{VERSION}}, gratis</small></a></li>
+      <a class="download" data-apk data-version="{{VERSION}}" data-size="{{APK_SIZE}}" data-sha256="{{APK_SHA256}}" href="{{APK_URL}}">Scarica per Android<small data-apk-meta>Versione {{VERSION}}, gratis</small></a></li>
     <li><span class="bead" aria-hidden="true">2</span><h3>Consenti l'installazione</h3><p>Android chiede di consentire al browser di installare app: tocca <b>Impostazioni</b> e attiva <b>Consenti da questa fonte</b>.</p></li>
     <li><span class="bead" aria-hidden="true">3</span><h3>Crea la tua passkey</h3><p>Apri Balilla, scegli un alias e conferma con l'impronta o il blocco schermo. Salva il codice di recupero.</p></li>
     <li><span class="bead" aria-hidden="true">4</span><h3>Entra nella partita</h3><p>Torna a questa pagina e tocca <b>Apri in Balilla</b>, oppure in Balilla tocca <b>Scansiona QR</b> e inquadra di nuovo l'invito.</p></li>

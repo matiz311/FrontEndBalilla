@@ -77,8 +77,12 @@ function table() {
 
 const notes = readFileSync(notesFile, 'utf8');
 const apkUrl = `https://github.com/matiz311/FrontEndBalilla/releases/download/v${version}/balilla-${version}.apk`;
-const html = readFileSync(join(root, 'site/index.html'), 'utf8')
-  .replaceAll('{{VERSION}}', esc(version)).replaceAll('{{APK_URL}}', apkUrl)
+// Size and SHA-256 of that APK, from the release (workflow); download.js shows them and refreshes them from the API.
+const apkSize = /^\d+$/.test(process.env.APK_SIZE || '') ? process.env.APK_SIZE : '';
+const apkSha256 = /^[0-9a-f]{64}$/.test(process.env.APK_SHA256 || '') ? process.env.APK_SHA256 : '';
+const fill = text => text.replaceAll('{{VERSION}}', esc(version)).replaceAll('{{APK_URL}}', apkUrl)
+  .replaceAll('{{APK_SIZE}}', apkSize).replaceAll('{{APK_SHA256}}', apkSha256);
+const html = fill(readFileSync(join(root, 'site/index.html'), 'utf8'))
   .replace('{{TABLE_SVG}}', table()).replace('{{RELEASES}}', releases(notes));
 if (/\{\{[A-Z_]+\}\}/.test(html)) throw new Error('segnaposto non sostituito');
 
@@ -86,10 +90,10 @@ rmSync(out, {recursive: true, force: true});
 cpSync(join(root, 'site'), out, {recursive: true});
 writeFileSync(join(out, 'index.html'), html);
 writeFileSync(join(out, '.nojekyll'), '');
-// The inner pages (invitation, new device...) only carry the version and the APK link of the latest release.
+// The inner pages (invitation, new device...) only carry the version, the APK link, size and SHA-256 of the latest release.
 for (const file of readdirSync(out, {recursive: true}).filter(f => String(f).endsWith('.html') && String(f) !== 'index.html')) {
   const path = join(out, String(file));
-  const page = readFileSync(path, 'utf8').replaceAll('{{VERSION}}', esc(version)).replaceAll('{{APK_URL}}', apkUrl);
+  const page = fill(readFileSync(path, 'utf8'));
   if (/\{\{[A-Z_]+\}\}/.test(page)) throw new Error(`segnaposto non sostituito in ${file}`);
   writeFileSync(path, page);
 }

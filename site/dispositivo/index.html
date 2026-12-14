@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../link.css">
 <script src="../open-app.js" defer></script>
+<script src="../download.js" defer></script>
 </head>
 <body data-kind="transfer" data-host="dispositivo">
 <header class="top">
@@ -42,7 +43,7 @@
   <p class="measure">Installala su questo telefono, poi torna qui. Non creare un nuovo account: il collegamento porta qui quello che hai già.</p>
   <ol class="abacus">
     <li><span class="bead" aria-hidden="true">1</span><h3>Scarica Balilla</h3><p>Su questo telefono.</p>
-      <a class="download" data-apk href="{{APK_URL}}">Scarica per Android<small data-apk-meta>Versione {{VERSION}}, gratis</small></a></li>
+      <a class="download" data-apk data-version="{{VERSION}}" data-size="{{APK_SIZE}}" data-sha256="{{APK_SHA256}}" href="{{APK_URL}}">Scarica per Android<small data-apk-meta>Versione {{VERSION}}, gratis</small></a></li>
     <li><span class="bead" aria-hidden="true">2</span><h3>Consenti l'installazione</h3><p>Android chiede di consentire al browser di installare app: tocca <b>Impostazioni</b> e attiva <b>Consenti da questa fonte</b>.</p></li>
     <li><span class="bead" aria-hidden="true">3</span><h3>Apri il link</h3><p>Torna a questa pagina e tocca <b>Apri in Balilla</b>. L'app ti chiede di creare una passkey per questo telefono.</p></li>
     <li><span class="bead" aria-hidden="true">4</span><h3>Approva sul telefono che usi già</h3><p>Approva il collegamento solo se l'impronta mostrata sui due telefoni coincide, poi conferma qui con la nuova passkey.</p></li>
