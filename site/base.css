@@ -63,3 +63,18 @@ footer p { margin: 0.35rem 0 0; }
 .abacus li:nth-child(even) .bead { background: var(--team-b); }
 .abacus h3 { font-size: 1.45rem; }
 .abacus p { margin-top: 0.3rem; color: var(--ink-soft); }
+
+/* Help shown next to a download button after the tap (download.js): what the browser will ask and what to do when
+   the screen stays on "Download in corso". Its own paper, so it reads the same on the felt and on the page. */
+.dl-help { flex-basis: 100%; max-width: 34rem; margin-top: 1rem; padding: 1rem 1.25rem; border-left: 4px solid var(--wood); border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.5; }
+.dl-help:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
+.dl-help .dl-title { margin: 0; font-weight: 700; }
+.dl-help ol { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.dl-help li, .abacus .dl-help li { position: static; margin-top: 0.35rem; padding: 0; }
+.dl-help p, .abacus .dl-help p { color: var(--ink); }
+.dl-help a { color: var(--accent); font-weight: 700; }
+.dl-help .dl-again, .abacus .dl-help .dl-again { margin-top: 0.6rem; color: var(--ink-soft); }
+.dl-help details { margin-top: 0.6rem; color: var(--ink-soft); font-size: 0.9rem; }
+.dl-help summary { cursor: pointer; }
+.dl-help code { display: block; margin-top: 0.3rem; overflow-wrap: anywhere; font-size: 0.85rem; }

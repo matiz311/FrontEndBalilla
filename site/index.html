@@ -65,7 +65,7 @@
       <h1>Balilla</h1>
       <p class="lead">Il calcio balilla tra amici, con un risultato che vale.</p>
       <div class="actions">
-        <a class="download" id="download" href="{{APK_URL}}">Scarica per Android<small id="download-meta">Versione {{VERSION}}, gratis</small></a>
+        <a class="download" data-apk data-version="{{VERSION}}" data-size="{{APK_SIZE}}" data-sha256="{{APK_SHA256}}" href="{{APK_URL}}">Scarica per Android<small data-apk-meta>Versione {{VERSION}}, gratis</small></a>
         <a class="quiet" href="classifica/">Classifica e partite di oggi</a>
       </div>
       <p class="fine">Per Android 8 o successivo. Non serve il Play Store: l'app si aggiorna da sola. Su iPhone non è ancora disponibile.</p>
@@ -151,21 +151,6 @@
 </footer>
 
 <script src="match.js" defer></script>
-<script>
-// Latest release from the GitHub API (public, no credentials): version and APK of the download button. Without the
-// API the button keeps the APK of the version this page was built with.
-(async () => {
-  try {
-    const r = await fetch('https://api.github.com/repos/matiz311/FrontEndBalilla/releases/latest', {headers: {Accept: 'application/vnd.github+json'}});
-    if (!r.ok) return;
-    const release = await r.json();
-    const apk = (release.assets || []).find(a => /\.apk$/.test(a.name));
-    if (!apk || !/^https:\/\/github\.com\/matiz311\/FrontEndBalilla\/releases\/download\//.test(apk.browser_download_url)) return;
-    const version = String(release.tag_name || '').replace(/^v/, '');
-    document.getElementById('download').href = apk.browser_download_url;
-    document.getElementById('download-meta').textContent = `Versione ${version}, ${(apk.size / 1048576).toFixed(1).replace('.', ',')} MB, gratis`;
-  } catch { /* offline or rate limited: keep the built link */ }
-})();
-</script>
+<script src="download.js" defer></script>
 </body>
 </html>
