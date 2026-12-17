@@ -36,6 +36,7 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 
 ### Verifiche eseguite
 
+- 17/12/2026, E2E contro il **Worker reale** (BackendBalilla `main` 1785edb, D1 locale nuovo, chiavi effimere) con le impostazioni della CI privata *Frontend integration*: pausa identità di 61 s, un worker, nessun retry. Superati **22/22** test Chromium in 16 minuti, compresi i due del segnapunti peer-to-peer (singolo e doppio a stella) con `/v1` bloccato durante i gol. Il controllo `tools/frontend-e2e.mjs after` del backend è superato: copertura Playwright, riscontri D1 e bacheca pubblica. Restano da fare APK e prova 22 su telefoni fisici.
 - 13/12/2026, segnapunti tra i telefoni (0.3.0): 45 test unitari, tra cui codifica dei QR, tabellone e sessione a stella. Superati 22 test Playwright contro il mock, tra cui due con WebRTC reale tra contesti Chromium e il server bloccato durante i gol: singolo (gol, autogol, annullamento, proposta della dichiarazione, blocco alla prima firma, rilettura immediata via `hint`) e doppio a stella con quattro telefoni. Nessun test della partita preme «Aggiorna». Da eseguire: prova 22 della [checklist](docs/HUMAN_TESTING.md) su due Android, compresa la risoluzione mDNS sulla Wi‑Fi del collaudo.
 
 - `npm run build` (controllo TypeScript e bundle) e 34 test unitari Vitest, compreso il confronto tra client e contratto e la validazione di `update.json` dell'app.
