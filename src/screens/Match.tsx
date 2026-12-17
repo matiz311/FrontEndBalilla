@@ -1,17 +1,21 @@
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
-import {api} from '../lib/api';
+import {api, ApiError} from '../lib/api';
 import {useCritical} from '../lib/critical';
 import {drafts, inviteTokens} from '../lib/drafts';
 import {isConflict, isNetwork} from '../lib/errors';
 import {tokenLink} from '../lib/fragment';
 import {dateTime, remaining, scoreText, statusLabel, teamLabel} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
+import {useMatchSync} from '../lib/match-sync';
+import {ownGoalsOf} from '../lib/p2p/board';
+import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
 import {activeToken, playerId} from '../lib/session';
 import type {DeclarationInput, MatchDetail, MatchStatus, Participant} from '../lib/types';
 import {signChallenge} from '../lib/webauthn';
+import {LiveScoreboard, useLiveSession} from '../components/LiveScore';
 import {QrCode} from '../components/QrCode';
-import {Busy, Copy, Message, Screen, ShareButton, useAction, useNow, useRefreshOnResume} from '../components/ui';
+import {Busy, Copy, Message, Screen, ShareButton, useAction, useNow} from '../components/ui';
 
 const WAITING = new Set<MatchStatus>(['invited', 'paired', 'pending']);
 const CONTESTABLE = new Set<MatchStatus>(['pending', 'confirmed', 'contested', 'expired']);
@@ -30,13 +34,23 @@ const explanation: Partial<Record<MatchStatus, string>> = {
 
 export function Match({matchId}: {matchId: string}) {
   const me = useResource(() => authed(t => playerId(t, api.me)), []);
-  const detail = useResource(() => authed(t => api.match(t, matchId)), [matchId]);
-  const refresh = useCallback(() => { detail.reload(); }, [detail.reload]);
-  useRefreshOnResume(refresh);
+  // Server state (roster, signatures, outcome) kept up to date by lib/match-sync.ts; the live score travels directly
+  // between the phones (lib/p2p, ADR 0006), which also tell each other when to read the server again.
+  const [linked, setLinked] = useState(false);
+  const detail = useMatchSync(matchId, linked);
+  const refresh = detail.refresh;
   const now = useNow();
 
-  // Poll while the match is waiting for other players and the page is visible.
   const m = detail.data;
+  const live = useLiveSession(m, me.data);
+  useEffect(() => { setLinked(!!live?.connected); });
+  useEffect(() => live?.onHint(refresh), [live, refresh]);
+  // A closed match no longer needs its links: a short delay lets the last hint reach the other phones.
+  useEffect(() => {
+    if (!m || m.status === 'pending' || !liveSessions.get(m.matchId)) return;
+    const t = setTimeout(() => liveSessions.end(m.matchId), 3000);
+    return () => clearTimeout(t);
+  }, [m?.matchId, m?.status]);
   // A match being formed (invite tokens in memory) or still waiting for my declaration must not be reloaded by an update.
   const playing = !!m && (m.status === 'invited' || m.status === 'paired' || (m.status === 'pending' && !m.submittedByMe)) && m.expiresAt > now;
   useCritical(playing, 'partita');
@@ -44,11 +58,6 @@ export function Match({matchId}: {matchId: string}) {
   useEffect(() => {
     if (m && (m.status !== 'pending' || m.submittedByMe || m.expiresAt <= now)) drafts.clear(m.matchId);
   }, [m?.matchId, m?.status, m?.submittedByMe, m && m.expiresAt <= now]);
-  useEffect(() => {
-    if (!m || !WAITING.has(m.status)) return;
-    const t = setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) detail.reload(); }, 5000);
-    return () => clearInterval(t);
-  }, [m?.status, detail.reload]);
 
   // ADR 0020: a complete match closes 30 minutes after the last change. Opening it and editing the declaration are
   // changes (later also the live score); at most one report per minute. When the deadline passes on screen, the
@@ -58,8 +67,8 @@ export function Match({matchId}: {matchId: string}) {
     if (!m || m.status !== 'pending' || m.submittedByMe) return;
     if (!force && Date.now() - lastActivity.current < 60_000) return;
     lastActivity.current = Date.now();
-    void authed(t => api.activity(t, m.matchId)).then(() => detail.reload(), () => undefined);
-  }, [m?.matchId, m?.status, m?.submittedByMe, detail.reload]);
+    void authed(t => api.activity(t, m.matchId)).then(() => refresh(), () => undefined);
+  }, [m?.matchId, m?.status, m?.submittedByMe, refresh]);
   useEffect(() => { reportActivity(); }, [m?.matchId, m?.status]);
   const overdue = !!m && m.status === 'pending' && m.expiresAt <= now;
   useEffect(() => { if (overdue) reportActivity(true); }, [overdue]);
@@ -70,20 +79,27 @@ export function Match({matchId}: {matchId: string}) {
       {!m && <Message error={detail.error} />}
       {m && (
         <>
+          {/* While playing the scoreboard comes first: it is what the players look at between goals. */}
+          {live && m.status === 'pending' && <LiveScoreboard match={m} session={live} onTap={() => reportActivity()} />}
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
             {WAITING.has(m.status) && m.expiresAt > now && <p class="hint">{deadlineText(m)} {dateTime(m.expiresAt)} (tra {remaining(m.expiresAt, now)}).</p>}
-            {detail.error ? <Message error={detail.error} /> : null}
-            <Busy busy={detail.loading} class="secondary" onClick={refresh}>Aggiorna</Busy>
+            {/* Background read failures only slow the sync down (indicator below): no alert for them. */}
+            {detail.error && !transient(detail.error) ? <Message error={detail.error} /> : null}
+            {WAITING.has(m.status) && !live && <p class={`hint sync sync-${detail.state}`}>{detail.state === 'offline'
+              ? 'Sei offline: la partita si riallinea al ritorno della rete.'
+              : 'La partita si aggiorna da sola su tutti i telefoni.'}</p>}
+            <Busy busy={detail.loading} class="secondary" onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
           </div>
           <Roster match={m} me={me.data} />
           {me.data && isAuthor(m.participants, me.data) && (m.status === 'invited' || m.status === 'paired') &&
             <Invites match={m} now={now} />}
           {m.status === 'pending' && me.data && (m.submittedByMe
             ? <p class="panel info" role="status">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
-            : m.expiresAt > now ? <Declaration match={m} me={me.data} onChange={refresh} onActivity={reportActivity} /> : null)}
-          {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) && <Contest match={m} onDone={refresh} />}
+            : m.expiresAt > now ? <Declaration match={m} me={me.data} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
+          {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
+            <Contest match={m} onDone={() => { live?.hint(); refresh(); }} />}
           <ShareMatch matchId={m.matchId} />
         </>
       )}
@@ -163,24 +179,39 @@ function SeatInvite({matchId, seat, now}: {matchId: string; seat: Seat; now: num
 
 type Step = 'form' | 'review';
 
+const transient = (e: unknown) => isNetwork(e) || (e instanceof ApiError && (e.status === 429 || e.status === 503));
+
 /** Meaning of expiresAt in each phase (BackendBalilla ADR 0020). */
 function deadlineText(m: MatchDetail): string {
   if (m.status === 'invited' || m.status === 'paired') return 'Gli altri giocatori devono entrare entro le';
   return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Nessun limite per giocare: senza modifiche la partita si chiude alle';
 }
 
-function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me: string; onChange: () => void; onActivity: () => void}) {
+function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetail; me: string; live: LiveSession | null; onChange: () => void; onActivity: () => void}) {
   const saved = drafts.get(match.matchId);
   const opp = opponents(match.participants, match.team);
-  const [scoreA, setScoreA] = useState(saved ? String(saved.score[0]) : '');
-  const [scoreB, setScoreB] = useState(saved ? String(saved.score[1]) : '');
+  // With the shared scoreboard the result and my own goals are proposed from the match; the player can still edit
+  // them, and from then on the proposal stops following the scoreboard. The signed declaration is what counts.
+  const board = live?.board;
+  const proposed: [number, number] | null = board && (board.seq > 0 || live!.connected) ? [board.a, board.b] : null;
+  const myOwnGoals = board ? ownGoalsOf(board, me) : 0;
+  const [scoreA, setScoreA] = useState(saved ? String(saved.score[0]) : proposed ? String(proposed[0]) : '');
+  const [scoreB, setScoreB] = useState(saved ? String(saved.score[1]) : proposed ? String(proposed[1]) : '');
+  const [scoreEdited, setScoreEdited] = useState(false);
+  const [ownGoalsEdited, setOwnGoalsEdited] = useState(false);
   const [praised, setPraised] = useState(saved?.praisedPlayer ?? '');
   const [praise, setPraise] = useState(saved?.praise ?? '');
-  const [ownGoals, setOwnGoals] = useState(saved ? String(saved.ownGoals) : '0');
+  const [ownGoals, setOwnGoals] = useState(saved ? String(saved.ownGoals) : String(myOwnGoals));
   const [tableIssue, setTableIssue] = useState(saved?.tableIssue ?? '');
   const [step, setStep] = useState<Step>('form');
   const [info, setInfo] = useState<string | null>(null);
   const locked = !!saved; // the server keeps the first draft: a different content would be refused
+  // The summary being reviewed never changes under the player: a goal scored meanwhile is picked up back in the form.
+  useEffect(() => {
+    if (locked || scoreEdited || !proposed || step === 'review') return;
+    setScoreA(String(proposed[0])); setScoreB(String(proposed[1]));
+  }, [proposed?.[0], proposed?.[1], step]);
+  useEffect(() => { if (!locked && !ownGoalsEdited && step !== 'review') setOwnGoals(String(myOwnGoals)); }, [myOwnGoals, step]);
 
   const a = Number(scoreA), b = Number(scoreB), og = Number(ownGoals);
   const valid = scoreA !== '' && scoreB !== '' && validScore(a, b) && opp.some(p => p.playerId === praised) &&
@@ -201,6 +232,8 @@ function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me:
       const assertion = await signChallenge(challenge.challenge);
       const result = await authed(t => api.confirm(t, match.matchId, challenge.challenge, assertion));
       drafts.clear(match.matchId);
+      // The first signature freezes the scoreboard on every phone; the others read the server once.
+      live?.lock(); live?.hint();
       setInfo(result.finalizationStatus === 'retry_required'
         ? 'Dichiarazione salvata. La registrazione del risultato verrà ritentata automaticamente.'
         : 'Dichiarazione inviata.');
@@ -212,7 +245,7 @@ function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me:
         if (token) {
           try {
             const fresh = await api.match(token, match.matchId);
-            if (fresh.submittedByMe) { drafts.clear(match.matchId); onChange(); return; }
+            if (fresh.submittedByMe) { drafts.clear(match.matchId); live?.lock(); live?.hint(); onChange(); return; }
           } catch { /* keep the original error */ }
         }
         onChange();
@@ -246,14 +279,19 @@ function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me:
     <form class="panel" onSubmit={e => { e.preventDefault(); if (valid) setStep('review'); }}>
       <h2>Dichiara il risultato</h2>
       <p class="hint">Gioca in {teamLabel(match.team)}. Indica i gol nell'ordine Squadra A – Squadra B.</p>
+      {proposed && !locked && <p class="hint">{scoreEdited
+        ? 'Hai modificato il risultato: non segue più il segnapunti.'
+        : 'Risultato e autogol sono proposti dal segnapunti: controllali prima di firmare.'}</p>}
+      {proposed && proposed[0] === proposed[1] && !scoreEdited && <p class="hint">Il segnapunti è in parità: la partita non può finire pari.</p>}
       <fieldset class="score-input" disabled={locked}>
         <legend>Risultato</legend>
         <label for="score-a">Squadra A</label>
-        <input id="score-a" type="number" inputMode="numeric" min={0} max={99} required value={scoreA} onInput={e => { setScoreA(e.currentTarget.value); onActivity(); }} />
+        <input id="score-a" type="number" inputMode="numeric" min={0} max={99} required value={scoreA} onInput={e => { setScoreA(e.currentTarget.value); setScoreEdited(true); onActivity(); }} />
         <label for="score-b">Squadra B</label>
-        <input id="score-b" type="number" inputMode="numeric" min={0} max={99} required value={scoreB} onInput={e => { setScoreB(e.currentTarget.value); onActivity(); }} />
+        <input id="score-b" type="number" inputMode="numeric" min={0} max={99} required value={scoreB} onInput={e => { setScoreB(e.currentTarget.value); setScoreEdited(true); onActivity(); }} />
       </fieldset>
-      {scoreA !== '' && scoreB !== '' && !validScore(a, b) && <p class="error" role="alert">Due numeri interi diversi tra 0 e 99.</p>}
+      {scoreA !== '' && scoreB !== '' && !validScore(a, b) && (scoreEdited || !proposed || a !== b) &&
+        <p class="error" role="alert">Due numeri interi diversi tra 0 e 99.</p>}
       <fieldset disabled={locked}>
         <legend>Una buona giocata dell'avversario</legend>
         {opp.map(p => (
@@ -268,7 +306,7 @@ function Declaration({match, me, onChange, onActivity}: {match: MatchDetail; me:
       <fieldset disabled={locked}>
         <legend>Altro</legend>
         <label for="own-goals">I miei autogol</label>
-        <input id="own-goals" type="number" inputMode="numeric" min={0} max={99} required value={ownGoals} onInput={e => setOwnGoals(e.currentTarget.value)} />
+        <input id="own-goals" type="number" inputMode="numeric" min={0} max={99} required value={ownGoals} onInput={e => { setOwnGoals(e.currentTarget.value); setOwnGoalsEdited(true); }} />
         <label for="issue">Problema del campo (facoltativo)</label>
         <textarea id="issue" maxLength={500} value={tableIssue} onInput={e => setTableIssue(e.currentTarget.value)} />
       </fieldset>

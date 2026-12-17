@@ -167,3 +167,70 @@ details summary { cursor: pointer; min-height: 44px; padding: 0.6rem 0; font-wei
 }
 
 .preview-banner { margin: 0; padding: 0.5rem 1rem; background: #5b2a86; color: #fff; text-align: center; font-weight: 600; }
+
+/* ---- Shared scoreboard (BackendBalilla ADR 0022) ------------------------------------------------------------- */
+.live { position: relative; overflow: hidden; }
+.live h2 { margin-bottom: 0.75rem; }
+.board { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0 0 1rem; }
+.board-team {
+  display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding: 0.75rem 0.5rem 0.5rem;
+  border-radius: var(--radius); border: 2px solid transparent; background: var(--bg);
+}
+.board-team.team-A { color: var(--team-a); }
+.board-team.team-B { color: var(--team-b); }
+.board-team.mine { border-color: currentColor; background: color-mix(in srgb, currentColor 9%, var(--surface)); }
+.board-name { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; flex-wrap: wrap; justify-content: center; }
+.board-goals {
+  display: block; font-size: clamp(3.5rem, 22vw, 5.5rem); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em; animation: goal-pop 420ms cubic-bezier(.2, 1.4, .4, 1);
+}
+.board-sep { position: absolute; left: 50%; top: 55%; transform: translate(-50%, -50%); font-size: 2rem; font-weight: 800; color: var(--muted); }
+@keyframes goal-pop { 0% { transform: scale(0.6); opacity: 0.2; } 60% { transform: scale(1.18); } 100% { transform: scale(1); opacity: 1; } }
+
+.goal-pad { display: grid; grid-template-columns: 3fr 2fr; gap: 0.75rem; }
+.goal-pad button {
+  display: grid; justify-items: center; align-content: center; gap: 0.1rem; min-height: 7.5rem; margin: 0; width: 100%;
+  border-radius: 16px; border: 0; font-weight: 700; color: #fff; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 0 color-mix(in srgb, #000 28%, transparent); transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.goal-pad button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, #000 28%, transparent); }
+.goal-pad .goal.team-A { background: #0b5cad; }
+.goal-pad .goal.team-B { background: #a4300b; }
+.goal-pad .own-goal { background: var(--surface); color: var(--text); border: 2px dashed var(--line); box-shadow: none; }
+.goal-pad .own-goal.team-A .goal-sub { color: var(--team-a); }
+.goal-pad .own-goal.team-B .goal-sub { color: var(--team-b); }
+.goal-icon { font-size: 1.8rem; line-height: 1; }
+.goal-main { font-size: 1.6rem; line-height: 1.1; }
+.own-goal .goal-main { font-size: 1.25rem; }
+.goal-sub { font-size: 0.9rem; font-weight: 600; opacity: 0.92; }
+.goal-pad button[aria-busy="true"] { opacity: 0.7; }
+button.undo { margin-top: 0.75rem; }
+.fix { margin-top: 0.25rem; }
+.fix-grid { display: grid; gap: 0.5rem; }
+.fix-grid > div { display: grid; grid-template-columns: 1fr 4.5rem 4.5rem; gap: 0.5rem; align-items: center; font-weight: 600; }
+.fix-grid > .team-A > span { color: var(--team-a); }
+.fix-grid > .team-B > span { color: var(--team-b); }
+.fix-grid button { margin: 0; min-width: 0; width: 100%; font-size: 1.15rem; font-weight: 700; }
+.live.locked .board-team { filter: saturate(0.6); }
+.sync { margin: 0.75rem 0 0; display: flex; gap: 0.4rem; align-items: baseline; flex-wrap: wrap; }
+.sync-live::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #2e9d5b; align-self: center;
+  animation: live-dot 1.6s ease-in-out infinite; }
+.sync-offline, .sync-slowed { color: var(--error); }
+@keyframes live-dot { 50% { opacity: 0.25; } }
+@media (prefers-color-scheme: dark) {
+  .goal-pad .goal.team-A { background: #1f6fc2; }
+  .goal-pad .goal.team-B { background: #b8431c; }
+}
+@media (prefers-reduced-motion: reduce) { .board-goals, .sync-live::before { animation: none; } }
+@media (min-width: 48rem) { .goal-pad button, .fix-grid button { min-width: 0; } }
+
+/* ---- Direct link between the phones (ADR 0006) ---------------------------------------------------------------- */
+.linker { border-top: 1px solid var(--line); margin-top: 0.75rem; padding-top: 0.5rem; }
+.peers { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.peers li { font-size: 0.9rem; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); }
+.peers li.on { border-color: #2e9d5b; color: var(--text); background: var(--info-bg); }
+.peers li.off { color: var(--muted); }
+.link-step p { margin: 0.5rem 0; }
+.code-fallback summary { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+.code-fallback textarea { font: 0.8rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 4.5rem; overflow-wrap: anywhere; }
+.sync-idle { color: var(--muted); }

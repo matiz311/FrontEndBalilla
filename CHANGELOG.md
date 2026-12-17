@@ -9,6 +9,45 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-13
+### Sintesi
+Partita in diretta senza server: un segnapunti con gol e autogol a un tocco viaggia direttamente tra i telefoni del tavolo, collegati con i QR ([#6](https://github.com/matiz311/FrontEndBalilla/issues/6), [ADR 0006](docs/adr/0006-segnapunti-peer-to-peer.md)). La schermata della partita si aggiorna da sola.
+
+### Funzionalità
+- **Collegamento diretto tra i telefoni** (`src/lib/p2p/`):
+  - WebRTC con canale dati cifrato e `iceServers` vuoto: nessun server di segnalazione, STUN o TURN;
+  - offerta e risposta in due QR da circa 200 caratteri (scansione reciproca), con il testo del codice per chi non può inquadrare;
+  - il telefono dell'autore è il centro della stella: un collegamento nel singolo, tre nel doppio;
+  - servono la stessa Wi‑Fi o l'hotspot di un telefono, non internet.
+- **Segnapunti** (`src/components/LiveScore.tsx`):
+  - tabellone grande con i colori delle squadre e animazione a ogni gol, anche degli altri;
+  - «Gol!» per la propria squadra e «Autogol», che dà il gol agli avversari e lo conta tra i propri;
+  - «Annulla il mio ultimo tocco», «Correggi il punteggio» e vibrazione al tocco.
+
+  Ogni gol ha un identificativo ed è contato una sola volta, con ordine deciso dal telefono dell'autore. Il marcatore è il giocatore del telefono che lo registra. La prima firma blocca il tabellone su tutti i telefoni. Il telefono dell'autore funziona anche da solo.
+- **Dichiarazione precompilata** con punteggio e autogol del giocatore. Resta privata e firmata. Consenso ed Elo usano solo le dichiarazioni, e il punteggio non viene mai inviato al server.
+- **Stato della partita senza «Aggiorna»** (`src/lib/match-sync.ts`). Il dettaglio sul server (roster, firme, esito) si rilegge da solo:
+  - ogni 5 s mentre la squadra si forma;
+  - poi ogni 15 s, o 60 s con un collegamento attivo;
+  - subito quando un altro telefono segnala una firma o una contestazione sul collegamento diretto (`hint`), al ritorno in primo piano o della rete.
+
+  Una lettura alla volta, solo in primo piano e con rete, con rallentamento dopo gli errori.
+
+### Correzioni
+- Il controllo periodico della partita mostrava «Attendere…» sul pulsante «Aggiorna» ogni 5 secondi e un errore rosso a ogni lettura fallita. Ora le letture in background sono silenziose.
+- Il controllo continuava offline o in secondo piano e non rallentava dopo gli errori.
+- Durante il gioco il modulo non mostra più l'errore «Due numeri interi diversi» per la parità proposta dal segnapunti.
+- End-to-end:
+  - i test della partita non premono più «Aggiorna» e attendono l'allineamento automatico (`SYNC`);
+  - nuovi test con WebRTC reale e server bloccato durante i gol, nel singolo e nel doppio a stella;
+  - `linkPhones` scambia i codici dei QR come testo.
+
+### Limiti
+- Rete locale comune obbligatoria: le Wi‑Fi con isolamento dei client bloccano il collegamento (usare l'hotspot). Su reti diverse, per esempio due telefoni sui dati mobili, il collegamento non è possibile senza un server STUN o TURN, escluso per decisione.
+- Due scansioni per ogni telefono da collegare. Se Android sospende l'app il collegamento può cadere e si rifà con i QR, senza perdere il punteggio.
+- La risoluzione mDNS degli indirizzi locali è verificata solo tra contesti Chromium: da provare sui telefoni (prova 22 di docs/HUMAN_TESTING.md).
+- Il segnapunti sul server della BackendBalilla #36 non è usato: contrasta con la decisione del proprietario.
+
 ## [0.2.7] - 2026-12-13
 ### Correzioni
 - **#25 — Link e QR non aprono più il sito del server.** Decisione del proprietario del 13/12/2026: il sito del server del pilota non è pubblico e serve solo per `/v1` e `/.well-known`.
