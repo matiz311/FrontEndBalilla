@@ -239,7 +239,9 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
       {snap.pending && (
         <div class="info" role="status">
           {linked ? 'In attesa di conferma dell’ultimo tocco…' : 'Ultimo tocco non ancora confermato: ricollega il telefono per verificarlo.'}
-          {!linked && <button type="button" class="secondary" onClick={() => session.abandonPending()}>Verifica e correggi manualmente</button>}
+          {linked
+            ? <button type="button" class="secondary" onClick={() => session.reconnectPending()}>Ricollega per verificare</button>
+            : <button type="button" class="secondary" onClick={() => session.abandonPending()}>Verifica e correggi manualmente</button>}
         </div>
       )}
       {snap.deliveryNotice && <p class="info" role="status">{snap.deliveryNotice}</p>}

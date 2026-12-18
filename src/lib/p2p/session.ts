@@ -171,6 +171,10 @@ export class LiveSession {
     this.changed();
     return true;
   }
+  /** A stuck acknowledgement can be retried by reconnecting; keep the pending id. */
+  reconnectPending(): void {
+    if (this.role === 'guest' && this.pending) this.hub?.close();
+  }
   /** Allow manual reconciliation if a disconnected phone cannot rejoin. Never claim that the tap was lost. */
   abandonPending(): void {
     if (this.role !== 'guest' || this.hubReady || !this.pending) return;

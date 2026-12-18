@@ -35,6 +35,7 @@ describe('QR code of the direct link', () => {
   it('refuses codes of another kind, another match or malformed', () => {
     const code = encode(compact(OFFER, 'offer', 'm1'));
     expect(() => decode(code, 'answer', 'm1')).toThrow(CodeError);
+    expect(() => decode(code.replace(':[2,', ':[1,'), 'offer', 'm1')).toThrow(/format/);
     expect(() => decode(code, 'offer', 'm2')).toThrow(/match/);
     expect(() => decode('https://example.invalid/invito#x', 'offer', 'm1')).toThrow(/format/);
     expect(() => decode(code.replace('6Sxu', '6S\\nxu'), 'offer', 'm1')).toThrow(/format/);
@@ -186,7 +187,8 @@ describe('reconnection of the scoreboard', () => {
     expect(guest.tap('B', 1, false)).toBe(true);
     expect(guest.snapshot().pending).toBe(true);
     expect(guest.tap('B', 1, false)).toBe(false); // no unconfirmed second touch
-    first.g.close(); // queued event dropped, before delivery
+    guest.reconnectPending(); // queued event dropped, before delivery
+    expect(first.g.open).toBe(false);
     await settle();
     expect(hub.board.b).toBe(0);
     expect(guest.snapshot()).toMatchObject({hubOnline: false, pending: true});
