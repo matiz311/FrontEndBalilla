@@ -14,7 +14,7 @@ Stato: proposta del 13 dicembre 2026 che attua la decisione del proprietario in 
 
 Il QR contiene solo:
 
-- il prefisso `balilla-p2p` e la versione;
+- il prefisso `balilla-p2p` e la versione 2 (aggiornamento della candidata non pubblicata);
 - l'identificativo della partita;
 - le credenziali ICE;
 - l'impronta SHA-256 del certificato DTLS;
@@ -35,9 +35,12 @@ Sono circa 200 caratteri, un QR poco denso. La descrizione completa viene ricost
 | --- | --- | --- |
 | `hello` | verso il centro | `v`, `matchId`, `playerId`, tabellone |
 | `goal` | verso il centro | un tocco: gol, autogol, annullamento o correzione |
-| `board` | dal centro | tabellone dopo ogni modifica |
+| `board` | dal centro | tabellone dopo ogni modifica; conferma il tocco tramite il suo identificativo |
+| `rejected` | dal centro | identificativo del tocco rifiutato |
 | `lock` | qualsiasi | la prima firma blocca il tabellone |
 | `hint` | qualsiasi | lo stato sul server è cambiato, rileggerlo una volta |
+
+**Conferma e riconnessione (18/12/2026).** L'ospite attende il primo tabellone prima di poter segnare. Un tocco in uscita resta in memoria, non è ancora conteggiato nella sua UI e blocca altri tocchi dello stesso telefono fino alla conferma o rifiuto. Il centro conferma tramite la presenza dell'identificativo nel tabellone. Se il canale cade, sulla riconnessione si legge prima il tabellone del centro: se il tocco risulta già conteggiato non lo si invia di nuovo, altrimenti si ritenta con lo stesso identificativo. Un tocco rifiutato o non confermato dopo il blocco viene indicato; se non è possibile ricollegarsi, il giocatore può rinunciare al ritentativo e verificare manualmente il parziale con gli altri, perché il gol potrebbe essere già stato ricevuto. Finché c'è un tocco in attesa la dichiarazione non può essere firmata. I collegamenti interrotti sono chiusi e ricreati con i QR; nessun servizio remoto. La revisione locale del protocollo da v1 a v2 richiede la stessa candidata su tutti i telefoni: il P2P v1 non è stato pubblicato. Il tabellone continua a non essere una prova del risultato firmato e non garantisce identità crittografica delle persone nel roster.
 
 **Ruolo del server.** Resta la fonte di roster, firme, esito ed Elo, che non cambiano. Il punteggio non gli viene mai inviato. La dichiarazione firmata propone punteggio e autogol del tabellone, il giocatore può modificarli e il consenso resta quello delle dichiarazioni. L'app legge il dettaglio della partita:
 
@@ -58,7 +61,7 @@ Ogni tocco segnala l'attività della partita al server, al massimo una volta al 
 ## Conseguenze e limiti
 
 - Servono una rete locale comune e due scansioni per ogni telefono collegato. Le reti con isolamento dei client, come alcune Wi‑Fi pubbliche, bloccano il collegamento: si usa l'hotspot di un telefono.
-- Se Android sospende l'app in secondo piano il collegamento può cadere. Si ricollega con i QR, senza perdere il tabellone.
+- Se Android sospende l'app in secondo piano il collegamento può cadere. Si ricollega con i QR. La ripresa presuppone che almeno un telefono conservi il tabellone in memoria; il riavvio di tutti lo perde. Il centro che ha già ripreso a segnare non può ricostruire automaticamente una storia divergente dopo il suo riavvio: serve verifica manuale.
 - Chromium nasconde gli indirizzi locali dietro nomi `.local` (mDNS). Nei test, tra contesti dello stesso browser, il collegamento funziona. Sui telefoni la risoluzione mDNS va verificata sulla Wi‑Fi del collaudo (prova 22 di `docs/HUMAN_TESTING.md`).
 - Il telefono dell'autore funziona anche da solo, quando al tavolo c'è un solo telefono. Gli altri segnano solo se collegati.
 

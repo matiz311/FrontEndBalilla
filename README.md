@@ -6,7 +6,7 @@ Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita 
 
 [matiz311.github.io/FrontEndBalilla](https://matiz311.github.io/FrontEndBalilla/) presenta l'app, il suo funzionamento, l'installazione e le ultime note di rilascio, e offre il download dell'APK più recente. Il sito vive sul ramo `main` (`site/`, `tools/site-build.mjs`, workflow Site) ed è pubblicato con GitHub Actions; dopo ogni release il workflow Publish lo ricostruisce con le note e l'APK della nuova versione.
 
-## App Android al 13 dicembre 2026
+## App Android — candidata 0.3.0 al 18 dicembre 2026
 
 | Area | Stato |
 | --- | --- |
@@ -35,6 +35,8 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 | Aggiornamenti | `/version.json` con versione, build ID e changelog. Service worker con cache per build. Controllo automatico e manuale, banner «Aggiorna ora» e «Più tardi». Differimento durante le operazioni critiche, rollback e aggiornamenti obbligatori. [ADR 0003](docs/adr/0003-aggiornamenti-in-app.md) |
 
 ### Verifiche eseguite
+
+- 18/12/2026, candidata incrementale 0.3.0: un telefono ospite mantiene in memoria il tocco in attesa di conferma; al ricollegamento lo stesso identificativo impedisce duplicati. Disconnessione esplicita, rifiuto visibile e verifica manuale alternativa. Revisione del protocollo locale (v2, incompatibile con le precedenti sole anteprime P2P); nessuna modifica API. Typecheck, build Vite e 52/52 test Vitest superati in locale, inclusi sette nuovi casi di riconnessione. Esteso il test Playwright singolo al distacco del canale con API bloccata. CI e prova sui telefoni da concludere. Non è una release: l'ultima pubblicata è v0.2.7.
 
 - 17/12/2026, E2E contro il **Worker reale** (BackendBalilla `main` 1785edb, D1 locale nuovo, chiavi effimere) con le impostazioni della CI privata *Frontend integration*: pausa identità di 61 s, un worker, nessun retry. Superati **22/22** test Chromium in 16 minuti, compresi i due del segnapunti peer-to-peer (singolo e doppio a stella) con `/v1` bloccato durante i gol. Il controllo `tools/frontend-e2e.mjs after` del backend è superato: copertura Playwright, riscontri D1 e bacheca pubblica. Restano da fare APK e prova 22 su telefoni fisici.
 - 13/12/2026, segnapunti tra i telefoni (0.3.0): 45 test unitari, tra cui codifica dei QR, tabellone e sessione a stella. Superati 22 test Playwright contro il mock, tra cui due con WebRTC reale tra contesti Chromium e il server bloccato durante i gol: singolo (gol, autogol, annullamento, proposta della dichiarazione, blocco alla prima firma, rilettura immediata via `hint`) e doppio a stella con quattro telefoni. Nessun test della partita preme «Aggiorna». Da eseguire: prova 22 della [checklist](docs/HUMAN_TESTING.md) su due Android, compresa la risoluzione mDNS sulla Wi‑Fi del collaudo.

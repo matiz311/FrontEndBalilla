@@ -169,7 +169,7 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
   const mine = match.team, theirs = other(mine);
   const linked = session.role === 'hub' || snap.hubOnline;
   const closed = board.locked || match.status !== 'pending' || match.submittedByMe;
-  const canTap = linked && !closed;
+  const canTap = linked && !closed && !snap.pending;
   const last = lastUndoable(board, session.me);
   const ownGoals = ownGoalsOf(board, session.me);
   const [note, setNote] = useState<string | null>(null);
@@ -236,6 +236,13 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
           </details>
         </>
       )}
+      {snap.pending && (
+        <div class="info" role="status">
+          {linked ? 'In attesa di conferma dell’ultimo tocco…' : 'Ultimo tocco non ancora confermato: ricollega il telefono per verificarlo.'}
+          {!linked && <button type="button" class="secondary" onClick={() => session.abandonPending()}>Verifica e correggi manualmente</button>}
+        </div>
+      )}
+      {snap.deliveryNotice && <p class="info" role="status">{snap.deliveryNotice}</p>}
       {note && <p class="error" role="alert">{note}</p>}
       <p class={`hint sync sync-${session.connected ? 'live' : 'idle'}`}>
         {ownGoals > 0 && `I tuoi autogol: ${ownGoals} (privati, vanno nella tua dichiarazione). `}

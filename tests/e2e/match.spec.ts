@@ -178,6 +178,18 @@ test('segnapunti tra i telefoni: collegamento diretto con i QR, gol e autogol se
   // The author's phone counts alone too; the other phone scores only once linked.
   await expectBoard(a, 0, 0);
   await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
+  // Capture the real WebRTC channel on the guest so the test can interrupt just the direct link.
+  await b.evaluate(() => {
+    const Native = window.RTCPeerConnection;
+    let channel: RTCDataChannel | undefined;
+    window.RTCPeerConnection = class extends Native {
+      override createDataChannel(label: string, options?: RTCDataChannelInit) {
+        channel = super.createDataChannel(label, options);
+        return channel;
+      }
+    };
+    Object.assign(window, {disconnectBalillaTestLink: () => channel?.close()});
+  });
   await linkPhones(a, b);
   await expect(a.getByText('Collegamento diretto con 1 telefono, senza server.')).toBeVisible();
 
@@ -199,6 +211,19 @@ test('segnapunti tra i telefoni: collegamento diretto con i QR, gol e autogol se
   await a.getByRole('button', {name: 'Autogol: un gol alla Squadra B'}).click();
   await expectBoard(b, 2, 2, direct);
   await a.getByRole('button', {name: /Annulla il mio ultimo tocco \(autogol\)/}).click();
+  await expectBoard(a, 2, 1, direct);
+  await expectBoard(b, 2, 1, direct);
+  // Break the WebRTC link while the API stays blocked. The guest notices it, the author can continue,
+  // and a second QR exchange restores the same board with no duplicated goals.
+  await b.evaluate(() => (window as unknown as {disconnectBalillaTestLink: () => void}).disconnectBalillaTestLink());
+  await expect(b.getByText(/Non collegato: collega questo telefono/)).toBeVisible(direct);
+  await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
+  await expect(a.getByRole('button', {name: 'Collega i telefoni'})).toBeVisible(direct);
+  await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
+  await expectBoard(a, 3, 1, direct);
+  await linkPhones(a, b);
+  await expectBoard(b, 3, 1, direct);
+  await a.getByRole('button', {name: /Annulla il mio ultimo tocco/}).click();
   await expectBoard(a, 2, 1, direct);
   await expectBoard(b, 2, 1, direct);
   // The only calls attempted meanwhile are the slow reads of the match and the activity report: no score.

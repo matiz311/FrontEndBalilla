@@ -38,16 +38,17 @@ class PeerLink implements Link {
       try { this.onMessage?.(JSON.parse(e.data)); } catch { /* ignore malformed messages */ }
     };
     this.dc.onclose = () => this.close();
+    this.dc.onerror = () => this.close();
     this.pc.onconnectionstatechange = () => {
-      if (this.pc.connectionState === 'failed' || this.pc.connectionState === 'closed') this.close();
+      if (['disconnected', 'failed', 'closed'].includes(this.pc.connectionState)) this.close();
     };
   }
 
-  get open() { return this.dc.readyState === 'open'; }
+  get open() { return !this.closed && this.dc.readyState === 'open'; }
 
   send(message: unknown): boolean {
     if (!this.open) return false;
-    try { this.dc.send(JSON.stringify(message)); return true; } catch { return false; }
+    try { this.dc.send(JSON.stringify(message)); return true; } catch { this.close(); return false; }
   }
 
   close() {
@@ -60,7 +61,7 @@ class PeerLink implements Link {
   }
 
   /** After the remote description: gives up if the channel does not open in time (other network, client isolation). */
-  armTimeout(ms: number) { this.timer = setTimeout(() => { if (!this.open) this.close(); }, ms); }
+  armTimeout(ms: number) { this.clearTimer(); this.timer = setTimeout(() => { if (!this.open) this.close(); }, ms); }
   private clearTimer() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } }
 
   async localCode(kind: 'offer' | 'answer', matchId: string): Promise<string> {

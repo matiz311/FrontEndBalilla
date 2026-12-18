@@ -205,6 +205,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
   const [tableIssue, setTableIssue] = useState(saved?.tableIssue ?? '');
   const [step, setStep] = useState<Step>('form');
   const [info, setInfo] = useState<string | null>(null);
+  const awaitingGoal = live?.snapshot().pending ?? false;
   const locked = !!saved; // the server keeps the first draft: a different content would be refused
   // The summary being reviewed never changes under the player: a goal scored meanwhile is picked up back in the form.
   useEffect(() => {
@@ -224,6 +225,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
   };
 
   const sign = useAction(async () => {
+    if (live?.snapshot().pending) { setInfo('Attendi la conferma del tocco o verifica manualmente il risultato.'); return; }
     const value = drafts.get(match.matchId) ?? input();
     drafts.set(match.matchId, value, match.expiresAt);
     setInfo(null);
@@ -269,14 +271,15 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
         </dl>
         <p class="hint">Firmi con la passkey questa dichiarazione per la partita {match.format}. Dopo l'invio non è modificabile.</p>
         <Message error={sign.error} info={info} />
-        <Busy busy={sign.busy} class="primary" onClick={() => sign.run()}>Firma e invia</Busy>
+        {awaitingGoal && <p class="hint" role="status">Attendi la conferma dell’ultimo tocco prima di firmare.</p>}
+        <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>Firma e invia</Busy>
         {!locked && <button type="button" class="secondary" disabled={sign.busy} onClick={() => setStep('form')}>Modifica</button>}
       </div>
     );
   }
 
   return (
-    <form class="panel" onSubmit={e => { e.preventDefault(); if (valid) setStep('review'); }}>
+    <form class="panel" onSubmit={e => { e.preventDefault(); if (valid && !awaitingGoal) setStep('review'); }}>
       <h2>Dichiara il risultato</h2>
       <p class="hint">Gioca in {teamLabel(match.team)}. Indica i gol nell'ordine Squadra A – Squadra B.</p>
       {proposed && !locked && <p class="hint">{scoreEdited
@@ -312,7 +315,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
       </fieldset>
       {locked && <p class="hint">La bozza è già registrata sul server: puoi solo completare la firma.</p>}
       <Message error={sign.error} />
-      <button type="submit" class="primary" disabled={!valid}>Continua al riepilogo</button>
+      <button type="submit" class="primary" disabled={!valid || awaitingGoal}>Continua al riepilogo</button>
     </form>
   );
 }

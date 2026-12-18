@@ -34,6 +34,7 @@ Partita in diretta senza server: un segnapunti con gol e autogol a un tocco viag
   Una lettura alla volta, solo in primo piano e con rete, con rallentamento dopo gli errori.
 
 ### Correzioni
+- Conferma del tocco dal centro, recupero alla riconnessione con lo stesso identificativo, segnalazione del rifiuto e alternativa di verifica manuale. Un nuovo tocco dello stesso ospite e la firma attendono la conferma di quello precedente. Protocollo P2P v2 della candidata 0.3.0: installare la stessa candidata su tutti i telefoni.
 - Il controllo periodico della partita mostrava «Attendere…» sul pulsante «Aggiorna» ogni 5 secondi e un errore rosso a ogni lettura fallita. Ora le letture in background sono silenziose.
 - Il controllo continuava offline o in secondo piano e non rallentava dopo gli errori.
 - Durante il gioco il modulo non mostra più l'errore «Due numeri interi diversi» per la parità proposta dal segnapunti.
