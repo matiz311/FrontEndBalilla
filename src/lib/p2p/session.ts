@@ -1,25 +1,29 @@
 import type {Team} from '../types';
-import {applyGoal, emptyBoard, goalId, lastUndoable, replay, undoOf, type Board, type Goal} from './board';
+import {applyGoal, emptyBoard, goalId, isGoal, lastUndoable, replay, undoOf, type Board, type Goal} from './board';
 import type {Link} from './link';
 
 // Live session of a match between the phones of the table (ADR 0006), in memory only. Star topology: the phone that
 // created the match (hub) keeps the authoritative board and relays every message; each other phone has one link to it.
 //
 // Messages, JSON over the encrypted data channel:
-//   guest → hub   {t:'hello', v:1, matchId, playerId, goals, locked}   who is on the other end, and its board
+//   guest → hub   {t:'hello', v:2, matchId, playerId, goals, locked}   who is on the other end, and its board
 //   guest → hub   {t:'goal', goal}                                     a tap, applied once (id)
-//   hub → guests  {t:'board', goals, locked}                           the board after every change
+//   hub → guests  {t:'board', goals, locked}                           the board after every change (ack by goal id)
+//   hub → guest   {t:'rejected', id}                                   a tap could not be applied
 //   any           {t:'lock'}                                           someone signed: the board freezes
 //   any           {t:'hint'}                                           the match changed on the server: read it once
 
 export type Role = 'hub' | 'guest';
-export interface Snapshot {role: Role; board: Board; peers: string[]; hubOnline: boolean}
+export interface Snapshot {role: Role; board: Board; peers: string[]; hubOnline: boolean; pending: boolean; deliveryNotice: string | null}
 
-const PROTOCOL = 1;
+const PROTOCOL = 2;
 
 export class LiveSession {
   board: Board = emptyBoard();
   private guests = new Map<string, Link>();   // hub: player id → link
+  private hubReady = false;
+  private pending: Goal | null = null;
+  private deliveryNotice: string | null = null;
   private hub: Link | null = null;            // guest: link to the hub
   private roster = new Set<string>();
   private listeners = new Set<() => void>();
@@ -30,12 +34,18 @@ export class LiveSession {
   /** Players allowed on the other end of a link (from the server roster, never from the link itself). */
   setRoster(ids: string[]) { this.roster = new Set(ids.filter(id => id !== this.me)); }
 
+  private readBoard(goals: unknown, locked: unknown): Board | null {
+    const next = replay(goals, locked);
+    if (!next || next.goals.some(g => g.by !== this.me && !this.roster.has(g.by))) return null;
+    return next;
+  }
+
   snapshot(): Snapshot {
     return {role: this.role, board: this.board, peers: [...this.guests.entries()].filter(([, l]) => l.open).map(([id]) => id),
-      hubOnline: !!this.hub?.open};
+      hubOnline: this.hubReady && !!this.hub?.open, pending: !!this.pending, deliveryNotice: this.deliveryNotice};
   }
   /** At least one direct link is up. */
-  get connected() { return this.role === 'hub' ? [...this.guests.values()].some(l => l.open) : !!this.hub?.open; }
+  get connected() { return this.role === 'hub' ? [...this.guests.values()].some(l => l.open) : this.hubReady && !!this.hub?.open; }
 
   subscribe(fn: () => void) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
   onHint(fn: () => void) { this.hintListeners.add(fn); return () => { this.hintListeners.delete(fn); }; }
@@ -51,18 +61,25 @@ export class LiveSession {
       if (who === null) {
         if (msg?.t !== 'hello' || msg.v !== PROTOCOL || msg.matchId !== this.matchId || typeof msg.playerId !== 'string' ||
             !this.roster.has(msg.playerId)) { link.close(); return; }
+        const theirs = this.readBoard(msg.goals, msg.locked);
+        if (!theirs) { link.close(); return; }
         who = msg.playerId;
         const previous = this.guests.get(who);
         this.guests.set(who, link);
         if (previous && previous !== link) previous.close();
         // A hub that restarted (empty board) takes back the board of the phone that reconnects.
-        const theirs = replay(msg.goals, msg.locked);
-        if (theirs && theirs.seq > this.board.seq && this.board.seq === 0) this.board = theirs;
-        else if (theirs?.locked) this.board = {...this.board, locked: true};
+        if (theirs.seq > this.board.seq && this.board.seq === 0) {
+          this.board = {...theirs, locked: this.board.locked || theirs.locked};
+        } else if (theirs.locked) this.board = {...this.board, locked: true};
         this.broadcast();
         return;
       }
-      if (msg?.t === 'goal') this.hubApply(msg.goal as Goal, who);
+      // A replaced link must not submit events or hints after a new link has taken its place.
+      if (this.guests.get(who) !== link) return;
+      if (msg?.t === 'goal') {
+        if (!isGoal(msg.goal) || msg.goal.by !== who) { link.close(); return; }
+        if (!this.hubApply(msg.goal, who)) link.send({t: 'rejected', id: msg.goal.id});
+      }
       else if (msg?.t === 'lock') this.hubLock();
       else if (msg?.t === 'hint') { this.relay({t: 'hint'}, who); this.hinted(); }
     };
@@ -73,10 +90,12 @@ export class LiveSession {
   }
 
   private hubApply(goal: Goal, from: string): boolean {
-    if (!goal || typeof goal !== 'object' || goal.by !== from) return false;   // a phone scores only as its player
+    if (!isGoal(goal) || goal.by !== from) return false;   // a phone scores only as its player
     const next = applyGoal(this.board, goal);
     if (!next) { this.broadcast(); return false; }                               // refused: everybody back in step
-    if (next !== this.board) { this.board = next; this.broadcast(); }
+    // Also acknowledge a duplicate after reconnect by sending the authoritative board.
+    this.board = next;
+    this.broadcast();
     return true;
   }
   private hubLock() { if (!this.board.locked) { this.board = {...this.board, locked: true}; } this.broadcast(); }
@@ -91,17 +110,41 @@ export class LiveSession {
   setHub(link: Link) {
     this.hub?.close();
     this.hub = link;
-    const hello = () => link.send({t: 'hello', v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked});
-    if (link.open) hello();
-    link.onOpen = () => { hello(); this.changed(); };
+    this.hubReady = false;
+    const hello = () => { if (!link.send({t: 'hello', v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked})) link.close(); };
+    link.onOpen = () => { if (this.hub === link) { hello(); this.changed(); } };
     link.onMessage = m => {
+      if (this.hub !== link) return;
       const msg = m as Record<string, unknown>;
       if (msg?.t === 'board') {
-        const board = replay(msg.goals, msg.locked);
-        if (board) { this.board = board; this.changed(); }
+        const board = this.readBoard(msg.goals, msg.locked);
+        if (!board) { link.close(); return; }
+        const first = !this.hubReady;
+        this.hubReady = true;
+        this.board = {...board, locked: this.board.locked || board.locked};
+        if (this.pending) {
+          if (board.goals.some(g => g.id === this.pending!.id)) {
+            this.pending = null;
+            this.deliveryNotice = null;
+          } else if (this.board.locked) {
+            this.pending = null;
+            this.deliveryNotice = 'Tocco non confermato: il segnapunti è fermo. Controlla il risultato.';
+          } else if (first) {
+            // The previous send may have been lost. The same id makes this retry idempotent.
+            if (!link.send({t: 'goal', goal: this.pending})) link.close();
+          }
+        }
+        this.changed();
+      } else if (msg?.t === 'rejected' && this.pending && msg.id === this.pending.id) {
+        this.pending = null;
+        this.deliveryNotice = 'Tocco non applicato. Controlla il punteggio e riprova.';
+        this.changed();
       } else if (msg?.t === 'hint') this.hinted();
     };
-    link.onClose = () => { if (this.hub === link) this.hub = null; this.changed(); };
+    link.onClose = () => {
+      if (this.hub === link) { this.hub = null; this.hubReady = false; this.changed(); }
+    };
+    if (link.open) hello();
     this.changed();
   }
 
@@ -117,8 +160,27 @@ export class LiveSession {
   private submit(goal: Goal): boolean {
     if (this.board.locked) return false;
     if (this.role === 'hub') return this.hubApply(goal, this.me);
-    if (!applyGoal(this.board, goal)) return false;
-    return !!this.hub?.send({t: 'goal', goal});
+    if (this.pending || !this.hubReady || !this.hub?.open || !applyGoal(this.board, goal)) return false;
+    this.pending = goal;
+    this.deliveryNotice = null;
+    if (!this.hub.send({t: 'goal', goal})) {
+      this.pending = null;
+      this.changed();
+      return false;
+    }
+    this.changed();
+    return true;
+  }
+  /** A stuck acknowledgement can be retried by reconnecting; keep the pending id. */
+  reconnectPending(): void {
+    if (this.role === 'guest' && this.pending) this.hub?.close();
+  }
+  /** Allow manual reconciliation if a disconnected phone cannot rejoin. Never claim that the tap was lost. */
+  abandonPending(): void {
+    if (this.role !== 'guest' || this.hubReady || !this.pending) return;
+    this.pending = null;
+    this.deliveryNotice = 'Tocco non verificato: potrebbe essere già stato contato. Controlla il risultato con gli altri giocatori.';
+    this.changed();
   }
   /** This player signed: the board freezes on every phone. */
   lock() {
@@ -131,7 +193,7 @@ export class LiveSession {
   close() {
     for (const l of this.guests.values()) l.close();
     this.guests.clear();
-    this.hub?.close(); this.hub = null;
+    this.hub?.close(); this.hub = null; this.hubReady = false; this.pending = null;
     this.listeners.clear(); this.hintListeners.clear();
   }
 }

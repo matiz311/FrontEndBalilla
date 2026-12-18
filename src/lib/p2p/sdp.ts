@@ -4,7 +4,7 @@
 // encrypted channel cannot be intercepted by anyone who did not scan it (end-to-end, no server in the middle).
 
 export const P2P_PREFIX = 'balilla-p2p';
-const VERSION = 1;
+const VERSION = 2;
 const MAX_CANDIDATES = 6;
 
 export type Kind = 'offer' | 'answer';

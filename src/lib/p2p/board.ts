@@ -12,6 +12,7 @@ export const emptyBoard = (): Board => ({a: 0, b: 0, seq: 0, locked: false, goal
 
 /** The board after a goal; the same board for a goal already counted; null when refused (locked or outside 0..99). */
 export function applyGoal(board: Board, goal: Goal): Board | null {
+  if (!isGoal(goal)) return null;
   if (board.goals.some(g => g.id === goal.id)) return board;
   if (board.locked) return null;
   if (goal.undo) {

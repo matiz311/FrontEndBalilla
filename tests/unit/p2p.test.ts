@@ -35,6 +35,7 @@ describe('QR code of the direct link', () => {
   it('refuses codes of another kind, another match or malformed', () => {
     const code = encode(compact(OFFER, 'offer', 'm1'));
     expect(() => decode(code, 'answer', 'm1')).toThrow(CodeError);
+    expect(() => decode(code.replace(':[2,', ':[1,'), 'offer', 'm1')).toThrow(/format/);
     expect(() => decode(code, 'offer', 'm2')).toThrow(/match/);
     expect(() => decode('https://example.invalid/invito#x', 'offer', 'm1')).toThrow(/format/);
     expect(() => decode(code.replace('6Sxu', '6S\\nxu'), 'offer', 'm1')).toThrow(/format/);
@@ -72,6 +73,8 @@ describe('scoreboard on the phones', () => {
     expect(replay([goal({delta: -1})], false)).toBeNull();
     expect(replay([{id: 'x'}], false)).toBeNull();
     expect(replay(goals, 'yes')).toBeNull();
+    expect(applyGoal(emptyBoard(), {...goal(), delta: 3} as unknown as Goal)).toBeNull();
+    expect(applyGoal(emptyBoard(), {...goal(), team: 'C'} as unknown as Goal)).toBeNull();
   });
 });
 
@@ -96,6 +99,7 @@ describe('star session of a double (hub = author)', () => {
     hub.setRoster(['p1', 'p2', 'p3', 'p4']);
     const guests = ['p2', 'p3', 'p4'].map(id => {
       const s = new LiveSession('m1', id, 'guest');
+      s.setRoster(['p1', 'p2', 'p3', 'p4']);
       const [h, g] = pipe();
       hub.addGuest(h);
       s.setHub(g);
@@ -142,6 +146,7 @@ describe('star session of a double (hub = author)', () => {
     await settle();
     expect(h.open).toBe(false);
     const ok = new LiveSession('m1', 'p2', 'guest');
+    ok.setRoster(['p1', 'p2']);
     const [h2, g2] = pipe();
     hub.addGuest(h2); ok.setHub(g2);
     await settle();
@@ -152,6 +157,7 @@ describe('star session of a double (hub = author)', () => {
 
   it('a hub that restarted takes back the board from the phone that reconnects', async () => {
     const guest = new LiveSession('m1', 'p2', 'guest');
+    guest.setRoster(['p1', 'p2']);
     guest.board = replay([goal({id: 'bbbbbbbb1', by: 'p2', team: 'B'})], false)!;
     const fresh = new LiveSession('m1', 'p1', 'hub');
     fresh.setRoster(['p1', 'p2']);
@@ -159,5 +165,120 @@ describe('star session of a double (hub = author)', () => {
     fresh.addGuest(h); guest.setHub(g);
     await settle(); await settle();
     expect([fresh.board.b, guest.board.b]).toEqual([1, 1]);
+  });
+});
+
+describe('reconnection of the scoreboard', () => {
+  function pair() {
+    const hub = new LiveSession('m1', 'p1', 'hub');
+    const guest = new LiveSession('m1', 'p2', 'guest');
+    for (const s of [hub, guest]) s.setRoster(['p1', 'p2']);
+    const connect = () => {
+      const [h, g] = pipe(); hub.addGuest(h); guest.setHub(g); return {h, g};
+    };
+    return {hub, guest, connect};
+  }
+
+  it('resends a tap lost before delivery after reconnecting, using the same id', async () => {
+    const {hub, guest, connect} = pair();
+    const first = connect();
+    expect(guest.snapshot().hubOnline).toBe(false); // wait for the initial board
+    await settle();
+    expect(guest.tap('B', 1, false)).toBe(true);
+    expect(guest.snapshot().pending).toBe(true);
+    expect(guest.tap('B', 1, false)).toBe(false); // no unconfirmed second touch
+    guest.reconnectPending(); // queued event dropped, before delivery
+    expect(first.g.open).toBe(false);
+    await settle();
+    expect(hub.board.b).toBe(0);
+    expect(guest.snapshot()).toMatchObject({hubOnline: false, pending: true});
+    hub.tap('A', 1, false); // author continues while the other phone is disconnected
+    connect();
+    await settle(); await settle();
+    expect(hub.board).toEqual(guest.board);
+    expect([hub.board.a, hub.board.b, hub.board.seq]).toEqual([1, 1, 2]);
+    expect(guest.snapshot()).toMatchObject({hubOnline: true, pending: false});
+  });
+
+  it('does not count the same tap twice if only the acknowledgement was lost', async () => {
+    const {hub, guest, connect} = pair();
+    const first = connect();
+    await settle();
+    guest.tap('A', 1, true);
+    await Promise.resolve(); // event received, board response still queued
+    expect(hub.board.a).toBe(1);
+    expect(guest.snapshot().pending).toBe(true);
+    first.g.close();
+    connect();
+    await settle(); await settle();
+    expect(hub.board).toEqual(guest.board);
+    expect([hub.board.a, hub.board.seq, ownGoalsOf(guest.board, 'p2')]).toEqual([1, 1, 1]);
+    expect(guest.snapshot().pending).toBe(false);
+  });
+
+  it('reports a correction rejected because of a concurrent correction', async () => {
+    const {hub, guest, connect} = pair();
+    connect();
+    hub.tap('A', 1, false);
+    await settle();
+    expect(guest.tap('A', -1, false)).toBe(true);
+    hub.tap('A', -1, false); // no more goals to remove when guest tap arrives
+    await settle(); await settle();
+    expect(guest.snapshot().pending).toBe(false);
+    expect(guest.snapshot().deliveryNotice).toMatch(/non applicato/);
+    expect(hub.board).toEqual(guest.board);
+    expect(hub.board.a).toBe(0);
+  });
+
+  it('does not silently retry a pending tap once the board is locked', async () => {
+    const {hub, guest, connect} = pair();
+    const first = connect();
+    await settle();
+    guest.tap('B', 1, false);
+    first.g.close();
+    hub.lock();
+    connect();
+    await settle(); await settle();
+    expect(guest.snapshot().pending).toBe(false);
+    expect(guest.snapshot().deliveryNotice).toMatch(/fermo/);
+    expect(hub.board).toEqual(guest.board);
+    expect(hub.board.b).toBe(0);
+    expect(guest.board.locked).toBe(true);
+  });
+
+  it('allows manual reconciliation only while disconnected', async () => {
+    const {hub, guest, connect} = pair();
+    const first = connect();
+    await settle();
+    guest.tap('B', 1, false);
+    guest.abandonPending();
+    expect(guest.snapshot().pending).toBe(true);
+    first.g.close();
+    guest.abandonPending();
+    expect(guest.snapshot().pending).toBe(false);
+    expect(guest.snapshot().deliveryNotice).toMatch(/potrebbe essere già stato contato/);
+    connect();
+    await settle();
+    expect(hub.board.b).toBe(0);
+  });
+
+  it('rejects a recovered board with an unknown player', async () => {
+    const {hub, guest, connect} = pair();
+    guest.board = replay([goal({by: 'unknown'})], false)!;
+    const {g} = connect();
+    await settle();
+    expect(g.open).toBe(false);
+    expect(hub.board.seq).toBe(0);
+  });
+
+  it('keeps a locked scoreboard locked even if an old board arrives', async () => {
+    const {hub, guest, connect} = pair();
+    const {h} = connect();
+    await settle();
+    guest.lock();
+    h.send({t: 'board', goals: [], locked: false});
+    await settle();
+    expect(guest.board.locked).toBe(true);
+    expect(hub.board.locked).toBe(true);
   });
 });
