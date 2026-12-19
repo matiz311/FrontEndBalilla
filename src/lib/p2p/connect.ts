@@ -1,6 +1,8 @@
 import {api, ApiError} from '../api';
 import {authed} from '../hooks';
 import {identity, seal, unseal} from './envelope';
+import {native} from '../platform';
+import type {NearbyLink} from '../../native/nearby';
 import {PeerLink} from './link';
 import type {LiveSession} from './session';
 
@@ -15,6 +17,7 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
   const host = role === 'hub';
   const ready = () => host ? session.snapshot().peers.includes(peer) : session.snapshot().hubOnline;
   let stopped = false;
+  let radio: NearbyLink | undefined;
   let link: PeerLink | undefined;
   const active = () => !stopped && !ready() && !session.board.locked;
 
@@ -77,9 +80,27 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
     if (active()) throw new Error('waiting');
   }
 
+  async function proximity() {
+    status('Ricerca dei dispositivi vicini…');
+    const nearby = await import('../../native/nearby');
+    if (!active() || !await nearby.prepare() || !active()) return;
+    radio = new nearby.NearbyLink(match, me, peer);
+    if (host) session.addGuest(radio, peer);
+    else session.setHub(radio);
+    const until = Date.now() + 22000;
+    await radio.start(host);
+    while (active() && !radio.ended && Date.now() < until) await pause(200);
+  }
+
   async function run() {
+    if (native) {
+      try { await proximity(); } catch { /* Continue with ICE on unsupported phones. */ }
+      if (!active()) return;
+      radio?.close();
+      radio = undefined;
+    }
     for (let retry = 0; active() && retry < 3; retry++) {
-      status(waiting);
+      status(native ? 'Dispositivi vicini non disponibili. Provo WebRTC…' : waiting);
       try { await attempt(); }
       catch (e) {
         if (!active()) return;
@@ -114,6 +135,6 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
     stopped = true;
     window.removeEventListener('online', resume);
     document.removeEventListener('visibilitychange', resume);
-    if (!ready()) link?.close();
+    if (!ready()) { radio?.close(); link?.close(); }
   };
 }

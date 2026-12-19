@@ -22,6 +22,13 @@ export function useLiveSession(match: MatchDetail | null, me: string | null): Li
   }, [match?.matchId, match?.status, me, author]);
   useEffect(() => { session?.setRoster(match?.participants.map(p => ({playerId: p.playerId, team: p.team})) ?? []); }, [session, match?.participants.length]);
   useEffect(() => session?.subscribe(() => force(x => x + 1)), [session]);
+  useEffect(() => {
+    if (!session) return;
+    const check = () => { if (!document.hidden) session.checkDelivery(); };
+    const timer = setInterval(check, 4000);
+    document.addEventListener('visibilitychange', check);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', check); };
+  }, [session]);
   return session;
 }
 
@@ -47,6 +54,11 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
   const mine = match.team, theirs = other(mine);
   const linked = session.role === 'hub' || snap.hubOnline;
   const closed = board.locked || match.status !== 'pending' || match.submittedByMe;
+  const waiting = !closed && !linked && board.seq === 0;
+  const total = match.participants.length - 1;
+  const status = session.role === 'guest'
+    ? snap.hubOnline ? 'Punteggio ricevuto' : waiting ? 'In attesa del punteggio' : 'Ultimo punteggio ricevuto · collegamento interrotto'
+    : snap.peers.length ? `Punteggio ricevuto da ${snap.confirmed} su ${total}` : 'Punteggio solo su questo telefono';
   const canTap = linked && !closed && !snap.pending;
   const last = lastUndoable(board, session.me);
   const ownGoals = ownGoalsOf(board, session.me);
@@ -76,10 +88,13 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
   return (
     <section class={`live${closed ? ' locked' : ''}`} aria-labelledby="live-title">
       <h2 id="live-title" class="sr-only">Segnapunti</h2>
+      {!closed && <p class={`hint sync sync-${session.connected ? 'live' : 'idle'}`} role="status">
+        <strong>{status}</strong>{session.connected && snap.transport ? ` · ${snap.transport}` : ''}
+      </p>}
       <TeamBar match={match} team={theirs} me={session.me} />
       <div class="table-board" role="group" aria-label="Punteggio in diretta">
         <div class="board-half">
-          <Goals team={theirs} value={value(theirs)} />
+          <Goals team={theirs} value={waiting ? null : value(theirs)} />
           <Tens team={theirs} value={value(theirs)} />
           <Rod team={theirs} value={value(theirs)} />
         </div>
@@ -87,11 +102,11 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
         <div class="board-half">
           <Rod team={mine} value={value(mine)} />
           <Tens team={mine} value={value(mine)} />
-          <Goals team={mine} value={value(mine)} />
+          <Goals team={mine} value={waiting ? null : value(mine)} />
         </div>
       </div>
       <TeamBar match={match} team={mine} me={session.me} />
-      <p class="sr-only" aria-live="polite">{teamLabel('A')} {board.a}, {teamLabel('B')} {board.b}</p>
+      {!waiting && <p class="sr-only" aria-live="polite">{teamLabel('A')} {board.a}, {teamLabel('B')} {board.b}</p>}
       {said && <p class={`game-state${leaderTeam ? ` team-${leaderTeam}` : ''}`} role="status">{said}</p>}
 
       {toDecide.map(g => (
@@ -196,11 +211,11 @@ function TeamBar({match, team, me}: {match: MatchDetail; team: Team; me: string}
   );
 }
 
-function Goals({team, value}: {team: Team; value: number}) {
+function Goals({team, value}: {team: Team; value: number | null}) {
   return (
     <div class={`board-team team-${team}`}>
       {/* The key restarts the animation on every change, also those made on the other phones. */}
-      <output key={`${team}${value}`} class="board-goals" aria-label={`Gol ${teamLabel(team)}`}>{value}</output>
+      <output key={`${team}${value}`} class="board-goals" aria-label={`Gol ${teamLabel(team)}`}>{value ?? '–'}</output>
     </div>
   );
 }

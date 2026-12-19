@@ -1,5 +1,8 @@
+import {native} from '../platform';
+
 // Only the setup uses HTTPS. STUN discovers an address, never relays the score.
 export interface Link {
+  readonly transport?: 'Nearby' | 'WebRTC';
   send(message: unknown): boolean;
   close(): void;
   readonly open: boolean;
@@ -11,9 +14,10 @@ export interface Link {
 const GATHER_MS = 4000;
 const MAX_MESSAGE = 64 * 1024;
 
-export const p2pSupported = () => typeof RTCPeerConnection === 'function';
+export const p2pSupported = () => native || typeof RTCPeerConnection === 'function';
 
 export class PeerLink implements Link {
+  readonly transport = 'WebRTC';
   readonly pc = new RTCPeerConnection({iceServers: [{urls: 'stun:stun.cloudflare.com:3478'}]});
   // Negotiated channel with a fixed id: both sides create it, no in-band announcement is needed.
   readonly dc = this.pc.createDataChannel('balilla', {negotiated: true, id: 0, ordered: true});

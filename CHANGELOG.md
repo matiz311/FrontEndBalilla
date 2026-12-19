@@ -14,6 +14,7 @@ Candidata sopra la 0.3.0 non pubblicata: da integrare nella 0.3.0 o in una 0.4.0
 Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito, e gol contestati al tavolo ([DESIGN.md](DESIGN.md), [ADR 0007](docs/adr/0007-gol-contestati.md)).
 
 ### Funzionalità
+- Demo Android #33 con Nearby Connections, permessi per la rete locale, ripiego su WebRTC e conferme del tabellone. Prova fisica ancora necessaria.
 - Collegamento automatico e riconnessione del segnapunti dopo l’ingresso in partita. QR unico facoltativo per il doppio e condivisione degli inviti singoli. Richiede il servizio dell’[ADR 0008](docs/adr/0008-collegamento-automatico.md).
 - **Tema e navigazione:**
   - tema unico color panno, font del sito serviti dall'app;
