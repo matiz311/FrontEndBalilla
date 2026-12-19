@@ -1,14 +1,15 @@
 import type {Team} from '../types';
-import {applyGoal, emptyBoard, goalId, isGoal, lastUndoable, replay, undoOf, type Board, type Goal} from './board';
+import {applyDispute, applyGoal, emptyBoard, goalId, isDispute, isGoal, lastDisputable, lastUndoable, replay, undoOf, type Board, type Dispute, type Goal} from './board';
 import type {Link} from './link';
 
 // Live session of a match between the phones of the table (ADR 0006), in memory only. Star topology: the phone that
 // created the match (hub) keeps the authoritative board and relays every message; each other phone has one link to it.
 //
 // Messages, JSON over the encrypted data channel:
-//   guest → hub   {t:'hello', v:2, matchId, playerId, goals, locked}   who is on the other end, and its board
+//   guest → hub   {t:'hello', v:3, matchId, playerId, goals, locked, disputes}   who is on the other end, and its board
 //   guest → hub   {t:'goal', goal}                                     a tap, applied once (id)
-//   hub → guests  {t:'board', goals, locked}                           the board after every change (ack by goal id)
+//   guest → hub   {t:'dispute', dispute}                               a dispute or a scorer's decision (v3)
+//   hub → guests  {t:'board', goals, locked, disputes}                 the board after every change (ack by goal id)
 //   hub → guest   {t:'rejected', id}                                   a tap could not be applied
 //   any           {t:'lock'}                                           someone signed: the board freezes
 //   any           {t:'hint'}                                           the match changed on the server: read it once
@@ -16,7 +17,7 @@ import type {Link} from './link';
 export type Role = 'hub' | 'guest';
 export interface Snapshot {role: Role; board: Board; peers: string[]; hubOnline: boolean; pending: boolean; deliveryNotice: string | null}
 
-const PROTOCOL = 2;
+const PROTOCOL = 3;
 
 export class LiveSession {
   board: Board = emptyBoard();
@@ -26,17 +27,24 @@ export class LiveSession {
   private deliveryNotice: string | null = null;
   private hub: Link | null = null;            // guest: link to the hub
   private roster = new Set<string>();
+  private teams = new Map<string, Team>();
   private listeners = new Set<() => void>();
   private hintListeners = new Set<() => void>();
 
   constructor(readonly matchId: string, readonly me: string, readonly role: Role) {}
 
   /** Players allowed on the other end of a link (from the server roster, never from the link itself). */
-  setRoster(ids: string[]) { this.roster = new Set(ids.filter(id => id !== this.me)); }
+  setRoster(players: Array<string | {playerId: string; team: Team}>) {
+    const list = players.map(p => typeof p === 'string' ? {playerId: p, team: undefined} : p);
+    this.roster = new Set(list.map(p => p.playerId).filter(id => id !== this.me));
+    this.teams = new Map(list.filter(p => p.team).map(p => [p.playerId, p.team as Team]));
+  }
+  readonly teamOf = (playerId: string): Team | undefined => this.teams.get(playerId);
 
-  private readBoard(goals: unknown, locked: unknown): Board | null {
-    const next = replay(goals, locked);
-    if (!next || next.goals.some(g => g.by !== this.me && !this.roster.has(g.by))) return null;
+  private readBoard(goals: unknown, locked: unknown, disputes: unknown = []): Board | null {
+    const next = replay(goals, locked, disputes, this.teams.size ? this.teamOf : undefined);
+    if (!next || next.goals.some(g => g.by !== this.me && !this.roster.has(g.by)) ||
+        next.disputes.some(d => d.by !== this.me && !this.roster.has(d.by))) return null;
     return next;
   }
 
@@ -61,7 +69,7 @@ export class LiveSession {
       if (who === null) {
         if (msg?.t !== 'hello' || msg.v !== PROTOCOL || msg.matchId !== this.matchId || typeof msg.playerId !== 'string' ||
             !this.roster.has(msg.playerId)) { link.close(); return; }
-        const theirs = this.readBoard(msg.goals, msg.locked);
+        const theirs = this.readBoard(msg.goals, msg.locked, msg.disputes);
         if (!theirs) { link.close(); return; }
         who = msg.playerId;
         const previous = this.guests.get(who);
@@ -79,6 +87,10 @@ export class LiveSession {
       if (msg?.t === 'goal') {
         if (!isGoal(msg.goal) || msg.goal.by !== who) { link.close(); return; }
         if (!this.hubApply(msg.goal, who)) link.send({t: 'rejected', id: msg.goal.id});
+      }
+      else if (msg?.t === 'dispute') {
+        if (!isDispute(msg.dispute) || msg.dispute.by !== who) { link.close(); return; }
+        if (!this.hubDispute(msg.dispute)) link.send({t: 'rejected', id: msg.dispute.id});
       }
       else if (msg?.t === 'lock') this.hubLock();
       else if (msg?.t === 'hint') { this.relay({t: 'hint'}, who); this.hinted(); }
@@ -98,9 +110,16 @@ export class LiveSession {
     this.broadcast();
     return true;
   }
+  private hubDispute(d: Dispute): boolean {
+    const next = applyDispute(this.board, d, this.teamOf);
+    if (!next) { this.broadcast(); return false; }
+    this.board = next;
+    this.broadcast();
+    return true;
+  }
   private hubLock() { if (!this.board.locked) { this.board = {...this.board, locked: true}; } this.broadcast(); }
   private broadcast() {
-    const msg = {t: 'board', goals: this.board.goals, locked: this.board.locked};
+    const msg = {t: 'board', goals: this.board.goals, locked: this.board.locked, disputes: this.board.disputes};
     for (const l of this.guests.values()) l.send(msg);
     this.changed();
   }
@@ -111,13 +130,13 @@ export class LiveSession {
     this.hub?.close();
     this.hub = link;
     this.hubReady = false;
-    const hello = () => { if (!link.send({t: 'hello', v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked})) link.close(); };
+    const hello = () => { if (!link.send({t: 'hello', v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked, disputes: this.board.disputes})) link.close(); };
     link.onOpen = () => { if (this.hub === link) { hello(); this.changed(); } };
     link.onMessage = m => {
       if (this.hub !== link) return;
       const msg = m as Record<string, unknown>;
       if (msg?.t === 'board') {
-        const board = this.readBoard(msg.goals, msg.locked);
+        const board = this.readBoard(msg.goals, msg.locked, msg.disputes);
         if (!board) { link.close(); return; }
         const first = !this.hubReady;
         this.hubReady = true;
@@ -152,6 +171,24 @@ export class LiveSession {
   /** A tap on this phone. The hub applies it at once; another phone sends it to the hub and shows the hub's board. */
   tap(team: Team, delta: 1 | -1, ownGoal: boolean): boolean {
     return this.submit({id: goalId(), team, delta, by: this.me, ownGoal});
+  }
+  /** Disputes the last goal scored against this player's team; its scorer decides. */
+  dispute(goalIdToDispute?: string): boolean {
+    const target = goalIdToDispute ?? lastDisputable(this.board, this.me, this.teamOf(this.me))?.id;
+    return !!target && this.sendDispute({id: goalId(), goal: target, by: this.me, kind: 'dispute'});
+  }
+  /** The scorer keeps a disputed goal (to cancel it, the scorer undoes it). */
+  keep(goal: string): boolean { return this.sendDispute({id: goalId(), goal, by: this.me, kind: 'keep'}); }
+  /** The scorer cancels a disputed goal: an undo of exactly that goal. */
+  cancelDisputed(goal: string): boolean {
+    const g = this.board.goals.find(x => x.id === goal);
+    return !!g && g.by === this.me && this.submit(undoOf(g, goalId()));
+  }
+  private sendDispute(d: Dispute): boolean {
+    if (this.board.locked) return false;
+    if (this.role === 'hub') return this.hubDispute(d);
+    if (!this.hubReady || !this.hub?.open || !applyDispute(this.board, d, this.teams.size ? this.teamOf : undefined)) return false;
+    return this.hub.send({t: 'dispute', dispute: d});
   }
   undo(): boolean {
     const last = lastUndoable(this.board, this.me);

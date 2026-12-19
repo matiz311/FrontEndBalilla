@@ -7,7 +7,7 @@ import {tokenLink} from '../lib/fragment';
 import {dateTime, remaining, scoreText, statusLabel, teamLabel} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
 import {useMatchSync} from '../lib/match-sync';
-import {ownGoalsOf} from '../lib/p2p/board';
+import {openDisputes, ownGoalsOf} from '../lib/p2p/board';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
 import {activeToken, playerId} from '../lib/session';
@@ -74,7 +74,7 @@ export function Match({matchId}: {matchId: string}) {
   useEffect(() => { if (overdue) reportActivity(true); }, [overdue]);
 
   return (
-    <Screen title={m ? `${m.format === '1v1' ? 'Singolo' : 'Doppio'} · ${statusLabel[m.status]}` : 'Partita'} back={{name: 'play'}}>
+    <Screen title={m ? (m.format === '1v1' ? 'Singolo' : 'Doppio') : 'Partita'} back={{name: 'play'}}>
       {!m && detail.loading && <p role="status">Caricamento…</p>}
       {!m && <Message error={detail.error} />}
       {m && (
@@ -205,7 +205,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
   const [tableIssue, setTableIssue] = useState(saved?.tableIssue ?? '');
   const [step, setStep] = useState<Step>('form');
   const [info, setInfo] = useState<string | null>(null);
-  const awaitingGoal = live?.snapshot().pending ?? false;
+  const awaitingGoal = (live?.snapshot().pending ?? false) || (live ? openDisputes(live.board).length > 0 : false);
   const locked = !!saved; // the server keeps the first draft: a different content would be refused
   // The summary being reviewed never changes under the player: a goal scored meanwhile is picked up back in the form.
   useEffect(() => {
@@ -226,6 +226,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
 
   const sign = useAction(async () => {
     if (live?.snapshot().pending) { setInfo('Attendi la conferma del tocco o verifica manualmente il risultato.'); return; }
+    if (live && openDisputes(live.board).length) { setInfo('C’è un gol contestato: prima deve decidere chi l’ha segnato.'); return; }
     const value = drafts.get(match.matchId) ?? input();
     drafts.set(match.matchId, value, match.expiresAt);
     setInfo(null);
@@ -271,7 +272,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
         </dl>
         <p class="hint">Firmi con la passkey questa dichiarazione per la partita {match.format}. Dopo l'invio non è modificabile.</p>
         <Message error={sign.error} info={info} />
-        {awaitingGoal && <p class="hint" role="status">Attendi la conferma dell’ultimo tocco prima di firmare.</p>}
+        {awaitingGoal && <p class="hint" role="status">Prima di firmare: attendi la conferma dell’ultimo tocco e la decisione sui gol contestati.</p>}
         <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>Firma e invia</Busy>
         {!locked && <button type="button" class="secondary" disabled={sign.busy} onClick={() => setStep('form')}>Modifica</button>}
       </div>

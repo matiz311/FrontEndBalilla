@@ -69,3 +69,5 @@ Test:
 
 - `tests/unit/p2p.test.ts`: codifica, tabellone e sessione a stella con collegamenti in memoria;
 - `tests/e2e/match.spec.ts`: WebRTC reale tra contesti Chromium, con il server bloccato durante i gol, singolo e doppio.
+
+**Contestazioni (19/12/2026).** Il protocollo passa alla v3 per i gol contestati e la chiusura del segnapunti: vedi [ADR 0007](0007-gol-contestati.md). Il formato dei QR (`balilla-p2p`, versione 2) non cambia.

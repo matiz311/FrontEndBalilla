@@ -8,6 +8,37 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+Candidata sopra la 0.3.0 non pubblicata: da integrare nella 0.3.0 o in una 0.4.0, a scelta del proprietario.
+
+### Sintesi
+Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito, e gol contestati al tavolo ([DESIGN.md](DESIGN.md), [ADR 0007](docs/adr/0007-gol-contestati.md)).
+
+### Funzionalità
+- **Tema e navigazione:**
+  - tema unico color panno, font del sito serviti dall'app;
+  - icone in un solo set e barra in basso con icone;
+  - pulsanti Indietro, Condividi e avatar da 48 px.
+- **Segnapunti come un tavolo:**
+  - avversari sopra e la tua squadra sotto, numeri grandi;
+  - pallottoliere a 10 palline con un blocco «10» ogni dieci gol;
+  - «Palla partita», «Ai vantaggi», «Vantaggio» e «Vince»: partita a 10, dal 9 pari vince chi va avanti di 2.
+- **Chiudi il segnapunti** a partita vinta: il tabellone si ferma su tutti i telefoni. Firme e accordo restano obbligatori.
+- **Gol contestati (P2P v3):**
+  - la squadra che subisce un gol lo contesta una volta, chi l'ha segnato lo conferma o lo annulla;
+  - elenco «Gol della partita» con l'esito di ogni contestazione;
+  - registro sul telefono per partita e per giocatore, con i totali nel Profilo.
+- **Gioca:** Singolo e Doppio con un solo tocco, partite in corso con il tempo rimasto, ultime partite con vittoria o sconfitta e variazione di Elo.
+- **Classifica** con righe alterne e la tua riga evidenziata; **Profilo** con l'Elo, il grafico e i gol contestati.
+
+### Correzioni
+- Colori di squadra come testo piccolo con contrasto ≥ 4,5:1.
+- «Esci» rispetta la dimensione minima del bersaglio.
+
+### Limiti
+- La regola del 10 è solo una guida: la dichiarazione accetta ogni risultato valido per il server.
+- Le contestazioni restano sul telefono; il salvataggio sul server è solo una proposta dell'ADR 0007.
+- Il protocollo P2P passa da v2 a v3: tutti i telefoni di prova devono usare questa candidata.
+- Verifiche: typecheck, 64 test unitari e 23 E2E sul mock. Da fare: E2E contro il Worker, prove 22 e 23 su due Android.
 
 ## [0.3.0] - 2026-12-13
 ### Sintesi

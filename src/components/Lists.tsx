@@ -26,15 +26,24 @@ export function HistoryLine({h}: {h: HistoryItem}) {
   );
 }
 
-export function LeaderboardTable({items}: {items: LeaderboardItem[]}) {
+export function LeaderboardTable({items, me}: {items: LeaderboardItem[]; me?: string | null}) {
   return (
-    <table class="ranking">
-      <caption class="sr-only">Classifica Elo globale</caption>
-      <thead><tr><th scope="col">#</th><th scope="col">Giocatore</th><th scope="col">Elo</th></tr></thead>
-      <tbody>
-        {items.map(r => <tr key={r.rank}><td>{r.rank}</td><td>{r.alias ?? '—'}</td><td>{elo(r.ratingMilli)}</td></tr>)}
-      </tbody>
-    </table>
+    <div class="ranking-wrap">
+      <table class="ranking">
+        <caption class="sr-only">Classifica Elo globale</caption>
+        <thead class="sr-only"><tr><th scope="col">Posizione</th><th scope="col">Giocatore</th><th scope="col">Elo</th></tr></thead>
+        <tbody>
+          {items.map(r => {
+            const mine = !!me && r.alias === me;
+            return (
+              <tr key={r.rank} class={mine ? 'me' : undefined} aria-current={mine ? 'true' : undefined}>
+                <td>{r.rank}</td><td><strong>{r.alias ?? '—'}</strong>{mine && ' (tu)'}</td><td>{elo(r.ratingMilli)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

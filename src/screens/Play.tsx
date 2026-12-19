@@ -5,10 +5,11 @@ import {parseToken} from '../lib/fragment';
 import {authed, useResource} from '../lib/hooks';
 import {requestId} from '../lib/ids';
 import {navigate, tokens} from '../lib/router';
-import {remaining, statusLabel} from '../lib/format';
-import type {Format, MatchStatus, MatchSummary} from '../lib/types';
+import {dateTime, elo, eloDelta, remaining, statusLabel} from '../lib/format';
+import type {Format, HistoryItem, MatchStatus, MatchSummary, PublicParticipant} from '../lib/types';
 import {Busy, Link, Message, Screen, useAction, useNow, useRefreshOnResume} from '../components/ui';
 import {Scanner} from '../components/Scanner';
+import {Icon} from '../components/icons';
 
 const OPEN = new Set(['invited', 'paired', 'pending']);
 const SEEN_KEY = 'balilla.openMatches';
@@ -89,53 +90,97 @@ export function Play() {
   };
 
   const open = useResource(() => authed(t => api.myMatches(t, null, 20)), []);
-  const refresh = useCallback(() => { open.reload(); }, [open.reload]);
-  useRefreshOnResume(refresh);
   const now = useNow(5000);
   const openMatches = (open.data?.items ?? []).filter(m => OPEN.has(m.status) && m.expiresAt > now);
 
+  const profile = useResource(() => authed(t => api.profile(t)), []);
+  const recent = useResource(() => authed(t => api.myHistory(t, null, 3)), []);
+  const refreshAll = useCallback(() => { open.reload(); recent.reload(); }, [open.reload, recent.reload]);
+  useRefreshOnResume(refreshAll);
+  const rated = recent.data?.items.find(h => !h.voided);
+
   return (
     <Screen title="Gioca">
+      {profile.data && (
+        <p class="hint" style="margin-top: -0.5rem">
+          Ciao {profile.data.alias}. {rated ? <>Elo {elo(rated.afterMilli)} <span class={rated.deltaMilli < 0 ? 'delta-down' : 'delta-up'}>{eloDelta(rated.deltaMilli)} nell’ultima partita</span></> : 'Elo iniziale 1000.'}
+        </p>
+      )}
       {open.data && <ClosedNotices items={open.data.items} />}
-      <div class="panel">
-        <h2>Nuova partita</h2>
-        <p>Crei la partita e inviti gli altri giocatori con un QR temporaneo.</p>
-        <Message error={create.error} />
-        <div class="row">
-          <Busy busy={create.busy} class="primary" onClick={() => create.run('1v1')}>Singolo 1 contro 1</Busy>
-          <Busy busy={create.busy} class="primary" onClick={() => create.run('2v2')}>Doppio 2 contro 2</Busy>
+      <Message error={create.error} />
+      <div class="big-actions">
+        <Busy busy={create.busy} class="primary" onClick={() => create.run('1v1')}>
+          Singolo <span class="sub">1 contro 1</span></Busy>
+        <Busy busy={create.busy} class="primary" onClick={() => create.run('2v2')}>
+          Doppio <span class="sub">2 contro 2</span></Busy>
+      </div>
+      <p class="hint">Crei la partita e inviti gli altri giocatori con un QR temporaneo.</p>
+
+      {scan ? <div class="panel"><Scanner onResult={openInvite} onClose={() => setScan(false)} /></div> :
+        <button type="button" class="wood" onClick={() => setScan(true)}><Icon name="scan" />Entra con un QR di invito</button>}
+      <form onSubmit={e => { e.preventDefault(); openInvite(paste); }}>
+        <label for="paste">Oppure incolla l'invito</label>
+        <div class="row" style="flex-wrap: nowrap">
+          <input id="paste" value={paste} onInput={e => setPaste(e.currentTarget.value)} autoComplete="off" autoCapitalize="off" spellcheck={false} style="flex: 1" />
+          <button type="submit" class="secondary" disabled={!paste.trim()} style="flex: none; width: auto; min-width: 0; margin: 0">Apri invito</button>
         </div>
-      </div>
+        {pasteError && <p class="error" role="alert">{pasteError}</p>}
+      </form>
 
-      <div class="panel">
-        <h2>Unisciti a una partita</h2>
-        {scan ? <Scanner onResult={openInvite} onClose={() => setScan(false)} /> :
-          <button type="button" class="primary" onClick={() => setScan(true)}>Scansiona QR</button>}
-        <form onSubmit={e => { e.preventDefault(); openInvite(paste); }}>
-          <label for="paste">Oppure incolla l'invito</label>
-          <input id="paste" value={paste} onInput={e => setPaste(e.currentTarget.value)} autoComplete="off" autoCapitalize="off" spellcheck={false} />
-          {pasteError && <p class="error" role="alert">{pasteError}</p>}
-          <button type="submit" class="secondary" disabled={!paste.trim()}>Apri invito</button>
-        </form>
-      </div>
-
-      <div class="panel">
-        <h2>Partite aperte</h2>
-        <Message error={open.error} />
-        {open.loading && !open.data && <p role="status">Caricamento…</p>}
-        {open.data && !openMatches.length && <p>Nessuna partita aperta.</p>}
+      <h2 class="section-title">In corso</h2>
+      <Message error={open.error} />
+      <div class="group">
+        {open.loading && !open.data && <p class="group-empty" role="status">Caricamento…</p>}
+        {open.data && !openMatches.length && <p class="group-empty">Nessuna partita aperta. Creane una qui sopra.</p>}
         <ul class="list">
           {openMatches.map(m => (
             <li key={m.matchId}>
-              <Link to={{name: 'match', matchId: m.matchId}} class="item">
-                <span>{m.format === '1v1' ? 'Singolo' : 'Doppio'} · {statusLabel[m.status]}</span>
-                <small>Scade tra {remaining(m.expiresAt, now)}</small>
+              <Link to={{name: 'match', matchId: m.matchId}} class="group-row">
+                <div class="grow">
+                  <div class="title">{m.format === '1v1' ? 'Singolo' : 'Doppio'}{against(m.participants, m.team)}</div>
+                  <div class="sub">{statusLabel[m.status]}</div>
+                </div>
+                <span class="clock num" aria-label={`Scade tra ${remaining(m.expiresAt, now)}`}>{remaining(m.expiresAt, now)}</span>
               </Link>
             </li>
           ))}
         </ul>
-        <button type="button" class="secondary" onClick={refresh}>Aggiorna</button>
       </div>
+      <button type="button" class="link" onClick={refreshAll}>Aggiorna</button>
+
+      {recent.data && recent.data.items.length > 0 && (
+        <>
+          <h2 class="section-title">Ultime partite</h2>
+          <div class="group">
+            <ul class="list">
+              {recent.data.items.map(h => <li key={h.eventSeq}><RecentRow h={h} /></li>)}
+            </ul>
+          </div>
+          <Link to={{name: 'history'}} class="button secondary">Tutto lo storico</Link>
+        </>
+      )}
     </Screen>
+  );
+}
+
+function against(ps: PublicParticipant[], team: 'A' | 'B'): string {
+  const names = ps.filter(p => p.team !== team).map(p => p.alias ?? 'Giocatore');
+  return names.length ? ` contro ${names.join(' e ')}` : '';
+}
+
+function RecentRow({h}: {h: HistoryItem}) {
+  const mine = h.score ? (h.team === 'A' ? h.score[0] : h.score[1]) : 0;
+  const theirs = h.score ? (h.team === 'A' ? h.score[1] : h.score[0]) : 0;
+  const won = mine > theirs;
+  return (
+    <div class="group-row" style="min-height: 56px">
+      {h.voided ? <span class="result-badge" style="background: var(--muted)" aria-label="Annullata">–</span>
+        : <span class={`result-badge ${won ? 'win' : 'loss'}`} aria-label={won ? 'Vittoria' : 'Sconfitta'}>{won ? 'V' : 'S'}</span>}
+      <div class="grow">
+        <div>{against(h.participants, h.team).trim() || 'Partita'}{h.score ? `, ${mine} a ${theirs}` : ''}</div>
+        <div class="sub">{h.voided ? 'Annullata, Elo non applicato' : dateTime(h.decidedAt)}</div>
+      </div>
+      {!h.voided && <span class={`num ${h.deltaMilli < 0 ? 'delta-down' : 'delta-up'}`}>{eloDelta(h.deltaMilli)}</span>}
+    </div>
   );
 }
