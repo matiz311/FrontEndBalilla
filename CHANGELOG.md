@@ -48,6 +48,7 @@ Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito
   - in orizzontale e sui tablet il tavolo sta a sinistra e i pulsanti a destra.
 - Su Android 15 una fascia color panno sotto la barra di stato impedisce al contenuto di passarci sotto scorrendo.
 - **Collegamento dei telefoni** mostrato sopra i pulsanti, con nome e stato su due righe. «Gol» disattivato neutro e tratteggiato. L'etichetta «la tua» non va più a capo.
+- **Annulla la partita in corso**, anche dal segnapunti: con una conferma il server la annulla per tutti (`contest` su `pending`, contratto invariato), il tabellone si ferma su tutti i telefoni e l'Elo non cambia.
 - **Dichiarazione a passi** ([ADR 0009](docs/adr/0009-commenti-giocatori.md), proposta):
   - prima il risultato, poi un commento facoltativo alla volta (compagno, poi avversari), riepilogo e firma;
   - tre commenti pronti per ogni giocatore;

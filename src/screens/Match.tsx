@@ -101,7 +101,7 @@ export function Match({matchId}: {matchId: string}) {
             ? <p class="panel info" role="status">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
             : m.expiresAt > now ? <Declaration match={m} me={me.data} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
           {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
-            <Contest match={m} onDone={() => { live?.hint(); refresh(); }} />}
+            <Contest match={m} live={live} onDone={() => { live?.hint(); refresh(); }} />}
           <ShareMatch matchId={m.matchId} />
         </>
       )}
@@ -404,38 +404,43 @@ const QUICK = [
   {tone: 'down', text: 'Pessimo a perdere'},
 ] as const;
 
-function Contest({match, onDone}: {match: MatchDetail; onDone: () => void}) {
+function Contest({match, onDone, live}: {match: MatchDetail; onDone: () => void; live?: LiveSession | null}) {
   const [confirming, setConfirming] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
   const action = useAction(async () => {
     try {
       const r = await authed(t => api.contest(t, match.matchId));
-      setInfo(r.effect === 'cancelled' || r.status === 'cancelled' ? 'Partita annullata.'
+      const cancelled = r.effect === 'cancelled' || r.status === 'cancelled';
+      // A cancelled match stops the scoreboard on every phone; the others read the server at once.
+      if (cancelled) { live?.lock(); live?.hint(); }
+      setInfo(cancelled ? 'Partita annullata per tutti. L’Elo non cambia.'
         : r.effect === 'voided' || r.status === 'voided' ? 'Risultato annullato.' : 'Contestazione registrata.');
       setConfirming(false);
     } finally {
       onDone();
     }
   });
-  const unstarted = CANCELLABLE.has(match.status);
-  const effect = unstarted ? 'La partita e i suoi inviti verranno annullati per tutti. Potrai crearne una nuova.'
-    : match.status === 'pending' ? 'La partita verrà annullata per tutti.'
+  // Before a result exists (inviting, playing, declaring) the server cancels the match for everybody.
+  const cancels = CANCELLABLE.has(match.status) || match.status === 'pending';
+  const effect = CANCELLABLE.has(match.status) ? 'La partita e i suoi inviti verranno annullati per tutti. Potrai crearne una nuova.'
+    : match.status === 'pending' ? 'La partita in corso verrà annullata per tutti: il segnapunti si ferma, le dichiarazioni non contano e l’Elo non cambia.'
     : match.status === 'confirmed' ? 'Il risultato verrà annullato e l’Elo ricalcolato.'
     : 'La contestazione viene registrata senza cambiare l’esito.';
   return (
-    <div class="panel">
-      <h2>{unstarted ? 'Annulla la partita' : 'Contesta'}</h2>
+    <section class="panel" id="annulla" aria-labelledby="annulla-title">
+      <h2 id="annulla-title" tabIndex={-1}>{cancels ? 'Annulla la partita' : 'Contesta'}</h2>
       <Message error={action.error} info={info} />
       {confirming ? (
         <div role="alertdialog" aria-labelledby="contest-q">
-          <p id="contest-q"><strong>{unstarted ? 'Confermi l’annullamento?' : 'Confermi la contestazione?'}</strong> {effect}</p>
+          <p id="contest-q"><strong>{cancels ? 'Confermi l’annullamento?' : 'Confermi la contestazione?'}</strong> {effect}</p>
           <div class="row">
-            <Busy busy={action.busy} class="danger" onClick={() => action.run()}>{unstarted ? 'Annulla la partita' : 'Conferma contestazione'}</Busy>
+            <Busy busy={action.busy} class="danger" onClick={() => action.run()}>{cancels ? 'Sì, annulla la partita' : 'Conferma contestazione'}</Busy>
             <button type="button" class="secondary" onClick={() => setConfirming(false)}>Indietro</button>
           </div>
         </div>
-      ) : <button type="button" class="secondary" onClick={() => setConfirming(true)}>{unstarted ? 'Annulla questa partita' : 'Contesta questa partita'}</button>}
-    </div>
+      ) : <button type="button" class="secondary" onClick={() => setConfirming(true)}>
+        {CANCELLABLE.has(match.status) ? 'Annulla questa partita' : match.status === 'pending' ? 'Annulla la partita in corso' : 'Contesta questa partita'}</button>}
+    </section>
   );
 }
 

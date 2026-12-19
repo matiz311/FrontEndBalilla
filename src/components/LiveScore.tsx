@@ -147,6 +147,10 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
             <button type="button" class="link" onClick={() => done(session.dispute(disputable.id), 1)}>
               Contesta l’ultimo gol ({goalText(disputable)})</button>
           )}
+          <button type="button" class="link" onClick={() => {
+            const target = document.getElementById('annulla-title');
+            target?.scrollIntoView({block: 'center'}); target?.focus();
+          }}>Annulla la partita</button>
           <details class="fix">
             <summary>Correggi il punteggio</summary>
             <p class="hint">Per un gol segnato per errore o non segnato da nessuno.</p>
