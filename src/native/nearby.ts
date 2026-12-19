@@ -32,28 +32,34 @@ export class NearbyLink implements Link {
   onMessage?: (message: unknown) => void;
   onClose?: () => void;
 
-  constructor(private match: string, private me: string, private peer: string) {}
+  constructor(private match: string, private me: string, private peer: string, private progress: (stage: string) => void) {}
 
   async start(host: boolean) {
     const me = await radioName(this.match, this.me);
     const peer = await radioName(this.match, this.peer);
     if (this.ended) return;
     links.set(this.id, this);
+    this.progress(host ? 'annuncio del tavolo' : 'ricerca del tavolo');
     await radio.begin({id: this.id, me, peer, host});
   }
 
   private async check(proof: string) {
+    this.progress('verifica del dispositivo');
     const ok = await verifyRadio(this.match, this.me, this.peer, proof,
       (key, to, box) => authed(token => api.signal(token, this.match, this.peer, key, to, box)),
       () => !this.ended);
     if (ok && !this.ended) await radio.confirm({id: this.id, proof});
-    else this.close();
+    else { this.progress('verifica non riuscita'); this.close(); }
   }
 
   receive({event, value}: Event) {
     if (this.ended) return;
-    if (event === 'challenge' && value) void this.check(value).catch(() => this.close());
-    else if (event === 'open') { this.open = true; this.onOpen?.(); }
+    if (event === 'closed') {
+      this.progress(value && /^[a-z_0-9-]{1,28}$/.test(value) ? value : 'disconnesso');
+      this.close();
+    }
+    else if (event === 'challenge' && value) void this.check(value).catch(() => this.close());
+    else if (event === 'open') { this.progress('attesa del tabellone'); this.open = true; this.onOpen?.(); }
     else if (event === 'message' && this.open && value) {
       try { this.onMessage?.(JSON.parse(value)); } catch { this.close(); }
     } else this.close();

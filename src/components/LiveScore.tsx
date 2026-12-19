@@ -33,13 +33,14 @@ export function useLiveSession(match: MatchDetail | null, me: string | null): Li
 }
 
 function AutoLink({session, peer, alias}: {session: LiveSession; peer: string; alias: string}) {
-  const [notice, setNotice] = useState({text: '', canRetry: false});
-  const [retry, setRetry] = useState(0);
-  useEffect(() => connect(session, peer, (text, canRetry = false) => setNotice({text, canRetry})), [session, peer, retry]);
+  const [notice, setNotice] = useState({text: 'Collegamento automatico…', detail: ''});
+  useEffect(() => connect(session, peer, (text, detail) => setNotice({text, detail})), [session, peer]);
   return <li class="off">
     <span role="status">{alias} · {notice.text}</span>
-    {notice.canRetry &&
-      <button type="button" class="link" onClick={() => setRetry(n => n + 1)}>Riprova</button>}
+    {notice.detail && <details>
+      <summary>Dettagli collegamento</summary>
+      <span style="white-space:pre-line">{notice.detail}</span>
+    </details>}
   </li>;
 }
 
@@ -89,7 +90,7 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
     <section class={`live${closed ? ' locked' : ''}`} aria-labelledby="live-title">
       <h2 id="live-title" class="sr-only">Segnapunti</h2>
       {!closed && <p class={`hint sync sync-${session.connected ? 'live' : 'idle'}`} role="status">
-        <strong>{status}</strong>{session.connected && snap.transport ? ` · ${snap.transport}` : ''}
+        <strong>{status}</strong>
       </p>}
       <TeamBar match={match} team={theirs} me={session.me} />
       <div class="table-board" role="group" aria-label="Punteggio in diretta">
@@ -185,6 +186,7 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
             : 'Puoi già segnare su questo telefono.'
           : snap.hubOnline ? 'Collegamento diretto con il telefono dell’autore, senza server.' : 'Segnapunti non sincronizzato.'}
       </p>
+      {session.connected && snap.transport && <details class="hint"><summary>Dettagli collegamento</summary>{snap.transport}</details>}
       {!closed && match.expiresAt > Date.now() && <ul class="peers">
         {match.participants.filter(p => p.playerId !== session.me && (session.role === 'hub' || p === author)).map(p =>
           (session.role === 'hub' ? snap.peers.includes(p.playerId) : snap.hubOnline)

@@ -21,3 +21,34 @@ it.each([true, false])('opens only for matching radio handshakes (match=%s)', as
   expect(results).toEqual([same, same]);
   for (const slot of slots.values()) expect(slot.box).not.toContain('a'.repeat(43));
 });
+
+import {frames, newChannel, readChannel} from '../../src/lib/p2p/ble-frames';
+import {identity, seal, unseal} from '../../src/lib/p2p/envelope';
+
+it('delivers the creator’s BLE invitation only to the intended guest of the match', async () => {
+  const guest = await identity(), stranger = await identity();
+  const context = {match: 'm', from: 'a', peer: 'b', kind: 'ble'} as const;
+  const offer = newChannel(crypto.randomUUID(), 165);
+  const box = await seal(guest.key, context, JSON.stringify(offer));
+  expect(box).not.toContain(offer.up);
+  expect(readChannel(await unseal(guest.privateKey, context, box))).toEqual(offer);
+  await expect(unseal(stranger.privateKey, context, box)).rejects.toThrow();
+  await expect(unseal(guest.privateKey, {...context, match: 'other'}, box)).rejects.toThrow();
+  await expect(unseal(guest.privateKey, {...context, kind: 'offer'}, box)).rejects.toThrow();
+  expect(() => readChannel(JSON.stringify({...offer, psm: 0}))).toThrow();
+});
+
+it('carries the full board over BLE, rejecting replays, out-of-order frames and wrong directions', async () => {
+  const channel = newChannel(crypto.randomUUID(), 128);
+  const hub = frames(channel, true), guest = frames(channel, false);
+  const hello = await guest.encode({t: 'hello'});
+  await expect(hub.decode(hello)).resolves.toEqual({t: 'hello'});
+  await expect(hub.decode(hello)).rejects.toThrow();
+  const board = {t: 'board', a: 1, b: 0, note: 'dati di prova'.repeat(3200)};
+  const first = await hub.encode(board), next = await hub.encode({t: 'ping'});
+  expect(first).not.toContain('dati di prova');
+  await expect(guest.decode(next)).rejects.toThrow();
+  await expect(hub.decode(first)).rejects.toThrow();
+  await expect(guest.decode(first)).resolves.toEqual(board);
+  await expect(guest.decode(next)).resolves.toEqual({t: 'ping'});
+});

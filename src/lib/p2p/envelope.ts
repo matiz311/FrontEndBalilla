@@ -2,7 +2,7 @@ import {base64url, compactDecrypt, CompactEncrypt} from 'jose';
 
 const curve = {name: 'ECDH', namedCurve: 'P-256'};
 const alg = 'ECDH-ES', enc = 'A256GCM';
-type Context = {match: string; from: string; peer: string; kind: 'offer' | 'answer' | 'nearby'};
+type Context = {match: string; from: string; peer: string; kind: 'offer' | 'answer' | 'nearby' | 'ble'};
 
 // Per attempt and per pair. Authentication of the public keys relies on the session API.
 export async function identity() {
@@ -13,7 +13,7 @@ export async function identity() {
 
 export async function seal(to: string, context: Context, data: string) {
   const recipient = await crypto.subtle.importKey('raw', new Uint8Array(base64url.decode(to)), curve, false, []);
-  const payload = context.kind === 'nearby' ? {proof: data} : {sdp: data};
+  const payload = context.kind === 'ble' ? {channel: data} : context.kind === 'nearby' ? {proof: data} : {sdp: data};
   const bytes = new TextEncoder().encode(JSON.stringify({...context, ...payload}));
   return new CompactEncrypt(bytes).setProtectedHeader({alg, enc}).encrypt(recipient);
 }
@@ -24,6 +24,10 @@ export async function unseal(privateKey: CryptoKey, expected: Context, box: stri
   });
   const value = JSON.parse(new TextDecoder().decode(plaintext));
   if (Object.entries(expected).some(([k, v]) => value[k] !== v)) throw new Error('invalid_description');
+  if (expected.kind === 'ble') {
+    if (typeof value.channel !== 'string' || value.channel.length > 512) throw new Error('invalid_channel');
+    return value.channel;
+  }
   if (expected.kind === 'nearby') {
     if (typeof value.proof !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(value.proof)) throw new Error('invalid_proof');
     return value.proof;

@@ -2,7 +2,7 @@ import {native} from '../platform';
 
 // Only the setup uses HTTPS. STUN discovers an address, never relays the score.
 export interface Link {
-  readonly transport?: 'Nearby' | 'WebRTC';
+  readonly transport?: 'Bluetooth' | 'Nearby' | 'WebRTC';
   send(message: unknown): boolean;
   close(): void;
   readonly open: boolean;

@@ -11,7 +11,7 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 - Su Android consenti «Dispositivi vicini» per collegarti al tavolo via Bluetooth o Wi-Fi. Il creatore vede quanti telefoni hanno ricevuto il punteggio. I trattini indicano che il primo aggiornamento deve ancora arrivare.
 - Nuovo segnapunti: tocca «Gol!» quando segna la tua squadra e «Autogol» se ti scappa nella tua porta.
 - Accetta l’invito e tieni aperta la partita. Il segnapunti si collega da solo. Nel doppio puoi mostrare un solo QR per il tavolo o copiare il codice da incollare in Gioca.
-- Per collegarti serve internet. Se la rete impedisce il collegamento diretto, prova una Wi-Fi condivisa o un hotspot.
+- Il telefono che crea la partita gestisce il collegamento. Se si interrompe, i telefoni riprovano automaticamente. Serve internet per avviare o ristabilire il collegamento.
 - Un tocco sbagliato? «Annulla il mio ultimo tocco» o «Correggi il punteggio».
 - Se il collegamento cade mentre segni, il tocco rimane in attesa: l’app prova a ricollegarsi e verifica se il gol è già stato contato. Se non riesci a ricollegarti, confronta il risultato con gli altri giocatori prima della firma.
 - A fine partita il risultato e i tuoi autogol sono già scritti nella dichiarazione: controlli, firmi e basta.

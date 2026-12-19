@@ -2,22 +2,27 @@ import {api, ApiError} from '../api';
 import {authed} from '../hooks';
 import {identity, seal, unseal} from './envelope';
 import {native} from '../platform';
+import type {BleLink} from '../../native/ble';
 import type {NearbyLink} from '../../native/nearby';
 import {PeerLink} from './link';
 import type {LiveSession} from './session';
 
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-const waiting = 'Collegamento automatico in corso…';
-const pathError = 'Nessun percorso diretto. Prova la stessa rete Wi-Fi o un hotspot condiviso.';
-
 // The UI owns setup only. Once the hello/board exchange succeeds the session
 // keeps the link across navigation. A lost peer remounts just its own connector.
-export function connect(session: LiveSession, peer: string, status: (text: string, retry?: boolean) => void) {
+export function connect(session: LiveSession, peer: string, status: (text: string, detail: string) => void) {
   const {matchId: match, me, role} = session;
   const host = role === 'hub';
   const ready = () => host ? session.snapshot().peers.includes(peer) : session.snapshot().hubOnline;
   let stopped = false;
-  let radio: NearbyLink | undefined;
+  let radio: NearbyLink | BleLink | undefined;
+  const stages = new Map<string, string>();
+  let cycle = 0;
+  const report = (route: string, stage: string, text = 'Collegamento automatico…') => {
+    if (stopped) return;
+    stages.set(route, stage);
+    status(text, [`Tentativo ${cycle}`, ...Array.from(stages, ([k, v]) => k + ' · ' + v)].join('\n'));
+  };
   let link: PeerLink | undefined;
   const active = () => !stopped && !ready() && !session.board.locked;
 
@@ -28,7 +33,7 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
     let polls = 0;
     while (active() && Date.now() < deadline) {
       if (!navigator.onLine || document.hidden) {
-        status('In attesa della rete e della partita aperta.');
+        report('WebRTC', 'in pausa', 'In attesa della rete.');
         await pause(1500);
         continue;
       }
@@ -74,52 +79,83 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
         if (active()) throw new Error('unreachable');
         return;
       }
-      if (++polls >= 4) status('Tenete aperta la partita su entrambi i telefoni.');
+      if (++polls >= 4) report('WebRTC', 'attesa della risposta');
       await pause(polls < 5 ? 1500 : 5000);
     }
     if (active()) throw new Error('waiting');
   }
 
+  // One permission request for the entire table. The creator opens the socket
+  // and sends the invitation. The guest only listens for that particular table.
   async function proximity() {
-    status('Ricerca dei dispositivi vicini…');
+    report('Android', 'verifica autorizzazioni');
     const nearby = await import('../../native/nearby');
-    if (!active() || !await nearby.prepare() || !active()) return;
-    radio = new nearby.NearbyLink(match, me, peer);
-    if (host) session.addGuest(radio, peer);
-    else session.setHub(radio);
-    const until = Date.now() + 22000;
-    await radio.start(host);
-    while (active() && !radio.ended && Date.now() < until) await pause(200);
+    if (!active()) return;
+    if (!await nearby.prepare()) { report('Android', 'permesso non disponibile'); return; }
+    report('Android', 'autorizzato');
+    for (const route of ['Bluetooth', 'Nearby']) {
+      if (!active() || document.hidden) return;
+      const progress = (stage: string) => report(route, stage);
+      try {
+        progress('avvio');
+        const candidate = route === 'Bluetooth'
+          ? new (await import('../../native/ble')).BleLink(progress)
+          : new nearby.NearbyLink(match, me, peer, progress);
+        if (!active()) return;
+        radio = candidate;
+        if (host) session.addGuest(candidate, peer);
+        else session.setHub(candidate);
+        const until = Date.now() + (route === 'Bluetooth' ? 20000 : 16000);
+        const start = candidate.transport === 'Bluetooth'
+          ? candidate.start(match, me, peer, host) : candidate.start(host);
+        void start.catch(e => {
+          if (candidate.ended || candidate.open) return;
+          progress(e instanceof ApiError ? 'HTTP ' + e.status : 'avvio non riuscito');
+          candidate.close();
+        });
+        while (active() && !candidate.ended && Date.now() < until) await pause(150);
+        if (!active()) return;
+        if (!candidate.ended) progress((stages.get(route) ?? '') + ' (tempo scaduto)');
+        candidate.close();
+      } catch {
+        if (!active()) return;
+        progress('non disponibile');
+        radio?.close();
+      }
+      radio = undefined;
+    }
   }
 
   async function run() {
-    if (native) {
-      try { await proximity(); } catch { /* Continue with ICE on unsupported phones. */ }
-      if (!active()) return;
-      radio?.close();
-      radio = undefined;
-    }
-    for (let retry = 0; active() && retry < 3; retry++) {
-      status(native ? 'Dispositivi vicini non disponibili. Provo WebRTC…' : waiting);
+    while (active() && !document.hidden && navigator.onLine) {
+      cycle++;
+      if (native) {
+        try { await proximity(); } catch { report('Android', 'servizio non disponibile'); }
+        if (!active()) return;
+        if (document.hidden || !navigator.onLine) break;
+      }
+      report('WebRTC', 'avvio');
+      let wait = Math.min(15000, 2000 * cycle);
       try { await attempt(); }
       catch (e) {
         if (!active()) return;
         link?.close();
         link = undefined;
-        const last = retry === 2;
-        if (e instanceof ApiError) {
-          if (e.status === 409) { status('Partita scaduta o già firmata.'); return; }
-          if (e.status === 404) { status('Collegamento automatico non disponibile per questa partita.'); return; }
-          status(e.status === 429 ? 'Troppe richieste. Attendi un minuto.' : 'Servizio di collegamento non raggiungibile.', last);
-        } else {
-          const reason = e instanceof Error ? e.message : '';
-          status(reason === 'unreachable' || reason === 'no_candidates' ? pathError
-            : reason === 'waiting' || reason === 'peer_changed' ? 'In attesa dell’altro telefono.'
-            : 'Scambio dei dati di connessione fallito. Verifica la versione dell’app su entrambi i telefoni.', last);
+        if (e instanceof ApiError && (e.status === 409 || e.status === 404 || e.status === 401)) {
+          report('WebRTC', 'HTTP ' + e.status, 'Collegamento non disponibile per questa partita.');
+          return;
         }
-        if (!last) await pause(e instanceof ApiError && e.status === 429 ? 60000 : 2500 * (retry + 1));
+        if (e instanceof ApiError && e.status === 429) wait = 60000;
+        const reason = e instanceof Error ? e.message : '';
+        const reasonText = e instanceof ApiError ? 'HTTP ' + e.status
+          : ['no_candidates', 'waiting', 'peer_changed', 'unreachable', 'invalid_description'].includes(reason)
+            ? reason : 'negoziazione interrotta';
+        report('WebRTC', reasonText, 'Riconnessione automatica…');
       }
+      const until = Date.now() + wait;
+      while (active() && Date.now() < until) await pause(500);
     }
+    if (active() && !navigator.onLine) report('Rete', 'offline', 'In attesa della rete.');
   }
   let running = false;
   const resume = () => {
@@ -129,7 +165,7 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
   };
   window.addEventListener('online', resume);
   document.addEventListener('visibilitychange', resume);
-  if (!navigator.onLine) status('In attesa della rete.');
+  if (!navigator.onLine) report('Rete', 'offline', 'In attesa della rete.');
   resume();
   return () => {
     stopped = true;

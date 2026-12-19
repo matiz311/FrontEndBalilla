@@ -6,6 +6,7 @@ import com.getcapacitor.*;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.nearby.Nearby;
 import com.google.android.gms.nearby.connection.*;
 import java.nio.charset.StandardCharsets;
@@ -76,9 +77,13 @@ public class BalillaNearbyPlugin extends Plugin {
         notifyListeners("radio", data);
     }
 
-    private void finish(Peer p) {
+    private String code(Exception e) {
+        return e instanceof ApiException ? Integer.toString(((ApiException) e).getStatusCode()) : "unknown";
+    }
+    private void finish(Peer p) { finish(p, "closed"); }
+    private void finish(Peer p, String reason) {
         if (p == null || !peers.remove(p.id, p)) return;
-        emit(p, "closed", null);
+        emit(p, "closed", reason);
         try {
             if (p.endpoint != null) {
                 if (!p.accepted) client.rejectConnection(p.endpoint);
@@ -106,9 +111,9 @@ public class BalillaNearbyPlugin extends Plugin {
 
     @Override protected void handleOnDestroy() { getActivity().runOnUiThread(this::stop); }
 
-    private void failed(int attempt) {
+    private void failed(int attempt, Exception error) {
         if (attempt != generation) return;
-        for (Peer p : new ArrayList<>(peers.values())) if (!p.ready) finish(p);
+        for (Peer p : new ArrayList<>(peers.values())) if (!p.ready) finish(p, "start_" + code(error));
     }
 
     @PluginMethod
@@ -134,10 +139,10 @@ public class BalillaNearbyPlugin extends Plugin {
                     int attempt = ++generation;
                     if (host) {
                         AdvertisingOptions opts = new AdvertisingOptions.Builder().setStrategy(Strategy.P2P_STAR).build();
-                        client.startAdvertising(local, SERVICE, lifecycle, opts).addOnFailureListener(e -> failed(attempt));
+                        client.startAdvertising(local, SERVICE, lifecycle, opts).addOnFailureListener(e -> failed(attempt, e));
                     } else {
                         DiscoveryOptions opts = new DiscoveryOptions.Builder().setStrategy(Strategy.P2P_STAR).build();
-                        client.startDiscovery(SERVICE, discovery, opts).addOnFailureListener(e -> failed(attempt));
+                        client.startDiscovery(SERVICE, discovery, opts).addOnFailureListener(e -> failed(attempt, e));
                     }
                 }
                 call.resolve();
@@ -155,7 +160,7 @@ public class BalillaNearbyPlugin extends Plugin {
                 if (p.endpoint != null || !p.name.equals(info.getEndpointName())) continue;
                 p.endpoint = endpoint;
                 try {
-                    client.requestConnection(local, endpoint, lifecycle).addOnFailureListener(e -> finish(p));
+                    client.requestConnection(local, endpoint, lifecycle).addOnFailureListener(e -> finish(p, "radio_" + code(e)));
                 } catch (RuntimeException e) { finish(p); }
                 return;
             }
@@ -185,7 +190,7 @@ public class BalillaNearbyPlugin extends Plugin {
         @Override public void onConnectionResult(String endpoint, ConnectionResolution result) {
             Peer p = byEndpoint(endpoint);
             if (p == null) return;
-            if (!p.accepted || !result.getStatus().isSuccess()) { finish(p); return; }
+            if (!p.accepted || !result.getStatus().isSuccess()) { finish(p, "result_" + result.getStatus().getStatusCode()); return; }
             p.ready = true;
             emit(p, "open", null);
             stopIfIdle();
@@ -203,7 +208,7 @@ public class BalillaNearbyPlugin extends Plugin {
             }
             try {
                 p.accepted = true;
-                client.acceptConnection(p.endpoint, payloads).addOnFailureListener(e -> finish(p));
+                client.acceptConnection(p.endpoint, payloads).addOnFailureListener(e -> finish(p, "radio_" + code(e)));
                 call.resolve();
             } catch (RuntimeException e) { finish(p); call.reject("nearby_unavailable"); }
         });
@@ -232,7 +237,7 @@ public class BalillaNearbyPlugin extends Plugin {
             byte[] bytes = message.getBytes(StandardCharsets.UTF_8);
             if (bytes.length > Connections.MAX_BYTES_DATA_SIZE) { call.reject("too_large"); return; }
             try {
-                client.sendPayload(p.endpoint, Payload.fromBytes(bytes)).addOnFailureListener(e -> finish(p));
+                client.sendPayload(p.endpoint, Payload.fromBytes(bytes)).addOnFailureListener(e -> finish(p, "radio_" + code(e)));
                 call.resolve();
             } catch (RuntimeException e) { finish(p); call.reject("closed"); }
         });
