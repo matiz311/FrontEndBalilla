@@ -215,7 +215,7 @@ test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, go
   // Break the WebRTC link while the API stays blocked. The guest notices it, the author can continue,
   // and automatic renegotiation after API recovery restores the same board with no duplicated goals.
   await b.evaluate(() => (window as unknown as {disconnectBalillaTestLink: () => void}).disconnectBalillaTestLink());
-  await expect(b.getByText(/Segnapunti non sincronizzato/)).toBeVisible(direct);
+  await expect(b.getByText(/Potrai segnare appena questo telefono è collegato/)).toBeVisible(direct);
   await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
   await expect(a.getByText('Puoi già segnare su questo telefono.')).toBeVisible(direct);
   await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();

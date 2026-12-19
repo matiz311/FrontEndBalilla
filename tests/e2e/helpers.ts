@@ -102,9 +102,16 @@ export async function declare(page: Page, scoreA?: number, scoreB?: number) {
     await page.getByRole('spinbutton', {name: 'Squadra A'}).fill(String(scoreA));
     await page.getByRole('spinbutton', {name: 'Squadra B'}).fill(String(scoreB));
   }
-  await page.locator('input[name="praised"]').first().check();
-  await page.getByLabel('Descrivi la giocata').fill('Bella rullata dalla difesa');
-  await page.getByRole('button', {name: 'Continua al riepilogo'}).click();
+  await page.getByRole('button', {name: 'Avanti: commenti sui giocatori'}).click();
+  // One comment at a time, teammate first: a ready-made one, a written one, then skip the rest.
+  await expect(page.getByText(/^Commento 1 di/)).toBeVisible();
+  await page.getByRole('button', {name: 'Bella giocata, bravo giocatore'}).click();
+  for (let i = 0; i < 4; i++) {
+    const last = page.getByRole('button', {name: 'Vai al riepilogo'});
+    if (await last.isVisible()) { await last.click(); break; }
+    await page.getByRole('button', {name: 'Avanti', exact: true}).click();
+    if (i === 0) await page.getByLabel('Oppure scrivi tu').fill('Bella rullata dalla difesa');
+  }
   await expect(page.getByRole('heading', {name: 'Riepilogo da firmare'})).toBeVisible();
   await page.getByRole('button', {name: 'Firma e invia'}).click();
   await expect(page.getByText('Dichiarazione inviata e firmata')

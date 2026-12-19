@@ -40,6 +40,8 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--ground); color: var(--chalk); }
+/* Android 15 draws the app under the status bar (edge-to-edge): a felt strip keeps scrolled content from passing under it. */
+body::before { content: ""; position: fixed; z-index: 6; top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); background: var(--ground); pointer-events: none; }
 a { color: var(--chalk); text-underline-offset: 0.18em; }
 .num, output, .ranking td:last-child { font-variant-numeric: tabular-nums; }
 .app { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -51,7 +53,9 @@ main {
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) calc(5.5rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-h1 { font-size: 1.65rem; line-height: 1.15; margin: 0.35rem 0 1rem; }
+/* Sizes have a floor and a ceiling: Android's larger system text (Huawei «grande», 130–150%) must not blow them up. */
+h1 { font-size: clamp(1.35rem, 1rem + 2.5vw, 1.75rem); line-height: 1.15; margin: 0.35rem 0 1rem; }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 h1:focus { outline: none; }
 h2 { font-size: 1.125rem; margin: 0 0 0.6rem; }
 h3 { font-size: 1rem; margin: 0.5rem 0; }
@@ -164,7 +168,8 @@ a.item:hover .line-main { text-decoration: underline; }
 .team li.empty { color: var(--muted); font-style: italic; }
 .team-A h2 { color: var(--team-a-text); }
 .team-B h2 { color: var(--team-b-text); }
-.badge { font-size: 0.75rem; font-weight: 700; margin-left: 0.4rem; padding: 0.1rem 0.4rem; border-radius: var(--r-chip); background: var(--chalk); color: var(--ground); }
+.team h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.4rem; }
+.badge { white-space: nowrap; font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: var(--r-chip); background: var(--chalk); color: var(--ground); }
 
 .seat { border-top: 1px solid var(--line); padding-top: 0.5rem; margin-top: 0.5rem; }
 .qr { display: block; width: min(80vw, 280px); height: auto; margin: 0.5rem auto; border-radius: 8px; background: #fff; padding: 8px; }
@@ -234,26 +239,27 @@ details summary { cursor: pointer; min-height: 48px; padding: 0.7rem 0; font-wei
 .live { position: relative; overflow: hidden; background: transparent; padding: 0; }
 .live > h2 { margin-bottom: 0.6rem; }
 .table-board { position: relative; display: flex; flex-direction: column; background: var(--felt); border-radius: 5px; margin: 0 0 0.75rem; overflow: hidden; }
-.board-half { display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; padding: 1.1rem 0; min-height: 11.5rem; }
+/* The table takes what the screen allows, so «Gol» stays in view on short phones or with large system text. */
+.board-half { display: flex; flex-direction: column; justify-content: center; gap: clamp(0.25rem, 1vh, 0.6rem); padding: clamp(0.4rem, 1.6vh, 1.1rem) 0; }
 .board-team { display: flex; flex-direction: column; align-items: center; }
 .board-team.team-A { color: var(--team-a); }
 .board-team.team-B { color: var(--team-b); }
 .board-name { font-size: 0.875rem; font-weight: 700; color: var(--chalk); display: flex; align-items: center; gap: 0.3rem; }
 .board-goals {
-  display: block; font: 800 clamp(6rem, 34vw, 9rem)/0.82 var(--display);
+  display: block; font: 800 clamp(3.25rem, min(30vw, 14svh), 9rem)/0.82 var(--display);
   animation: goal-pop 420ms cubic-bezier(.2, 1.4, .4, 1);
 }
 .board-mid { position: relative; height: 2px; background: var(--line); }
 .board-mid .ball { position: absolute; left: 50%; top: -9px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--chalk); }
 .board-mid .chip { position: absolute; left: 50%; top: -15px; transform: translateX(-50%); height: 30px; padding: 0 0.75rem; border-radius: var(--r-chip);
   background: var(--chalk); color: var(--ground); font: 700 0.875rem/30px var(--text-font); white-space: nowrap; }
-.rod { position: relative; display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 14px; }
+.rod { position: relative; display: flex; align-items: center; gap: clamp(2px, 1vw, 4px); height: 22px; padding: 0 14px; }
 .rod::before { content: ""; position: absolute; left: 6px; right: 6px; top: 10px; height: 3px; border-radius: 2px; background: var(--wood); }
 .rod .gap { flex: 1; }
-.bead { position: relative; width: 20px; height: 16px; border-radius: 8px; background: var(--line-strong); flex: none; }
+.bead { position: relative; flex: 0 1 20px; min-width: 10px; height: clamp(12px, 2vh, 16px); border-radius: 8px; background: var(--line-strong); }
 .bead.team-A { background: var(--team-a); }
 .bead.team-B { background: var(--team-b); }
-.tens { display: flex; justify-content: flex-end; gap: 6px; padding: 0 14px; min-height: 16px; }
+.tens { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 0 14px; min-height: 16px; }
 .ten { width: 40px; height: 16px; border-radius: 8px; color: var(--ground); font: 700 0.6875rem/16px var(--text-font); text-align: center; }
 .ten.team-A { background: var(--team-a); }
 .ten.team-B { background: var(--team-b); }
@@ -265,12 +271,15 @@ details summary { cursor: pointer; min-height: 48px; padding: 0.7rem 0; font-wei
 
 .goal-pad { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
 .goal-pad button { margin: 0; width: 100%; }
-.goal-pad .goal { min-height: 76px; border: 0; color: var(--ground); font: 800 2.1rem/1 var(--display); }
+.goal-pad .goal { min-height: clamp(56px, 9svh, 76px); border: 0; color: var(--ground); font: 800 clamp(1.6rem, 1.2rem + 2vw, 2.1rem)/1 var(--display); }
 .goal-pad .goal.team-A { background: var(--team-a); }
 .goal-pad .goal.team-B { background: var(--team-b); }
 .goal-pad .goal:active:not(:disabled) { transform: translateY(2px); }
+/* Disabled while the phones are not linked: neutral, not a faded team colour that reads as a different colour. */
+.goal-pad .goal:disabled { background: transparent; color: var(--muted); border: 2px dashed var(--line-strong); opacity: 1; }
+.goal-row button:disabled { opacity: 0.45; }
 .goal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-.goal-row button { margin: 0; min-height: 52px; font-size: 0.9375rem; }
+.goal-row button { margin: 0; min-height: 52px; min-width: 0; font-size: clamp(0.875rem, 0.8rem + 0.5vw, 0.9375rem); overflow-wrap: anywhere; }
 .own-goal.team-A .goal-sub { color: var(--team-a-text); }
 .own-goal.team-B .goal-sub { color: var(--team-b-text); }
 .goal-sub { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
@@ -287,12 +296,49 @@ details summary { cursor: pointer; min-height: 48px; padding: 0.7rem 0; font-wei
   vertical-align: 0.05em; animation: live-dot 1.6s ease-in-out infinite; }
 .sync-offline, .sync-slowed { color: var(--error); }
 @keyframes live-dot { 50% { opacity: 0.25; } }
-@media (prefers-reduced-motion: reduce) { .board-goals, .sync-live::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .board-goals, .sync-live::before, .peers li.off svg { animation: none; } }
 @media (min-width: 48rem) { .goal-pad button, .fix-grid button, .goal-row button { min-width: 0; } }
 
 /* ---- Direct link between the phones (ADR 0006) ---------------------------------------------------------------- */
-.peers { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.peers li { font-size: 0.875rem; padding: 0.25rem 0.6rem; border-radius: var(--r-chip); border: 1px solid var(--line-strong); }
-.peers li.on { border-color: var(--up); background: var(--info-bg); }
-.peers li.off { color: var(--muted); }
+.peers { list-style: none; margin: 0 0 0.75rem; padding: 0; background: var(--felt); border-radius: var(--r-group); overflow: hidden; }
+.peers li { display: flex; align-items: center; gap: 0.75rem; min-height: 60px; padding: 0.55rem 0.9rem; }
+.peers li + li { border-top: 1px solid var(--line); }
+.peers li svg { flex: none; color: var(--wood-text); }
+.peers .peer-text { flex: 1; min-width: 0; }
+.peers .peer-name { font-weight: 700; }
+.peers .peer-state { display: block; font-size: 0.875rem; color: var(--muted); }
+.peers li.on svg { color: var(--up); }
+.peers li.off svg { animation: live-dot 1.6s ease-in-out infinite; }
+.peers button.link { flex: none; }
 .sync-idle { color: var(--muted); }
+
+/* ---- Adaptive match screen ------------------------------------------------------------------------------------- */
+.table-side, .controls-side { min-width: 0; }
+.live .group-row .grow { min-width: 0; }
+/* Short phones or large system text: tighter player bars so table and «Gol» share the screen. */
+@media (max-height: 740px) {
+  .live .group-row { min-height: 48px; padding-block: 0.3rem; }
+  .live .avatar { width: 34px; height: 34px; font-size: 1.15rem; }
+  .table-board { margin-bottom: 0.5rem; }
+}
+/* Landscape phones and tablets: the table on the left, the controls on the right, both in view. */
+@media (orientation: landscape) and (min-width: 40rem), (min-width: 60rem) {
+  main:has(.live) { max-width: 72rem; }
+  .live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1.5rem; align-items: start; }
+  .table-side { position: sticky; top: max(0.5rem, env(safe-area-inset-top)); }
+  .board-goals { font-size: clamp(3.25rem, min(14vw, 18svh), 9rem); }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  .board-half { padding-block: 0.3rem; }
+  .live .sub { display: none; }
+}
+
+/* ---- Declaration, one step at a time ---------------------------------------------------------------------------- */
+.panel h2:focus { outline: none; }
+.quick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0 0.75rem; }
+.quick button { width: auto; min-width: 0; margin: 0; flex: 1 1 auto; font-weight: 700; font-size: 0.9375rem; text-align: left;
+  border-radius: var(--r-control); padding: 0.55rem 0.8rem; }
+.quick .chip-up { border-color: var(--up); }
+.quick .chip-neutral { border-color: var(--line-strong); }
+.quick .chip-down { border-color: var(--down); }
+.quick button[aria-pressed="true"] { background: var(--chalk); color: var(--ground); border-color: var(--chalk); }

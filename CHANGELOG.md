@@ -41,6 +41,18 @@ Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito
 - Il protocollo P2P passa da v2 a v3: tutti i telefoni di prova devono usare questa candidata.
 - Il nuovo collegamento richiede internet per la negoziazione e un percorso diretto per i gol. Verifiche della candidata nel README.
 
+### Adattabilità e dichiarazione a passi (19/12/2026, segnalazioni dal telefono Huawei)
+- **Schermata partita adattabile:**
+  - il tavolo e i numeri si adattano all'altezza dello schermo e al testo di sistema ingrandito, «Gol» resta in vista;
+  - le palline si restringono sugli schermi stretti e i nomi lunghi si accorciano;
+  - in orizzontale e sui tablet il tavolo sta a sinistra e i pulsanti a destra.
+- Su Android 15 una fascia color panno sotto la barra di stato impedisce al contenuto di passarci sotto scorrendo.
+- **Collegamento dei telefoni** mostrato sopra i pulsanti, con nome e stato su due righe. «Gol» disattivato neutro e tratteggiato. L'etichetta «la tua» non va più a capo.
+- **Dichiarazione a passi** ([ADR 0009](docs/adr/0009-commenti-giocatori.md), proposta):
+  - prima il risultato, poi un commento facoltativo alla volta (compagno, poi avversari), riepilogo e firma;
+  - tre commenti pronti per ogni giocatore;
+  - il server accetta ancora un solo commento obbligatorio su un avversario: parte il primo scritto, oppure «Nessun commento.»; gli altri restano sul telefono.
+
 ## [0.3.0] - 2026-12-13
 ### Sintesi
 Partita in diretta senza server: un segnapunti con gol e autogol a un tocco viaggia direttamente tra i telefoni del tavolo, collegati con i QR ([#6](https://github.com/matiz311/FrontEndBalilla/issues/6), [ADR 0006](docs/adr/0006-segnapunti-peer-to-peer.md)). La schermata della partita si aggiorna da sola.
