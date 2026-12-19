@@ -47,3 +47,10 @@ Per ogni prova annotare modello, versione di sistema e browser, modalità (brows
 ## Esito
 
 Aprire una issue con il modello **Esito collaudo su smartphone** (`.github/ISSUE_TEMPLATE/collaudo-smartphone.yml`), una per dispositivo e modalità, oppure riportare nella issue del pilota una tabella con prova, dispositivo, modalità, versione e `buildId`, esito ✅/❌ e note, senza dati personali. Le prove fallite vanno riaperte come issue separate con i passi per riprodurle.
+
+## Demo accesso rapido Android
+
+1. Aggiornare senza disinstallare. Con un profilo esistente annullare una volta l’attivazione, verificare che la passkey funzioni ancora, poi attivare da Profilo.
+2. Creare un account di prova su un secondo telefono. Conservare il codice fuori dall’app. Chiudere e riaprire, verificare l’alias. Dopo «Esci» verificare che l’app richieda un tocco per rientrare.
+3. Giocare con un avversario ancora su passkey. Verificare che il tabellone si sincronizzi, che nessun gol apra finestre di accesso e che solo «Conferma risultato» invii la dichiarazione. Verificare lo storico su entrambi.
+4. Associare un altro telefono e confrontare le impronte. Su un account usa e getta provare il recupero, verificare la revoca delle chiavi precedenti e conservare il nuovo codice. Non allegare codici o token alle segnalazioni.

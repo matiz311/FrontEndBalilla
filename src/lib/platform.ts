@@ -9,3 +9,8 @@ export const apiBase = (): string => import.meta.env.VITE_API_BASE || '/v1';
 
 /** Origin written in shared links and QR codes: the public host, never the local origin of the app. */
 export const publicOrigin = (): string => import.meta.env.VITE_PUBLIC_ORIGIN || location.origin;
+
+export async function phoneIdentity() {
+  if (import.meta.env.VITE_NATIVE !== '1') throw new Error('Accesso rapido disponibile solo su Android');
+  return import('../native/identity');
+}

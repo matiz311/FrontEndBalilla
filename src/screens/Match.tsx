@@ -1,3 +1,4 @@
+import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {api, ApiError} from '../lib/api';
 import {useCritical} from '../lib/critical';
@@ -10,7 +11,8 @@ import {useMatchSync} from '../lib/match-sync';
 import {openDisputes, ownGoalsOf} from '../lib/p2p/board';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
-import {activeToken, playerId} from '../lib/session';
+import {useStore} from '../lib/store';
+import {activeToken, playerId, session} from '../lib/session';
 import type {DeclarationInput, MatchDetail, MatchStatus, Participant} from '../lib/types';
 import {signChallenge} from '../lib/webauthn';
 import {LiveScoreboard, useLiveSession} from '../components/LiveScore';
@@ -261,6 +263,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
     return i;
   };
 
+  const device = useStore(session)?.device;
   const sign = useAction(async () => {
     if (live?.snapshot().pending) { setInfo('Attendi la conferma del tocco o verifica manualmente il risultato.'); return; }
     if (live && openDisputes(live.board).length) { setInfo('C’è un gol contestato: prima deve decidere chi l’ha segnato.'); return; }
@@ -269,7 +272,9 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
     setInfo(null);
     try {
       const challenge = await authed(t => api.submit(t, match.matchId, value));
-      const assertion = await signChallenge(challenge.challenge);
+      const assertion = native && device
+        ? await (await phoneIdentity()).sign(device, 'match', {challenge: challenge.challenge})
+        : await signChallenge(challenge.challenge);
       const result = await authed(t => api.confirm(t, match.matchId, challenge.challenge, assertion));
       drafts.clear(match.matchId);
       // The first signature freezes the scoreboard on every phone; the others read the server once.
@@ -307,10 +312,10 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
           <dt>Miei autogol</dt><dd>{og}</dd>
           <dt>Problema del campo</dt><dd>{tableIssue.trim() || 'Nessuno'}</dd>
         </dl>
-        <p class="hint">Firmi con la passkey questa dichiarazione per la partita {match.format}. Dopo l'invio non è modificabile.</p>
+        <p class="hint">{native && device ? 'Il telefono firma' : 'Firmi con la passkey'} questa dichiarazione per la partita {match.format}. Dopo l'invio non è modificabile.</p>
         <Message error={sign.error} info={info} />
         {awaitingGoal && <p class="hint" role="status">Prima di firmare: attendi la conferma dell’ultimo tocco e la decisione sui gol contestati.</p>}
-        <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>Firma e invia</Busy>
+        <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>{native && device ? 'Conferma risultato' : 'Firma e invia'}</Busy>
         {!locked && <button type="button" class="secondary" disabled={sign.busy} onClick={() => setStep('form')}>Modifica</button>}
       </div>
     );

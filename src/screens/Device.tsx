@@ -1,10 +1,11 @@
+import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {useCritical} from '../lib/critical';
 import {fingerprint, remaining} from '../lib/format';
 import {navigate, tokens} from '../lib/router';
 import {useStore} from '../lib/store';
-import type {TransferStatus} from '../lib/types';
+import type {DeviceKey, TransferStatus} from '../lib/types';
 import {createPasskey, usePasskey} from '../lib/webauthn';
 import {Busy, Message, Screen, useAction, useNow} from '../components/ui';
 
@@ -13,6 +14,7 @@ export function Device() {
   const token = useStore(tokens.transfer);
   const [status, setStatus] = useState<TransferStatus | null>(null);
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [device, setDevice] = useState<DeviceKey | null>(null);
   const [candidate, setCandidate] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const now = useNow();
@@ -34,12 +36,25 @@ export function Device() {
   }, [status, refresh]);
 
   const create = useAction(async () => {
+    if (native) {
+      const result = await (await phoneIdentity()).candidate(token!);
+      setDevice(result.device); setCandidate(result.candidateKeySha256); setStatus(result.status);
+      return;
+    }
     const options = await api.transferCandidateOptions(token!);
     const response = await createPasskey(options);
     const r = await api.transferCandidateVerify(token!, response);
     setCandidate(r.candidateKeySha256); setStatus(r.status);
   });
   const prove = useAction(async () => {
+    if (native) {
+      if (!device) throw new Error('Riavvia l’associazione dal primo telefono');
+      const identity = await phoneIdentity();
+      await identity.prove(token!, device);
+      await identity.remember(device);
+      setStatus('completed');
+      return;
+    }
     const options = await api.transferProofOptions(token!);
     const response = await usePasskey(options);
     const r = await api.transferProofVerify(token!, response);
@@ -60,28 +75,28 @@ export function Device() {
         {expiresAt && status !== 'completed' && <p class="hint">Richiesta valida ancora {remaining(expiresAt, now)}.</p>}
         {status === 'awaiting_candidate' && (
           <>
-            <p>Crea una passkey su questo dispositivo per lo stesso account. Dovrai poi approvarla dal dispositivo già collegato.</p>
-            <Busy busy={create.busy} class="primary" onClick={() => create.run()}>Crea passkey</Busy>
+            <p>Abilita questo dispositivo per lo stesso account. Approva dal dispositivo già collegato.</p>
+            <Busy busy={create.busy} class="primary" onClick={() => create.run()}>{native ? 'Associa telefono' : 'Crea passkey'}</Busy>
           </>
         )}
         {status === 'awaiting_approval' && (
           <>
             <p>Sull'altro dispositivo verifica che l'impronta coincida con questa e approva.</p>
             {candidate ? <code class="fingerprint">{fingerprint(candidate)}</code>
-              : <p class="notice">L'impronta è visibile solo sullo schermo dove hai creato la passkey. Se l'hai persa, chiedi di annullare e riavviare l'associazione.</p>}
+              : <p class="notice">L'impronta è visibile solo sullo schermo dove hai avviato l’associazione. Se l'hai persa, chiedi di annullare e riavviare l'associazione.</p>}
             <p role="status">In attesa di approvazione…</p>
             <button type="button" class="secondary" onClick={refresh}>Aggiorna stato</button>
           </>
         )}
         {status === 'awaiting_proof' && (
           <>
-            <p>Approvato. Conferma con la nuova passkey per completare.</p>
-            <Busy busy={prove.busy} class="primary" onClick={() => prove.run()}>Conferma con la nuova passkey</Busy>
+            <p>Approvato. Conferma per completare.</p>
+            <Busy busy={prove.busy} class="primary" onClick={() => prove.run()}>{native ? 'Conferma telefono' : 'Conferma con la nuova passkey'}</Busy>
           </>
         )}
         {status === 'completed' && (
           <>
-            <p class="info" role="status">Dispositivo associato. Ora puoi accedere con la nuova passkey.</p>
+            <p class="info" role="status">Dispositivo associato. Ora puoi accedere.</p>
             <button type="button" class="primary" onClick={() => { tokens.transfer.set(null); navigate({name: 'access'}, {replace: true}); }}>Vai all'accesso</button>
           </>
         )}

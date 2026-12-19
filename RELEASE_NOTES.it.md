@@ -8,6 +8,8 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 **Partita in diretta, da telefono a telefono.**
 
+- In Profilo puoi attivare l’accesso rapido con una sola conferma della passkey. Per le nuove partite basta toccare «Conferma risultato». Chi ha il telefono sbloccato può farlo. Conserva il codice di recupero fuori dall’app.
+
 - Su Android consenti «Dispositivi vicini» per collegarti al tavolo via Bluetooth o Wi-Fi. Il creatore vede quanti telefoni hanno ricevuto il punteggio. I trattini indicano che il primo aggiornamento deve ancora arrivare.
 - Nuovo segnapunti: tocca «Gol!» quando segna la tua squadra e «Autogol» se ti scappa nella tua porta.
 - Accetta l’invito e tieni aperta la partita. Il segnapunti si collega da solo. Nel doppio puoi mostrare un solo QR per il tavolo o copiare il codice da incollare in Gioca.

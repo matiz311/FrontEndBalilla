@@ -4,6 +4,7 @@ import {SecureStoragePlugin} from 'capacitor-secure-storage-plugin';
 import {critical, isCritical} from '../lib/critical';
 import {installed} from '../lib/release';
 import {compareSemver, isSemver} from '../lib/semver';
+import {login, remember} from './identity';
 import {session} from '../lib/session';
 import type {Session} from '../lib/types';
 import {patchUpdates, setUpdateEngine, updates} from '../lib/updates';
@@ -30,18 +31,27 @@ const validSession = (s: unknown): s is Session => {
   return !!x && typeof x.accountId === 'string' && typeof x.sessionToken === 'string' && Number.isSafeInteger(x.expiresAt);
 };
 
-/** Persistent session in the Android Keystore-backed storage: the user stays signed in; passkeys still sign. */
+/** Whitelist fields, including when restoring sessions written by older builds. */
+export function sessionFields({accountId, sessionToken, expiresAt, device}: Session): Session {
+  return {accountId, sessionToken, expiresAt, ...(device && {device})};
+}
+
 async function persistSession(): Promise<void> {
+  let writes = Promise.resolve();
+  session.subscribe(s => {
+    writes = writes.then(async () => {
+      if (!s) { await SecureStoragePlugin.remove({key: SESSION_KEY}); return; }
+      if (s.device) await remember(s.device).catch(() => undefined);
+      await SecureStoragePlugin.set({key: SESSION_KEY, value: JSON.stringify(sessionFields(s))});
+    }).catch(() => undefined);
+  });
   try {
     const {value} = await SecureStoragePlugin.get({key: SESSION_KEY});
     const s: unknown = JSON.parse(value);
-    if (validSession(s) && s.expiresAt > Date.now()) session.set(s);
+    if (validSession(s) && s.expiresAt > Date.now()) session.set(sessionFields(s));
+    else if (validSession(s) && s.device) session.set(await login(s.device));
     else await SecureStoragePlugin.remove({key: SESSION_KEY});
-  } catch { /* nothing stored yet */ }
-  session.subscribe(s => {
-    const op = s ? SecureStoragePlugin.set({key: SESSION_KEY, value: JSON.stringify(s)}) : SecureStoragePlugin.remove({key: SESSION_KEY});
-    op.catch(() => undefined);
-  });
+  } catch { /* Missing, offline or revoked. Offer manual access, never loop. */ }
 }
 
 const CHECK_TIMEOUT_MS = 15_000;        // update.json

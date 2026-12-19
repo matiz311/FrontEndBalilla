@@ -1,3 +1,4 @@
+import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {useCritical} from '../lib/critical';
@@ -5,7 +6,8 @@ import {clearAll} from '../lib/drafts';
 import {tokenLink} from '../lib/fragment';
 import {dateTime, elo, eloDelta, fingerprint, remaining} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
-import {activeToken, clearSession} from '../lib/session';
+import {useStore} from '../lib/store';
+import {activeToken, clearSession, session} from '../lib/session';
 import type {ShareItem, TransferStatus} from '../lib/types';
 import {usePasskey} from '../lib/webauthn';
 import {playerSummary} from '../lib/p2p/dispute-log';
@@ -19,6 +21,10 @@ const POLL_MS = 8000;
 const scopeLabel: Record<ShareItem['scope'], string> = {match: 'Partita', history: 'Storico Elo', leaderboard: 'Classifica'};
 
 export function Profile() {
+  const current = useStore(session);
+  const activate = useAction(async () => {
+    if (native && current && !current.device) await (await phoneIdentity()).activate(current);
+  });
   const profile = useResource(() => authed(t => api.profile(t)), []);
   const logout = useAction(async () => {
     const token = activeToken();
@@ -37,6 +43,15 @@ export function Profile() {
           </div>
         </div>
       )}
+      {native && <section class="panel">
+        <h2>Accesso rapido{current?.device ? ' attivo' : ''}</h2>
+        <p>Chi usa questo telefono sbloccato può accedere, confermare i risultati e autorizzare altri telefoni. «Esci» chiude la sessione e conserva l’accesso rapido.</p>
+        {current?.device ? <p class="hint">Se perdi il telefono, usa il codice di recupero su un altro dispositivo per revocare tutte le chiavi.</p> : <>
+          <p>Conferma una volta con la passkey. Le prossime partite richiederanno solo un tocco.</p>
+          <Message error={activate.error} />
+          <Busy busy={activate.busy} class="primary" onClick={() => activate.run()}>Attiva accesso rapido</Busy>
+        </>}
+      </section>}
       <RatingCard />
       {p && (
         <div class="panel">
@@ -133,6 +148,7 @@ function Shares() {
 
 /** Authorized device side of the assisted transfer: start, show the link, compare the fingerprint, approve with passkey. */
 function Transfer() {
+  const device = useStore(session)?.device;
   const [request, setRequest] = useState<{token: string; expiresAt: number} | null>(null);
   const [status, setStatus] = useState<TransferStatus | null>(null);
   const [candidate, setCandidate] = useState<string | null>(null);
@@ -167,7 +183,8 @@ function Transfer() {
     if (!request || !candidate) return;
     const o = await authed(t => api.transferApproveOptions(t, request.token));
     if (o.candidateKeySha256 !== candidate) { setCandidate(o.candidateKeySha256); setMatches(false); throw new Error('fingerprint_changed'); }
-    const response = await usePasskey(o.publicKey);
+    const response = native && device ? await (await phoneIdentity()).sign(device, 'approve', o.publicKey)
+      : await usePasskey(o.publicKey);
     const r = await authed(t => api.transferApproveVerify(t, request.token, candidate, response));
     setStatus(r.status);
   });
@@ -185,13 +202,13 @@ function Transfer() {
       <h2>Associa un dispositivo</h2>
       {!request || expired ? (
         <>
-          <p>Aggiungi una passkey su un altro telefono. Questo dispositivo resta collegato.</p>
+          <p>Abilita l’accesso su un altro telefono. Questo dispositivo resta collegato.</p>
           {expired && <p class="notice" role="status">La richiesta è scaduta. Avviane una nuova.</p>}
           <Message error={start.error} />
           <Busy busy={start.busy} class="primary" onClick={() => start.run()}>Avvia associazione</Busy>
         </>
       ) : status === 'completed' ? (
-        <p class="info" role="status">Dispositivo associato. Ora può accedere con la nuova passkey.</p>
+        <p class="info" role="status">Dispositivo associato. Ora può accedere.</p>
       ) : (
         <>
           {status === 'awaiting_candidate' && (
@@ -211,7 +228,7 @@ function Transfer() {
                 Il codice coincide con quello sull'altro schermo
               </label>
               <Message error={approve.error} />
-              <Busy busy={approve.busy} class="primary" disabled={!matches} onClick={() => approve.run()}>Approva con passkey</Busy>
+              <Busy busy={approve.busy} class="primary" disabled={!matches} onClick={() => approve.run()}>{native && device ? 'Approva dispositivo' : 'Approva con passkey'}</Busy>
             </div>
           )}
           {status === 'awaiting_proof' && <p role="status">Approvato. Completa la conferma sul nuovo dispositivo.</p>}

@@ -98,3 +98,9 @@ Ogni build dichiara in `/version.json` la versione API (`api`) e l'intervallo di
 Solo sessioni di partecipanti in una partita pending, prima della scadenza e della prima firma. Ogni coppia comprende A/0. Il chiamante indica il giocatore remoto in `peerId` e la propria chiave temporanea P-256 pubblica non compressa in base64url in `key`. In lettura `to` e `box` sono null. In invio contengono la chiave pubblica destinataria e un JWE compatto ECDH-ES/A256GCM di massimo 20.000 caratteri. Il contenuto cifrato comprende `match, from, peer, kind, sdp`. A/0 offre e l’ospite risponde.
 
 La risposta contiene la chiave remota e l’eventuale busta indirizzata al chiamante. Dati assenti rappresentati da null. Validità di 45 secondi per chiave, senza rinnovo alla lettura. Una nuova chiave sostituisce quella precedente. Il client interrompe lo scambio alla connessione. Nessun gol su questa rotta. Errori principali 400 per formato, 401 per sessione, 404 per coppia inaccessibile, 409 per stato, 429 per limite e 503 per indisponibilità.
+
+## Estensione candidata per l’accesso rapido
+
+Oltre a WebAuthn, il campo interno `response` o `assertion` accetta un oggetto con `type` pari a `balilla-device-v1`, `id`, `purpose`, `user`, `challenge`, `signature`. Solo per `signup`, `recover` e `candidate` è obbligatorio anche `publicKey` in formato SPKI DER. Per `login`, `approve`, `prove` e `match` si usa la chiave registrata. Non sono ammessi altri campi.
+
+La firma SHA256withRSA (PKCS#1 v1.5, RSA 2048, esponente 65537) copre i sei valori type, RP ID, purpose, user, id e challenge in UTF-8 separati da LF senza terminatore. user è options.user.id emesso alla creazione, id è dk1_ seguito da SHA-256 dello SPKI in esadecimale minuscolo. Challenge, user, chiave e firma usano base64url senza padding. Validità, uso singolo e vincolo alla dichiarazione sono quelli delle rispettive challenge già in uso. Il riferimento locale alla chiave resta sul telefono.
