@@ -9,9 +9,10 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 **Partita in diretta, da telefono a telefono.**
 
 - Nuovo segnapunti: tocca «Gol!» quando segna la tua squadra e «Autogol» se ti scappa nella tua porta.
-- Collega i telefoni del tavolo con due QR: chi ha creato la partita tocca «Collega i telefoni» e gli altri inquadrano. Da lì ogni gol compare subito su tutti i telefoni, senza passare da internet. Basta essere sulla stessa Wi‑Fi o sull'hotspot di uno dei telefoni.
+- Accetta l’invito e tieni aperta la partita. Il segnapunti si collega da solo. Nel doppio puoi mostrare un solo QR per il tavolo o copiare il codice da incollare in Gioca.
+- Per collegarti serve internet. Se la rete impedisce il collegamento diretto, prova una Wi-Fi condivisa o un hotspot.
 - Un tocco sbagliato? «Annulla il mio ultimo tocco» o «Correggi il punteggio».
-- Se il collegamento cade mentre segni, il tocco rimane in attesa: ricollega i telefoni perché venga verificato senza contarlo due volte. Se non riesci a ricollegarti, confronta il risultato con gli altri giocatori prima della firma.
+- Se il collegamento cade mentre segni, il tocco rimane in attesa: l’app prova a ricollegarsi e verifica se il gol è già stato contato. Se non riesci a ricollegarti, confronta il risultato con gli altri giocatori prima della firma.
 - A fine partita il risultato e i tuoi autogol sono già scritti nella dichiarazione: controlli, firmi e basta.
 - La partita si aggiorna da sola: non serve più premere «Aggiorna».
 

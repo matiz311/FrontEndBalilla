@@ -165,21 +165,11 @@ test('partita non iniziata: nuovo QR dopo averlo perso e annullamento', async ({
   await expect(a.getByRole('button', {name: 'Mostra QR di invito'})).toHaveCount(0);
 });
 
-test('segnapunti tra i telefoni: collegamento diretto con i QR, gol e autogol senza server, firma', async ({browser}) => {
+test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, gol e autogol senza server, firma', async ({browser}) => {
   const a = await device(browser), b = await device(browser);
   await signup(a, alias('gol'));
-  await signup(b, alias('palo'));
-  await createMatch(a, '1v1');
-  await accept(b, await inviteLink(a, /Squadra B, posto 1/), /Squadra B, posto 1/);
-  // The author sees the opponent join by itself.
-  await expect(a.getByText('Dichiarazioni aperte').first()).toBeVisible(SYNC);
-  await expect(b.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);
-
-  // The author's phone counts alone too; the other phone scores only once linked.
-  await expectBoard(a, 0, 0);
-  await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
   // Capture the real WebRTC channel on the guest so the test can interrupt just the direct link.
-  await b.evaluate(() => {
+  await b.addInitScript(() => {
     const Native = window.RTCPeerConnection;
     let channel: RTCDataChannel | undefined;
     window.RTCPeerConnection = class extends Native {
@@ -190,6 +180,15 @@ test('segnapunti tra i telefoni: collegamento diretto con i QR, gol e autogol se
     };
     Object.assign(window, {disconnectBalillaTestLink: () => channel?.close()});
   });
+  await signup(b, alias('palo'));
+  await createMatch(a, '1v1');
+  await accept(b, await inviteLink(a, /Squadra B, posto 1/), /Squadra B, posto 1/);
+  // The author sees the opponent join by itself.
+  await expect(a.getByText('Dichiarazioni aperte').first()).toBeVisible(SYNC);
+  await expect(b.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);
+
+  // The author's phone counts alone too; the other phone scores only once linked.
+  await expectBoard(a, 0, 0);
   await linkPhones(a, b);
   await expect(a.getByText('Collegamento diretto con 1 telefono, senza server.')).toBeVisible();
 
@@ -214,21 +213,21 @@ test('segnapunti tra i telefoni: collegamento diretto con i QR, gol e autogol se
   await expectBoard(a, 2, 1, direct);
   await expectBoard(b, 2, 1, direct);
   // Break the WebRTC link while the API stays blocked. The guest notices it, the author can continue,
-  // and a second QR exchange restores the same board with no duplicated goals.
+  // and automatic renegotiation after API recovery restores the same board with no duplicated goals.
   await b.evaluate(() => (window as unknown as {disconnectBalillaTestLink: () => void}).disconnectBalillaTestLink());
-  await expect(b.getByText(/Non collegato: collega questo telefono/)).toBeVisible(direct);
+  await expect(b.getByText(/Segnapunti non sincronizzato/)).toBeVisible(direct);
   await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
-  await expect(a.getByRole('button', {name: 'Collega i telefoni'})).toBeVisible(direct);
+  await expect(a.getByText('Puoi già segnare su questo telefono.')).toBeVisible(direct);
   await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
   await expectBoard(a, 3, 1, direct);
+  for (const p of [a, b]) await p.unroute('**/v1/**');
   await linkPhones(a, b);
   await expectBoard(b, 3, 1, direct);
   await a.getByRole('button', {name: /Annulla il mio ultimo tocco/}).click();
   await expectBoard(a, 2, 1, direct);
   await expectBoard(b, 2, 1, direct);
-  // The only calls attempted meanwhile are the slow reads of the match and the activity report: no score.
-  expect(server.filter(p => !/^\/v1\/matches\/[A-Za-z0-9_-]+(\/activity)?$/.test(p))).toEqual([]);
-  for (const p of [a, b]) await p.unroute('**/v1/**');
+  // Only match state, activity, and a fresh handshake on disconnection.
+  expect(server.filter(p => !/^\/v1\/matches\/[A-Za-z0-9_-]+(\/(activity|signal))?$/.test(p))).toEqual([]);
 
   // The declaration proposes the scoreboard and each player's own goals.
   await expect(a.getByRole('spinbutton', {name: 'Squadra A'})).toHaveValue('2');
@@ -251,10 +250,19 @@ test('doppio: segnapunti a stella sul telefono dell’autore, ogni gol su tutti 
   const [a, mate, b0, b1] = players as [typeof players[0], typeof players[0], typeof players[0], typeof players[0]];
   for (const [i, p] of players.entries()) await signup(p, alias(`stella${i}`));
   await createMatch(a, '2v2');
-  const links = [await inviteLink(a, /Squadra A, posto 2/), await inviteLink(a, /Squadra B, posto 1/), await inviteLink(a, /Squadra B, posto 2/)];
-  await accept(mate, links[0]!, /Squadra A, posto 2/);
-  await accept(b0, links[1]!, /Squadra B, posto 1/);
-  await accept(b1, links[2]!, /Squadra B, posto 2/);
+  await a.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: {
+    writeText: (text: string) => { Object.assign(window, {tableInvite: text}); },
+  }}));
+  await a.getByRole('button', {name: 'Mostra QR unico del tavolo'}).click();
+  await expect(a.getByRole('img', {name: 'QR unico del tavolo'})).toBeVisible();
+  await a.getByRole('button', {name: 'Copia codice tavolo'}).click();
+  const code = await a.evaluate(() => (window as unknown as {tableInvite: string}).tableInvite);
+  for (const [page, seat] of [[mate, 'Squadra A, posto 2'], [b0, 'Squadra B, posto 1'], [b1, 'Squadra B, posto 2']] as const) {
+    await page.getByLabel("Oppure incolla l'invito").fill(code);
+    await page.getByRole('button', {name: 'Apri invito'}).click();
+    await page.getByRole('button', {name: 'Entra in ' + seat}).click();
+    await page.waitForURL(/\/partita\//);
+  }
   await expect(a.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);
   for (const p of [mate, b0, b1]) {
     await expect(p.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);

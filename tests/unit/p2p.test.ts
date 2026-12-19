@@ -1,46 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {applyGoal, emptyBoard, lastUndoable, ownGoalsOf, replay, undoOf, type Goal} from '../../src/lib/p2p/board';
 import type {Link} from '../../src/lib/p2p/link';
-import {compact, decode, encode, toSdp, CodeError} from '../../src/lib/p2p/sdp';
 import {LiveSession} from '../../src/lib/p2p/session';
-
-// Gathered description of a real Chromium data channel (synthetic values).
-const OFFER = [
-  'v=0', 'o=- 7425115608951696196 2 IN IP4 127.0.0.1', 's=-', 't=0 0', 'a=group:BUNDLE 0',
-  'm=application 9 UDP/DTLS/SCTP webrtc-datachannel', 'c=IN IP4 0.0.0.0',
-  'a=candidate:100925478 1 udp 2113937151 f0b8f08b-10f8-4e8d-b7ae-eb2c96db15ff.local 49856 typ host generation 0 network-cost 999',
-  'a=candidate:842163049 1 udp 1677729535 203.0.113.7 50000 typ srflx raddr 0.0.0.0 rport 0 generation 0',
-  'a=candidate:3 1 tcp 1518280447 192.168.1.5 9 typ host tcptype active',
-  'a=ice-ufrag:6Sxu', 'a=ice-pwd:ayg/yZCXiSsiOtHr/i+S3Fel', 'a=ice-options:trickle',
-  'a=fingerprint:sha-256 8F:A7:0C:29:BB:D7:85:2E:28:86:AA:F3:BF:EA:60:4B:A8:DC:07:51:37:F1:FF:8C:6F:FE:56:7F:A1:CE:29:43',
-  'a=setup:actpass', 'a=mid:0', 'a=sctp-port:5000', 'a=max-message-size:262144', '',
-].join('\r\n');
-
-describe('QR code of the direct link', () => {
-  it('keeps credentials, fingerprint and UDP candidates in a short text', () => {
-    const code = encode(compact(OFFER, 'offer', 'm1'));
-    expect(code.length).toBeLessThan(260);
-    const back = decode(code, 'offer', 'm1');
-    const sdp = toSdp(back);
-    expect(sdp).toContain('a=ice-ufrag:6Sxu\r\n');
-    expect(sdp).toContain('a=ice-pwd:ayg/yZCXiSsiOtHr/i+S3Fel\r\n');
-    expect(sdp).toContain('a=fingerprint:sha-256 8F:A7:0C:29:BB:D7:85:2E:28:86:AA:F3:BF:EA:60:4B:A8:DC:07:51:37:F1:FF:8C:6F:FE:56:7F:A1:CE:29:43');
-    expect(sdp).toContain('f0b8f08b-10f8-4e8d-b7ae-eb2c96db15ff.local 49856 typ host');
-    expect(sdp).toContain('203.0.113.7 50000 typ srflx');
-    expect(sdp).not.toContain('tcp');
-    expect(sdp).toContain('a=setup:actpass');
-    expect(toSdp({...back, kind: 'answer'})).toContain('a=setup:active');
-  });
-
-  it('refuses codes of another kind, another match or malformed', () => {
-    const code = encode(compact(OFFER, 'offer', 'm1'));
-    expect(() => decode(code, 'answer', 'm1')).toThrow(CodeError);
-    expect(() => decode(code.replace(':[2,', ':[1,'), 'offer', 'm1')).toThrow(/format/);
-    expect(() => decode(code, 'offer', 'm2')).toThrow(/match/);
-    expect(() => decode('https://example.invalid/invito#x', 'offer', 'm1')).toThrow(/format/);
-    expect(() => decode(code.replace('6Sxu', '6S\\nxu'), 'offer', 'm1')).toThrow(/format/);
-  });
-});
 
 const goal = (over: Partial<Goal> = {}): Goal => ({id: 'goal' + Math.random().toString(36).slice(2, 10), team: 'A', delta: 1, by: 'p1', ownGoal: false, ...over});
 
@@ -281,4 +242,15 @@ describe('reconnection of the scoreboard', () => {
     expect(guest.board.locked).toBe(true);
     expect(hub.board.locked).toBe(true);
   });
+});
+
+it('rejects a hello claiming another invited player on a bound link', async () => {
+  const hub = new LiveSession('m', 'a', 'hub');
+  hub.setRoster(['a', 'b', 'c']);
+  const [h, g] = pipe();
+  hub.addGuest(h, 'b');
+  g.send({t: 'hello', v: 3, matchId: 'm', playerId: 'c', goals: [], disputes: [], locked: false});
+  await settle();
+  expect(h.open).toBe(false);
+  expect(hub.connected).toBe(false);
 });

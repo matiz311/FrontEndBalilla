@@ -291,12 +291,8 @@ details summary { cursor: pointer; min-height: 48px; padding: 0.7rem 0; font-wei
 @media (min-width: 48rem) { .goal-pad button, .fix-grid button, .goal-row button { min-width: 0; } }
 
 /* ---- Direct link between the phones (ADR 0006) ---------------------------------------------------------------- */
-.linker { border-top: 1px solid var(--line); margin-top: 0.75rem; padding-top: 0.5rem; }
 .peers { list-style: none; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .peers li { font-size: 0.875rem; padding: 0.25rem 0.6rem; border-radius: var(--r-chip); border: 1px solid var(--line-strong); }
 .peers li.on { border-color: var(--up); background: var(--info-bg); }
 .peers li.off { color: var(--muted); }
-.link-step p { margin: 0.5rem 0; }
-.code-fallback summary { font-weight: 400; color: var(--muted); font-size: 0.9375rem; }
-.code-fallback textarea { font: 0.8rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 4.5rem; overflow-wrap: anywhere; }
 .sync-idle { color: var(--muted); }

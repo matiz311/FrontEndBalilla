@@ -2,6 +2,8 @@
 
 Stato: proposta del 13 dicembre 2026 che attua la decisione del proprietario in [#6](https://github.com/matiz311/FrontEndBalilla/issues/6): il punteggio in tempo reale usa una connessione diretta tra i dispositivi, peer-to-peer ed end-to-end, stabilita con il QR della partita e senza passare dal server. Il 13/12/2026 il proprietario ha ribadito: «non dobbiamo usare un server per il real time». La proposta va rivista con BackendBalilla. La [PR #36](https://github.com/matiz311/BackendBalilla/pull/36) (ADR 0022, segnapunti sul server) è in contrasto con questa decisione e non viene usata dall'app.
 
+> La candidata [ADR 0008](0008-collegamento-automatico.md) sostituisce le parti relative ai QR del segnapunti e al rilevamento dei percorsi di rete.
+
 ## Decisione
 
 **Trasporto.** Il trasporto è un canale dati WebRTC (DTLS e SCTP), disponibile nella PWA e nella WebView dell'app Android senza plugin. La configurazione è `iceServers: []`: nessun server STUN o TURN, nessun server di segnalazione. Nessun terzo vede, inoltra o aiuta a instradare il traffico. I telefoni devono raggiungersi sulla rete locale: stessa Wi‑Fi, oppure hotspot di uno dei due. Internet non serve.

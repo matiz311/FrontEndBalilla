@@ -418,6 +418,15 @@
       ]
     },
     {
+      "id": "matchSignal",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/signal",
+      "auth": "session",
+      "body": {"required": ["peerId", "key", "to", "box"]},
+      "status": 200,
+      "response": ["key", "box"]
+    },
+    {
       "id": "matchActivity",
       "method": "POST",
       "path": "/v1/matches/{matchId}/activity",

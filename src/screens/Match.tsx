@@ -3,7 +3,7 @@ import {api, ApiError} from '../lib/api';
 import {useCritical} from '../lib/critical';
 import {drafts, inviteTokens} from '../lib/drafts';
 import {isConflict, isNetwork} from '../lib/errors';
-import {tokenLink} from '../lib/fragment';
+import {TABLE, tokenLink} from '../lib/fragment';
 import {dateTime, remaining, scoreText, statusLabel, teamLabel} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
 import {useMatchSync} from '../lib/match-sync';
@@ -23,7 +23,7 @@ const CONTESTABLE = new Set<MatchStatus>(['pending', 'confirmed', 'contested', '
 const CANCELLABLE = new Set<MatchStatus>(['invited', 'paired']);
 
 const explanation: Partial<Record<MatchStatus, string>> = {
-  invited: 'Invita gli altri giocatori: ognuno inquadra il QR del proprio posto.',
+  invited: 'Invita gli altri giocatori. Il segnapunti si collega da solo quando tutti sono entrati.',
   paired: 'Alcuni posti sono occupati. La raccolta dei risultati parte quando tutti hanno accettato.',
   confirmed: 'Le dichiarazioni concordano: il risultato è registrato e l’Elo è aggiornato.',
   contested: 'Le dichiarazioni complete non raggiungono il consenso: l’Elo resta invariato. Puoi creare una nuova partita da Gioca.',
@@ -94,7 +94,7 @@ export function Match({matchId}: {matchId: string}) {
           </div>
           <Roster match={m} me={me.data} />
           {me.data && isAuthor(m.participants, me.data) && (m.status === 'invited' || m.status === 'paired') &&
-            <Invites match={m} now={now} />}
+            <Invites key={m.matchId} match={m} now={now} />}
           {m.status === 'pending' && me.data && (m.submittedByMe
             ? <p class="panel info" role="status">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
             : m.expiresAt > now ? <Declaration match={m} me={me.data} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
@@ -128,12 +128,48 @@ function Roster({match, me}: {match: MatchDetail; me: string | null}) {
 
 function Invites({match, now}: {match: MatchDetail; now: number}) {
   const free = freeSeats(match.format, match.participants);
+  const [group, setGroup] = useState<string[] | null>(null);
+  const individual = free.some(s => inviteTokens.get(match.matchId, s.team, s.slot, now));
+  const table = useAction(async () => {
+    const seats = [];
+    for (const {team, slot} of free) {
+      const r = await authed(t => api.createPairing(t, match.matchId, team, slot));
+      inviteTokens.set(match.matchId, team, slot, {token: r.pairingToken, expiresAt: r.expiresAt});
+      seats.push(r.pairingToken);
+    }
+    setGroup(seats);
+  });
+  const revoke = useAction(async () => {
+    for (const {team, slot} of free) {
+      const current = inviteTokens.get(match.matchId, team, slot);
+      if (!current || !group?.includes(current.token)) continue;
+      try { await authed(t => api.revokePairing(t, current.token)); }
+      catch (e) { if (!(e instanceof ApiError && e.status === 404)) throw e; }
+      inviteTokens.clear(match.matchId, team, slot);
+    }
+    setGroup(null);
+  });
   if (!free.length) return null;
+  if (group && individual) {
+    const code = TABLE + group.join(',');
+    return <div class="panel">
+      <h2>Un QR per tutto il tavolo</h2>
+      <p class="hint">Da Gioca, ognuno inquadra questo codice e sceglie il proprio posto. Puoi anche inviare il codice da incollare nell’app.</p>
+      <QrCode value={code} label="QR unico del tavolo" />
+      <div class="row"><Copy text={code} label="Copia codice tavolo" />
+        <Busy busy={revoke.busy} class="secondary" onClick={() => revoke.run()}>Revoca posti liberi</Busy></div>
+      <Message error={revoke.error} />
+    </div>;
+  }
   return (
     <div class="panel">
       <h2>Inviti</h2>
-      <p class="hint">Ogni QR vale per un solo posto e una sola accettazione.</p>
-      {free.map(seat => <SeatInvite key={`${seat.team}${seat.slot}`} matchId={match.matchId} seat={seat} now={now} />)}
+      {match.format === '2v2' && free.length > 1 && (!individual || table.busy) && <>
+        <Busy busy={table.busy} class="primary" onClick={() => table.run()}>Mostra QR unico del tavolo</Busy>
+        <p class="hint">Chi lo inquadra può scegliere qualsiasi posto libero. Per assegnare i posti usa gli inviti singoli.</p>
+      </>}
+      <Message error={table.error} />
+      {!table.busy && free.map(seat => <SeatInvite key={`${seat.team}${seat.slot}`} matchId={match.matchId} seat={seat} now={now} />)}
     </div>
   );
 }
@@ -163,6 +199,7 @@ function SeatInvite({matchId, seat, now}: {matchId: string; seat: Seat; now: num
           <p class="hint">Scade tra {remaining(current!.expiresAt, now)}.</p>
           <div class="row">
             <Copy text={link} label="Copia invito" />
+            <ShareButton url={link} title="Invito a Balilla" />
             <Busy busy={revoke.busy} class="secondary" onClick={() => revoke.run()}>Revoca</Busy>
           </div>
           <Message error={revoke.error} />

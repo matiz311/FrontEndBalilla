@@ -99,6 +99,9 @@ export function createApi(transport: Transport = defaultTransport()) {
     createMatch: (s: string, format: Format, requestId: string, ttlMs: number = MATCH_WINDOW_MS) =>
       call<{matchId: string; status: string}>('POST', '/matches', {bearer: s, body: {format, requestId, ttlMs}}),
     match: (s: string, matchId: string) => call<MatchDetail>('GET', `/matches/${encodeURIComponent(matchId)}`, {bearer: s}),
+    signal: (s: string, matchId: string, peerId: string, key: string, to: string | null, box: string | null) =>
+      call<{key: string | null; box: string | null}>('POST', `/matches/${encodeURIComponent(matchId)}/signal`,
+        {bearer: s, body: {peerId, key, to, box}}),
     createPairing: (s: string, matchId: string, team: Team, slot: number) =>
       call<PairingCreated>('POST', '/pairings', {bearer: s, body: {matchId, team, slot}}),
     inspectPairing: (s: string, pairingToken: string) => call<PairingPreview>('POST', '/pairings/inspect', {bearer: s, body: {pairingToken}}),

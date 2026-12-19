@@ -62,13 +62,13 @@ export class LiveSession {
 
   // ---- hub -------------------------------------------------------------------------------------------------------
   /** A new link from the hub to a phone that has not said who it is yet. */
-  addGuest(link: Link) {
+  addGuest(link: Link, expectedPlayer?: string) {
     let who: string | null = null;
     link.onMessage = m => {
       const msg = m as Record<string, unknown>;
       if (who === null) {
         if (msg?.t !== 'hello' || msg.v !== PROTOCOL || msg.matchId !== this.matchId || typeof msg.playerId !== 'string' ||
-            !this.roster.has(msg.playerId)) { link.close(); return; }
+            (expectedPlayer !== undefined && msg.playerId !== expectedPlayer) || !this.roster.has(msg.playerId)) { link.close(); return; }
         const theirs = this.readBoard(msg.goals, msg.locked, msg.disputes);
         if (!theirs) { link.close(); return; }
         who = msg.playerId;
