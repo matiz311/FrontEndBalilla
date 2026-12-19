@@ -93,6 +93,9 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
     if (!active()) return;
     if (!await nearby.prepare()) { report('Android', 'permesso non disponibile'); return; }
     report('Android', 'autorizzato');
+    // If only one device fails immediately it must keep Nearby active until
+    // the other has finished its BLE window. Avoid disjoint discovery periods.
+    const started = Date.now();
     for (const route of ['Bluetooth', 'Nearby']) {
       if (!active() || document.hidden) return;
       const progress = (stage: string) => report(route, stage);
@@ -105,7 +108,7 @@ export function connect(session: LiveSession, peer: string, status: (text: strin
         radio = candidate;
         if (host) session.addGuest(candidate, peer);
         else session.setHub(candidate);
-        const until = Date.now() + (route === 'Bluetooth' ? 20000 : 16000);
+        const until = started + (route === 'Bluetooth' ? 20000 : 38000);
         const start = candidate.transport === 'Bluetooth'
           ? candidate.start(match, me, peer, host) : candidate.start(host);
         void start.catch(e => {

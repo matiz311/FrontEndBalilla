@@ -44,6 +44,7 @@ export class BleLink implements Link {
       psm = (await ble.start({id: this.id, uuid, host})).psm;
     } else this.progress('attesa del tavolo');
     let target: string | null = null, box: string | null = null;
+    const waitingSince = Date.now();
     // Keep checking for a fresh guest key until the stream opens. The slot may
     // initially contain a previous attempt. Never publish an address or key in clear.
     for (let poll = 0; !this.ended && !this.open && poll < 14; poll++) {
@@ -57,6 +58,12 @@ export class BleLink implements Link {
         box = await seal(target, {match, from: me, peer, kind: 'ble'}, JSON.stringify(offer));
         this.progress('invito di collegamento');
         continue;
+      }
+      // A creator that cannot advertise will not send an invitation. Switch
+      // early, leaving the full scan window for a device that has received one.
+      if (!host && !remote.box && Date.now() - waitingSince >= 9000) {
+        this.fail('nessun annuncio');
+        return;
       }
       if (!host && remote.box && remote.key) {
         const offer = readChannel(await unseal(privateKey, {match, from: peer, peer: me, kind: 'ble'}, remote.box));

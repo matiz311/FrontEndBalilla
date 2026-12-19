@@ -38,7 +38,7 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 
 ### Verifiche eseguite
 
-- 19 dicembre 2026, #33 dopo la demo 72. Ripresa automatica, dettagli diagnostici facoltativi e canale Bluetooth LE. Typecheck, build web e 73 test unitari superati. Resta il collaudo fisico del canale.
+- 19 dicembre 2026, #33 dopo la demo 72. Ripresa automatica, dettagli diagnostici facoltativi e canale Bluetooth LE. Typecheck, build web e 75 test unitari superati. Verificata anche la sovrapposizione delle finestre di ricerca se il Bluetooth diretto fallisce subito su un solo telefono. Resta il collaudo fisico del canale.
 - 19 dicembre 2026, #33. Build web e bundle nativo, 71 test unitari superati, inclusi recupero di un gol perso e confronto delle prove radio simulate. Da collaudare su telefoni fisici.
 - 19 dicembre 2026, #31. Build e 66 test unitari superati. Tre scenari Playwright superati sul Worker in Miniflare con D1, Durable Object e WebRTC tramite adattatore Werift su loopback. Singolo con API interrotta durante i gol e successivo riallineamento, doppio con codice unico, contestazioni e chiusura. Restano da verificare WebRTC nativo, fotocamera e reti fisiche.
 
