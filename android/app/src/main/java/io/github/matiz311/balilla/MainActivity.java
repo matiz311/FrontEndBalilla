@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(BalillaUpdaterPlugin.class);
+        registerPlugin(BalillaNearbyPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

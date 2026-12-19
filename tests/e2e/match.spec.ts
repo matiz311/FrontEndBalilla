@@ -200,6 +200,7 @@ test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, go
   await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
   await expectBoard(a, 1, 0, direct);
   await expectBoard(b, 1, 0, direct);
+  await expect(a.getByText('Punteggio ricevuto da 1 su 1')).toBeVisible(direct);
   await b.getByRole('button', {name: 'Gol per la Squadra B'}).click();
   await expectBoard(a, 1, 1, direct);
   await b.getByRole('button', {name: 'Autogol: un gol alla Squadra A'}).click();

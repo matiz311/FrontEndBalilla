@@ -254,3 +254,41 @@ it('rejects a hello claiming another invited player on a bound link', async () =
   expect(h.open).toBe(false);
   expect(hub.connected).toBe(false);
 });
+
+it('recovers a lost 1–0 even when both links still report open, then drops a silent peer', async () => {
+  const hub = new LiveSession('m', 'a', 'hub'), guest = new LiveSession('m', 'b', 'guest');
+  for (const s of [hub, guest]) s.setRoster(['a', 'b']);
+  const [h, g] = pipe();
+  hub.addGuest(h, 'b');
+  guest.setHub(g);
+  await settle();
+  expect(hub.snapshot().confirmed).toBe(1);
+  const transmit = h.send.bind(h);
+  h.send = () => true;
+  hub.tap('A', 1, false);
+  await settle();
+  expect(guest.board.a).toBe(0);
+  expect(hub.snapshot().confirmed).toBe(0);
+  h.send = transmit;
+  hub.checkDelivery();
+  await settle();
+  expect(guest.board.a).toBe(1);
+  expect(hub.snapshot().confirmed).toBe(1);
+  for (let i = 0; i < 5; i++) { guest.checkDelivery(); hub.checkDelivery(); await settle(); }
+  expect(guest.board.goals).toHaveLength(1);
+  expect(guest.connected).toBe(true);
+  g.send = () => true;
+  for (let i = 0; i < 4; i++) { hub.checkDelivery(); await settle(); }
+  expect(hub.connected || guest.connected).toBe(false);
+});
+
+it('catches up from the first board when the creator scored before discovery', async () => {
+  const a = new LiveSession('m', 'a', 'hub'), b = new LiveSession('m', 'b', 'guest');
+  for (const s of [a, b]) s.setRoster(['a', 'b']);
+  a.tap('A', 1, false);
+  const [h, g] = pipe();
+  a.addGuest(h, 'b');
+  b.setHub(g);
+  await settle();
+  expect([b.board.a, b.board.b, a.snapshot().confirmed]).toEqual([1, 0, 1]);
+});

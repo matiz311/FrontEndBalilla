@@ -15,13 +15,16 @@ import type {Link} from './link';
 //   any           {t:'hint'}                                           the match changed on the server: read it once
 
 export type Role = 'hub' | 'guest';
-export interface Snapshot {role: Role; board: Board; peers: string[]; hubOnline: boolean; pending: boolean; deliveryNotice: string | null}
+export interface Snapshot {confirmed: number; transport: string; role: Role; board: Board; peers: string[]; hubOnline: boolean; pending: boolean; deliveryNotice: string | null}
 
 const PROTOCOL = 3;
 
 export class LiveSession {
   board: Board = emptyBoard();
   private guests = new Map<string, Link>();   // hub: player id → link
+  private revision = 0;
+  private acknowledgements = new Map<Link, number>();
+  private missed = new Map<Link, number>();
   private hubReady = false;
   private pending: Goal | null = null;
   private deliveryNotice: string | null = null;
@@ -49,7 +52,10 @@ export class LiveSession {
   }
 
   snapshot(): Snapshot {
-    return {role: this.role, board: this.board, peers: [...this.guests.entries()].filter(([, l]) => l.open).map(([id]) => id),
+    const links = this.role === 'hub' ? [...this.guests.values()] : this.hub ? [this.hub] : [];
+    const confirmed = links.filter(l => l.open && this.acknowledgements.get(l) === this.revision).length;
+    const transport = [...new Set(links.filter(l => l.open).map(l => l.transport).filter(Boolean))].join(' + ');
+    return {confirmed, transport, role: this.role, board: this.board, peers: [...this.guests.entries()].filter(([, l]) => l.open).map(([id]) => id),
       hubOnline: this.hubReady && !!this.hub?.open, pending: !!this.pending, deliveryNotice: this.deliveryNotice};
   }
   /** At least one direct link is up. */
@@ -74,6 +80,7 @@ export class LiveSession {
         who = msg.playerId;
         const previous = this.guests.get(who);
         this.guests.set(who, link);
+        if (msg.ack === true) this.missed.set(link, 0);
         if (previous && previous !== link) previous.close();
         // A hub that restarted (empty board) takes back the board of the phone that reconnects.
         if (theirs.seq > this.board.seq && this.board.seq === 0) {
@@ -84,7 +91,14 @@ export class LiveSession {
       }
       // A replaced link must not submit events or hints after a new link has taken its place.
       if (this.guests.get(who) !== link) return;
-      if (msg?.t === 'goal') {
+      if (msg?.t === 'ack' && this.missed.has(link)) {
+        this.missed.set(link, 0);
+        if (msg.rev === this.revision && this.acknowledgements.get(link) !== this.revision) {
+          this.acknowledgements.set(link, this.revision);
+          this.changed();
+        }
+      }
+      else if (msg?.t === 'goal') {
         if (!isGoal(msg.goal) || msg.goal.by !== who) { link.close(); return; }
         if (!this.hubApply(msg.goal, who)) link.send({t: 'rejected', id: msg.goal.id});
       }
@@ -96,6 +110,8 @@ export class LiveSession {
       else if (msg?.t === 'hint') { this.relay({t: 'hint'}, who); this.hinted(); }
     };
     link.onClose = () => {
+      this.missed.delete(link);
+      this.acknowledgements.delete(link);
       if (who && this.guests.get(who) === link) this.guests.delete(who);
       this.changed();
     };
@@ -118,10 +134,28 @@ export class LiveSession {
     return true;
   }
   private hubLock() { if (!this.board.locked) { this.board = {...this.board, locked: true}; } this.broadcast(); }
+  private sendBoard(link: Link) {
+    if (!link.send({t: 'board', rev: this.revision, goals: this.board.goals, locked: this.board.locked,
+      disputes: this.board.disputes})) link.close();
+  }
   private broadcast() {
-    const msg = {t: 'board', goals: this.board.goals, locked: this.board.locked, disputes: this.board.disputes};
-    for (const l of this.guests.values()) l.send(msg);
+    this.revision++;
+    for (const l of this.guests.values()) this.sendBoard(l);
     this.changed();
+  }
+
+  /** Foreground only. Retry an unconfirmed board, otherwise send a small heartbeat.
+   * Older v3 peers without revision support never enter the watchdog. */
+  checkDelivery() {
+    if (this.board.locked) return;
+    for (const [link, misses] of this.missed) {
+      if (!link.open || misses >= 3) { link.close(); continue; }
+      this.missed.set(link, misses + 1);
+      if (this.role === 'hub') {
+        if (this.acknowledgements.get(link) !== this.revision) this.sendBoard(link);
+        else if (!link.send({t: 'ping'})) link.close();
+      } else if (this.pending && !link.send({t: 'goal', goal: this.pending})) link.close();
+    }
   }
   private relay(msg: unknown, except?: string) { for (const [id, l] of this.guests) if (id !== except) l.send(msg); }
 
@@ -130,7 +164,7 @@ export class LiveSession {
     this.hub?.close();
     this.hub = link;
     this.hubReady = false;
-    const hello = () => { if (!link.send({t: 'hello', v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked, disputes: this.board.disputes})) link.close(); };
+    const hello = () => { if (!link.send({t: 'hello', ack: true, v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked, disputes: this.board.disputes})) link.close(); };
     link.onOpen = () => { if (this.hub === link) { hello(); this.changed(); } };
     link.onMessage = m => {
       if (this.hub !== link) return;
@@ -141,6 +175,11 @@ export class LiveSession {
         const first = !this.hubReady;
         this.hubReady = true;
         this.board = {...board, locked: this.board.locked || board.locked};
+        if (Number.isSafeInteger(msg.rev)) {
+          this.revision = msg.rev as number;
+          this.missed.set(link, 0);
+          if (!link.send({t: 'ack', rev: this.revision})) { link.close(); return; }
+        }
         if (this.pending) {
           if (board.goals.some(g => g.id === this.pending!.id)) {
             this.pending = null;
@@ -154,6 +193,9 @@ export class LiveSession {
           }
         }
         this.changed();
+      } else if (msg?.t === 'ping' && this.missed.has(link)) {
+        this.missed.set(link, 0);
+        if (!link.send({t: 'ack', rev: this.revision})) link.close();
       } else if (msg?.t === 'rejected' && this.pending && msg.id === this.pending.id) {
         this.pending = null;
         this.deliveryNotice = 'Tocco non applicato. Controlla il punteggio e riprova.';
@@ -161,6 +203,7 @@ export class LiveSession {
       } else if (msg?.t === 'hint') this.hinted();
     };
     link.onClose = () => {
+      this.missed.delete(link);
       if (this.hub === link) { this.hub = null; this.hubReady = false; this.changed(); }
     };
     if (link.open) hello();
