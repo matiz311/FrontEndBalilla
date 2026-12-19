@@ -35,6 +35,7 @@ export function Privacy() {
           <li><strong>Nome, cognome</strong> (facoltativi): visibili solo al titolare dell'account, conservati cifrati sul server.</li>
           <li><strong>Passkey</strong>: il server conserva solo la chiave pubblica e i dati tecnici della credenziale. La chiave privata resta nel dispositivo o nel gestore di password.</li>
           <li><strong>Partite</strong>: roster, dichiarazioni firmate (punteggio, giocata dell'avversario, autogol, eventuale segnalazione del campo), esito, variazioni Elo e contestazioni.</li>
+          <li><strong>Segnapunti in diretta</strong>. A partita completa i telefoni cercano un collegamento diretto. Il servizio scambia chiavi pubbliche temporanee e dati di connessione cifrati. Il servizio STUN di Cloudflare e i telefoni collegati possono vedere il tuo indirizzo di rete. I gol in diretta viaggiano solo tra i telefoni.</li>
           <li><strong>Dati tecnici</strong>: l'indirizzo IP fornito da Cloudflare serve a limitare le richieste. Token di sessione, inviti e link sono conservati sul server solo come impronte crittografiche.</li>
         </ul>
         <h2>Sul dispositivo</h2>

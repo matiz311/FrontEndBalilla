@@ -1,15 +1,13 @@
-import {useEffect, useMemo, useRef, useState} from 'preact/hooks';
+import {useEffect, useMemo, useState} from 'preact/hooks';
 import {teamLabel} from '../lib/format';
 import {abacus, gameState, stateText} from '../lib/game';
 import {disputeStatus, lastDisputable, lastUndoable, openDisputes, ownGoalsOf, type Goal} from '../lib/p2p/board';
 import {recordMatch} from '../lib/p2p/dispute-log';
-import {answerOffer, createOffer, p2pSupported, type Link} from '../lib/p2p/link';
-import {CodeError, P2P_PREFIX} from '../lib/p2p/sdp';
+import {p2pSupported} from '../lib/p2p/link';
+import {connect} from '../lib/p2p/connect';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import type {MatchDetail, Team} from '../lib/types';
 import type {Board} from '../lib/p2p/board';
-import {QrCode} from './QrCode';
-import {Scanner} from './Scanner';
 
 const other = (t: Team): Team => t === 'A' ? 'B' : 'A';
 const authorOf = (m: MatchDetail) => m.participants.find(p => p.team === 'A' && p.slot === 0);
@@ -27,138 +25,15 @@ export function useLiveSession(match: MatchDetail | null, me: string | null): Li
   return session;
 }
 
-function linkError(e: unknown): string {
-  if (e instanceof CodeError) return e.reason === 'match' ? 'Questo QR è di un’altra partita.'
-    : e.reason === 'kind' ? 'Non è il QR di questo passaggio: inquadra quello mostrato ora dall’altro telefono.'
-    : 'QR o codice non riconosciuto.';
-  return 'Collegamento non riuscito. Riprova.';
-}
-const NETWORK_HINT = 'I telefoni devono essere sulla stessa Wi‑Fi, oppure uno collegato all’hotspot dell’altro. Non serve internet.';
-
-/** A QR to show, with its text for who cannot scan it (and for the automated tests). */
-function CodeQr({code, label}: {code: string; label: string}) {
-  return (
-    <>
-      <QrCode value={code} label={label} />
-      <details class="code-fallback">
-        <summary>Non riesci a inquadrare? Usa il codice</summary>
-        <textarea readOnly aria-label="Codice da copiare" value={code} onFocus={e => e.currentTarget.select()} />
-      </details>
-    </>
-  );
-}
-
-/** Reads the other phone's QR, or its code pasted by hand. */
-function CodeReader({id, label, onCode}: {id: string; label: string; onCode: (code: string) => void}) {
-  const [scan, setScan] = useState(false);
-  const [text, setText] = useState('');
-  return (
-    <div class="code-reader">
-      {scan ? <Scanner label={label} onResult={t => { setScan(false); onCode(t); }} onClose={() => setScan(false)} />
-        : <button type="button" class="primary" onClick={() => setScan(true)}>{label}</button>}
-      <details class="code-fallback">
-        <summary>Oppure incolla il codice</summary>
-        <label for={id}>Codice dell’altro telefono</label>
-        <textarea id={id} value={text} onInput={e => setText(e.currentTarget.value)} />
-        <button type="button" class="secondary" disabled={!text.trim().startsWith(P2P_PREFIX)} onClick={() => onCode(text)}>Usa il codice</button>
-      </details>
-    </div>
-  );
-}
-
-type Offer = {code: string; link: Link; accept(answer: string): Promise<void>};
-
-/** Author's phone: one QR at a time; whoever scans it and gets the answer scanned is linked. */
-function HubLinker({match, session}: {match: MatchDetail; session: LiveSession}) {
-  const [offer, setOffer] = useState<Offer | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const current = useRef<Offer | null>(null);
-  current.current = offer;
-  // Leaving the view drops an offer nobody has used yet (a linked phone keeps its link).
-  useEffect(() => () => { if (current.current && !current.current.link.open) current.current.link.close(); }, []);
-  const snap = session.snapshot();
-  const others = match.participants.filter(p => p.playerId !== session.me);
-  const missing = others.filter(p => !snap.peers.includes(p.playerId));
-
-  async function start() {
-    setBusy(true); setError(null);
-    try {
-      const o = await createOffer(match.matchId);
-      session.addGuest(o.link);
-      const onClose = o.link.onClose;
-      o.link.onClose = () => {
-        onClose?.();
-        if (current.current === o) { setOffer(null); setError(`Collegamento non riuscito. ${NETWORK_HINT}`); }
-      };
-      o.link.onOpen = () => { if (current.current === o) setOffer(null); };
-      setOffer(o);
-    } catch { setError(`Impossibile preparare il collegamento. ${NETWORK_HINT}`); }
-    finally { setBusy(false); }
-  }
-  async function accept(answer: string) {
-    if (!offer) return;
-    setError(null);
-    try { await offer.accept(answer); } catch (e) { setError(linkError(e)); }
-  }
-  function cancel() { const o = offer; setOffer(null); o?.link.close(); }
-
-  return (
-    <div class="linker">
-      <ul class="peers">
-        {others.map(p => {
-          const on = snap.peers.includes(p.playerId);
-          return <li key={p.playerId} class={on ? 'on' : 'off'}>{p.alias ?? 'Giocatore'}: {on ? 'collegato' : 'non collegato'}</li>;
-        })}
-      </ul>
-      {!missing.length ? null : offer ? (
-        <div class="link-step">
-          <p><strong>1.</strong> Fai inquadrare questo QR all’altro telefono, dal suo segnapunti.</p>
-          <CodeQr code={offer.code} label="QR del segnapunti da far inquadrare" />
-          <p><strong>2.</strong> Poi inquadra il QR di risposta che compare sull’altro telefono.</p>
-          <CodeReader id="p2p-answer" label="Inquadra la risposta" onCode={c => void accept(c)} />
-          <button type="button" class="secondary" onClick={cancel}>Annulla</button>
-        </div>
-      ) : (
-        <button type="button" class="primary" disabled={busy} aria-busy={busy} onClick={() => void start()}>
-          {busy ? 'Preparo il QR…' : snap.peers.length ? 'Collega un altro telefono' : 'Collega i telefoni'}</button>
-      )}
-      {error && <p class="error" role="alert">{error}</p>}
-    </div>
-  );
-}
-
-/** Other phones: scan the author's QR, show the answer, wait for it to be scanned. */
-function GuestLinker({match, session, hubAlias}: {match: MatchDetail; session: LiveSession; hubAlias: string}) {
-  const [answer, setAnswer] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  async function use(code: string) {
-    setError(null);
-    try {
-      const r = await answerOffer(code, match.matchId);
-      session.setHub(r.link);
-      const onClose = r.link.onClose;
-      r.link.onClose = () => { onClose?.(); setAnswer(null); setError(`Collegamento caduto o non riuscito. ${NETWORK_HINT}`); };
-      setAnswer(r.code);
-    } catch (e) { setError(linkError(e)); }
-  }
-  return (
-    <div class="linker">
-      {answer ? (
-        <div class="link-step">
-          <p>Fai inquadrare questo QR al telefono di <strong>{hubAlias}</strong>.</p>
-          <CodeQr code={answer} label="QR di risposta da far inquadrare" />
-          <p class="hint" role="status">In attesa del collegamento…</p>
-        </div>
-      ) : (
-        <>
-          <p>Sul telefono di <strong>{hubAlias}</strong> tocca «Collega i telefoni», poi inquadra il suo QR.</p>
-          <CodeReader id="p2p-offer" label="Inquadra il QR del segnapunti" onCode={c => void use(c)} />
-        </>
-      )}
-      {error && <p class="error" role="alert">{error}</p>}
-    </div>
-  );
+function AutoLink({session, peer, alias}: {session: LiveSession; peer: string; alias: string}) {
+  const [notice, setNotice] = useState({text: '', canRetry: false});
+  const [retry, setRetry] = useState(0);
+  useEffect(() => connect(session, peer, (text, canRetry = false) => setNotice({text, canRetry})), [session, peer, retry]);
+  return <li class="off">
+    <span role="status">{alias} · {notice.text}</span>
+    {notice.canRetry &&
+      <button type="button" class="link" onClick={() => setRetry(n => n + 1)}>Riprova</button>}
+  </li>;
 }
 
 /**
@@ -292,12 +167,15 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
         {session.role === 'hub'
           ? snap.peers.length
             ? `Collegamento diretto con ${snap.peers.length} ${snap.peers.length === 1 ? 'telefono' : 'telefoni'}, senza server.`
-            : 'Segnapunti su questo telefono. Collega gli altri per vederlo anche sui loro.'
-          : snap.hubOnline ? 'Collegamento diretto con il telefono dell’autore, senza server.' : 'Non collegato: collega questo telefono per segnare.'}
+            : 'Puoi già segnare su questo telefono.'
+          : snap.hubOnline ? 'Collegamento diretto con il telefono dell’autore, senza server.' : 'Segnapunti non sincronizzato.'}
       </p>
-      {!closed && (session.role === 'hub'
-        ? <HubLinker match={match} session={session} />
-        : !snap.hubOnline && <GuestLinker match={match} session={session} hubAlias={author?.alias ?? 'chi ha creato la partita'} />)}
+      {!closed && match.expiresAt > Date.now() && <ul class="peers">
+        {match.participants.filter(p => p.playerId !== session.me && (session.role === 'hub' || p === author)).map(p =>
+          (session.role === 'hub' ? snap.peers.includes(p.playerId) : snap.hubOnline)
+            ? <li class="on" key={p.playerId}>{aliasOf(p.playerId)} · collegato</li>
+            : <AutoLink key={p.playerId} session={session} peer={p.playerId} alias={aliasOf(p.playerId)} />)}
+      </ul>}
     </section>
   );
 }

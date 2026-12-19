@@ -1,7 +1,7 @@
 import {useCallback, useRef, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {isNetwork} from '../lib/errors';
-import {parseToken} from '../lib/fragment';
+import {parseToken, tableSeats} from '../lib/fragment';
 import {authed, useResource} from '../lib/hooks';
 import {requestId} from '../lib/ids';
 import {navigate, tokens} from '../lib/router';
@@ -82,7 +82,7 @@ export function Play() {
   const [paste, setPaste] = useState('');
   const [pasteError, setPasteError] = useState<string | null>(null);
   const openInvite = (text: string) => {
-    const token = parseToken(text, 'pairing');
+    const token = tableSeats(text) ? text.trim() : parseToken(text, 'pairing');
     if (!token) { setPasteError('Il testo non contiene un invito Balilla valido.'); return; }
     setPasteError(null); setScan(false);
     tokens.pairing.set(token);

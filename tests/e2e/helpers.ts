@@ -125,23 +125,10 @@ export async function expectBoard(page: Page, a: number, b: number, options = SY
   await expect(goals.b).toHaveText(String(b), options);
 }
 
-/** Links a phone to the author's one directly (ADR 0006), exchanging the two QR codes as text: offer, then answer. */
+/** No scanner, paste or manual action after accepting the invite. */
 export async function linkPhones(author: Page, other: Page) {
-  await author.getByRole('button', {name: /^Collega (i telefoni|un altro telefono)$/}).click();
-  const step = author.locator('.link-step');
-  await step.getByText('Non riesci a inquadrare? Usa il codice').click();
-  const offer = await step.getByLabel('Codice da copiare').inputValue();
-  expect(offer).toMatch(/^balilla-p2p:/);
-  await other.getByText('Oppure incolla il codice').click();
-  await other.getByLabel('Codice dell’altro telefono').fill(offer);
-  await other.getByRole('button', {name: 'Usa il codice'}).click();
-  const answerStep = other.locator('.link-step');
-  await answerStep.getByText('Non riesci a inquadrare? Usa il codice').click();
-  const answer = await answerStep.getByLabel('Codice da copiare').inputValue();
-  await step.getByText('Oppure incolla il codice').click();
-  await step.getByLabel('Codice dell’altro telefono').fill(answer);
-  await step.getByRole('button', {name: 'Usa il codice'}).click();
-  await expect(other.getByText('Collegamento diretto con il telefono dell’autore, senza server.')).toBeVisible();
+  await expect(other.getByText('Collegamento diretto con il telefono dell’autore, senza server.')).toBeVisible(SYNC);
+  for (const p of [author, other]) await expect(p.locator('.live .qr, .live video')).toHaveCount(0);
 }
 
 /** The local BackendBalilla Worker keys every unauthenticated identity call on one address ("local") with a 20/min

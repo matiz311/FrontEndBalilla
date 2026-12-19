@@ -14,6 +14,7 @@ Candidata sopra la 0.3.0 non pubblicata: da integrare nella 0.3.0 o in una 0.4.0
 Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito, e gol contestati al tavolo ([DESIGN.md](DESIGN.md), [ADR 0007](docs/adr/0007-gol-contestati.md)).
 
 ### Funzionalità
+- Collegamento automatico e riconnessione del segnapunti dopo l’ingresso in partita. QR unico facoltativo per il doppio e condivisione degli inviti singoli. Richiede il servizio dell’[ADR 0008](docs/adr/0008-collegamento-automatico.md).
 - **Tema e navigazione:**
   - tema unico color panno, font del sito serviti dall'app;
   - icone in un solo set e barra in basso con icone;
@@ -38,7 +39,7 @@ Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito
 - La regola del 10 è solo una guida: la dichiarazione accetta ogni risultato valido per il server.
 - Le contestazioni restano sul telefono; il salvataggio sul server è solo una proposta dell'ADR 0007.
 - Il protocollo P2P passa da v2 a v3: tutti i telefoni di prova devono usare questa candidata.
-- Verifiche: typecheck, 64 test unitari e 23 E2E sul mock. Da fare: E2E contro il Worker, prove 22 e 23 su due Android.
+- Il nuovo collegamento richiede internet per la negoziazione e un percorso diretto per i gol. Verifiche della candidata nel README.
 
 ## [0.3.0] - 2026-12-13
 ### Sintesi

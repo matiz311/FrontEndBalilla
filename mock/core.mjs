@@ -326,6 +326,25 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       db.matches.set(m.matchId, m); db.requests.set(key, m.matchId);
       return {matchId: m.matchId, status: m.status};
     },
+    matchSignal(req, {params, accountId, body}) {
+      const m = matchFor(params.matchId, accountId);
+      const {peerId, key, to, box} = body;
+      const hub = m.participants.find(p => p.team === 'A' && p.slot === 0).playerId;
+      if (accountId === peerId || !m.participants.some(p => p.playerId === peerId) ||
+          (accountId !== hub && peerId !== hub)) fail(404, 'match_not_found');
+      if (m.status !== 'pending' || m.expiresAt <= now() || m.submissions.size) fail(409, 'state_conflict');
+      const valid = k => typeof k === 'string' && /^B[A-Za-z0-9_-]{86}$/.test(k);
+      if (!valid(key) || !(to === null && box === null || valid(to) && to !== key && typeof box === 'string' &&
+          box.length <= 20000 && /^[A-Za-z0-9_-]+\.\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{22}$/.test(box))) fail(400, 'invalid_input');
+      const signals = m.signals ??= new Map();
+      for (const [id, value] of signals) if (value.until <= now()) signals.delete(id);
+      const id = accountId + ':' + peerId;
+      const remote = signals.get(peerId + ':' + accountId);
+      if (signals.get(id)?.key !== key) signals.set(id, {key, until: now() + 45000});
+      const mine = signals.get(id);
+      if (box && remote?.key === to && mine.to !== to) Object.assign(mine, {to, box});
+      return {key: remote?.key ?? null, box: remote?.to === key ? remote.box : null};
+    },
     getMatch(req, {params, accountId}) {
       const m = matchFor(params.matchId, accountId);
       return {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt,
