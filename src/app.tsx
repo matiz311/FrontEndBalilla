@@ -13,12 +13,13 @@ import {Profile} from './screens/Profile';
 import {Shared} from './screens/Shared';
 import {Info, Privacy, Terms} from './screens/Info';
 import {UpdateBanner} from './components/Updates';
+import {Icon, type IconName} from './components/icons';
 
-const tabs: Array<{to: Route; label: string; match: Route['name'][]}> = [
-  {to: {name: 'play'}, label: 'Gioca', match: ['play', 'home', 'match', 'invite']},
-  {to: {name: 'history'}, label: 'Storico', match: ['history']},
-  {to: {name: 'leaderboard'}, label: 'Classifica', match: ['leaderboard']},
-  {to: {name: 'profile'}, label: 'Profilo', match: ['profile']},
+const tabs: Array<{to: Route; label: string; icon: IconName; match: Route['name'][]}> = [
+  {to: {name: 'play'}, label: 'Gioca', icon: 'play', match: ['play', 'home', 'match', 'invite']},
+  {to: {name: 'history'}, label: 'Storico', icon: 'history', match: ['history']},
+  {to: {name: 'leaderboard'}, label: 'Classifica', icon: 'ranking', match: ['leaderboard']},
+  {to: {name: 'profile'}, label: 'Profilo', icon: 'profile', match: ['profile']},
 ];
 
 export function App() {
@@ -56,7 +57,7 @@ export function App() {
       {s && !publicView && (
         <nav class="tabbar" aria-label="Navigazione principale">
           {tabs.map(t => (
-            <Link key={t.label} to={t.to} class={t.match.includes(r.name) ? 'active' : ''}>{t.label}</Link>
+            <Link key={t.label} to={t.to} class={t.match.includes(r.name) ? 'active' : ''} current={t.match.includes(r.name)}><Icon name={t.icon} />{t.label}</Link>
           ))}
         </nav>
       )}

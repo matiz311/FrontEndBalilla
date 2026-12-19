@@ -1,10 +1,13 @@
 import {useEffect, useMemo, useRef, useState} from 'preact/hooks';
 import {teamLabel} from '../lib/format';
-import {lastUndoable, ownGoalsOf} from '../lib/p2p/board';
+import {abacus, gameState, stateText} from '../lib/game';
+import {disputeStatus, lastDisputable, lastUndoable, openDisputes, ownGoalsOf, type Goal} from '../lib/p2p/board';
+import {recordMatch} from '../lib/p2p/dispute-log';
 import {answerOffer, createOffer, p2pSupported, type Link} from '../lib/p2p/link';
 import {CodeError, P2P_PREFIX} from '../lib/p2p/sdp';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import type {MatchDetail, Team} from '../lib/types';
+import type {Board} from '../lib/p2p/board';
 import {QrCode} from './QrCode';
 import {Scanner} from './Scanner';
 
@@ -19,7 +22,7 @@ export function useLiveSession(match: MatchDetail | null, me: string | null): Li
     if (!match || !me || !author || match.status !== 'pending' || !p2pSupported()) return liveSessions.get(match?.matchId ?? '') ?? null;
     return liveSessions.ensure(match.matchId, me, author === me ? 'hub' : 'guest');
   }, [match?.matchId, match?.status, me, author]);
-  useEffect(() => { session?.setRoster(match?.participants.map(p => p.playerId) ?? []); }, [session, match?.participants.length]);
+  useEffect(() => { session?.setRoster(match?.participants.map(p => ({playerId: p.playerId, team: p.team})) ?? []); }, [session, match?.participants.length]);
   useEffect(() => session?.subscribe(() => force(x => x + 1)), [session]);
   return session;
 }
@@ -184,41 +187,77 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
   };
   const tap = (team: Team, delta: 1 | -1, ownGoal: boolean) => done(session.tap(team, delta, ownGoal), delta);
 
-  return (
-    <section class={`panel live${closed ? ' locked' : ''}`} aria-labelledby="live-title">
-      <h2 id="live-title">Segnapunti</h2>
-      <div class="board" role="group" aria-label="Punteggio in diretta">
-        {(['A', 'B'] as const).map(team => (
-          <div key={team} class={`board-team team-${team}${team === mine ? ' mine' : ''}`}>
-            <span class="board-name">{teamLabel(team)}{team === mine && <span class="badge">la tua</span>}</span>
-            {/* The key restarts the animation on every change, also those made on the other phones. */}
-            <output key={`${team}${value(team)}`} class="board-goals" aria-label={`Gol ${teamLabel(team)}`}>{value(team)}</output>
-          </div>
-        ))}
-        <span class="board-sep" aria-hidden="true">–</span>
-      </div>
-      <p class="sr-only" aria-live="polite">{teamLabel('A')} {board.a}, {teamLabel('B')} {board.b}</p>
+  const aliasOf = (id: string) => match.participants.find(p => p.playerId === id)?.alias ?? 'Giocatore';
+  const disputed = openDisputes(board);
+  const toDecide = disputed.filter(g => g.by === session.me);
+  const disputable = canTap ? lastDisputable(board, session.me, match.team) : null;
+  useEffect(() => { recordMatch(match.matchId, board, aliasOf); }, [board.disputes.length, board.seq]);
+  const goalText = (g: Goal) => `+1 ${teamLabel(g.team)}${g.ownGoal ? ', autogol' : ''} di ${aliasOf(g.by)}`;
+  const state = gameState(board.a, board.b);
+  const said = closed ? null : stateText(state, teamLabel);
+  const chip = state.kind === 'won' ? 'Finita' : state.kind === 'deuce' || state.kind === 'advantage' ? 'Ai vantaggi' : null;
+  const leaderTeam = 'leader' in state ? state.leader : null;
 
+  return (
+    <section class={`live${closed ? ' locked' : ''}`} aria-labelledby="live-title">
+      <h2 id="live-title" class="sr-only">Segnapunti</h2>
+      <TeamBar match={match} team={theirs} me={session.me} />
+      <div class="table-board" role="group" aria-label="Punteggio in diretta">
+        <div class="board-half">
+          <Goals team={theirs} value={value(theirs)} />
+          <Tens team={theirs} value={value(theirs)} />
+          <Rod team={theirs} value={value(theirs)} />
+        </div>
+        <div class="board-mid" aria-hidden="true">{chip ? <span class="chip">{chip}</span> : <span class="ball" />}</div>
+        <div class="board-half">
+          <Rod team={mine} value={value(mine)} />
+          <Tens team={mine} value={value(mine)} />
+          <Goals team={mine} value={value(mine)} />
+        </div>
+      </div>
+      <TeamBar match={match} team={mine} me={session.me} />
+      <p class="sr-only" aria-live="polite">{teamLabel('A')} {board.a}, {teamLabel('B')} {board.b}</p>
+      {said && <p class={`game-state${leaderTeam ? ` team-${leaderTeam}` : ''}`} role="status">{said}</p>}
+
+      {toDecide.map(g => (
+        <div key={g.id} class="notice" role="alert" style="margin-bottom: 0.75rem">
+          <p style="margin: 0 0 0.5rem"><strong>{aliasOf(board.disputes.find(d => d.goal === g.id && d.kind === 'dispute')!.by)} contesta il tuo gol</strong> ({goalText(g)}). Decidi tu.</p>
+          <div class="goal-row">
+            <button type="button" class="primary" onClick={() => done(session.keep(g.id), 1)}>Confermo il gol</button>
+            <button type="button" onClick={() => done(session.cancelDisputed(g.id), -1)}>Annullo il gol</button>
+          </div>
+        </div>
+      ))}
+      {disputed.filter(g => g.by !== session.me).map(g => (
+        <p key={g.id} class="info" role="status">Gol contestato ({goalText(g)}): decide {aliasOf(g.by)}.</p>
+      ))}
       {closed ? (
-        <p class="info" role="status">{`Un giocatore ha firmato: il segnapunti è fermo sul ${board.a} – ${board.b}.`}</p>
+        <p class="info" role="status">{`Il segnapunti è fermo sul ${board.a} – ${board.b}. Ora ognuno dichiara il risultato e firma: serve l’accordo di tutti.`}</p>
       ) : (
         <>
           <div class="goal-pad">
             <button type="button" class={`goal team-${mine}`} disabled={!canTap}
-              aria-label={`Gol per la ${teamLabel(mine)}`} onClick={() => tap(mine, 1, false)}>
-              <span class="goal-icon" aria-hidden="true">⚽</span>
-              <span class="goal-main">Gol!</span>
-              <span class="goal-sub">+1 {teamLabel(mine)}</span>
-            </button>
-            <button type="button" class={`own-goal team-${theirs}`} disabled={!canTap}
-              aria-label={`Autogol: un gol alla ${teamLabel(theirs)}`} onClick={() => tap(theirs, 1, true)}>
-              <span class="goal-icon" aria-hidden="true">↩</span>
-              <span class="goal-main">Autogol</span>
-              <span class="goal-sub">+1 {teamLabel(theirs)}</span>
-            </button>
+              aria-label={`Gol per la ${teamLabel(mine)}`} onClick={() => tap(mine, 1, false)}>Gol</button>
+            <div class="goal-row">
+              <button type="button" class={`own-goal team-${theirs}`} disabled={!canTap}
+                aria-label={`Autogol: un gol alla ${teamLabel(theirs)}`} onClick={() => tap(theirs, 1, true)}>
+                Autogol<span class="goal-sub">+1 {teamLabel(theirs)}</span>
+              </button>
+              <button type="button" class="undo" disabled={!canTap || !last}
+                aria-label={last ? `Annulla il mio ultimo tocco (${last.ownGoal ? 'autogol' : `${last.delta > 0 ? '+1' : '−1'} ${last.team}`})` : 'Annulla il mio ultimo tocco'}
+                onClick={() => done(session.undo(), -1)}>
+                Annulla tocco<span class="goal-sub">{last ? (last.ownGoal ? 'il tuo autogol' : `${last.delta > 0 ? '+1' : '−1'} ${teamLabel(last.team)}`) : 'nessun tocco'}</span>
+              </button>
+            </div>
           </div>
-          <button type="button" class="secondary undo" disabled={!canTap || !last} onClick={() => done(session.undo(), -1)}>
-            {last ? `Annulla il mio ultimo tocco (${last.ownGoal ? 'autogol' : `${last.delta > 0 ? '+1' : '−1'} ${last.team}`})` : 'Annulla il mio ultimo tocco'}</button>
+          {state.kind === 'won' && (
+            <button type="button" class="primary" disabled={!canTap || disputed.length > 0}
+              onClick={() => { session.lock(); session.hint(); onTap(); }}>Chiudi il segnapunti</button>
+          )}
+          {disputable && (
+            <button type="button" class="link" onClick={() => done(session.dispute(disputable.id), 1)}>
+              Contesta l’ultimo gol ({goalText(disputable)})</button>
+          )}
           <details class="fix">
             <summary>Correggi il punteggio</summary>
             <p class="hint">Per un gol segnato per errore o non segnato da nessuno.</p>
@@ -236,6 +275,8 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
           </details>
         </>
       )}
+      <GoalLog board={board} canDispute={canTap} me={session.me} myTeam={match.team} text={goalText}
+        onDispute={id => done(session.dispute(id), 1)} />
       {snap.pending && (
         <div class="info" role="status">
           {linked ? 'In attesa di conferma dell’ultimo tocco…' : 'Ultimo tocco non ancora confermato: ricollega il telefono per verificarlo.'}
@@ -258,5 +299,80 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
         ? <HubLinker match={match} session={session} />
         : !snap.hubOnline && <GuestLinker match={match} session={session} hubAlias={author?.alias ?? 'chi ha creato la partita'} />)}
     </section>
+  );
+}
+
+/** One team at the table, like a player bar in a chess app: the opponents above the board, your team below. */
+function TeamBar({match, team, me}: {match: MatchDetail; team: Team; me: string}) {
+  const players = match.participants.filter(p => p.team === team);
+  const names = players.map(p => p.playerId === me ? `${p.alias ?? 'Tu'} (tu)` : p.alias ?? 'Giocatore').join(' e ') || '—';
+  const initial = (players[0]?.alias ?? teamLabel(team).slice(-1)).slice(0, 1);
+  return (
+    <div class="group-row" style="padding-inline: 0">
+      <span class={`avatar team-${team}`} aria-hidden="true">{initial}</span>
+      <div class="grow">
+        <div class="title">{names}</div>
+        <div class="sub">{teamLabel(team)}{team === match.team ? ', la tua' : ''}</div>
+      </div>
+    </div>
+  );
+}
+
+function Goals({team, value}: {team: Team; value: number}) {
+  return (
+    <div class={`board-team team-${team}`}>
+      {/* The key restarts the animation on every change, also those made on the other phones. */}
+      <output key={`${team}${value}`} class="board-goals" aria-label={`Gol ${teamLabel(team)}`}>{value}</output>
+    </div>
+  );
+}
+
+/** The bead counter of a real table: scored beads slide to the right; every ten collapse into a «10» block. */
+function Rod({team, value}: {team: Team; value: number}) {
+  const {scored, free} = abacus(value);
+  return (
+    <div class="rod" aria-hidden="true">
+      {Array.from({length: free}, (_, i) => <span key={`f${i}`} class="bead" />)}
+      <span class="gap" />
+      {Array.from({length: scored}, (_, i) => <span key={`s${i}`} class={`bead team-${team}`} />)}
+    </div>
+  );
+}
+
+function Tens({team, value}: {team: Team; value: number}) {
+  const {tens} = abacus(value);
+  if (!tens) return null;
+  return (
+    <div class="tens" aria-hidden="true">
+      {Array.from({length: tens}, (_, i) => <span key={i} class={`ten team-${team}`}>10</span>)}
+    </div>
+  );
+}
+
+const STATUS: Record<'open' | 'kept' | 'annulled', string> = {open: 'contestato', kept: 'contestato, confermato', annulled: 'contestato, annullato'};
+
+/** Every goal of the match, newest first, with its dispute state; a goal of the other team can be disputed from here. */
+function GoalLog({board, canDispute, me, myTeam, text, onDispute}: {board: Board; canDispute: boolean; me: string; myTeam: Team;
+  text: (g: Goal) => string; onDispute: (id: string) => void}) {
+  const goals = board.goals.filter(g => !g.undo && g.delta === 1).reverse();
+  if (!goals.length) return null;
+  return (
+    <details class="fix">
+      <summary>Gol della partita ({goals.length})</summary>
+      <ul class="list">
+        {goals.map(g => {
+          const st = disputeStatus(board, g.id);
+          const gone = board.goals.some(x => x.undo === g.id);
+          const can = canDispute && !st && !gone && g.by !== me && g.team !== myTeam;
+          return (
+            <li key={g.id} class="group-row" style="padding-inline: 0; min-height: 52px">
+              <span class="grow" style={gone ? 'text-decoration: line-through' : undefined}>{text(g)}
+                {st && <span class="sub">, {STATUS[st]}</span>}</span>
+              {can && <button type="button" style="width: auto; margin: 0" onClick={() => onDispute(g.id)}>Contesta</button>}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
