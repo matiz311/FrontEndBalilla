@@ -1,3 +1,4 @@
+import {tagText} from '../lib/social';
 import {dateTime, elo, eloDelta, scoreText, statusLabel, teamLabel} from '../lib/format';
 import type {HistoryItem, LeaderboardItem, MatchSummary, PublicParticipant, SharedMatch} from '../lib/types';
 import {Link} from './ui';
@@ -26,7 +27,11 @@ export function HistoryLine({h}: {h: HistoryItem}) {
   );
 }
 
-export function LeaderboardTable({items, me}: {items: LeaderboardItem[]; me?: string | null}) {
+export function LeaderboardTable({items, me, meTag}: {items: LeaderboardItem[]; me?: string | null; meTag?: number}) {
+  // The four-digit number only where it tells two rows apart (BackendBalilla ADR 0026).
+  const seen = new Map<string, number>();
+  for (const r of items) if (r.alias) { const k = r.alias.normalize('NFKC').toLowerCase(); seen.set(k, (seen.get(k) ?? 0) + 1); }
+  const shared = (a: string | null) => !!a && (seen.get(a.normalize('NFKC').toLowerCase()) ?? 0) > 1;
   return (
     <div class="ranking-wrap">
       <table class="ranking">
@@ -34,10 +39,10 @@ export function LeaderboardTable({items, me}: {items: LeaderboardItem[]; me?: st
         <thead class="sr-only"><tr><th scope="col">Posizione</th><th scope="col">Giocatore</th><th scope="col">Elo</th></tr></thead>
         <tbody>
           {items.map(r => {
-            const mine = !!me && r.alias === me;
+            const mine = !!me && r.alias === me && (meTag === undefined || r.tag == null || r.tag === meTag);
             return (
               <tr key={r.rank} class={mine ? 'me' : undefined} aria-current={mine ? 'true' : undefined}>
-                <td>{r.rank}</td><td><strong>{r.alias ?? '—'}</strong>{mine && ' (tu)'}</td><td>{elo(r.ratingMilli)}</td>
+                <td>{r.rank}</td><td><strong>{r.alias ?? '—'}</strong>{shared(r.alias) && <span class="tag">{tagText(r.tag)}</span>}{mine && ' (tu)'}</td><td>{elo(r.ratingMilli)}</td>
               </tr>
             );
           })}

@@ -26,7 +26,8 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 | `POST /v1/auth/recovery/verify` | — | `{recoveryCode, response}` | 200 · `accountId, sessionToken, expiresAt, recoveryCode` |
 | `POST /v1/auth/logout` | sessione | `{}` | 200 · `status` |
 | `GET /v1/me` | sessione | — | 200 · `playerId` |
-| `GET /v1/me/profile` | sessione | — | 200 · `playerId, alias, profile` |
+| `GET /v1/me/profile` | sessione | — | 200 · `playerId, alias, tag, profile, nextAliasChangeAt` |
+| `POST /v1/me/alias` | sessione | `{alias}` | 200 · `alias, tag, aliasChangedAt, nextAliasChangeAt`. Una volta ogni 30 giorni, 409 `alias_cooldown` prima |
 
 ## Associazione di un secondo dispositivo
 
@@ -112,12 +113,14 @@ Tutte le chiamate sono POST JSON sotto `/v1/social/` con sessione Bearer, origin
 | Operazione | Richiesta | Risultato |
 | --- | --- | --- |
 | sync | known facoltativo | revision e data con contacts e invites, oppure data null a revisione invariata |
-| contact | alias e action tra request, accept, decline, cancel, remove, block, unblock | Stato aggiornato come sync |
-| card | alias esatto e known facoltativo | alias, revision, visibility, card, ratingMilli e totals con played, wins e peakMilli. Una card invariata è null e richiede comunque l’autorizzazione |
+| contact | alias (o alias#tag) e action tra request, accept, decline, cancel, remove, block, unblock | Stato aggiornato come sync |
+| card | alias (o alias#tag) e known facoltativo | alias, tag, revision, visibility, card, ratingMilli e totals con played, wins e peakMilli. Una card invariata è null e richiede comunque l’autorizzazione |
 | save | previous (revisione, stringa vuota al primo salvataggio), visibility e card | Nuova revision, 409 se la revisione è superata |
 | invite | matchId, alias, team, slot a base zero | id ed expiresAt. Solo l’autore può riservare un posto a un amico accettato |
 | answer | id e action tra join, decline, revoke | seat con matchId, team, slot e status se si entra, altrimenti null. Solo il destinatario entra o rifiuta, il mittente può revocare |
 
-La scheda comprende nickname (32 caratteri), bio (160), role (any, attack, defence), avatar (initial, ball, cup, star, bolt), photo e cover (base64 WebP VP8 semplice, 256×256 e 480×160, fino a 13800 caratteri per immagine, stringa vuota per rimuoverle). Visibilità iniziale private, friends per amicizie confermate, public per gli utenti autenticati. La bacheca pubblica continua a usare soltanto gli alias. Nome, cognome e credenziali non sono nella scheda.
+La scheda comprende nickname (32 caratteri), bio (160), role (any, attack, defence), avatar (initial, ball, star, cup, bolt, flame, crown, shield, rocket, target, heart, rod), photo e cover (base64 WebP VP8 semplice, 256×256 e 480×160, fino a 13800 caratteri per immagine, stringa vuota per rimuoverle). Visibilità iniziale private, friends per amicizie confermate, public per gli utenti autenticati. La bacheca pubblica continua a usare soltanto gli alias. Campi facoltativi (ADR 0026 di BackendBalilla), stringa vuota se non indicati: color (felt, wood, blue, coral, gold, violet, teal, chalk), hand (right, left, both), shot (pull, push, snake, bank, pass, block), country (ISO a due lettere maiuscole), home (40 caratteri), birthday (MM-GG). Nome, cognome e credenziali non sono nella scheda.
 
-I contatti riportano alias, relation (friend, incoming, outgoing, blocked) e ratingMilli valorizzato solo per gli amici. Ogni invito indica id, alias della controparte, direction (sent o received), matchId, format, team, slot ed expiresAt. Nessun segreto di pairing viene restituito. 404 per scheda non visibile o invito indisponibile, 409 per conflitto, 400 per dati non validi.
+Ogni giocatore ha un `tag` da 1 a 9999, unico per alias, che l'app mostra a quattro cifre (`Mario#0193`). Contatti, inviti, partite, storico, classifica e pairing (`creatorTag`) lo riportano; viste condivise e bacheca pubblica no. Un alias senza tag usato da più giocatori risponde 409 `alias_ambiguous`.
+
+I contatti riportano alias, tag, relation (friend, incoming, outgoing, blocked) e ratingMilli valorizzato solo per gli amici. Ogni invito indica id, alias e tag della controparte, direction (sent o received), matchId, format, team, slot ed expiresAt. Nessun segreto di pairing viene restituito. 404 per scheda non visibile o invito indisponibile, 409 per conflitto, 400 per dati non validi.

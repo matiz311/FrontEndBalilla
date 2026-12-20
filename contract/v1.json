@@ -13,7 +13,8 @@
     "errors": "{error: {code}} con 400, 401, 403, 404, 405, 409, 413, 415, 429, 503",
     "time": "millisecondi Unix",
     "pagination": "query cursor e limit solo sulle liste; risposta {items, nextCursor}",
-    "cache": "Cache-Control: no-store su ogni risposta"
+    "cache": "Cache-Control: no-store su ogni risposta",
+    "aliasTag": "ADR 0026 di BackendBalilla: tag 1-9999 unico per alias, mostrato a quattro cifre (alias#0193). Presente in profilo, partite, storico, classifica, contatti, inviti e pairing (creatorTag); assente nelle viste condivise e nella bacheca pubblica. Le rotte social accettano alias o alias#tag; 409 alias_ambiguous se servono le cifre, 409 alias_cooldown per un cambio alias prima di 30 giorni."
   },
   "routes": [
     {
@@ -295,7 +296,27 @@
       "response": [
         "playerId",
         "alias",
-        "profile"
+        "tag",
+        "profile",
+        "nextAliasChangeAt"
+      ]
+    },
+    {
+      "id": "changeAlias",
+      "method": "POST",
+      "path": "/v1/me/alias",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "alias",
+        "tag",
+        "aliasChangedAt",
+        "nextAliasChangeAt"
       ]
     },
     {
@@ -661,6 +682,7 @@
       "status": 200,
       "response": [
         "alias",
+        "tag",
         "revision",
         "visibility",
         "card",

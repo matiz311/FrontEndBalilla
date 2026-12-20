@@ -1,4 +1,4 @@
-import type {SocialReply,ContactAction,CardReply,PlayerCard,Visibility} from './types';
+import type {AliasChanged,SocialReply,ContactAction,CardReply,PlayerCard,Visibility} from './types';
 import {beginCritical} from './critical';
 import {apiBase} from './platform';
 import type {
@@ -80,6 +80,7 @@ export function createApi(transport: Transport = defaultTransport()) {
     logout: (s: string) => call<{status: string}>('POST', '/auth/logout', {bearer: s}),
     me: (s: string) => call<{playerId: string}>('GET', '/me', {bearer: s}),
     profile: (s: string) => call<Profile>('GET', '/me/profile', {bearer: s}),
+    changeAlias: (s: string, alias: string) => call<AliasChanged>('POST', '/me/alias', {bearer: s, body: {alias}}),
     socialSync: (s: string, known?: string) => call<SocialReply>('POST','/social/sync',{bearer:s,body:{known}}),
     socialContact: (s: string, alias: string, action: ContactAction) => call<SocialReply>('POST','/social/contact',{bearer:s,body:{alias,action}}),
     socialCard: (s: string, alias: string, known?: string) => call<CardReply>('POST','/social/card',{bearer:s,body:{alias,known}}),

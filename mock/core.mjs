@@ -39,13 +39,14 @@ function checkResponse(route, data) {
 
 const INACTIVITY_MS = 30 * 60 * 1000;  // BackendBalilla ADR 0020
 const SIGN_WINDOW_MS = 15 * 60 * 1000;
+const ALIAS_CHANGE_MS = 30 * 24 * 60 * 60 * 1000;   // BackendBalilla ADR 0026
 
 export function createMockBackend({contract, rpId = null, now = () => Date.now()}) {
   const routes = compileRoutes(contract);
   const db = {
-    accounts: new Map(), aliases: new Map(), credentials: new Map(), sessions: new Map(), challenges: new Map(),
+    accounts: new Map(), credentials: new Map(), sessions: new Map(), challenges: new Map(),
     recovery: new Map(), matches: new Map(), requests: new Map(), pairings: new Map(), shares: new Map(),
-    transfers: new Map(), events: [], seq: 0,
+    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0,
   };
 
   // ---- helpers -------------------------------------------------------------------------------------------------
@@ -88,6 +89,27 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   }
   const account = accountId => db.accounts.get(accountId);
   const alias = accountId => account(accountId)?.alias ?? null;
+  const tagOf = accountId => account(accountId)?.tag ?? null;
+  // ADR 0026: the alias is shared, the pair alias + tag (1-9999, drawn among the free ones) is unique.
+  const holders = key => [...db.accounts.values()].filter(a => a.key === key);
+  function freeTag(key, prefer = null) {
+    const used = new Set(holders(key).map(a => a.tag));
+    if (prefer !== null && !used.has(prefer)) return prefer;
+    if (used.size >= 9999) fail(409, 'state_conflict');
+    for (;;) { const t = 1 + Math.floor(Math.random() * 9999); if (!used.has(t)) return t; }
+  }
+  // «alias» or «alias#1234»: without the tag only when one active player has that alias.
+  function findHandle(value) {
+    if (typeof value !== 'string' || value.length > 40) fail(400, 'invalid_alias');
+    const m = /^(.*)#([0-9]{1,4})$/.exec(value.trim());
+    const {key} = aliasKey(m ? m[1] : value);
+    const tag = m ? Number(m[2]) : null;
+    if (tag !== null && (tag < 1 || tag > 9999)) fail(400, 'invalid_alias');
+    const found = holders(key).filter(a => a.status === 'active' && (tag === null || a.tag === tag));
+    if (!found.length) fail(404, 'profile_not_found');
+    if (found.length > 1) fail(409, 'alias_ambiguous');
+    return found[0];
+  }
 
   function aliasKey(text) {
     if (typeof text !== 'string') fail(400, 'invalid_alias');
@@ -119,7 +141,8 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     if (!m || !m.participants.some(p => p.playerId === accountId)) fail(404, 'match_not_found');
     return refresh(m);
   };
-  const publicParticipants = m => m.participants.map(p => ({alias: alias(p.playerId), team: p.team, slot: p.slot}));
+  const publicParticipants = (m, share = false) => m.participants.map(p => share ? {alias: alias(p.playerId), team: p.team, slot: p.slot}
+    : {alias: alias(p.playerId), tag: tagOf(p.playerId), team: p.team, slot: p.slot});
   const sortParticipants = ps => [...ps].sort((a, b) => a.team.localeCompare(b.team) || a.slot - b.slot);
   const ratingOf = accountId => account(accountId)?.ratingMilli ?? 1_000_000;
 
@@ -194,10 +217,11 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       const c = (e.voided ? e.lastChanges : e.changes).find(x => x.accountId === accountId);
       return {eventSeq: e.seq, matchId: e.matchId, decidedAt: e.decidedAt, team: m.participants.find(p => p.playerId === accountId).team,
         score: share && e.voided ? null : e.score, voided: e.voided, beforeMilli: c.beforeMilli, deltaMilli: c.deltaMilli,
-        afterMilli: c.afterMilli, participants: sortParticipants(publicParticipants(m))};
+        afterMilli: c.afterMilli, participants: sortParticipants(publicParticipants(m, share))};
     });
-  const leaderboard = () => [...db.accounts.values()].filter(a => a.status === 'active')
-    .sort((a, b) => b.ratingMilli - a.ratingMilli || a.id.localeCompare(b.id)).map((a, i) => ({rank: i + 1, alias: a.alias, ratingMilli: a.ratingMilli}));
+  const leaderboard = (share = false) => [...db.accounts.values()].filter(a => a.status === 'active')
+    .sort((a, b) => b.ratingMilli - a.ratingMilli || a.id.localeCompare(b.id))
+    .map((a, i) => share ? {rank: i + 1, alias: a.alias, ratingMilli: a.ratingMilli} : {rank: i + 1, alias: a.alias, tag: a.tag, ratingMilli: a.ratingMilli});
 
   // Public board (backend ADR 0021): the Rome calendar day, its local midnight in UTC.
   const zoneOffset = ms => {
@@ -211,21 +235,56 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   };
   const byTeam = (a, b) => a.team.localeCompare(b.team) || a.slot - b.slot;
 
+  // ---- player cards and contacts ---------------------------------------------------------------------------------
+  const CARD = {nickname: '', bio: '', role: 'any', avatar: 'initial', photo: '', cover: ''};
+  const EXTRAS = {color: ['', 'felt', 'wood', 'blue', 'coral', 'gold', 'violet', 'teal', 'chalk'], hand: ['', 'right', 'left', 'both'],
+    shot: ['', 'pull', 'push', 'snake', 'bank', 'pass', 'block']};
+  const AVATARS = ['initial', 'ball', 'star', 'cup', 'bolt', 'flame', 'crown', 'shield', 'rocket', 'target', 'heart', 'rod'];
+  const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function validCard(card, visibility) {
+    const bad = () => fail(400, 'invalid_input');
+    if (!['private', 'friends', 'public'].includes(visibility) || !card || typeof card !== 'object' || Array.isArray(card)) bad();
+    const keys = [...Object.keys(CARD), 'color', 'hand', 'shot', 'country', 'home', 'birthday'];
+    if (!Object.keys(CARD).every(k => typeof card[k] === 'string') || !Object.keys(card).every(k => keys.includes(k) && typeof card[k] === 'string')) bad();
+    const x = {color: '', hand: '', shot: '', country: '', home: '', birthday: '', ...card};
+    if (card.nickname.length > 32 || card.bio.length > 160 || x.home.length > 40 || /[\p{Cc}\p{Cf}]/u.test(card.nickname + card.bio + x.home)) bad();
+    if (!['any', 'attack', 'defence'].includes(card.role) || !AVATARS.includes(card.avatar)) bad();
+    for (const [k, list] of Object.entries(EXTRAS)) if (!list.includes(x[k])) bad();
+    if (!/^([A-Z]{2})?$/.test(x.country)) bad();
+    const b = /^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.exec(x.birthday);
+    if (x.birthday && (!b || Number(b[2]) > DAYS[Number(b[1]) - 1])) bad();
+    for (const k of ['photo', 'cover']) if (card[k] && (card[k].length > 13800 || !/^UklGR/.test(card[k]))) bad();
+  }
+  const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+  function socialState(accountId) {
+    const contacts = [];
+    for (const l of db.links.values()) {
+      if (l.sender !== accountId && l.recipient !== accountId) continue;
+      const peer = account(l.sender === accountId ? l.recipient : l.sender);
+      const relation = l.accepted ? 'friend' : l.sender === accountId ? 'outgoing' : 'incoming';
+      contacts.push({alias: peer.alias, tag: peer.tag, relation, ratingMilli: l.accepted ? peer.ratingMilli : null});
+    }
+    for (const b of db.blocks) if (b.startsWith(accountId + '>')) {
+      const peer = account(b.slice(accountId.length + 1));
+      contacts.push({alias: peer.alias, tag: peer.tag, relation: 'blocked', ratingMilli: null});
+    }
+    contacts.sort((x, y) => x.alias.localeCompare(y.alias));
+    return {revision: 'mock-' + db.socialRev, data: {contacts, invites: []}};
+  }
+
   // ---- operations -----------------------------------------------------------------------------------------------
   const ops = {
     signupOptions(req, {body}) {
       const {display, key} = aliasKey(body.alias);
-      if (db.aliases.has(key)) fail(409, 'state_conflict');
       const accountId = id();
       return creation(req, issue('signup', {accountId, alias: display, key}), accountId, display);
     },
     signupVerify(req, {body}) {
       const c = takeChallenge(body.response, 'signup', 'webauthn.create');
       if (!c || typeof body.response.id !== 'string' || db.credentials.has(body.response.id)) fail(400, 'registration_failed');
-      if (db.aliases.has(c.key)) fail(409, 'state_conflict');
       const profile = profileOf(body.profile);
-      db.accounts.set(c.accountId, {id: c.accountId, alias: c.alias, profile, status: 'active', ratingMilli: 1_000_000});
-      db.aliases.set(c.key, c.accountId);
+      db.accounts.set(c.accountId, {id: c.accountId, alias: c.alias, key: c.key, tag: freeTag(c.key), aliasChangedAt: null, profile,
+        status: 'active', ratingMilli: 1_000_000, card: null, visibility: 'private', revision: ''});
       db.credentials.set(body.response.id, c.accountId);
       return {...newSession(c.accountId), recoveryCode: newRecovery(c.accountId)};
     },
@@ -251,11 +310,62 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     },
     logout(req, {token}) { db.sessions.delete(token); return {status: 'revoked'}; },
     me: (req, {accountId}) => ({playerId: accountId}),
-    profile: (req, {accountId}) => ({playerId: accountId, alias: alias(accountId), profile: account(accountId).profile}),
-    socialSync: () => ({revision:'mock',data:{contacts:[],invites:[]}}),
-    socialCard: (req,{accountId}) => ({alias:alias(accountId),revision:'',visibility:'private',card:{nickname:'',bio:'',role:'any',avatar:'initial',photo:'',cover:''},ratingMilli:1000000,totals:{played:0,wins:0,peakMilli:1000000}}),
-    socialContact: () => fail(503,'service_unavailable'),socialAnswer: () => fail(503,'service_unavailable'),
-    socialInvite: () => fail(503,'service_unavailable'),socialSave: () => fail(503,'service_unavailable'),
+    profile: (req, {accountId}) => {
+      const a = account(accountId);
+      return {playerId: accountId, alias: a.alias, tag: a.tag, profile: a.profile,
+        nextAliasChangeAt: a.aliasChangedAt === null ? null : a.aliasChangedAt + ALIAS_CHANGE_MS};
+    },
+    changeAlias(req, {accountId, body}) {
+      const a = account(accountId), {display, key} = aliasKey(body.alias);
+      if (display === a.alias) fail(400, 'invalid_alias');
+      if (a.aliasChangedAt !== null && now() < a.aliasChangedAt + ALIAS_CHANGE_MS) fail(409, 'alias_cooldown');
+      const tag = freeTag(key, a.tag);
+      Object.assign(a, {alias: display, key, tag, aliasChangedAt: now()});
+      return {alias: display, tag, aliasChangedAt: a.aliasChangedAt, nextAliasChangeAt: a.aliasChangedAt + ALIAS_CHANGE_MS};
+    },
+
+    // ---- player cards and contacts (ADR 0025, 0026): the rules the app relies on, no invitations ----------------
+    socialSync: (req, {accountId}) => socialState(accountId),
+    socialContact(req, {accountId, body}) {
+      const other = findHandle(body.alias).id;
+      if (other === accountId) fail(409, 'state_conflict');
+      const k = pairKey(accountId, other), link = db.links.get(k), blocked = db.blocks.has(accountId + '>' + other) || db.blocks.has(other + '>' + accountId);
+      const done = () => { db.socialRev++; return socialState(accountId); };
+      switch (body.action) {
+        case 'request': if (blocked) fail(404, 'profile_not_found'); if (link) fail(409, 'state_conflict');
+          db.links.set(k, {sender: accountId, recipient: other, accepted: false}); return done();
+        case 'accept': if (!link || link.accepted || link.recipient !== accountId) fail(409, 'state_conflict'); link.accepted = true; return done();
+        case 'decline': if (!link || link.accepted || link.recipient !== accountId) fail(409, 'state_conflict'); db.links.delete(k); return done();
+        case 'cancel': if (!link || link.accepted || link.sender !== accountId) fail(409, 'state_conflict'); db.links.delete(k); return done();
+        case 'remove': if (!link?.accepted) fail(409, 'state_conflict'); db.links.delete(k); return done();
+        case 'block': db.blocks.add(accountId + '>' + other); db.links.delete(k); return done();
+        case 'unblock': if (!db.blocks.delete(accountId + '>' + other)) fail(409, 'state_conflict'); return done();
+        default: fail(400, 'invalid_input');
+      }
+    },
+    socialCard(req, {accountId, body}) {
+      const p = findHandle(body.alias), me = p.id === accountId;
+      const friends = db.links.get(pairKey(accountId, p.id))?.accepted;
+      const blocked = db.blocks.has(accountId + '>' + p.id) || db.blocks.has(p.id + '>' + accountId);
+      if (!me && (blocked || !(p.visibility === 'public' || (p.visibility === 'friends' && friends)))) fail(404, 'profile_not_found');
+      const card = body.known !== undefined && body.known === p.revision && p.revision ? null : (p.card ?? (me ? {...CARD} : null));
+      if (!card && !(body.known === p.revision && p.revision)) fail(404, 'profile_not_found');
+      const mine = db.events.filter(e => !e.voided && e.changes.some(c => c.accountId === p.id));
+      const wins = mine.filter(e => { const m = db.matches.get(e.matchId), t = m.participants.find(x => x.playerId === p.id).team;
+        return (e.score[0] > e.score[1]) === (t === 'A'); }).length;
+      const peak = Math.max(1_000_000, ...mine.map(e => e.changes.find(c => c.accountId === p.id).afterMilli));
+      return {alias: p.alias, tag: p.tag, revision: p.revision, visibility: p.visibility, card, ratingMilli: p.ratingMilli,
+        totals: {played: mine.length, wins, peakMilli: peak}};
+    },
+    socialSave(req, {accountId, body}) {
+      const a = account(accountId);
+      validCard(body.card, body.visibility);
+      if (typeof body.previous !== 'string' || body.previous !== a.revision) fail(409, 'state_conflict');
+      Object.assign(a, {card: body.card, visibility: body.visibility, revision: id()});
+      return {revision: a.revision};
+    },
+    socialAnswer: () => fail(503, 'service_unavailable'),
+    socialInvite: () => fail(503, 'service_unavailable'),
 
     transferStart(req, {accountId}) {
       const transferToken = secret('transfer');
@@ -354,7 +464,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       return {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt,
         team: m.participants.find(p => p.playerId === accountId).team, score: m.status === 'confirmed' ? m.score : null,
         submittedByMe: m.submissions.has(accountId),
-        participants: sortParticipants(m.participants.map(p => ({playerId: p.playerId, alias: alias(p.playerId), team: p.team, slot: p.slot})))};
+        participants: sortParticipants(m.participants.map(p => ({playerId: p.playerId, alias: alias(p.playerId), tag: tagOf(p.playerId), team: p.team, slot: p.slot})))};
     },
     createPairing(req, {body, accountId}) {
       const {matchId, team, slot, ttlMs = INVITE_TTL} = body;
@@ -378,7 +488,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       const p = db.pairings.get(body.pairingToken);
       const m = p && refresh(db.matches.get(p.matchId));
       if (!p || p.state !== 'open' || p.expiresAt <= now() || !['invited', 'paired'].includes(m.status)) fail(404, 'pairing_unavailable');
-      return {matchId: p.matchId, format: m.format, team: p.team, slot: p.slot, creatorAlias: alias(p.creator), expiresAt: p.expiresAt, state: 'open'};
+      return {matchId: p.matchId, format: m.format, team: p.team, slot: p.slot, creatorAlias: alias(p.creator), creatorTag: tagOf(p.creator), expiresAt: p.expiresAt, state: 'open'};
     },
     acceptPairing(req, {body, accountId}) {
       const p = db.pairings.get(body.pairingToken);
@@ -494,10 +604,10 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       if (s.scope === 'match') {
         const m = refresh(db.matches.get(s.subjectId));
         return {scope: 'match', ownerAlias, nextCursor: null, match: {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt,
-          decidedAt: m.status === 'confirmed' ? m.decidedAt : null, score: m.status === 'confirmed' ? m.score : null, participants: sortParticipants(publicParticipants(m))}};
+          decidedAt: m.status === 'confirmed' ? m.decidedAt : null, score: m.status === 'confirmed' ? m.score : null, participants: sortParticipants(publicParticipants(m, true))}};
       }
       if (s.scope === 'history') return {scope: 'history', ownerAlias, ...paginate(historyItems(s.owner, true), query, route, 20)};
-      return {scope: 'leaderboard', ownerAlias, ...paginate(leaderboard(), query, route, 50)};
+      return {scope: 'leaderboard', ownerAlias, ...paginate(leaderboard(true), query, route, 50)};
     },
   };
 

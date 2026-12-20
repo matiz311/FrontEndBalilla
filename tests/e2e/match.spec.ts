@@ -68,7 +68,7 @@ test('singolo: registrazione, invito QR, dichiarazioni firmate, Elo, condivision
   await expect(a.getByRole('heading', {name: 'Accedi a Balilla'})).toBeVisible();
   await a.getByRole('button', {name: 'Accedi con passkey'}).click();
   await a.getByRole('link', {name: 'Profilo'}).click();
-  await expect(a.getByText(aliasA)).toBeVisible();
+  await expect(a.getByRole('heading', {name: aliasA, exact: true})).toBeVisible();
 });
 
 test('doppio: tre inviti, quattro dichiarazioni, conferma con 3 su 4', async ({browser}) => {

@@ -1,4 +1,5 @@
-import {Community} from '../components/Social';
+import {Comparisons, Friends, FriendsSummary, MyCard, OtherPlayer, ProfileEditor, type ProfileView} from '../components/Social';
+import {handle, staleSocial} from '../lib/social';
 import {myProfile, myHistory} from '../lib/views';
 import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useState} from 'preact/hooks';
@@ -32,20 +33,35 @@ export function Profile() {
     const token = activeToken();
     try { if (token) await api.logout(token); } finally { clearAll(); clearSession('logout'); }
   });
+  // The profile opens editor, friends, head to head and other players' cards as views of its own: one thing per screen,
+  // back to the profile with the arrow. Each view starts at the top.
+  const [view, setView] = useState<ProfileView>({kind: 'main'});
+  const [cardKey, setCardKey] = useState(0);
+  const open = (v: ProfileView) => { setView(v); requestAnimationFrame(() => window.scrollTo(0, 0)); };
+  const home = () => open({kind: 'main'});
   const p = profile.data;
+  const me = p ? handle(p.alias, p.tag) : '';
+
+  if (p && view.kind === 'edit') return (
+    <Screen title="Modifica profilo" onBack={home}>
+      <ProfileEditor me={me} profile={p} onDone={changed => {
+        if (changed) { staleSocial(); setCardKey(k => k + 1); }
+        void profile.reload(); home();
+      }} />
+    </Screen>
+  );
+  if (p && view.kind === 'friends') return <Screen title="Amici" onBack={home}><Friends playerId={p.playerId} onOpen={open} /></Screen>;
+  if (p && view.kind === 'versus') return <Screen title="Testa a testa" onBack={home}><Comparisons me={me} onOpen={open} /></Screen>;
+  if (p && view.kind === 'player') return (
+    <Screen title="Giocatore" onBack={() => open({kind: 'friends'})}><OtherPlayer key={view.who} who={view.who} me={me} playerId={p.playerId} /></Screen>
+  );
+
   return (
     <Screen title="Profilo">
       <Message error={profile.error} />
-      {p && (
-        <div class="greeting">
-          <span class="avatar team-A" style="width: 56px; height: 56px; font-size: 2rem" aria-hidden="true">{p.alias.slice(0, 1)}</span>
-          <div>
-            <h2 style="margin: 0; font-size: 1.4rem">{p.alias}</h2>
-            <p>Il tuo alias pubblico</p>
-          </div>
-        </div>
-      )}
-      {p && <Community alias={p.alias} playerId={p.playerId}/> }
+      {p && <MyCard key={me + cardKey} me={me} onEdit={() => open({kind: 'edit'})} />}
+      <RatingCard />
+      {p && <FriendsSummary onOpen={open} />}
       {native && <section class="panel">
         <h2>Accesso rapido{current?.device ? ' attivo' : ''}</h2>
         <p>Chi usa questo telefono sbloccato può accedere, confermare i risultati e autorizzare altri telefoni. «Esci» chiude la sessione e conserva l’accesso rapido.</p>
@@ -55,13 +71,14 @@ export function Profile() {
           <Busy busy={activate.busy} class="primary" onClick={() => activate.run()}>Attiva accesso rapido</Busy>
         </>}
       </section>}
-      <RatingCard />
       {p && (
         <div class="panel">
+          <h2>Dati privati</h2>
           <dl class="facts" style="margin: 0">
-            <dt>Nome (privato)</dt><dd>{p.profile?.firstName ?? '—'}</dd>
-            <dt>Cognome (privato)</dt><dd>{p.profile?.lastName ?? '—'}</dd>
+            <dt>Nome</dt><dd>{p.profile?.firstName ?? '—'}</dd>
+            <dt>Cognome</dt><dd>{p.profile?.lastName ?? '—'}</dd>
           </dl>
+          <p class="hint" style="margin-bottom: 0">Li vedi solo tu, cifrati sul server.</p>
         </div>
       )}
       {p && <DisputeSummary playerId={p.playerId} />}

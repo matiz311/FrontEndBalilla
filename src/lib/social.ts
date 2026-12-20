@@ -2,7 +2,7 @@ import {api, ApiError} from './api';
 import {authed} from './hooks';
 import {session, activeToken} from './session';
 import {store} from './store';
-import type {CardReply, ContactAction, HistoryItem, PlayerCard, SocialList, SocialReply} from './types';
+import type {Avatar, CardColor, CardReply, ContactAction, HistoryItem, PlayerCard, SocialList, SocialReply, Visibility} from './types';
 
 export const social = store<SocialList>({contacts: [], invites: []});
 let version: string | undefined,
@@ -122,34 +122,82 @@ export async function thumbnail(file: File, cover: boolean) {
     src.close();
   }
 }
-export const avatars: Record<PlayerCard['avatar'], string> = {
-  initial: 'Iniziale',
-  ball: '⚽',
-  cup: '🏆',
-  star: '⭐',
-  bolt: '⚡',
+// ---- Player card vocabulary (BackendBalilla ADR 0025, 0026) ---------------------------------------------------------
+export const avatars: Record<Avatar, string> = {
+  initial: 'Iniziale', ball: 'Pallina', star: 'Stella', cup: 'Coppa', bolt: 'Fulmine', flame: 'Fiamma',
+  crown: 'Corona', shield: 'Scudo', rocket: 'Razzo', target: 'Bersaglio', heart: 'Cuore', rod: 'Omino',
 };
-export const roles: Record<PlayerCard['role'], string> = {
-  any: 'Indifferente',
-  attack: 'Attacco',
-  defence: 'Difesa',
+/** Colour of the avatar tile and of the card stripe; '' is the app's own blue. `ink` keeps the icon readable on it. */
+export const colors: Record<CardColor, {label: string; bg: string; ink: string}> = {
+  '': {label: 'Azzurro', bg: '#7db7f5', ink: '#0c3324'},
+  felt: {label: 'Panno', bg: '#2c7a55', ink: '#e9efe6'},
+  wood: {label: 'Legno', bg: '#b07a45', ink: '#0c3324'},
+  blue: {label: 'Blu', bg: '#4a7fd6', ink: '#e9efe6'},
+  coral: {label: 'Corallo', bg: '#f59a7b', ink: '#0c3324'},
+  gold: {label: 'Oro', bg: '#e0b44a', ink: '#0c3324'},
+  violet: {label: 'Viola', bg: '#a993e8', ink: '#0c3324'},
+  teal: {label: 'Acqua', bg: '#5cc4b5', ink: '#0c3324'},
+  chalk: {label: 'Gesso', bg: '#e9efe6', ink: '#0c3324'},
+};
+export const roles: Record<PlayerCard['role'], string> = {any: 'Tutti e due', attack: 'Attacco', defence: 'Difesa'};
+export const hands: Record<NonNullable<PlayerCard['hand']>, string> = {'': 'Non indicata', right: 'Destra', left: 'Sinistra', both: 'Tutte e due'};
+export const shots: Record<NonNullable<PlayerCard['shot']>, string> = {
+  '': 'Non indicato', pull: 'Tiro a tirare', push: 'Tiro a spingere', snake: 'Rullata', bank: 'Sponda', pass: 'Passaggio', block: 'Parata',
+};
+export const visibilities: Record<Visibility, {label: string; hint: string}> = {
+  private: {label: 'Solo io', hint: 'Gli altri vedono soltanto alias, numero ed Elo.'},
+  friends: {label: 'Amici', hint: 'La vedono i giocatori che hanno accettato la tua amicizia.'},
+  public: {label: 'Tutti', hint: 'La vede chiunque abbia un account Balilla.'},
+};
+export const months = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+export const monthDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+export const birthdayText = (v?: string) => {
+  const m = /^(\d\d)-(\d\d)$/.exec(v ?? '');
+  return m ? `${Number(m[2])} ${months[Number(m[1]) - 1]}` : '';
 };
 
+// ISO 3166 codes, named in Italian by the platform. Italy first: most players are there.
+const REGIONS = ('IT AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD ' +
+  'CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM ' +
+  'GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR ' +
+  'LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG ' +
+  'PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL ' +
+  'TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW').split(' ');
+let names: Intl.DisplayNames | null = null;
+export function countryName(code?: string) {
+  if (!code) return '';
+  try { names ??= new Intl.DisplayNames(['it'], {type: 'region'}); return names.of(code) ?? code; } catch { return code; }
+}
+export const countries = () => {
+  const [first, ...rest] = REGIONS.map(code => ({code, name: countryName(code)}));
+  return [first!, ...rest.sort((a, b) => a.name.localeCompare(b.name, 'it'))];
+};
+
+/** «Mario#0193»: what tells two players with the same alias apart. Without a tag (older service) the bare alias. */
+export const handle = (alias: string, tag?: number | null) => (tag ? `${alias}#${String(tag).padStart(4, '0')}` : alias);
+export const tagText = (tag?: number | null) => (tag ? '#' + String(tag).padStart(4, '0') : '');
+/** A card with every optional field present, so the editor never deals with undefined. */
+export const fullCard = (c: PlayerCard): Required<PlayerCard> =>
+  ({color: '', hand: '', shot: '', country: '', home: '', birthday: '', ...c} as Required<PlayerCard>);
+
 export function comparisons(items: HistoryItem[], mine: string) {
+  // Keyed by «alias#tag»: two players may share an alias (ADR 0026). History without tags falls back to the alias.
   const vs = new Map<string, {played: number; wins: number}>(),
     mates = new Map<string, number>();
   for (const h of items) {
     if (h.voided || !h.score) continue;
     const won = h.score[0] > h.score[1] === (h.team === 'A');
     for (const p of h.participants) {
-      if (!p.alias || p.alias === mine) continue;
+      if (!p.alias) continue;
+      const who = handle(p.alias, p.tag);
+      if (who === mine || p.alias === mine) continue;
       if (p.team === h.team) {
-        if (won) mates.set(p.alias, (mates.get(p.alias) ?? 0) + 1);
+        if (won) mates.set(who, (mates.get(who) ?? 0) + 1);
       } else {
-        const r = vs.get(p.alias) ?? {played: 0, wins: 0};
+        const r = vs.get(who) ?? {played: 0, wins: 0};
         r.played++;
         if (won) r.wins++;
-        vs.set(p.alias, r);
+        vs.set(who, r);
       }
     }
   }

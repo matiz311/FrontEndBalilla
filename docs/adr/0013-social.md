@@ -10,3 +10,7 @@ Richiesta del 20 dicembre 2026. La versione pubblica Android 0.4.0 è la base de
 - Il client riduce le immagini sul dispositivo ed esclude i metadati. Conserva fino a 12 schede nella sessione e riverifica sempre l’accesso prima di riusare i byte. Rubrica e inviti si aggiornano all’apertura, al rientro e su richiesta. Una revisione invariata evita il trasferimento della lista. Nessun controllo sociale periodico nel tabellone. Nessuna notifica push a processo chiuso.
 - Gli amici sono reciproci, i preferiti restano su questo telefono. Il blocco riguarda le funzioni sociali. Il profilo mostra i traguardi ricavati dalle statistiche del servizio. I confronti sono calcolati sulle pagine di storico caricate e possono includere le precedenti a richiesta.
 - Conservare il QR per utenti occasionali e i controlli manuali per la sincronizzazione. I test sintetici pubblici non simulano le scritture sociali. Il test esteso richiede un servizio locale di prova separato con dati sintetici e BALILLA_SOCIAL_E2E=1.
+
+## Aggiornamento del 20 dicembre 2026
+
+Il design di Profilo, amici e testa a testa è nell'[ADR 0014](0014-profilo-personalizzato.md): `Community` è sostituito dalle viste `MyCard`, `ProfileEditor`, `Friends`, `OtherPlayer` e `Comparisons` in `src/components/Social.tsx`, con la scheda in `src/components/PlayerCard.tsx`. `FriendInbox` e `DirectInvites` restano dove erano. Il mock ora simula schede, amicizie e blocchi.

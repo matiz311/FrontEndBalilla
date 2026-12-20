@@ -29,7 +29,7 @@ test('associazione di un secondo dispositivo con confronto dell’impronta', asy
   await tablet.getByRole('button', {name: "Vai all'accesso"}).click();
   await tablet.getByRole('button', {name: 'Accedi con passkey'}).click();
   await tablet.getByRole('link', {name: 'Profilo'}).click();
-  await expect(tablet.getByText(name)).toBeVisible();
+  await expect(tablet.getByRole('heading', {name, exact: true})).toBeVisible();
   await phone.getByRole('button', {name: 'Aggiorna stato'}).click();
   await expect(phone.getByText('Dispositivo associato')).toBeVisible();
 });
@@ -47,7 +47,7 @@ test('recupero con codice: nuova passkey e nuovo codice', async ({browser}) => {
   await fresh.getByLabel('Ho salvato il codice di recupero').check();
   await fresh.getByRole('button', {name: 'Continua'}).click();
   await fresh.getByRole('link', {name: 'Profilo'}).click();
-  await expect(fresh.getByText(name)).toBeVisible();
+  await expect(fresh.getByRole('heading', {name, exact: true})).toBeVisible();
 
   // The previous session is revoked.
   await old.getByRole('link', {name: 'Classifica'}).click();

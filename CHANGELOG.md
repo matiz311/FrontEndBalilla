@@ -8,7 +8,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
-- Scheda con privacy, immagini e ruolo. Amici, inviti nominativi, confronti e preferiti. Funzioni candidate, escluse dalla distribuzione 0.4.0.
+- Scheda con privacy, immagini e ruolo. Amici, inviti nominativi, confronti e preferiti ([ADR 0013](docs/adr/0013-social.md)).
+- Profilo personalizzato ([ADR 0014](docs/adr/0014-profilo-personalizzato.md)), richiede BackendBalilla con la migrazione 0016:
+  - alias con un numero di quattro cifre (`Mario#0193`): più giocatori possono avere lo stesso alias, «Copia il tuo alias» lo copia con il numero e la ricerca degli amici lo accetta;
+  - cambio alias dalla modifica del profilo, una volta ogni 30 giorni, mantenendo il numero quando è libero;
+  - scheda giocatore con copertina, dodici avatar disegnati, nove colori, ruolo, mano, colpo preferito, paese, tavolo di casa e compleanno; statistiche di partite, vittorie ed Elo massimo;
+  - modifica con anteprima dal vivo, scelte a pulsanti e barra «Salva profilo» in basso; amici, testa a testa e schede degli altri come schermate a sé;
+  - in classifica il numero compare solo sulle righe con un alias ripetuto, e gli inviti mostrano chi invita con il suo numero.
 
 ## [0.3.1] - 2026-12-20
 

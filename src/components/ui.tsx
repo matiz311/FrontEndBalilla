@@ -14,13 +14,15 @@ export function Link({to, children, class: cls, current, label}: {to: Route; chi
   );
 }
 
-export function Screen({title, children, back}: {title: string; children: ComponentChildren; back?: Route}) {
+/** `onBack` is for a view inside the same screen (an editor, a list): it goes back without changing the route. */
+export function Screen({title, children, back, onBack}: {title: string; children: ComponentChildren; back?: Route; onBack?: () => void}) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { document.title = `${title} · Balilla`; heading.current?.focus(); }, [title]);
   return (
     <section class="screen">
       <header class="screen-head">
         {back && <Link to={back} class="back" label="Indietro"><Icon name="back" /></Link>}
+        {!back && onBack && <button type="button" class="back" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button>}
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
       </header>
       {children}

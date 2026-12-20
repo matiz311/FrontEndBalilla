@@ -1,3 +1,4 @@
+import {handle} from '../lib/social';
 import {invalidateMatches, otherCreator} from '../lib/views';
 import {useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
@@ -113,7 +114,7 @@ function InvitePreview({token}: {token: string}) {
       {p && (
         <div class="panel">
           <dl class="facts">
-            <dt>Invitato da</dt><dd>{p.creatorAlias ?? '—'}</dd>
+            <dt>Invitato da</dt><dd>{p.creatorAlias ? handle(p.creatorAlias, p.creatorTag) : '—'}</dd>
             <dt>Formato</dt><dd>{p.format === '1v1' ? 'Singolo 1 contro 1' : 'Doppio 2 contro 2'}</dd>
             <dt>Il tuo posto</dt><dd>{teamLabel(p.team)}, posto {p.slot + 1}</dd>
             <dt>Scadenza</dt><dd>{remaining(p.expiresAt, now)}</dd>

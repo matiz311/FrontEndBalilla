@@ -7,8 +7,9 @@ export interface DeviceKey {keyRef: string; user: string; id: string}
 export interface Session {device?: DeviceKey; accountId: string; sessionToken: string; expiresAt: number}
 export interface SignupResult extends Session {recoveryCode: string}
 
-export interface Participant {playerId: string; alias: string | null; team: Team; slot: number}
-export interface PublicParticipant {alias: string | null; team: Team; slot: number}
+/** `tag`: four-digit number that tells apart players with the same alias (BackendBalilla ADR 0026); absent in shared views. */
+export interface Participant {playerId: string; alias: string | null; tag?: number | null; team: Team; slot: number}
+export interface PublicParticipant {alias: string | null; tag?: number | null; team: Team; slot: number}
 
 export interface MatchDetail {
   matchId: string; format: Format; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
@@ -22,7 +23,7 @@ export interface HistoryItem {
   eventSeq: number; matchId: string; decidedAt: number; team: Team; score: [number, number] | null; voided: boolean;
   beforeMilli: number; deltaMilli: number; afterMilli: number; participants: PublicParticipant[];
 }
-export interface LeaderboardItem {rank: number; alias: string | null; ratingMilli: number}
+export interface LeaderboardItem {rank: number; alias: string | null; tag?: number | null; ratingMilli: number}
 export interface Page<T> {items: T[]; nextCursor: string | null}
 export interface PublicBoard {
   generatedAt: number; day: string; timeZone: string;
@@ -31,10 +32,14 @@ export interface PublicBoard {
   results: Array<{format: Format; decidedAt: number; score: [number, number]; players: Array<PublicParticipant & {deltaMilli: number | null}>}>;
 }
 
-export interface Profile {playerId: string; alias: string; profile: {firstName?: string; lastName?: string; email?: string} | null}
+export interface Profile {
+  playerId: string; alias: string; tag?: number; nextAliasChangeAt?: number | null;
+  profile: {firstName?: string; lastName?: string; email?: string} | null;
+}
+export interface AliasChanged {alias: string; tag: number; aliasChangedAt: number; nextAliasChangeAt: number}
 
 export interface PairingCreated {pairingToken: string; expiresAt: number}
-export interface PairingPreview {matchId: string; format: Format; team: Team; slot: number; creatorAlias: string | null; expiresAt: number; state: string}
+export interface PairingPreview {matchId: string; format: Format; team: Team; slot: number; creatorAlias: string | null; creatorTag?: number | null; expiresAt: number; state: string}
 export interface PairingAccepted {matchId: string; team: Team; slot: number; status: MatchStatus}
 
 export interface DeclarationInput {
@@ -61,19 +66,24 @@ export type SharedView =
 export type TransferStatus = 'awaiting_candidate' | 'awaiting_approval' | 'awaiting_proof' | 'completed';
 
 export type Visibility = 'private' | 'friends' | 'public';
+export type Avatar = 'initial'|'ball'|'star'|'cup'|'bolt'|'flame'|'crown'|'shield'|'rocket'|'target'|'heart'|'rod';
+export type CardColor = ''|'felt'|'wood'|'blue'|'coral'|'gold'|'violet'|'teal'|'chalk';
 export interface PlayerCard {
   nickname: string; bio: string; role: 'any'|'attack'|'defence';
-  avatar: 'initial'|'ball'|'cup'|'bolt'|'star'; photo: string; cover: string;
+  avatar: Avatar; photo: string; cover: string;
+  // Optional since BackendBalilla ADR 0026: '' when not given; cards saved before lack them.
+  color?: CardColor; hand?: ''|'right'|'left'|'both'; shot?: ''|'pull'|'push'|'snake'|'bank'|'pass'|'block';
+  country?: string; home?: string; birthday?: string;
 }
 export interface CardReply {
-  alias: string; revision: string; visibility: Visibility; card: PlayerCard | null;
+  alias: string; tag?: number; revision: string; visibility: Visibility; card: PlayerCard | null;
   ratingMilli: number; totals: {played: number; wins: number; peakMilli: number};
 }
 export type Relation = 'friend'|'incoming'|'outgoing'|'blocked';
 export type ContactAction = 'request'|'accept'|'decline'|'cancel'|'remove'|'block'|'unblock';
-export interface Contact {alias: string; relation: Relation; ratingMilli: number|null}
+export interface Contact {alias: string; tag?: number; relation: Relation; ratingMilli: number|null}
 export interface SeatInvite {
-  id: string; direction: 'sent'|'received'; alias: string; matchId: string; format: Format;
+  id: string; direction: 'sent'|'received'; alias: string; tag?: number; matchId: string; format: Format;
   team: Team; slot: number; expiresAt: number;
 }
 export interface SocialList {contacts: Contact[]; invites: SeatInvite[]}

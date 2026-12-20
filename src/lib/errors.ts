@@ -1,7 +1,9 @@
 import {ApiError} from './api';
 
 const messages: Record<string, string> = {
-  profile_not_found: 'Scheda privata o giocatore non disponibile.',
+  profile_not_found: 'Nessun giocatore con questo alias, oppure la sua scheda non è visibile a te.',
+  alias_ambiguous: 'Più giocatori hanno questo alias: aggiungi il loro numero, per esempio Mario#0193.',
+  alias_cooldown: 'Hai già cambiato alias negli ultimi 30 giorni.',
   invalid_input: 'Controlla i dati inseriti e le immagini.',
   photo_invalid: 'Scegli una foto JPEG, PNG o WebP fino a 10 MB e riprova.',
   network: 'Connessione assente o lenta. Controlla la rete e riprova.',
