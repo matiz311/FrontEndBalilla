@@ -18,7 +18,10 @@ let memory: DisputeRecord[] = [];
 
 export function readLog(): DisputeRecord[] {
   if (!persistent) return [...memory];
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') as DisputeRecord[]; } catch { return []; }
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((r): r is DisputeRecord => !!r && typeof r === 'object' && typeof (r as DisputeRecord).matchId === 'string' && typeof (r as DisputeRecord).goalId === 'string') : [];
+  } catch { return []; }
 }
 function writeLog(v: DisputeRecord[]) {
   const trimmed = v.slice(-MAX);

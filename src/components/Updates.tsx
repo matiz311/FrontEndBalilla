@@ -26,7 +26,7 @@ export function UpdateBanner() {
   if (u.status === 'error' && u.failure && u.available && u.kind) {
     return (
       <div class="update-banner" role="alert">
-        <p><strong>Aggiornamento alla versione {u.available.version}</strong> · {u.failure}</p>
+        <p><strong>Aggiornamento alla versione {u.available.version}</strong><br />{u.failure}</p>
         <div class="row">
           <button type="button" class="primary" onClick={() => apply()}>Riprova</button>
           {!u.mandatory && <button type="button" class="secondary" onClick={dismiss}>Più tardi</button>}
@@ -37,7 +37,7 @@ export function UpdateBanner() {
   if (u.status === 'permission' && u.available) {
     return (
       <div class="update-banner" role="alert">
-        <p><strong>Aggiornamento disponibile</strong> · versione {u.available.version}. Per installarlo in automatico, consenti a Balilla di installare app (serve una volta sola).</p>
+        <p><strong>Aggiornamento disponibile:</strong> versione {u.available.version}. Per installarlo in automatico, consenti a Balilla di installare app (serve una volta sola).</p>
         <div class="row">
           <button type="button" class="primary" onClick={() => grantPermission()}>Consenti</button>
           {!u.mandatory && <button type="button" class="secondary" onClick={dismiss}>Più tardi</button>}
@@ -60,7 +60,7 @@ export function UpdateBanner() {
     <div class={u.mandatory ? 'update-banner mandatory' : 'update-banner'} role={u.mandatory ? 'alert' : 'status'} aria-live="polite">
       <p>
         <strong>{u.mandatory ? 'Aggiornamento necessario' : u.kind === 'rollback' ? 'Versione ripristinata disponibile' : 'Aggiornamento disponibile'}</strong>
-        {' '}· versione {target}{u.kind === 'rollback' ? ' (ritorno alla versione precedente)' : ''}.
+        {' '}alla versione {target}{u.kind === 'rollback' ? ' (ritorno alla versione precedente)' : ''}.
         {u.mandatory && <> {u.available.mandatoryReason ?? 'Questa versione non è più compatibile con il servizio.'}</>}
       </p>
       {u.deferred
@@ -99,8 +99,8 @@ export function VersionPanel() {
     <div class="panel">
       <h2>Versione e aggiornamenti</h2>
       <dl class="facts">
-        <dt>Installata</dt><dd>{installed.version} <small class="mono">({installed.buildId})</small></dd>
-        <dt>Disponibile</dt><dd>{u.available ? <>{u.available.version} <small class="mono">({u.available.buildId})</small></> : '—'}</dd>
+        <dt>Installata</dt><dd>{installed.version} <small class="mono build-id" title={installed.buildId}>{installed.buildId}</small></dd>
+        <dt>Disponibile</dt><dd>{u.available ? <>{u.available.version} <small class="mono build-id" title={u.available.buildId}>{u.available.buildId}</small></> : '—'}</dd>
         <dt>Ultimo controllo</dt><dd>{u.lastCheck ? dateTime(u.lastCheck) : '—'}</dd>
       </dl>
       <p role="status">{statusText(u)}</p>

@@ -107,7 +107,7 @@ function RatingCard() {
         <span class="rating-value num">{last ? elo(last.afterMilli) : '1000'}</span>
         {last && <span class={`num ${last.deltaMilli < 0 ? 'delta-down' : 'delta-up'}`}>{eloDelta(last.deltaMilli)}</span>}
         <span style="flex: 1" />
-        <Link to={{name: 'history'}}>Storico</Link>
+        <Link to={{name: 'history'}}>Storico Elo</Link>
       </div>
       {points.length > 1 ? (
         <>
@@ -137,7 +137,7 @@ function Shares() {
         {list.data?.map(s => (
           <li key={s.id} class="item">
             <span class="line-main">{scopeLabel[s.scope]}</span>
-            <small>Creato {dateTime(s.createdAt)} · scade {dateTime(s.expiresAt)}</small>
+            <small>Creato il {dateTime(s.createdAt)}, scade il {dateTime(s.expiresAt)}</small>
             <Busy busy={revoke.busy} class="secondary" onClick={() => revoke.run(s.id)}>Revoca</Busy>
           </li>
         ))}

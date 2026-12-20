@@ -4,6 +4,19 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.3.1 — 20 dicembre 2026
+
+**Più comoda su ogni telefono.**
+
+- La partita si adatta allo schermo e alla dimensione del testo del telefono: «Gol» resta sempre in vista. In orizzontale il tavolo sta a sinistra e i pulsanti a destra.
+- Lo stato del collegamento compare subito sopra i pulsanti. Finché il telefono non è collegato, «Gol» è tratteggiato.
+- Quando la partita inizia vedi subito il campo. Il resto (scadenza, annullamento, condivisione) è sotto, in «Altre azioni».
+- La dichiarazione è una schermata a sé, una domanda per volta: risultato, autogol, problemi del campo, un commento facoltativo su ogni giocatore con tre frasi pronte, poi la firma.
+- «Gol» è sempre in basso, sotto il pollice. A partita vinta si chiude con un solo pulsante, «Chiudi e dichiara il risultato», e non si possono più segnare gol.
+- Puoi annullare una partita in corso con «Annulla la partita»: vale per tutti e l'Elo non cambia.
+
+**Distribuzione:** GitHub Release v0.3.1, aggiornamento facoltativo dall'app.
+
 ## 0.3.0 — 20 dicembre 2026
 
 **Partita in diretta, da telefono a telefono.**

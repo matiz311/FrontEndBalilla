@@ -20,7 +20,7 @@ test('singolo: registrazione, invito QR, dichiarazioni firmate, Elo, condivision
   await accept(b, link, /Squadra B, posto 1/);
   await expect(b.getByText('Dichiarazioni aperte').first()).toBeVisible();
   // ADR 0020: once complete there is no time limit to play, only inactivity.
-  await expect(b.getByText(/Nessun limite per giocare/)).toBeVisible();
+  await expect(b.getByText(/Se nessuno gioca o firma, si chiude alle/)).toBeVisible();
 
   // The same invite cannot be accepted twice.
   const c = await device(browser);
@@ -217,7 +217,7 @@ test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, go
   // Break the WebRTC link while the API stays blocked. The guest notices it, the author can continue,
   // and automatic renegotiation after API recovery restores the same board with no duplicated goals.
   await b.evaluate(() => (window as unknown as {disconnectBalillaTestLink: () => void}).disconnectBalillaTestLink());
-  await expect(b.getByText(/Segnapunti non sincronizzato/)).toBeVisible(direct);
+  await expect(b.getByText(/Potrai segnare appena questo telefono è collegato/)).toBeVisible(direct);
   await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
   await expect(a.getByText('Puoi già segnare su questo telefono.')).toBeVisible(direct);
   await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
@@ -231,15 +231,23 @@ test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, go
   // Only match state, activity, and a fresh handshake on disconnection.
   expect(server.filter(p => !/^\/v1\/matches\/[A-Za-z0-9_-]+(\/(activity|signal))?$/.test(p))).toEqual([]);
 
-  // The declaration proposes the scoreboard and each player's own goals.
+  // Closing early (an agreed stop) takes two taps under the field and stops the scoreboard on every phone.
+  await a.getByRole('button', {name: 'Chiudi la partita ora'}).click();
+  await a.getByRole('button', {name: 'Sì, chiudi e dichiara'}).click();
+  await expect(b.locator('.closed-card')).toContainText('Partita chiusa2 – 1', direct);
+  await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toHaveCount(0);
+  // The declaration is a screen of its own: no scoreboard behind it, one question at a time from the proposal.
+  await expect(a.locator('.table-board')).toHaveCount(0);
   await expect(a.getByRole('spinbutton', {name: 'Squadra A'})).toHaveValue('2');
   await expect(a.getByRole('spinbutton', {name: 'Squadra B'})).toHaveValue('1');
+  await a.getByRole('button', {name: 'Avanti', exact: true}).click();
   await expect(a.getByLabel('I miei autogol')).toHaveValue('0');
+  await a.getByRole('button', {name: 'Indietro'}).click();
+  await b.getByRole('button', {name: 'Dichiara il risultato', exact: true}).click();
+  await b.getByRole('button', {name: 'Avanti', exact: true}).click();
   await expect(b.getByLabel('I miei autogol')).toHaveValue('1');
+  await b.getByRole('button', {name: 'Indietro'}).click();
   await declare(a);
-  // The first signature freezes the scoreboard on the other phone over the direct link.
-  await expect(b.getByText(/Il segnapunti è fermo sul 2 – 1/)).toBeVisible(direct);
-  await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toHaveCount(0);
   await declare(b);
   await expect(b.locator('.score')).toHaveText(/2 – 1/);
   // The last signature tells the author's phone to read the server once: no waiting for the next read.
@@ -278,6 +286,11 @@ test('doppio: segnapunti a stella sul telefono dell’autore, ogni gol su tutti 
   await mate.getByRole('button', {name: 'Gol per la Squadra A'}).click();
   await b0.getByRole('button', {name: 'Autogol: un gol alla Squadra A'}).click();
   for (const p of players) await expectBoard(p, 2, 1, direct);
+  await b0.getByRole('button', {name: 'Chiudi la partita ora'}).click();
+  await b0.getByRole('button', {name: 'Sì, chiudi e dichiara'}).click();
+  for (const p of [a, mate, b1]) await expect(p.locator('.closed-card')).toContainText('Partita chiusa2 – 1', direct);
+  await b1.getByRole('button', {name: 'Dichiara il risultato', exact: true}).click();
+  for (const p of [b0, b1]) await p.getByRole('button', {name: 'Avanti', exact: true}).click();
   await expect(b0.getByLabel('I miei autogol')).toHaveValue('1');
   await expect(b1.getByLabel('I miei autogol')).toHaveValue('0');
 });
@@ -318,13 +331,46 @@ test('gol contestato: decide chi ha segnato, poi il segnapunti si chiude a parti
   await expect(a.getByText('Palla partita per la Squadra A.')).toBeVisible(direct);
   await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
   await expectBoard(b, 10, 0, direct);
-  await expect(b.getByText('Vince la Squadra A. Ora dichiarate il risultato.')).toBeVisible(direct);
-  await a.getByRole('button', {name: 'Chiudi il segnapunti'}).click();
+  await expect(b.getByText('Vince la Squadra A')).toBeVisible(direct);
+  // A won game takes no more goals: the scoring bar becomes the end-of-match card.
+  for (const p of [a, b]) await expect(p.getByRole('button', {name: /^Gol per la Squadra/})).toHaveCount(0);
+  await a.getByRole('button', {name: 'Chiudi e dichiara il risultato'}).click();
+  await expect(a.getByRole('heading', {name: 'Dichiara il risultato'})).toBeFocused();
+  await expect(b.locator('.closed-card')).toContainText('Partita chiusa10 – 0', direct);
+  for (const p of [a, b]) await expect(p.getByRole('button', {name: 'Gol per la Squadra A'})).toHaveCount(0);
+  // Closing does not replace the signatures: each player still declares and signs.
+  await b.getByRole('button', {name: 'Dichiara il risultato', exact: true}).click();
+  await expect(b.getByRole('heading', {name: 'Dichiara il risultato'})).toBeFocused();
+  await expect(b.getByRole('spinbutton', {name: 'Squadra A'})).toHaveValue('10');
+});
+
+test('partita in corso annullata dal segnapunti: si ferma per tutti, senza Elo', async ({browser}) => {
+  const a = await device(browser), b = await device(browser);
+  await signup(a, alias('annul'));
+  await signup(b, alias('lato'));
+  await createMatch(a, '1v1');
+  await accept(b, await inviteLink(a, /Squadra B, posto 1/), /Squadra B, posto 1/);
+  await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeEnabled({timeout: 20_000});
+  await b.getByRole('button', {name: 'Gol per la Squadra B'}).click();
+  await expectBoard(a, 0, 1, {timeout: 5_000});
+
+  await b.getByRole('button', {name: 'Annulla la partita', exact: true}).click();
+  await expect(b.getByRole('heading', {name: 'Annulla la partita'})).toBeFocused();
+  await b.getByRole('button', {name: 'Annulla la partita in corso'}).click();
+  await expect(b.getByText(/partita in corso verrà annullata per tutti/)).toBeVisible();
+  await b.getByRole('button', {name: 'Sì, annulla la partita'}).click();
   for (const p of [a, b]) {
-    await expect(p.getByText(/Il segnapunti è fermo sul 10 – 0/)).toBeVisible(direct);
+    await expect(p.getByText('Annullata').first()).toBeVisible(SYNC);
     await expect(p.getByRole('button', {name: 'Gol per la Squadra A'})).toHaveCount(0);
   }
-  // Closing does not replace the signatures: each player still declares and signs.
-  await expect(b.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible(SYNC);
-  await expect(b.getByRole('spinbutton', {name: 'Squadra A'})).toHaveValue('10');
+  // No Elo: both players keep the initial rating and have no rating change in their history.
+  for (const p of [a, b]) {
+    await p.getByRole('link', {name: 'Profilo'}).click();
+    await expect(p.locator('.rating-value')).toHaveText('1000');
+    await expect(p.getByText('Il grafico compare dopo la prima partita confermata.')).toBeVisible();
+    await p.getByRole('link', {name: 'Storico', exact: true}).click();
+    await p.getByRole('tab', {name: 'Variazioni Elo'}).click();
+    await expect(p.getByText('Nessuna variazione Elo registrata.')).toBeVisible(SYNC);
+    await expect(p.getByText(/Elo \d+ → \d+/)).toHaveCount(0);
+  }
 });

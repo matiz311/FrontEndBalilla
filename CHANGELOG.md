@@ -9,6 +9,53 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-20
+
+### Correzioni
+- **Schermata partita adattabile** (segnalazioni da un telefono Huawei con testo di sistema grande):
+  - tavolo, numeri e palline seguono altezza e larghezza dello schermo e il testo ingrandito, e «Gol», «Autogol» e «Annulla tocco» restano nella prima schermata;
+  - titoli e pulsanti hanno un minimo e un massimo, i nomi lunghi si accorciano;
+  - in orizzontale e sui tablet il tavolo sta a sinistra e i pulsanti a destra.
+- **Android 15:** una fascia color panno sotto la barra di stato impedisce al contenuto di passarci sotto scorrendo.
+- **Collegamento dei telefoni:**
+  - mostrato subito sopra i pulsanti, una riga per telefono con nome e stato, senza «·» e senza aspetto da campo di testo;
+  - «Gol» disattivato neutro e tratteggiato, non più color legno;
+  - l'etichetta «la tua» non va più a capo.
+- **Annulla la partita in corso**, anche da un collegamento nel segnapunti. Con una conferma che ne spiega l'effetto il server la annulla per tutti (`contest` su `pending`, contratto invariato), il tabellone si ferma su tutti i telefoni e l'Elo non cambia.
+- **Dichiarazione a passi** ([ADR 0009](docs/adr/0009-commenti-giocatori.md), proposta):
+  - una schermata a sé, una domanda per volta come un sondaggio, con barra di avanzamento e pulsanti «Avanti» e «Indietro»: prima i dati obbligatori (risultato, autogol con − e +), poi i facoltativi (problema del campo, un commento per giocatore, nel doppio prima il compagno e poi gli avversari), infine riepilogo e firma;
+  - nella partita in diretta il segnapunti sparisce durante la dichiarazione, e dal primo passo si torna al campo;
+  - tre commenti pronti per ogni giocatore: «Gran partita, complimenti!», «Partita corretta, alla prossima», «Poco fair play oggi».
+
+- **Rifiniture grafiche:**
+  - durante la partita non si ripete più l'elenco delle squadre, già nelle barre dei giocatori, e «Aggiorna» diventa un collegamento discreto;
+  - riepilogo con il risultato in grande e, sugli schermi stretti, etichette sopra i valori;
+  - «Contesta l'ultimo gol» su una riga, con il dettaglio del gol sotto;
+  - nello storico, nelle partite chiuse e negli aggiornamenti testi al posto del separatore «·», e variazione di Elo colorata;
+  - identificativo della build su una riga;
+  - schede di accesso senza a capo.
+- **In partita** (prova sul Huawei, 20/12/2026):
+  - «Autogol», «Gol» e «Annulla» stanno in una barra fissa in basso, sempre visibile con qualunque dimensione del testo; durante il gioco la barra di navigazione si nasconde e si esce con la freccia in alto;
+  - a partita vinta non si possono più segnare gol né aggiungerli con «Correggi»: resta solo l'annullamento dell'ultimo tocco;
+  - al posto dei pulsanti compare «Vince la Squadra X» con il punteggio e un solo pulsante, «Chiudi e dichiara il risultato», che porta alla dichiarazione;
+  - sugli altri telefoni la partita chiusa mostra «Partita chiusa» con il punteggio e il pulsante «Dichiara il risultato»;
+  - all'inizio della partita la pagina torna in cima, sul campo, anche se l'autore era sceso al QR dell'invito;
+  - sopra il campo non c'è più testo da leggere: stato, scadenza, annullamento e condivisione stanno sotto, in «Altre azioni»;
+  - «Chiudi la partita ora», in «Altre azioni», chiude anche prima della vittoria (stop concordato), con una conferma perché ferma il segnapunti di tutti;
+  - «Autogol» e «Annulla» non spezzano più la parola con il testo di sistema grande e hanno l'etichetta centrata;
+  - testi più brevi su scadenza e dichiarazione.
+- **Commenti sul telefono** (revisione Graphify):
+  - oltre i 400 salvati si scartano prima quelli già inviati con la firma, mai prima di quelli esistenti solo sul telefono;
+  - se il telefono rifiuta il salvataggio la firma prosegue, e un avviso lo dice nel riquadro della dichiarazione inviata.
+  - un registro salvato rovinato viene ignorato e non blocca mai la firma;
+  - un commento conta come inviato solo dopo la conferma della firma, anche dopo una risposta persa, mai se la firma viene annullata.
+- Nel Profilo il collegamento della scheda Elo si chiama «Storico Elo», distinto da «Storico» nella barra.
+
+### Limiti e verifica
+- Il server accetta ancora un solo commento, obbligatorio, su un avversario. Parte il primo scritto, oppure «Nessun commento.», mostrato nel riepilogo. Gli altri restano sul telefono finché BackendBalilla non adotta la proposta dell'ADR 0009.
+- La fascia sotto la barra di stato dipende da `env(safe-area-inset-top)`, passato da Capacitor 9: va verificata su Android 15 reale.
+- Verifiche: typecheck, test unitari, E2E sul mock e screenshot a 360×760 con testo al 135%, a 360×640 e in orizzontale. Collaudo fisico: prova 24 di `docs/HUMAN_TESTING.md`.
+
 ## [0.3.0] - 2026-12-20
 
 ### Sintesi
