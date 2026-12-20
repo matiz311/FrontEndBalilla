@@ -1,0 +1,70 @@
+# DESIGN.md — Balilla, variante Tavolo
+
+Sistema di design dell'app (PWA e Android). Vale per persone e agenti: chi cambia l'interfaccia segue questo file, come `AGENTS.md` per il codice. Il formato segue la convenzione DESIGN.md di Google Labs. I valori sono in `src/styles.css`.
+
+## Idea
+
+L'app è il tavolo di calcio balilla. Il panno verde è il fondo, il gesso è l'inchiostro e l'azione principale, il legno è l'unico accento. Azzurro e corallo appartengono alle due squadre e a nient'altro. Il riferimento di struttura è un'app di scacchi come Chess.com o Lichess: giocatori sopra e sotto il tavolo, Elo sempre visibile, pulsanti grandi, navigazione in basso.
+
+Il punto forte è uno solo: il **pallottoliere** del segnapunti. Il resto resta sobrio.
+
+## Colori
+
+| Token | Valore | Uso |
+|---|---|---|
+| `--ground` | `#0c3324` | fondo dell'app, barra di stato |
+| `--felt` | `#0f5132` | gruppi, pannelli, tavolo |
+| `--felt-alt` | `#0e4a2e` | righe alterne della classifica |
+| `--felt-deep` | `#0a2b1e` | barra di navigazione, campi di testo |
+| `--line` / `--line-strong` | `#1d6a47` / `#2c7a55` | filetti, bordi dei pulsanti secondari, palline libere |
+| `--chalk` | `#e9efe6` | testo, pulsanti principali, riga «tu» in classifica |
+| `--muted` | `#b9cbbf` | testo secondario (5,4:1 sul panno) |
+| `--wood` / `--wood-text` | `#b07a45` / `#d9a670` | asta del pallottoliere, scheda attiva, pulsante QR |
+| `--team-a` / `--team-b` | `#7db7f5` / `#f59a7b` | numeri grandi, palline, pulsante «Gol», avatar |
+| `--team-a-text` / `--team-b-text` | `#a9d0f9` / `#f9bba3` | colori di squadra come testo piccolo (≥ 4,5:1) |
+| `--up` / `--down` | `#a6e3bd` / `#f5b39a` | variazioni di Elo, vittoria e sconfitta |
+
+Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, gradienti o ombre decorative.
+
+## Tipografia
+
+- **Big Shoulders Display 800**: solo numeri e punteggi (tabellone, Elo, classifica, punteggio della dichiarazione), con cifre tabellari.
+- **Atkinson Hyperlegible 400/700**: tutto il resto. Titoli in grassetto, in maiuscolo solo la prima lettera. Niente etichette in maiuscolo spaziato.
+- I font sono serviti dall'app (`src/fonts/`, licenza SIL OFL): la CSP ammette solo risorse dello stesso dominio.
+
+## Forme e spazi
+
+- Raggi diversi secondo il livello: 4–5 px per orologio, avatar, chip e tavolo; 10 px per i controlli; 12 px per i gruppi.
+- Elenchi raggruppati: un blocco con filetti tra le righe, non una scheda per ogni riga.
+- Elementi toccabili da almeno 48×48 px, a 8 px di distanza (Material 3). Il test `mobile.spec.ts` controlla 44 px come minimo assoluto.
+- Margini laterali di 16 px. Il contenuto rispetta le aree sicure (`env(safe-area-inset-*)`).
+
+## Componenti
+
+- **Pulsante principale**: gesso pieno con testo color panno. Uno per schermata, oppure due affiancati quando sono alternative (Singolo e Doppio).
+- **Pulsante secondario**: bordo `--line-strong`, fondo trasparente. **Legno** (bordo 2 px `--wood`) solo per entrare con un QR.
+- **Barra di navigazione**: 4 destinazioni con icona e testo; la scheda attiva ha il filetto di legno. Su schermi larghi passa in alto.
+- **Icone**: solo quelle di `src/components/icons.tsx` (griglia 24, tratto 2 px). Niente emoji.
+- **Barra giocatore**: avatar quadrato con l'iniziale nel colore della squadra, alias, squadra.
+- **Orologio**: chip da 4 px con testo tabellare.
+
+## Pallottoliere
+
+- Ogni squadra ha un'asta di legno con 10 palline. I gol segnati scivolano a destra nel colore della squadra, quelle libere restano color `--line-strong`.
+- Ogni 10 gol le palline si compattano in un blocco «10» e l'asta riparte. Blocchi e palline si leggono a colpo d'occhio a qualunque punteggio.
+- Gli avversari stanno sopra, la tua squadra sotto. I numeri grandi stanno ai bordi, le aste verso il centro.
+- Sulla linea di metà campo c'è la pallina, sostituita da un chip «Ai vantaggi» o «Finita».
+- Stato della partita sotto il tavolo: «Palla partita», «Ai vantaggi», «Vantaggio», «Vince». Si gioca a 10; dal 9 pari vince chi va avanti di 2 (`src/lib/game.ts`). È solo una guida: la dichiarazione accetta ogni risultato che accetta il server.
+
+## Testi
+
+Italiano semplice, frasi brevi, verbi che dicono cosa succede: «Crea la partita», «Entra con un QR di invito», «Chiudi il segnapunti», «Confermo il gol». Niente «·» per separare informazioni: due righe o una virgola. Gli errori dicono cosa è successo e cosa fare.
+
+## Movimento
+
+Solo in risposta a un'azione: il numero che cambia, il pulsante premuto. Con «Riduci animazioni» attivo le animazioni si fermano.
+
+## Verifica
+
+- `npm run test:e2e` comprende i controlli automatici di accessibilità (axe) e dei bersagli tattili.
+- Prima di ogni release: screenshot sul telefono con testo ingrandito al 130% e TalkBack (prova 19 di `docs/HUMAN_TESTING.md`).

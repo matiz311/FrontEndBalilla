@@ -1,11 +1,12 @@
-import {useState} from 'preact/hooks';
+import {native, phoneIdentity} from '../lib/platform';
+import {useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {useCritical} from '../lib/critical';
 import {session, sessionEnd} from '../lib/session';
 import {useStore} from '../lib/store';
 import {createPasskey, passkeysSupported, usePasskey} from '../lib/webauthn';
 import {Busy, Copy, Link, Message, Screen, useAction} from '../components/ui';
-import type {Session} from '../lib/types';
+import type {DeviceKey, Session} from '../lib/types';
 
 type Mode = 'login' | 'signup' | 'recovery';
 
@@ -20,7 +21,7 @@ export function Access({onDone, title = 'Accedi a Balilla'}: {onDone: () => void
   }
   return (
     <Screen title={title}>
-      {ended === 'expired' && <p class="notice" role="status">La sessione è scaduta o è stata chiusa. Accedi di nuovo con la passkey per continuare.</p>}
+      {ended === 'expired' && <p class="notice" role="status">La sessione è scaduta o è stata chiusa. Accedi di nuovo per continuare.</p>}
       {!passkeysSupported() && <p class="error" role="alert">Questo browser non supporta le passkey. Usa Chrome su Android o Safari su iPhone aggiornati.</p>}
       <div class="tabs" role="tablist" aria-label="Modalità di accesso">
         {([['login', 'Accedi'], ['signup', 'Crea account'], ['recovery', 'Recupera']] as const).map(([m, label]) => (
@@ -28,8 +29,8 @@ export function Access({onDone, title = 'Accedi a Balilla'}: {onDone: () => void
         ))}
       </div>
       {mode === 'login' && <Login onDone={s => { session.set(s); onDone(); }} />}
-      {mode === 'signup' && <Signup onDone={r => setRecoveryCode({code: r.recoveryCode, session: r})} />}
-      {mode === 'recovery' && <Recovery onDone={r => setRecoveryCode({code: r.recoveryCode, session: r})} />}
+      {mode === 'signup' && <Signup onDone={({recoveryCode, ...s}) => setRecoveryCode({code: recoveryCode, session: s})} />}
+      {mode === 'recovery' && <Recovery onDone={({recoveryCode, ...s}) => setRecoveryCode({code: recoveryCode, session: s})} />}
       <p class="hint">Per usare l'account su un nuovo telefono, apri <strong>Profilo → Associa un dispositivo</strong> su quello già collegato e inquadra il QR.</p>
       <p class="hint"><Link to={{name: 'info'}}>Informazioni, privacy e condizioni d'uso</Link></p>
     </Screen>
@@ -37,16 +38,23 @@ export function Access({onDone, title = 'Accedi a Balilla'}: {onDone: () => void
 }
 
 function Login({onDone}: {onDone: (s: Session) => void}) {
-  const {run, busy, error} = useAction(async () => {
+  const [device, setDevice] = useState<DeviceKey | null>(null);
+  useEffect(() => {
+    if (native) void phoneIdentity().then(m => m.remembered()).then(setDevice);
+  }, []);
+  const {run, busy, error} = useAction(async (local = false) => {
+    if (native && local && device) return onDone(await (await phoneIdentity()).login(device));
     const options = await api.loginOptions();
     const response = await usePasskey(options);
     onDone(await api.loginVerify(response));
   });
   return (
     <div class="panel">
-      <p>Accedi con la passkey salvata su questo dispositivo o nel tuo gestore di password.</p>
+      {device
+        ? <Busy busy={busy} class="primary" onClick={() => run(true)}>Accedi da questo telefono</Busy>
+        : <p>{native ? 'Hai già un account con passkey? Accedi e attiva l’accesso rapido dal Profilo.' : 'Accedi con la passkey salvata su questo dispositivo o nel tuo gestore di password.'}</p>}
       <Message error={error} />
-      <Busy busy={busy} class="primary" onClick={() => run()}>Accedi con passkey</Busy>
+      <Busy busy={busy} class={device ? "secondary" : "primary"} onClick={() => run()}>Accedi con passkey</Busy>
     </div>
   );
 }
@@ -57,11 +65,14 @@ function Signup({onDone}: {onDone: (r: Session & {recoveryCode: string}) => void
   const [lastName, setLastName] = useState('');
   const {run, busy, error} = useAction(async () => {
     const options = await api.signupOptions(alias.trim());
-    const response = await createPasskey(options);
+    const identity = native ? await phoneIdentity() : null;
+    const local = await identity?.enroll(options, 'signup');
+    const response = local ? local.response : await createPasskey(options);
     const profile: {firstName?: string; lastName?: string} = {};
     if (firstName.trim()) profile.firstName = firstName.trim();
     if (lastName.trim()) profile.lastName = lastName.trim();
-    onDone(await api.signupVerify(response, Object.keys(profile).length ? profile : undefined));
+    const result = await api.signupVerify(response, Object.keys(profile).length ? profile : undefined);
+    onDone(identity && local ? identity.attach(result, local.device) : result);
   });
   const aliasOk = alias.trim().length >= 3 && alias.trim().length <= 32;
   return (
@@ -78,7 +89,8 @@ function Signup({onDone}: {onDone: (r: Session & {recoveryCode: string}) => void
         <input id="last" value={lastName} onInput={e => setLastName(e.currentTarget.value)} maxLength={100} autoComplete="family-name" />
       </fieldset>
       <Message error={error} />
-      <Busy busy={busy} class="primary" type="submit" disabled={!aliasOk}>Crea passkey e account</Busy>
+      {native && <p class="hint">Chi usa questo telefono sbloccato può accedere e confermare i risultati. Conserva il codice di recupero anche fuori dal telefono.</p>}
+      <Busy busy={busy} class="primary" type="submit" disabled={!aliasOk}>{native ? 'Crea account' : 'Crea passkey e account'}</Busy>
     </form>
   );
 }
@@ -88,12 +100,15 @@ function Recovery({onDone}: {onDone: (r: Session & {recoveryCode: string}) => vo
   const {run, busy, error} = useAction(async () => {
     const recoveryCode = code.trim();
     const options = await api.recoveryOptions(recoveryCode);
-    const response = await createPasskey(options);
-    onDone(await api.recoveryVerify(recoveryCode, response));
+    const identity = native ? await phoneIdentity() : null;
+    const local = await identity?.enroll(options, 'recover');
+    const response = local ? local.response : await createPasskey(options);
+    const result = await api.recoveryVerify(recoveryCode, response);
+    onDone(identity && local ? identity.attach(result, local.device) : result);
   });
   return (
     <form class="panel" onSubmit={e => { e.preventDefault(); if (code.trim()) run(); }}>
-      <p>Il recupero crea una nuova passkey, revoca le precedenti e chiude le sessioni aperte. Riceverai un nuovo codice.</p>
+      <p>Il recupero abilita questo dispositivo, revoca tutte le chiavi precedenti e chiude le sessioni aperte. Riceverai un nuovo codice.</p>
       <label for="recovery">Codice di recupero</label>
       <input id="recovery" value={code} onInput={e => setCode(e.currentTarget.value)} autoComplete="off" autoCapitalize="off" spellcheck={false} required />
       <Message error={error} />
@@ -109,7 +124,7 @@ export function RecoveryCodePanel({code, onContinue}: {code: string; onContinue:
   return (
     <Screen title="Codice di recupero">
       <div class="panel">
-        <p>Conserva questo codice in un luogo sicuro, per esempio nel gestore di password. Serve se perdi tutte le passkey. Non verrà mostrato di nuovo.</p>
+        <p>Conserva questo codice in un luogo sicuro, per esempio nel gestore di password. Serve se perdi l’accesso, anche dopo aver disinstallato l’app. Non verrà mostrato di nuovo.</p>
         <code class="secret" aria-label="Codice di recupero">{code}</code>
         <Copy text={code} label="Copia codice" />
         <label class="check">

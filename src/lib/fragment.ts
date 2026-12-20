@@ -31,3 +31,13 @@ export const linkPaths = {pairing: '/invito', transfer: '/dispositivo', share: '
 export function tokenLink(kind: TokenKind, token: string, origin: string = publicOrigin()): string {
   return `${origin}${linkPaths[kind]}/#${token}`;
 }
+
+// One in-app QR for the whole table. Each seat still has a separate single-use invitation.
+export const TABLE = 'balilla-table:';
+export function tableSeats(text: string): string[] | null {
+  const raw = text.trim();
+  if (!raw.startsWith(TABLE) || raw.length > 200) return null;
+  const seats = raw.slice(TABLE.length).split(',');
+  return seats.length >= 2 && seats.length <= 3 && new Set(seats).size === seats.length &&
+    seats.every(s => s.startsWith('pairing.') && TOKEN.test(s)) ? seats : null;
+}

@@ -1,7 +1,9 @@
+import {invalidateMatches, otherCreator} from '../lib/views';
 import {useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {useCritical} from '../lib/critical';
 import {ApiError} from '../lib/api';
+import {tableSeats} from '../lib/fragment';
 import {isNetwork} from '../lib/errors';
 import {remaining, teamLabel} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
@@ -18,7 +20,51 @@ export function Invite() {
       </Screen>
     );
   }
-  return <InvitePreview token={token} />;
+  const seats = tableSeats(token);
+  return seats ? <TableInvite key={token} seats={seats} /> : <InvitePreview token={token} />;
+}
+
+function TableInvite({seats}: {seats: string[]}) {
+  useCritical(true, 'invito');
+  const choices = useResource(async () => {
+    const available = await Promise.all(seats.map(async token => {
+      try { return {token, info: await authed(t => api.inspectPairing(t, token))}; }
+      catch (e) { if (e instanceof ApiError && e.status === 404) return null; throw e; }
+    }));
+    const open = available.filter(x => x !== null);
+    if (!open.every(x => x.info.format === '2v2' && x.info.matchId === open[0]?.info.matchId)) return [];
+    return open;
+  }, []);
+  const join = useAction(async (token: string) => {
+    try {
+      const r = await authed(t => api.acceptPairing(t, token));
+      invalidateMatches();
+      tokens.pairing.set(null);
+      navigate({name: 'match', matchId: r.matchId}, {replace: true});
+    } catch (e) {
+      if (isNetwork(e) && choices.data?.[0]) {
+        const matchId = choices.data[0].info.matchId;
+        await authed(t => api.match(t, matchId));
+        invalidateMatches();
+        tokens.pairing.set(null);
+        navigate({name: 'match', matchId}, {replace: true});
+        return;
+      }
+      void choices.reload();
+      throw e;
+    }
+  });
+  return <Screen title="Scegli il tuo posto" back={{name: 'play'}}>
+    <Message error={choices.error ?? join.error} />
+    {choices.loading && <p role="status">Verifica dei posti liberi…</p>}
+    {choices.data?.length === 0 && <p>Invito scaduto o posti esauriti.</p>}
+    {choices.data?.[0] && <p>Doppio di {choices.data[0].info.creatorAlias ?? 'un giocatore'}</p>}
+    {choices.data?.map(({token, info}) =>
+      <Busy key={token} busy={join.busy} disabled={choices.loading} class="primary" onClick={() => join.run(token)}>
+        Entra in {teamLabel(info.team)}, posto {info.slot + 1}
+      </Busy>)}
+    <button type="button" class="link" disabled={choices.loading || join.busy} onClick={() => choices.reload()}>Aggiorna posti</button>
+  </Screen>;
 }
 
 function InvitePreview({token}: {token: string}) {
@@ -29,6 +75,7 @@ function InvitePreview({token}: {token: string}) {
   const accept = useAction(async () => {
     try {
       const r = await authed(t => api.acceptPairing(t, token));
+      invalidateMatches();
       tokens.pairing.set(null);
       navigate({name: 'match', matchId: r.matchId}, {replace: true});
     } catch (e) {
@@ -40,6 +87,7 @@ function InvitePreview({token}: {token: string}) {
   const check = useAction(async () => {
     const matchId = preview.data!.matchId;
     await authed(t => api.match(t, matchId));
+    invalidateMatches();
     tokens.pairing.set(null);
     navigate({name: 'match', matchId}, {replace: true});
   });
@@ -49,6 +97,8 @@ function InvitePreview({token}: {token: string}) {
   const matchId = preview.data?.matchId ?? null;
   const member = useResource(async () => {
     if (!matchId) return false;
+    const info = preview.data;
+    if (info?.state === 'open' && info.format === '1v1' && await otherCreator(info.creatorAlias)) return false;
     try { await authed(t => api.match(t, matchId)); return true; } catch (e) {
       if (e instanceof ApiError && e.status === 404) return false;
       throw e;

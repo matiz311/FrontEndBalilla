@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "source": "Contratto pubblico di FrontEndBalilla, allineato al backend 0.1.0 (verificato dai test di integrazione privati).",
   "conventions": {
+    "deviceProof": "Alternativa a WebAuthn in response o assertion. balilla-device-v1, id, purpose, user, challenge, signature. publicKey solo in signup, recover, candidate. Vedi docs/API.md.",
     "postBody": "application/json, oggetto, massimo 32768 byte; {} per i body vuoti; chiavi non previste rifiutate con 400 invalid_body",
     "auth": {
       "session": "Authorization: Bearer session.<43 caratteri base64url>",
@@ -416,6 +417,15 @@
         "effect",
         "status"
       ]
+    },
+    {
+      "id": "matchSignal",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/signal",
+      "auth": "session",
+      "body": {"required": ["peerId", "key", "to", "box"]},
+      "status": 200,
+      "response": ["key", "box"]
     },
     {
       "id": "matchActivity",

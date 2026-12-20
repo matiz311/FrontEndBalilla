@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'preact/hooks';
 import {createDecoder} from '../lib/qrscan';
 
 /** Camera view that resolves the first QR read. The stream is stopped on unmount, on result and on error. */
-export function Scanner({onResult, onClose}: {onResult: (text: string) => void; onClose: () => void}) {
+export function Scanner({onResult, onClose, label = "Inquadra il QR dell'invito"}: {onResult: (text: string) => void; onClose: () => void; label?: string}) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,8 +33,8 @@ export function Scanner({onResult, onClose}: {onResult: (text: string) => void; 
       } catch (e) {
         stop();
         setError((e as Error)?.name === 'NotAllowedError'
-          ? 'Permesso fotocamera negato. Puoi incollare l’invito qui sotto.'
-          : 'Fotocamera non disponibile. Puoi incollare l’invito qui sotto.');
+          ? 'Permesso fotocamera negato. Puoi incollare il testo qui sotto.'
+          : 'Fotocamera non disponibile. Puoi incollare il testo qui sotto.');
       }
     })();
     return stop;
@@ -43,7 +43,7 @@ export function Scanner({onResult, onClose}: {onResult: (text: string) => void; 
   return (
     <div class="scanner">
       {error ? <p class="notice" role="alert">{error}</p> : (
-        <video ref={video} muted playsInline aria-label="Inquadra il QR dell'invito" />
+        <video ref={video} muted playsInline aria-label={label} />
       )}
       <button type="button" class="secondary" onClick={onClose}>Chiudi fotocamera</button>
     </div>

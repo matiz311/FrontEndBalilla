@@ -51,6 +51,7 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 | `POST /v1/matches/{matchId}/submissions` | sessione | `{input}` | 200 · `challenge, expiresAt, matchVersion, declarationSha256, summary` |
 | `POST /v1/matches/{matchId}/confirm` | sessione | `{challenge, assertion}` | 200 · `status, matchVersion, declarationSha256, finalizationStatus` |
 | `POST /v1/matches/{matchId}/contest` | sessione | `{}` | 200 · `kind, matchId, effect, status` |
+| `POST /v1/matches/{matchId}/signal` | sessione | `{peerId,key,to,box}` | 200 · `{key,box}` |
 | `POST /v1/matches/{matchId}/activity` | sessione | `{}` | 200 · `matchId, status, expiresAt` |
 | `POST /v1/pairings` | sessione | `{matchId, team, slot, ttlMs?}` | 201 · `pairingToken, expiresAt` |
 | `POST /v1/pairings/inspect` | sessione | `{pairingToken}` | 200 · `matchId, format, team, slot, creatorAlias, expiresAt, state` |
@@ -77,7 +78,7 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 
 ## Semantica essenziale
 
-- **Partite.** `format` vale `1v1` o `2v2`. Chi crea occupa `A/0` e invita gli altri posti con un QR per posto, valido per una sola accettazione. Gli stati sono `invited` → `paired` → `pending` → `confirmed`, `contested`, `expired`, `cancelled` o `voided`. Riusando lo stesso `requestId` la creazione restituisce la stessa partita. `ttlMs` fissa il tempo per completare la squadra: l'app usa 10 minuti, il server senza valore 60. Quando la squadra è completa (`pending`) `expiresAt` diventa l'ultima attività più 30 minuti: `POST .../activity` la sposta a ogni modifica, finché nessuno ha firmato. La prima firma la fissa ad adesso più 15 minuti (BackendBalilla ADR 0020). L'autore di un invito ancora attivo può chiederne uno nuovo per lo stesso posto, e il precedente smette di funzionare. Un invito attivo creato da un altro partecipante occupa il posto (`409`).
+- **Partite.** `format` vale `1v1` o `2v2`. Chi crea occupa `A/0` e invita gli altri posti con un token per posto, anche raggruppabile nel QR del tavolo, valido per una sola accettazione. Gli stati sono `invited` → `paired` → `pending` → `confirmed`, `contested`, `expired`, `cancelled` o `voided`. Riusando lo stesso `requestId` la creazione restituisce la stessa partita. `ttlMs` fissa il tempo per completare la squadra: l'app usa 10 minuti, il server senza valore 60. Quando la squadra è completa (`pending`) `expiresAt` diventa l'ultima attività più 30 minuti: `POST .../activity` la sposta a ogni modifica, finché nessuno ha firmato. La prima firma la fissa ad adesso più 15 minuti (BackendBalilla ADR 0020). L'autore di un invito ancora attivo può chiederne uno nuovo per lo stesso posto, e il precedente smette di funzionare. Un invito attivo creato da un altro partecipante occupa il posto (`409`).
 - **Bacheca pubblica.** `GET /v1/public/board` serve al sito vetrina e non richiede account (BackendBalilla ADR 0021). Contiene:
   - la classifica, primi 100;
   - le partite in corso (`pending`, non scadute) con `since`, `signing` e i giocatori;
@@ -91,3 +92,15 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 ## Compatibilità
 
 Ogni build dichiara in `/version.json` la versione API (`api`) e l'intervallo di backend compatibile (`compatibleBackend`). Una modifica incompatibile del contratto richiede una nuova versione di questo documento e del file JSON, una revisione coordinata con il backend e un aumento di `minimumVersion` per i client già installati ([ADR 0003](adr/0003-aggiornamenti-in-app.md)). La corrispondenza con il servizio reale viene verificata dai test di integrazione privati, che eseguono gli stessi test end-to-end contro il backend.
+
+## Avvio automatico del segnapunti · proposta
+
+Solo sessioni di partecipanti in una partita pending, prima della scadenza e della prima firma. Ogni coppia comprende A/0. Il chiamante indica il giocatore remoto in `peerId` e la propria chiave temporanea P-256 pubblica non compressa in base64url in `key`. In lettura `to` e `box` sono null. In invio contengono la chiave pubblica destinataria e un JWE compatto ECDH-ES/A256GCM di massimo 20.000 caratteri. Il contenuto cifrato comprende `match, from, peer, kind, sdp`. A/0 offre e l’ospite risponde.
+
+La risposta contiene la chiave remota e l’eventuale busta indirizzata al chiamante. Dati assenti rappresentati da null. Validità di 45 secondi per chiave, senza rinnovo alla lettura. Una nuova chiave sostituisce quella precedente. Il client interrompe lo scambio alla connessione. Nessun gol su questa rotta. Errori principali 400 per formato, 401 per sessione, 404 per coppia inaccessibile, 409 per stato, 429 per limite e 503 per indisponibilità.
+
+## Estensione candidata per l’accesso rapido
+
+Oltre a WebAuthn, il campo interno `response` o `assertion` accetta un oggetto con `type` pari a `balilla-device-v1`, `id`, `purpose`, `user`, `challenge`, `signature`. Solo per `signup`, `recover` e `candidate` è obbligatorio anche `publicKey` in formato SPKI DER. Per `login`, `approve`, `prove` e `match` si usa la chiave registrata. Non sono ammessi altri campi.
+
+La firma SHA256withRSA (PKCS#1 v1.5, RSA 2048, esponente 65537) copre i sei valori type, RP ID, purpose, user, id e challenge in UTF-8 separati da LF senza terminatore. user è options.user.id emesso alla creazione, id è dk1_ seguito da SHA-256 dello SPKI in esadecimale minuscolo. Challenge, user, chiave e firma usano base64url senza padding. Validità, uso singolo e vincolo alla dichiarazione sono quelli delle rispettive challenge già in uso. Il riferimento locale alla chiave resta sul telefono.

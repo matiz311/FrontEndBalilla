@@ -91,11 +91,17 @@ export async function accept(page: Page, link: string, place: RegExp) {
   await page.waitForURL(/\/partita\//);
 }
 
-export async function declare(page: Page, scoreA: number, scoreB: number) {
-  await page.getByRole('button', {name: 'Aggiorna'}).first().click();
-  await expect(page.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible();
-  await page.getByRole('spinbutton', {name: 'Squadra A'}).fill(String(scoreA));
-  await page.getByRole('spinbutton', {name: 'Squadra B'}).fill(String(scoreB));
+/** Longest wait for a server change made on another phone without a direct link: one read every 5 s while the roster forms, every 15 s once the match is pending. */
+export const SYNC = {timeout: 30_000};
+
+/** Declares and signs. Without scores the proposal of the shared scoreboard is kept (it must already be shown). The
+ * form appears by itself when the last player joins: the view syncs without «Aggiorna». */
+export async function declare(page: Page, scoreA?: number, scoreB?: number) {
+  await expect(page.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible(SYNC);
+  if (scoreA !== undefined && scoreB !== undefined) {
+    await page.getByRole('spinbutton', {name: 'Squadra A'}).fill(String(scoreA));
+    await page.getByRole('spinbutton', {name: 'Squadra B'}).fill(String(scoreB));
+  }
   await page.locator('input[name="praised"]').first().check();
   await page.getByLabel('Descrivi la giocata').fill('Bella rullata dalla difesa');
   await page.getByRole('button', {name: 'Continua al riepilogo'}).click();
@@ -104,6 +110,25 @@ export async function declare(page: Page, scoreA: number, scoreB: number) {
   await expect(page.getByText('Dichiarazione inviata e firmata')
     .or(page.getByText('Risultato confermato').first())
     .or(page.getByText('Senza consenso').first())).toBeVisible();
+}
+
+/** Goals shown by the scoreboard of a phone. */
+export const board = (page: Page) => ({
+  a: page.locator('.board-team.team-A .board-goals'),
+  b: page.locator('.board-team.team-B .board-goals'),
+});
+
+/** Waits until a phone shows the given scoreboard, without touching «Aggiorna». */
+export async function expectBoard(page: Page, a: number, b: number, options = SYNC) {
+  const goals = board(page);
+  await expect(goals.a).toHaveText(String(a), options);
+  await expect(goals.b).toHaveText(String(b), options);
+}
+
+/** No scanner, paste or manual action after accepting the invite. */
+export async function linkPhones(author: Page, other: Page) {
+  await expect(other.getByText('Collegamento diretto con il telefono dell’autore, senza server.')).toBeVisible(SYNC);
+  for (const p of [author, other]) await expect(p.locator('.live .qr, .live video')).toHaveCount(0);
 }
 
 /** The local BackendBalilla Worker keys every unauthenticated identity call on one address ("local") with a 20/min

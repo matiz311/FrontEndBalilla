@@ -1,5 +1,7 @@
 # Architettura frontend
 
+La demo del 20 dicembre 2026 applica la [politica di lettura e rinnovo del tavolo](adr/0012-traffico-partita.md). Il tabellone usa i canali diretti già autenticati. Il server mantiene la decisione finale.
+
 PWA mobile-first in TypeScript con Preact e Vite. Framework e librerie sono descritti nell'[ADR 0002](adr/0002-framework-pwa.md), in attesa di approvazione. L'hosting previsto è Cloudflare Pages con un ingresso HTTPS per PWA e API. BackendBalilla mantiene il Worker interno. Il backend decide stato, consenso e Elo. [ADR PWA](adr/0001-pwa.md) · [Contratto pubblico](API.md)
 
 ## Componenti applicativi

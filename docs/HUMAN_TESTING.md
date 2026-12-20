@@ -37,8 +37,28 @@ Per ogni prova annotare modello, versione di sistema e browser, modalità (brows
 | 18 | Rollback | A2, I2 | Dopo il rollback del deploy compare «Versione ripristinata disponibile» e l'app torna alla versione precedente senza reinstallazione |
 | 19 | Accessibilità | A1 con TalkBack, I1 con VoiceOver | Titoli, stati e pulsanti letti correttamente, ordine di navigazione logico, messaggi di errore annunciati. Con testo ingrandito al 200% nessun contenuto tagliato |
 | 20 | Link diretti e indietro | A2, I2 | I link di invito, dispositivo e condivisione aprono l'app installata o il browser in modo coerente. Il tasto Indietro non riapre i token rimossi dall'indirizzo |
+| 22 | Collegamento automatico | Due Android aggiornati | Accettare un invito e tenere aperta la partita. Nessun altro QR. Provare gol, autogol e annullamento anche interrompendo solo le API. Far cadere il canale, ripristinare internet e verificare che il gol in attesa sia contato una volta. Provare blocco schermo, hotspot e reti mobili diverse. Annotare eventuali messaggi senza dati di rete. Alla prima firma entrambi i tabelloni devono fermarsi. |
+| 23 | Gol contestati e chiusura | A1 + A2 collegati, singolo | Da A2 «Contesta l’ultimo gol» su un gol di A1: su A1 compare «contesta il tuo gol» con «Confermo il gol» e «Annullo il gol», su A2 «decide» con il nome di A1. Provare entrambe le scelte e controllare «Gol della partita». Con una contestazione aperta «Firma e invia» e «Chiudi il segnapunti» restano disattivati. Arrivare a 9 pari, poi a 11 a 9: compaiono «Ai vantaggi», «Vantaggio» e «Vince». «Chiudi il segnapunti» ferma il tabellone su entrambi; la dichiarazione propone il punteggio e servono entrambe le firme. Nel Profilo i totali dei gol contestati. Ripetere a 20+ gol per vedere i blocchi «10» |
+| 24 | QR unico | Quattro Android aggiornati | Mostrare un solo QR del tavolo. Gli ospiti lo leggono da Gioca o incollano lo stesso codice. Provare la scelta simultanea del medesimo posto e la revoca dei posti liberi. Con quattro giocatori verificare tre collegamenti, gol visibili a tutti e riconnessione di un singolo ospite. |
+| 25 | Dispositivi vicini | Stessa demo su due Android, poi quattro | Su reti diverse con internet, Bluetooth e Wi-Fi attivi, concedere i permessi. Segnare prima del collegamento. Verificare che i trattini diventino 1–0, nei dettagli compaia Bluetooth o Nearby e il creatore legga 1 su 1. Segnare dal secondo e controllare 1–1. Ripetere nel doppio con 3 su 3. Interrompere il collegamento e verificare il recupero senza duplicati. Ripetere negando i permessi e verificare il tentativo WebRTC. |
+| 26 | Collegamento trasparente | Due Android 10+, poi quattro | Con la stessa demo, permessi concessi, Bluetooth attivo, Wi-Fi spento e dati mobili su entrambi, accettare l’invito. Senza altri tocchi, verificare la ricezione del primo gol, la conferma sul creatore e il gol di ritorno. Controllare a posteriori il trasporto nei dettagli. Ripetere dopo un’interruzione senza usare pulsanti di ripristino. Annotare solo gli stati e i codici di esito. |
 | 21 | Dati sul dispositivo | A1 (Chrome remoto), I1 (Web Inspector) | Cache Storage con i soli file dell'app (`balilla-<buildId>`, `balilla-state`), nessun `/v1`. localStorage vuoto. Nessun token in sessionStorage o IndexedDB |
 
 ## Esito
 
 Aprire una issue con il modello **Esito collaudo su smartphone** (`.github/ISSUE_TEMPLATE/collaudo-smartphone.yml`), una per dispositivo e modalità, oppure riportare nella issue del pilota una tabella con prova, dispositivo, modalità, versione e `buildId`, esito ✅/❌ e note, senza dati personali. Le prove fallite vanno riaperte come issue separate con i passi per riprodurle.
+
+## Demo accesso rapido Android
+
+1. Aggiornare senza disinstallare. Con un profilo esistente annullare una volta l’attivazione, verificare che la passkey funzioni ancora, poi attivare da Profilo.
+2. Creare un account di prova su un secondo telefono. Conservare il codice fuori dall’app. Chiudere e riaprire, verificare l’alias. Dopo «Esci» verificare che l’app richieda un tocco per rientrare.
+3. Giocare con un avversario ancora su passkey. Verificare che il tabellone si sincronizzi, che nessun gol apra finestre di accesso e che solo «Conferma risultato» invii la dichiarazione. Verificare lo storico su entrambi.
+4. Associare un altro telefono e confrontare le impronte. Su un account usa e getta provare il recupero, verificare la revoca delle chiavi precedenti e conservare il nuovo codice. Non allegare codici o token alle segnalazioni.
+
+## Richieste durante il gioco
+
+1. Aggiornare due telefoni e creare un singolo. Contare le chiamate a /v1 dalla creazione fino alla conferma sui due schermi. Separare le fasi di ingresso, gioco e firma.
+2. Attendere la conferma di consegna del tabellone. Segnare da entrambi i telefoni, aspettare almeno 65 secondi senza cambiare schermata e segnare di nuovo. Verificare che in questa fase non partano richieste API. Ripetere con quattro telefoni.
+3. Interrompere il collegamento diretto e ripristinarlo. Verificare il recupero del tabellone e la sospensione delle letture dopo il riallineamento.
+4. Su un tavolo di prova negli ultimi cinque minuti, segnare dal telefono ospite e verificare il rinnovo senza inviare il punteggio. Controllare che la scadenza resti fissa dopo la prima firma.
+5. Firmare da entrambi i dispositivi. Verificare risultato e storico aggiornati. Uscire, cambiare account e verificare che non appaiano dati del profilo precedente.

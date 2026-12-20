@@ -1,3 +1,4 @@
+import {myMatches, myHistory} from '../lib/views';
 import {useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {tokenLink} from '../lib/fragment';
@@ -24,7 +25,7 @@ export function History() {
 const NO_RESULT = new Set(['expired', 'cancelled']);
 
 function Matches() {
-  const list = usePaged(c => authed(t => api.myMatches(t, c, 20)), []);
+  const list = usePaged(c => authed(t => c ? api.myMatches(t, c, 20) : myMatches(t)), []);
   const [showAll, setShowAll] = useState(false);
   const hidden = list.items.filter(m => NO_RESULT.has(m.status)).length;
   const items = showAll ? list.items : list.items.filter(m => !NO_RESULT.has(m.status));
@@ -44,7 +45,7 @@ function Matches() {
 }
 
 function Rating() {
-  const list = usePaged(c => authed(t => api.myHistory(t, c, 20)), []);
+  const list = usePaged(c => authed(t => c ? api.myHistory(t, c, 20) : myHistory(t)), []);
   return (
     <div class="panel">
       <Message error={list.error} />

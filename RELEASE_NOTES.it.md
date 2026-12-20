@@ -2,7 +2,26 @@
 
 Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGELOG.md). Le voci elencate sotto ogni versione compaiono anche nell'app, in **Profilo** e **Informazioni**.
 
-> **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
+> **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
+
+## 0.4.0 — 20 dicembre 2026
+
+**Partita in diretta, da telefono a telefono.**
+
+- Quando i telefoni sono collegati, il tabellone si aggiorna direttamente. Nelle partite lunghe il gioco attivo rinnova il tempo negli ultimi cinque minuti. Per confermare il risultato serve Internet.
+
+- In Profilo puoi attivare l’accesso rapido con una sola conferma della passkey. Per le nuove partite basta toccare «Conferma risultato». Chi ha il telefono sbloccato può farlo. Conserva il codice di recupero fuori dall’app.
+
+- Su Android consenti «Dispositivi vicini» per collegarti al tavolo via Bluetooth o Wi-Fi. Il creatore vede quanti telefoni hanno ricevuto il punteggio. I trattini indicano che il primo aggiornamento deve ancora arrivare.
+- Nuovo segnapunti: tocca «Gol!» quando segna la tua squadra e «Autogol» se ti scappa nella tua porta.
+- Accetta l’invito e tieni aperta la partita. Il segnapunti si collega da solo. Nel doppio puoi mostrare un solo QR per il tavolo o copiare il codice da incollare in Gioca.
+- Il telefono che crea la partita gestisce il collegamento. Se si interrompe, i telefoni riprovano automaticamente. Serve internet per avviare o ristabilire il collegamento.
+- Un tocco sbagliato? «Annulla il mio ultimo tocco» o «Correggi il punteggio».
+- Se il collegamento cade mentre segni, il tocco rimane in attesa: l’app prova a ricollegarsi e verifica se il gol è già stato contato. Se non riesci a ricollegarti, confronta il risultato con gli altri giocatori prima della firma.
+- A fine partita controlla il risultato e i tuoi autogol, indica una buona giocata avversaria e conferma.
+- La partita si aggiorna da sola: non serve più premere «Aggiorna».
+
+**Distribuzione:** GitHub Release v0.4.0, aggiornamento facoltativo dall'app.
 
 ## 0.2.7 — 13 dicembre 2026
 

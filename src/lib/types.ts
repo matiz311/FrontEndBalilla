@@ -3,7 +3,8 @@ export type Team = 'A' | 'B';
 export type Format = '1v1' | '2v2';
 export type MatchStatus = 'invited' | 'paired' | 'pending' | 'confirmed' | 'contested' | 'expired' | 'cancelled' | 'voided';
 
-export interface Session {accountId: string; sessionToken: string; expiresAt: number}
+export interface DeviceKey {keyRef: string; user: string; id: string}
+export interface Session {device?: DeviceKey; accountId: string; sessionToken: string; expiresAt: number}
 export interface SignupResult extends Session {recoveryCode: string}
 
 export interface Participant {playerId: string; alias: string | null; team: Team; slot: number}

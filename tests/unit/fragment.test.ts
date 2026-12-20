@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {parseToken, takeFragmentToken, tokenLink} from '../../src/lib/fragment';
+import {TABLE, tableSeats, parseToken, takeFragmentToken, tokenLink} from '../../src/lib/fragment';
 
 // Synthetic tokens with the server format: purpose + "." + 43 base64url characters (32 random bytes).
 const body = 'A'.repeat(42) + 'Q';
@@ -33,4 +33,13 @@ describe('token links', () => {
     expect(takeFragmentToken('pairing', loc, hist)).toBe(pairing);
     expect(calls).toEqual(['/invito']);
   });
+});
+
+it('accepts two or three distinct seat invitations, never unrelated tokens', () => {
+  const b = 'pairing.' + 'B'.repeat(42) + 'Q', c = 'pairing.' + 'C'.repeat(42) + 'Q';
+  expect(tableSeats(TABLE + [pairing, b, c].join(','))).toEqual([pairing, b, c]);
+  expect(tableSeats(TABLE + [pairing, b].join(','))).toEqual([pairing, b]);
+  for (const bad of [[pairing], [b, b], [c, 'share.' + body], [c, b, pairing, c], [c, 'invalid']]) {
+    expect(tableSeats(TABLE + bad.join(','))).toBeNull();
+  }
 });

@@ -2,10 +2,11 @@ import type {ComponentChildren} from 'preact';
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {errorMessage} from '../lib/errors';
 import {navigate, type Route, href} from '../lib/router';
+import {Icon} from './icons';
 
-export function Link({to, children, class: cls}: {to: Route; children: ComponentChildren; class?: string}) {
+export function Link({to, children, class: cls, current, label}: {to: Route; children: ComponentChildren; class?: string; current?: boolean; label?: string}) {
   return (
-    <a href={href(to)} class={cls} onClick={e => {
+    <a href={href(to)} class={cls} aria-current={current ? 'page' : undefined} aria-label={label} onClick={e => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       navigate(to);
@@ -19,7 +20,7 @@ export function Screen({title, children, back}: {title: string; children: Compon
   return (
     <section class="screen">
       <header class="screen-head">
-        {back && <Link to={back} class="back">← Indietro</Link>}
+        {back && <Link to={back} class="back" label="Indietro"><Icon name="back" /></Link>}
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
       </header>
       {children}

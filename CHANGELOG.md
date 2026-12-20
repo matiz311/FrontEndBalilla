@@ -9,6 +9,25 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Sintesi
+Aggiornamento facoltativo per Android. Incorpora il segnapunti diretto, il tavolo e l’accesso rapido della demo 84. La candidata 0.3.0 è stata distribuita solo come APK di prova.
+
+### Funzionalità
+- Nel singolo e nel doppio il creatore gestisce il collegamento tra i telefoni. Per il doppio si può usare un QR comune. Il tabellone mostra gol, autogol, contestazioni e correzioni.
+- Con i telefoni collegati si sospendono le letture periodiche della partita. L’app riutilizza le viste già caricate e rinnova la scadenza per attività negli ultimi cinque minuti.
+- Accesso rapido e conferma con la chiave del telefono. Gli account esistenti possono attivare la funzione in Profilo con una passkey.
+
+### Correzioni
+- Riconnessione automatica e verifica dei tocchi in attesa. Il creatore vede quanti telefoni hanno ricevuto l’aggiornamento.
+- Ridotte le richieste duplicate all’apertura del tavolo e durante la navigazione.
+
+### Limiti
+- Aggiornare tutti i telefoni per il nuovo segnapunti. Servono il permesso Dispositivi vicini e Internet per ingresso, negoziazione, eventuale ripristino, dichiarazioni e conferma.
+- Conservare il codice di recupero. Con l’accesso rapido, chi ha il telefono sbloccato può confermare un risultato.
+- Prove automatiche della demo anche in doppio. Restano da verificare quattro telefoni fisici contemporaneamente e l’installazione su ciascun modello Android.
+
 ## [0.2.7] - 2026-12-13
 ### Correzioni
 - **#25 — Link e QR non aprono più il sito del server.** Decisione del proprietario del 13/12/2026: il sito del server del pilota non è pubblico e serve solo per `/v1` e `/.well-known`.

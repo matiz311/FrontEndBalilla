@@ -1,13 +1,18 @@
+import {myProfile, myHistory} from '../lib/views';
+import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {useCritical} from '../lib/critical';
 import {clearAll} from '../lib/drafts';
 import {tokenLink} from '../lib/fragment';
-import {dateTime, fingerprint, remaining} from '../lib/format';
+import {dateTime, elo, eloDelta, fingerprint, remaining} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
-import {activeToken, clearSession} from '../lib/session';
+import {useStore} from '../lib/store';
+import {activeToken, clearSession, session} from '../lib/session';
 import type {ShareItem, TransferStatus} from '../lib/types';
 import {usePasskey} from '../lib/webauthn';
+import {playerSummary} from '../lib/p2p/dispute-log';
+import {Icon} from '../components/icons';
 import {QrCode} from '../components/QrCode';
 import {VersionPanel} from '../components/Updates';
 import {Busy, Copy, Link, Message, Screen, useAction, useNow} from '../components/ui';
@@ -17,7 +22,11 @@ const POLL_MS = 8000;
 const scopeLabel: Record<ShareItem['scope'], string> = {match: 'Partita', history: 'Storico Elo', leaderboard: 'Classifica'};
 
 export function Profile() {
-  const profile = useResource(() => authed(t => api.profile(t)), []);
+  const current = useStore(session);
+  const activate = useAction(async () => {
+    if (native && current && !current.device) await (await phoneIdentity()).activate(current);
+  });
+  const profile = useResource(() => authed(myProfile), []);
   const logout = useAction(async () => {
     const token = activeToken();
     try { if (token) await api.logout(token); } finally { clearAll(); clearSession('logout'); }
@@ -25,25 +34,91 @@ export function Profile() {
   const p = profile.data;
   return (
     <Screen title="Profilo">
-      <div class="panel">
-        <Message error={profile.error} />
-        {p && (
-          <dl class="facts">
-            <dt>Alias pubblico</dt><dd>{p.alias}</dd>
+      <Message error={profile.error} />
+      {p && (
+        <div class="greeting">
+          <span class="avatar team-A" style="width: 56px; height: 56px; font-size: 2rem" aria-hidden="true">{p.alias.slice(0, 1)}</span>
+          <div>
+            <h2 style="margin: 0; font-size: 1.4rem">{p.alias}</h2>
+            <p>Gli altri vedono solo l’alias</p>
+          </div>
+        </div>
+      )}
+      {native && <section class="panel">
+        <h2>Accesso rapido{current?.device ? ' attivo' : ''}</h2>
+        <p>Chi usa questo telefono sbloccato può accedere, confermare i risultati e autorizzare altri telefoni. «Esci» chiude la sessione e conserva l’accesso rapido.</p>
+        {current?.device ? <p class="hint">Se perdi il telefono, usa il codice di recupero su un altro dispositivo per revocare tutte le chiavi.</p> : <>
+          <p>Conferma una volta con la passkey. Le prossime partite richiederanno solo un tocco.</p>
+          <Message error={activate.error} />
+          <Busy busy={activate.busy} class="primary" onClick={() => activate.run()}>Attiva accesso rapido</Busy>
+        </>}
+      </section>}
+      <RatingCard />
+      {p && (
+        <div class="panel">
+          <dl class="facts" style="margin: 0">
             <dt>Nome (privato)</dt><dd>{p.profile?.firstName ?? '—'}</dd>
             <dt>Cognome (privato)</dt><dd>{p.profile?.lastName ?? '—'}</dd>
           </dl>
-        )}
-      </div>
+        </div>
+      )}
+      {p && <DisputeSummary playerId={p.playerId} />}
       <Transfer />
       <Shares />
       <VersionPanel />
-      <div class="panel"><Link to={{name: 'info'}}>Informazioni, privacy e condizioni d'uso</Link></div>
-      <div class="panel">
-        <Message error={logout.error} />
-        <Busy busy={logout.busy} class="danger" onClick={() => logout.run()}>Esci</Busy>
-      </div>
+      <div class="group"><Link to={{name: 'info'}} class="group-row"><Icon name="info" /><span class="grow">Informazioni, privacy e condizioni d'uso</span></Link></div>
+      <Message error={logout.error} />
+      <Busy busy={logout.busy} class="danger" onClick={() => logout.run()}>Esci</Busy>
     </Screen>
+  );
+}
+
+/** Goals disputed at the table by this player or against them, from the record kept on this phone. */
+function DisputeSummary({playerId}: {playerId: string}) {
+  const s = playerSummary(playerId);
+  if (!s.raised && !s.received) return null;
+  return (
+    <section class="panel" aria-labelledby="disputes-title">
+      <h2 id="disputes-title">Gol contestati</h2>
+      <dl class="facts" style="margin: 0">
+        <dt>Contestati da te</dt><dd class="num">{s.raised}</dd>
+        <dt>Contestati a te</dt><dd class="num">{s.received}{s.received ? `: ${s.kept} confermati, ${s.annulled} annullati` : ''}</dd>
+      </dl>
+      <p class="hint" style="margin-bottom: 0">Registro delle partite giocate con questo telefono.</p>
+    </section>
+  );
+}
+
+/** Current Elo and its last few changes, drawn as a line: chess apps put the rating first on the profile. */
+function RatingCard() {
+  const hist = useResource(() => authed(myHistory), []);
+  const items = (hist.data?.items.slice(0, 10) ?? []).filter(h => !h.voided).reverse();
+  if (hist.loading && !hist.data) return null;
+  const last = items[items.length - 1];
+  const points = items[0] ? [items[0].beforeMilli, ...items.map(h => h.afterMilli)] : [];
+  const from = points[0] ?? 1_000_000, to = points[points.length - 1] ?? from;
+  const min = Math.min(...points), max = Math.max(...points), span = Math.max(1, max - min);
+  const W = 320, H = 72, step = points.length > 1 ? W / (points.length - 1) : 0;
+  const d = points.map((v, i) => `${(i * step).toFixed(1)},${(H - 6 - ((v - min) / span) * (H - 12)).toFixed(1)}`).join(' ');
+  return (
+    <section class="rating-card" aria-labelledby="rating-title">
+      <h2 id="rating-title" class="sr-only">Il tuo Elo</h2>
+      <div class="rating-head">
+        <span class="rating-value num">{last ? elo(last.afterMilli) : '1000'}</span>
+        {last && <span class={`num ${last.deltaMilli < 0 ? 'delta-down' : 'delta-up'}`}>{eloDelta(last.deltaMilli)}</span>}
+        <span style="flex: 1" />
+        <Link to={{name: 'history'}}>Storico</Link>
+      </div>
+      {points.length > 1 ? (
+        <>
+          <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
+            aria-label={`Elo nelle ultime ${items.length} partite: da ${elo(from)} a ${elo(to)}`}>
+            <polyline points={d} fill="none" stroke="var(--chalk)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+          </svg>
+          <div class="rating-ends num"><span>{elo(from)}, {items.length} partite fa</span><span>{elo(to)} ora</span></div>
+        </>
+      ) : <p class="hint" style="margin: 0.5rem 0 0">Il grafico compare dopo la prima partita confermata.</p>}
+    </section>
   );
 }
 
@@ -74,6 +149,7 @@ function Shares() {
 
 /** Authorized device side of the assisted transfer: start, show the link, compare the fingerprint, approve with passkey. */
 function Transfer() {
+  const device = useStore(session)?.device;
   const [request, setRequest] = useState<{token: string; expiresAt: number} | null>(null);
   const [status, setStatus] = useState<TransferStatus | null>(null);
   const [candidate, setCandidate] = useState<string | null>(null);
@@ -108,7 +184,8 @@ function Transfer() {
     if (!request || !candidate) return;
     const o = await authed(t => api.transferApproveOptions(t, request.token));
     if (o.candidateKeySha256 !== candidate) { setCandidate(o.candidateKeySha256); setMatches(false); throw new Error('fingerprint_changed'); }
-    const response = await usePasskey(o.publicKey);
+    const response = native && device ? await (await phoneIdentity()).sign(device, 'approve', o.publicKey)
+      : await usePasskey(o.publicKey);
     const r = await authed(t => api.transferApproveVerify(t, request.token, candidate, response));
     setStatus(r.status);
   });
@@ -126,13 +203,13 @@ function Transfer() {
       <h2>Associa un dispositivo</h2>
       {!request || expired ? (
         <>
-          <p>Aggiungi una passkey su un altro telefono. Questo dispositivo resta collegato.</p>
+          <p>Abilita l’accesso su un altro telefono. Questo dispositivo resta collegato.</p>
           {expired && <p class="notice" role="status">La richiesta è scaduta. Avviane una nuova.</p>}
           <Message error={start.error} />
           <Busy busy={start.busy} class="primary" onClick={() => start.run()}>Avvia associazione</Busy>
         </>
       ) : status === 'completed' ? (
-        <p class="info" role="status">Dispositivo associato. Ora può accedere con la nuova passkey.</p>
+        <p class="info" role="status">Dispositivo associato. Ora può accedere.</p>
       ) : (
         <>
           {status === 'awaiting_candidate' && (
@@ -152,7 +229,7 @@ function Transfer() {
                 Il codice coincide con quello sull'altro schermo
               </label>
               <Message error={approve.error} />
-              <Busy busy={approve.busy} class="primary" disabled={!matches} onClick={() => approve.run()}>Approva con passkey</Busy>
+              <Busy busy={approve.busy} class="primary" disabled={!matches} onClick={() => approve.run()}>{native && device ? 'Approva dispositivo' : 'Approva con passkey'}</Busy>
             </div>
           )}
           {status === 'awaiting_proof' && <p role="status">Approvato. Completa la conferma sul nuovo dispositivo.</p>}
