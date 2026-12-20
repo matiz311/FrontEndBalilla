@@ -9,6 +9,29 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
+### Correzioni
+- **Schermata partita adattabile** (segnalazioni da un telefono Huawei con testo di sistema grande):
+  - tavolo, numeri e palline seguono altezza e larghezza dello schermo e il testo ingrandito, e «Gol», «Autogol» e «Annulla tocco» restano nella prima schermata;
+  - titoli e pulsanti hanno un minimo e un massimo, i nomi lunghi si accorciano;
+  - in orizzontale e sui tablet il tavolo sta a sinistra e i pulsanti a destra.
+- **Android 15:** una fascia color panno sotto la barra di stato impedisce al contenuto di passarci sotto scorrendo.
+- **Collegamento dei telefoni:**
+  - mostrato subito sopra i pulsanti, una riga per telefono con nome e stato, senza «·» e senza aspetto da campo di testo;
+  - «Gol» disattivato neutro e tratteggiato, non più color legno;
+  - l'etichetta «la tua» non va più a capo.
+- **Annulla la partita in corso**, anche da un collegamento nel segnapunti. Con una conferma che ne spiega l'effetto il server la annulla per tutti (`contest` su `pending`, contratto invariato), il tabellone si ferma su tutti i telefoni e l'Elo non cambia.
+- **Dichiarazione a passi** ([ADR 0009](docs/adr/0009-commenti-giocatori.md), proposta):
+  - prima il risultato, poi un commento facoltativo alla volta (nel doppio prima il compagno, poi gli avversari), riepilogo e firma;
+  - ogni passo porta in vista il proprio titolo;
+  - tre commenti pronti per ogni giocatore: positivo, neutro e negativo.
+
+### Limiti e verifica
+- Il server accetta ancora un solo commento, obbligatorio, su un avversario. Parte il primo scritto, oppure «Nessun commento.», mostrato nel riepilogo. Gli altri restano sul telefono finché BackendBalilla non adotta la proposta dell'ADR 0009.
+- La fascia sotto la barra di stato dipende da `env(safe-area-inset-top)`, passato da Capacitor 9: va verificata su Android 15 reale.
+- Verifiche: typecheck, test unitari, E2E sul mock e screenshot a 360×760 con testo al 135%, a 360×640 e in orizzontale. Collaudo fisico: prova 24 di `docs/HUMAN_TESTING.md`.
+
 ## [0.4.0] - 2026-12-20
 
 ### Sintesi

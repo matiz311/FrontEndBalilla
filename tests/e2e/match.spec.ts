@@ -217,7 +217,7 @@ test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, go
   // Break the WebRTC link while the API stays blocked. The guest notices it, the author can continue,
   // and automatic renegotiation after API recovery restores the same board with no duplicated goals.
   await b.evaluate(() => (window as unknown as {disconnectBalillaTestLink: () => void}).disconnectBalillaTestLink());
-  await expect(b.getByText(/Segnapunti non sincronizzato/)).toBeVisible(direct);
+  await expect(b.getByText(/Potrai segnare appena questo telefono è collegato/)).toBeVisible(direct);
   await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeDisabled();
   await expect(a.getByText('Puoi già segnare su questo telefono.')).toBeVisible(direct);
   await a.getByRole('button', {name: 'Gol per la Squadra A'}).click();
@@ -327,4 +327,25 @@ test('gol contestato: decide chi ha segnato, poi il segnapunti si chiude a parti
   // Closing does not replace the signatures: each player still declares and signs.
   await expect(b.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible(SYNC);
   await expect(b.getByRole('spinbutton', {name: 'Squadra A'})).toHaveValue('10');
+});
+
+test('partita in corso annullata dal segnapunti: si ferma per tutti, senza Elo', async ({browser}) => {
+  const a = await device(browser), b = await device(browser);
+  await signup(a, alias('annul'));
+  await signup(b, alias('lato'));
+  await createMatch(a, '1v1');
+  await accept(b, await inviteLink(a, /Squadra B, posto 1/), /Squadra B, posto 1/);
+  await expect(b.getByRole('button', {name: 'Gol per la Squadra B'})).toBeEnabled({timeout: 20_000});
+  await b.getByRole('button', {name: 'Gol per la Squadra B'}).click();
+  await expectBoard(a, 0, 1, {timeout: 5_000});
+
+  await b.getByRole('button', {name: 'Annulla la partita', exact: true}).click();
+  await expect(b.getByRole('heading', {name: 'Annulla la partita'})).toBeFocused();
+  await b.getByRole('button', {name: 'Annulla la partita in corso'}).click();
+  await expect(b.getByText(/partita in corso verrà annullata per tutti/)).toBeVisible();
+  await b.getByRole('button', {name: 'Sì, annulla la partita'}).click();
+  for (const p of [a, b]) {
+    await expect(p.getByText('Annullata').first()).toBeVisible(SYNC);
+    await expect(p.getByRole('button', {name: 'Gol per la Squadra A'})).toHaveCount(0);
+  }
 });
