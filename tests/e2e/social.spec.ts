@@ -24,14 +24,13 @@ test('Quattro amici, foto e copertina, ingresso senza QR e risultato', async ({b
   }
   await btn(a, 'Salva profilo').click();
   await expect(a.getByRole('heading', {name: 'Punta', exact: true})).toBeVisible();
-  await a.getByRole('button', {name: /^Amici/}).click();
+  await a.getByRole('link', {name: /^Amici/}).click();
   for (const [i, p] of ps.entries()) {
     if (!i) continue;
     await a.getByLabel('Cerca un giocatore').fill(names[i]);
     await btn(a, 'Chiedi amicizia').click();
     await expect(a.locator('.contact-list').getByText(names[i])).toBeVisible();
-    await go(p, 'Profilo');
-    await p.getByRole('button', {name: /^Amici/}).click();
+    await p.getByRole('link', {name: /^Amici/}).click();
     await btn(p, 'Accetta').click();
     await expect(p.locator('.friend-rank')).toContainText(names[0]);
     if (i === 1) {
@@ -70,7 +69,7 @@ test('Quattro amici, foto e copertina, ingresso senza QR e risultato', async ({b
   await go(b, 'Profilo');
   await expect(b.locator('.player-card')).toContainText('1 vinta e 0 perse');
   // After the match b keeps a's card, photo and cover included.
-  await b.getByRole('button', {name: /^Amici/}).click();
+  await b.getByRole('link', {name: /^Amici/}).click();
   await b.getByLabel('Cerca un giocatore').fill(names[0]);
   await btn(b, 'Mostra scheda').click();
   await expect(b.getByRole('heading', {name: 'Punta', exact: true})).toBeVisible();

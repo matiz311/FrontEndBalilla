@@ -8,7 +8,7 @@ Richiesta del proprietario del 20 dicembre 2026: un ID di tre o quattro cifre pe
 - **Ricerca.** Il campo «Cerca un giocatore» accetta `alias` o `alias#numero`. Se più giocatori hanno quell'alias il servizio risponde `alias_ambiguous` e l'app chiede di aggiungere il numero. «Copia il tuo alias» copia l'alias con il numero, da dare agli amici.
 - **Cambio alias.** Dalla modifica del profilo, una volta ogni 30 giorni (`POST /v1/me/alias`). Il numero resta se è libero per il nuovo alias. L'app mostra quando si potrà cambiare di nuovo.
 - **Scheda.** Sostituita dall'[ADR 0015](0015-schede-sui-telefoni.md): l'aspetto del profilo resta sui telefoni e si scambia al tavolo.
-- **Schermate.** Il Profilo si apre con la scheda; modifica, amici, testa a testa e schede degli altri sono viste a sé con la freccia per tornare, una cosa per schermata come la dichiarazione a passi della 0.3.1. Le scelte sono pulsanti a chip invece di menu a tendina; la modifica ha un'anteprima dal vivo e la barra «Annulla / Salva profilo» in basso, come la barra dei gol.
+- **Schermate.** Il Profilo si apre con la scheda e la modifica è una vista a sé, con anteprima dal vivo, scelte a chip e barra «Annulla / Salva profilo» in basso. Amici e giocatori incontrati hanno una scheda propria nella barra in basso (richiesta del proprietario: prima si trovavano solo cercando dentro Profilo), con il numero delle richieste da accettare. La pagina mette in fila ricerca, richieste ricevute, classifica degli amici e «Con chi hai giocato», che unisce i giocatori dello storico e quelli incontrati al tavolo e offre «Chiedi amicizia» su ogni riga; senza amici quest'ultima sezione viene prima. Testa a testa e schede degli altri sono viste dentro Amici.
 
 ## Compatibilità
 

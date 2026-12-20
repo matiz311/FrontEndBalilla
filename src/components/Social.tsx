@@ -6,7 +6,7 @@ import {dateTime, elo, remaining} from '../lib/format';
 import {session} from '../lib/session';
 import {useStore} from '../lib/store';
 import {avatars, colors, handle, hands, roles, shots, tagText, thumbnail, comparisons, changeContact, social, syncSocial, staleSocial} from '../lib/social';
-import {cardByHandle, emptyCard, myCard, onCards, saveMyCard, type LocalCard} from '../lib/cards';
+import {cardByHandle, emptyCard, myCard, onCards, saveMyCard, seenCards, type LocalCard} from '../lib/cards';
 import {liveSessions} from '../lib/p2p/session';
 import {forgetViews, invalidateMatches, myHistory} from '../lib/views';
 import {inviteTokens} from '../lib/drafts';
@@ -15,7 +15,7 @@ import {navigate} from '../lib/router';
 import type {Avatar, CardColor, Contact, ContactAction, HistoryItem, Profile, SeatInvite, MatchDetail} from '../lib/types';
 import type {Seat} from '../lib/roster';
 import {Icon} from './icons';
-import {CardFace, type CardStats} from './PlayerCard';
+import {Badge, CardFace, type CardStats} from './PlayerCard';
 import {Busy, Copy, Message, useAction, useNow, useRefreshOnResume} from './ui';
 
 const actions: Record<ContactAction, string> = {
@@ -209,27 +209,33 @@ function useFavourites(playerId: string) {
 }
 const who = (c: Contact) => handle(c.alias, c.tag);
 
-export function FriendsSummary({onOpen}: {onOpen: (v: ProfileView) => void}) {
-  const {contacts} = useStore(social);
-  useEffect(() => { void syncSocial().catch(() => {}); }, []);
-  const friends = contacts.filter(c => c.relation === 'friend').length, requests = contacts.filter(c => c.relation === 'incoming').length;
-  return (
-    <div class="group">
-      <button type="button" class="group-row" onClick={() => onOpen({kind: 'friends'})}>
-        <Icon name="friends" /><span class="grow"><span class="title">Amici</span>
-          <span class="sub">{requests ? `${requests} ${requests === 1 ? 'richiesta' : 'richieste'} da accettare` : friends ? `${friends} ${friends === 1 ? 'amico' : 'amici'}` : 'Cerca i giocatori con cui giochi'}</span></span>
-        {requests > 0 && <span class="count">{requests}</span>}
-        <Icon name="chevron" size={20} />
-      </button>
-      <button type="button" class="group-row" onClick={() => onOpen({kind: 'versus'})}>
-        <Icon name="versus" /><span class="grow"><span class="title">Testa a testa</span><span class="sub">Con chi vinci e contro chi perdi</span></span>
-        <Icon name="chevron" size={20} />
-      </button>
-    </div>
-  );
+/** Everyone this player has met: from the confirmed matches on this phone and from the cards received at the table. */
+function useMet(me: string) {
+  const history = useResource(() => authed(myHistory), []);
+  const cards = useCard(() => seenCards());
+  const met = new Map<string, {alias: string; tag: number | null; played: number; last: number}>();
+  for (const h of history.data?.items ?? []) {
+    if (h.voided) continue;
+    for (const p of h.participants) {
+      if (!p.alias) continue;
+      const key = handle(p.alias, p.tag);
+      if (key === me) continue;
+      const m = met.get(key) ?? {alias: p.alias, tag: p.tag ?? null, played: 0, last: 0};
+      m.played++; m.last = Math.max(m.last, h.decidedAt);
+      met.set(key, m);
+    }
+  }
+  for (const c of cards) {
+    const key = handle(c.alias, c.tag);
+    if (key === me) continue;
+    const m = met.get(key) ?? {alias: c.alias, tag: c.tag, played: 0, last: 0};
+    m.last = Math.max(m.last, c.seenAt);
+    met.set(key, m);
+  }
+  return [...met.entries()].sort((a, b) => b[1].last - a[1].last);
 }
 
-export function Friends({playerId, onOpen}: {playerId: string; onOpen: (v: ProfileView) => void}) {
+export function Friends({playerId, me, onOpen}: {playerId: string; me: string; onOpen: (v: ProfileView) => void}) {
   const list = useStore(social), [query, setQuery] = useState('');
   const {fav, toggle} = useFavourites(playerId);
   const refresh = useAction(async () => { await syncSocial(true); });
@@ -238,8 +244,8 @@ export function Friends({playerId, onOpen}: {playerId: string; onOpen: (v: Profi
     await changeContact(name, action);
     if (action === 'request') setQuery('');
   });
-  const act = (name: string, action: ContactAction, cls = 'secondary') => (
-    <button type="button" class={cls} disabled={change.busy} onClick={() => {
+  const act = (name: string, action: ContactAction, cls = 'secondary', label?: string) => (
+    <button type="button" class={cls} disabled={change.busy} aria-label={label} onClick={() => {
       if (['remove', 'block'].includes(action) && !confirm(`${actions[action]} ${name}?`)) return;
       void change.run(name, action);
     }}>{actions[action]}</button>
@@ -250,6 +256,56 @@ export function Friends({playerId, onOpen}: {playerId: string; onOpen: (v: Profi
   const outgoing = list.contacts.filter(c => c.relation === 'outgoing');
   const blocked = list.contacts.filter(c => c.relation === 'blocked');
   const q = query.trim();
+  const met = useMet(me);
+  const others = met.filter(([key]) => list.contacts.find(c => who(c) === key)?.relation !== 'friend');
+  const metSection = (
+  <section class="panel">
+    <h2>Con chi hai giocato</h2>
+    {!others.length && <p class="hint">Dopo la prima partita trovi qui i giocatori incontrati, per chiedere l'amicizia con un tocco.</p>}
+    <ul class="contact-list met">
+      {others.slice(0, 30).map(([key, m]) => {
+        const rel = list.contacts.find(c => who(c) === key)?.relation;
+        return (
+          <li key={key}>
+            <PersonBadge alias={m.alias} tag={m.tag} />
+            <button type="button" class="contact-name grow" onClick={() => onOpen({kind: 'player', who: key})}>
+              {m.alias}<span class="tag">{tagText(m.tag)}</span>
+              {m.played > 0 && <span class="sub">{m.played} {m.played === 1 ? 'partita' : 'partite'} insieme</span>}
+            </button>
+            <div class="contact-actions">
+              {rel === 'outgoing' ? <span class="hint">Richiesta inviata</span>
+                : rel === 'incoming' ? act(key, 'accept', 'primary', `Accetta l'amicizia di ${m.alias}`)
+                : rel === 'blocked' ? null
+                : act(key, 'request', 'secondary', `Chiedi amicizia a ${m.alias}`)}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+  );
+  const rankSection = (
+  <section class="panel">
+    <h2>Classifica amici</h2>
+    {!friends.length && <p class="hint">Quando un giocatore accetta la tua richiesta compare qui, con il suo Elo. I preferiti hanno la stella.</p>}
+    <ol class="friend-rank">
+      {friends.map((c, i) => (
+        <li key={who(c)}>
+          <span class="rank num">{i + 1}</span>
+          <PersonBadge alias={c.alias} tag={c.tag} />
+          <button type="button" class="contact-name grow" onClick={() => onOpen({kind: 'player', who: who(c)})}>
+            {c.alias}<span class="tag">{tagText(c.tag)}</span>
+          </button>
+          <span class="num elo">{elo(c.ratingMilli!)}</span>
+          <button type="button" class={`fav${fav.includes(who(c)) ? ' on' : ''}`} aria-pressed={fav.includes(who(c))}
+            aria-label={`${fav.includes(who(c)) ? 'Togli' : 'Metti'} ${c.alias} tra i preferiti`} onClick={() => toggle(who(c))}>
+            <Icon name="favourite" size={20} />
+          </button>
+        </li>
+      ))}
+    </ol>
+  </section>
+  );
   return (
     <>
       <form class="panel search" onSubmit={e => { e.preventDefault(); if (q.length >= 3) onOpen({kind: 'player', who: q}); }}>
@@ -271,7 +327,8 @@ export function Friends({playerId, onOpen}: {playerId: string; onOpen: (v: Profi
           <ul class="contact-list">
             {incoming.map(c => (
               <li key={who(c)}>
-                <button type="button" class="contact-name" onClick={() => onOpen({kind: 'player', who: who(c)})}>{c.alias}<span class="tag">{tagText(c.tag)}</span></button>
+                <PersonBadge alias={c.alias} tag={c.tag} />
+                <button type="button" class="contact-name grow" onClick={() => onOpen({kind: 'player', who: who(c)})}>{c.alias}<span class="tag">{tagText(c.tag)}</span></button>
                 <div class="contact-actions">{act(who(c), 'accept', 'primary')}{act(who(c), 'decline')}</div>
               </li>
             ))}
@@ -279,25 +336,10 @@ export function Friends({playerId, onOpen}: {playerId: string; onOpen: (v: Profi
         </section>
       )}
 
-      <section class="panel">
-        <h2>Classifica amici</h2>
-        {!friends.length && <p class="hint">Quando un giocatore accetta la tua richiesta compare qui, con il suo Elo. I preferiti hanno la stella.</p>}
-        <ol class="friend-rank">
-          {friends.map((c, i) => (
-            <li key={who(c)}>
-              <span class="rank num">{i + 1}</span>
-              <button type="button" class="contact-name grow" onClick={() => onOpen({kind: 'player', who: who(c)})}>
-                {c.alias}<span class="tag">{tagText(c.tag)}</span>
-              </button>
-              <span class="num elo">{elo(c.ratingMilli!)}</span>
-              <button type="button" class={`fav${fav.includes(who(c)) ? ' on' : ''}`} aria-pressed={fav.includes(who(c))}
-                aria-label={`${fav.includes(who(c)) ? 'Togli' : 'Metti'} ${c.alias} tra i preferiti`} onClick={() => toggle(who(c))}>
-                <Icon name="favourite" size={20} />
-              </button>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {/* Without friends yet, the useful list is who you played with: it comes first. */}
+      {friends.length ? rankSection : metSection}
+      {friends.length ? metSection : rankSection}
+
 
       {outgoing.length > 0 && (
         <section class="panel">
@@ -317,9 +359,21 @@ export function Friends({playerId, onOpen}: {playerId: string; onOpen: (v: Profi
           </ul>
         </section>
       )}
+      <div class="group">
+        <button type="button" class="group-row" onClick={() => onOpen({kind: 'versus'})}>
+          <Icon name="versus" /><span class="grow"><span class="title">Testa a testa</span><span class="sub">Con chi vinci e contro chi perdi</span></span>
+          <Icon name="chevron" size={20} />
+        </button>
+      </div>
       <Busy class="link" busy={refresh.busy} onClick={() => refresh.run()}>Aggiorna amici</Busy>
     </>
   );
+}
+
+/** The remembered look of a player, or the initial on the app's blue when the two phones have not met yet. */
+function PersonBadge({alias, tag}: {alias: string; tag?: number | null}) {
+  const seen = cardByHandle(handle(alias, tag));
+  return <Badge card={seen?.card ?? emptyCard()} alias={alias} size={40} />;
 }
 
 // ---- Another player's card -------------------------------------------------------------------------------------------

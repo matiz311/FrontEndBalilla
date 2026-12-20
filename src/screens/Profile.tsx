@@ -1,5 +1,4 @@
-import {Comparisons, Friends, FriendsSummary, MyCard, OtherPlayer, ProfileEditor, type ProfileView} from '../components/Social';
-import {handle} from '../lib/social';
+import {MyCard, ProfileEditor} from '../components/Social';
 import {forgetCards} from '../lib/cards';
 import {myProfile, myHistory} from '../lib/views';
 import {native, phoneIdentity} from '../lib/platform';
@@ -37,29 +36,26 @@ export function Profile() {
   });
   // The profile opens editor, friends, head to head and other players' cards as views of its own: one thing per screen,
   // back to the profile with the arrow. Each view starts at the top.
-  const [view, setView] = useState<ProfileView>({kind: 'main'});
-  const open = (v: ProfileView) => { setView(v); requestAnimationFrame(() => window.scrollTo(0, 0)); };
-  const home = () => open({kind: 'main'});
+  const [view, setView] = useState<'main' | 'edit'>('main');
+  const open = (v: 'main' | 'edit') => { setView(v); requestAnimationFrame(() => window.scrollTo(0, 0)); };
+  const home = () => open('main');
   const p = profile.data;
-  const me = p ? handle(p.alias, p.tag) : '';
 
-  if (p && view.kind === 'edit') return (
+  if (p && view === 'edit') return (
     <Screen title="Modifica profilo" onBack={home}>
       <ProfileEditor profile={p} onDone={() => { void profile.reload(); home(); }} />
     </Screen>
-  );
-  if (p && view.kind === 'friends') return <Screen title="Amici" onBack={home}><Friends playerId={p.playerId} onOpen={open} /></Screen>;
-  if (p && view.kind === 'versus') return <Screen title="Testa a testa" onBack={home}><Comparisons me={me} onOpen={open} /></Screen>;
-  if (p && view.kind === 'player') return (
-    <Screen title="Giocatore" onBack={() => open({kind: 'friends'})}><OtherPlayer key={view.who} who={view.who} me={me} playerId={p.playerId} /></Screen>
   );
 
   return (
     <Screen title="Profilo">
       <Message error={profile.error} />
-      {p && <MyCard profile={p} onEdit={() => open({kind: 'edit'})} />}
+      {p && <MyCard profile={p} onEdit={() => open('edit')} />}
       <RatingCard />
-      {p && <FriendsSummary onOpen={open} />}
+      <div class="group">
+        <Link to={{name: 'friends'}} class="group-row"><Icon name="friends" /><span class="grow"><span class="title">Trova amici</span>
+          <span class="sub">e chi hai incontrato al tavolo, nella scheda Amici</span></span><Icon name="chevron" size={20} /></Link>
+      </div>
       {native && <section class="panel">
         <h2>Accesso rapido{current?.device ? ' attivo' : ''}</h2>
         <p>Chi usa questo telefono sbloccato può accedere, confermare i risultati e autorizzare altri telefoni. «Esci» chiude la sessione e conserva l’accesso rapido.</p>

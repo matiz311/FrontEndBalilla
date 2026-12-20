@@ -14,7 +14,8 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - cambio alias dalla modifica del profilo, una volta ogni 30 giorni, mantenendo il numero quando è libero;
   - scheda con soprannome, dodici avatar disegnati, nove colori, attaccante o difensore in evidenza, mano, colpo preferito, foto e copertina; statistiche dallo storico;
   - la scheda resta sul telefono: al tavolo i telefoni collegati se la scambiano, la mostrano nella barra delle squadre e la conservano per le volte successive (al più 60 giocatori, cancellati all'uscita dall'account);
-  - modifica con anteprima dal vivo, scelte a pulsanti e barra «Salva profilo» in basso; amici, testa a testa e schede degli altri come schermate a sé;
+  - modifica con anteprima dal vivo, scelte a pulsanti e barra «Salva profilo» in basso;
+  - scheda «Amici» nella barra in basso, con il numero delle richieste da accettare: ricerca, richieste, classifica degli amici e «Con chi hai giocato» (giocatori delle ultime partite e del tavolo, con «Chiedi amicizia» su ogni riga); testa a testa e schede degli altri si aprono da lì;
   - in classifica il numero compare solo sulle righe con un alias ripetuto, e gli inviti mostrano chi invita con il suo numero.
 
 ## [0.3.1] - 2026-12-20

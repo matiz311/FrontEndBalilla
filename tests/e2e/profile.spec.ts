@@ -36,8 +36,7 @@ test('stesso alias con numeri diversi, scheda personalizzata, amicizia e cambio 
   await expect(a.getByText(/La scheda resta su questo telefono/)).toBeVisible();
 
   // Without the number the alias is ambiguous; with it the player is found, but the look arrives only at the table.
-  await tab(c, 'Profilo');
-  await c.getByRole('button', {name: /^Amici/}).click();
+  await c.getByRole('link', {name: /^Amici/}).click();
   await c.getByLabel('Cerca un giocatore').fill(shared);
   await btn(c, 'Chiedi amicizia').click();
   await expect(c.getByRole('alert')).toContainText('aggiungi il loro numero');
@@ -54,16 +53,18 @@ test('stesso alias con numeri diversi, scheda personalizzata, amicizia e cambio 
   await expect(c.locator('.team-badges .pc-badge')).toHaveCount(1);
   // The tab bar is hidden while playing: back to Gioca first (the link to the table stays up).
   for (const p of [a, c]) await p.getByRole('link', {name: 'Indietro'}).click();
-  await tab(c, 'Profilo');
-  await c.getByRole('button', {name: /^Amici/}).click();
+  await c.getByRole('link', {name: /^Amici/}).click();
+  // The player met at the table is under «Con chi hai giocato», with the request already sent.
+  const met = c.locator('.met li').filter({hasText: shared});
+  await expect(met).toContainText('Richiesta inviata');
+  await expect(met.locator('.pc-badge')).toBeVisible();
   await c.getByLabel('Cerca un giocatore').fill(shared + tagA);
   await btn(c, 'Mostra scheda').click();
   const seen = c.locator('.player-card');
   await expect(seen.getByRole('heading', {name: 'Punta'})).toBeVisible();
   await expect(seen.getByText('Attaccante', {exact: true})).toBeVisible();
 
-  await tab(a, 'Profilo');
-  await a.getByRole('button', {name: /^Amici/}).click();
+  await a.getByRole('link', {name: /^Amici/}).click();
   await expect(a.getByRole('heading', {name: 'Richieste ricevute'})).toBeVisible();
   await btn(a, 'Accetta').click();
   const rank = a.locator('.friend-rank li');
@@ -72,9 +73,9 @@ test('stesso alias con numeri diversi, scheda personalizzata, amicizia e cambio 
   await rank.getByRole('button', {name: `Metti ${other} tra i preferiti`}).click();
   await expect(rank.getByRole('button', {name: `Togli ${other} tra i preferiti`})).toHaveAttribute('aria-pressed', 'true');
 
-  // Back on the profile the summary counts the new friend.
-  await a.getByRole('button', {name: 'Indietro'}).click();
-  await expect(a.getByRole('button', {name: /^Amici.*1 amico/})).toBeVisible();
+  // Requests handled: the tab no longer shows a count. The alias is on the profile.
+  await expect(a.getByRole('link', {name: 'Amici', exact: true})).toBeVisible();
+  await tab(a, 'Profilo');
   // The new alias keeps the number, then the change waits 30 days.
   await btn(a, 'Modifica profilo').click();
   await btn(a, 'Cambia alias').click();
