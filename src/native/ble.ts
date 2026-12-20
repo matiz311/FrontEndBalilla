@@ -73,7 +73,9 @@ export class BleLink implements Link {
         await ble.start({id: this.id, host, uuid: offer.uuid, psm: offer.psm});
         return;
       }
-      await delay(poll < 3 ? 1000 : 1800);
+      // Once the encrypted offer has been published, the socket opening is
+      // reported locally. Only recheck for a replaced guest key occasionally.
+      await delay(host && target ? 4500 : poll < 3 ? 2000 : 2500);
     }
   }
 

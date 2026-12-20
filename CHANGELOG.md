@@ -14,6 +14,7 @@ Candidata sopra la 0.3.0 non pubblicata: da integrare nella 0.3.0 o in una 0.4.0
 Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito, e gol contestati al tavolo ([DESIGN.md](DESIGN.md), [ADR 0007](docs/adr/0007-gol-contestati.md)).
 
 ### Funzionalità
+- Ridotte le richieste durante il gioco e gli accessi ripetuti a profilo, partite e storico. Nuovo controllo delle scadenze e ripresa delle letture in caso di disconnessione. [ADR 0012](docs/adr/0012-traffico-partita.md).
 - Accesso rapido Android e firma al tocco con chiave del telefono. Supporto delle passkey esistenti, associazione e recupero. [Decisione](docs/adr/0011-accesso-rapido.md).
 - Dopo la demo 72 il creatore prova Bluetooth LE diretto e coordina la riconnessione automatica. Dettagli tecnici facoltativi.
 - Demo Android #33 con Nearby Connections, permessi per la rete locale, ripiego su WebRTC e conferme del tabellone. Prova fisica ancora necessaria.

@@ -2,20 +2,12 @@ import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {api, ApiError} from './api';
 import {authed} from './hooks';
 import type {MatchDetail, MatchStatus} from './types';
+import {beforeInvite, nextRead} from './match-traffic';
+import {useStore} from './store';
+import {invalidateMatches} from './views';
 
-// The server keeps the state of the match (roster, signatures, outcome), never the live score: that travels directly
-// between the phones (ADR 0006). While the roster is being formed nobody is linked yet, so the view reads every 5 s.
-// Once the match is pending it reads rarely: every 15 s, every 60 s while a direct link is up, because the other
-// phones say over the link when the server state changed (a signature, a contest) and the view reads it at once.
 const LIVE_STATES = new Set<MatchStatus>(['invited', 'paired', 'pending']);
 export const shouldSync = (m: Pick<MatchDetail, 'status'> | null | undefined) => !!m && LIVE_STATES.has(m.status);
-export const MAX_INTERVAL_MS = 60_000;
-
-/** Delay before the next read, doubled at each consecutive failure up to 60 s. */
-export function syncInterval(status: MatchStatus, linked: boolean, failures: number): number {
-  const base = status === 'pending' ? (linked ? 60_000 : 15_000) : 5_000;
-  return Math.min(base * 2 ** Math.min(Math.max(failures, 0), 4), MAX_INTERVAL_MS);
-}
 
 export type SyncState = 'live' | 'offline' | 'slowed' | 'idle';
 
@@ -26,6 +18,7 @@ export type SyncState = 'live' | 'offline' | 'slowed' | 'idle';
  * stays on screen. Background reads never show a spinner.
  */
 export function useMatchSync(matchId: string, linked = false) {
+  const unshared = useStore(beforeInvite) === matchId;
   const [data, setData] = useState<MatchDetail | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [loading, setLoading] = useState(true);     // first load or a manual refresh
@@ -50,19 +43,26 @@ export function useMatchSync(matchId: string, linked = false) {
   const schedule = useCallback(() => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     const m = dataRef.current;
-    if (!alive.current || !shouldSync(m) || document.visibilityState !== 'visible') return;
-    timer.current = setTimeout(() => { timer.current = null; void readRef.current(false); },
-      syncInterval(m!.status, linkedRef.current, failuresRef.current));
+    if (!alive.current || !navigator.onLine || document.visibilityState !== 'visible') return;
+    const delay = m ? nextRead(m, linkedRef.current, failuresRef.current, Date.now(), beforeInvite.get() === m.matchId)
+      : failuresRef.current ? Math.min(60_000, 5000 * 2 ** failuresRef.current) : null;
+    if (delay === null) return;
+    timer.current = setTimeout(() => { timer.current = null; void readRef.current(false); }, delay);
   }, []);
 
   const read = useCallback(async (manual: boolean): Promise<MatchDetail | null> => {
     if (inFlight.current) { again.current = true; return dataRef.current; }
     if (!manual && !navigator.onLine) { schedule(); return dataRef.current; }
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     inFlight.current = true;
     if (manual || !dataRef.current) setLoading(true);
     try {
       const next = await authed(t => api.match(t, matchId));
       if (!alive.current || currentId.current !== matchId) return next;   // the view moved to another match
+      const prior = dataRef.current;
+      if (!prior || next.status !== prior.status || next.expiresAt !== prior.expiresAt) {
+        invalidateMatches(next.status === 'confirmed' || next.status === 'voided');
+      }
       commit(next);
       failuresRef.current = 0; setFailures(0); setError(null); setSyncedAt(Date.now());
       return next;
@@ -94,14 +94,18 @@ export function useMatchSync(matchId: string, linked = false) {
     void read(false);
     const resume = () => {
       setOnline(navigator.onLine);
-      if (document.visibilityState === 'visible') { failuresRef.current = 0; void readRef.current(false); } else schedule();
+      if (document.visibilityState === 'visible' && (!dataRef.current || shouldSync(dataRef.current) || dataRef.current.status === 'confirmed')) {
+        failuresRef.current = 0;
+        if (!inFlight.current) void readRef.current(false);
+      } else schedule();
     };
-    const offline = () => setOnline(false);
+    const offline = () => { setOnline(false); schedule(); };
     document.addEventListener('visibilitychange', resume);
     addEventListener('online', resume);
     addEventListener('offline', offline);
     return () => {
       alive.current = false;
+      if (beforeInvite.get() === matchId) beforeInvite.set(null);
       if (timer.current) clearTimeout(timer.current);
       document.removeEventListener('visibilitychange', resume);
       removeEventListener('online', resume);
@@ -110,8 +114,15 @@ export function useMatchSync(matchId: string, linked = false) {
   }, [matchId]);
 
   // A state that can still change (for example pending after a sign) keeps the timer going; a final one stops it.
-  useEffect(() => { if (!inFlight.current) schedule(); }, [data?.status, linked, schedule]);
+  useEffect(() => { if (!inFlight.current) schedule(); }, [data?.status, data?.expiresAt, data?.submittedByMe, linked, unshared, schedule]);
+
+  // Never apply a late renewal to a newer server snapshot or an already closed match.
+  const renew = useCallback((before: MatchDetail, expiresAt: number) => {
+    if (!alive.current || dataRef.current !== before || before.status !== 'pending') return;
+    commit({...before, expiresAt});
+    invalidateMatches();
+  }, []);
 
   const state: SyncState = !shouldSync(data) ? 'idle' : !online ? 'offline' : failures > 0 ? 'slowed' : 'live';
-  return {data, error, loading, refresh, refreshNow, state, online, syncedAt, setData: commit};
+  return {data, error, loading, refresh, refreshNow, state, online, syncedAt, renew};
 }

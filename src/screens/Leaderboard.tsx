@@ -1,3 +1,4 @@
+import {myProfile} from '../lib/views';
 import {api} from '../lib/api';
 import {authed, usePaged, useResource} from '../lib/hooks';
 import {Message, Screen} from '../components/ui';
@@ -6,7 +7,7 @@ import {ShareScopeButton} from './History';
 
 export function Leaderboard() {
   const list = usePaged(c => authed(t => api.leaderboard(t, c, 50)), []);
-  const profile = useResource(() => authed(t => api.profile(t)), []);
+  const profile = useResource(() => authed(myProfile), []);
   return (
     <Screen title="Classifica">
       <p class="hint" style="margin-top: -0.5rem">Elo globale, iniziale 1000, calcolato dal server sulle partite confermate.</p>

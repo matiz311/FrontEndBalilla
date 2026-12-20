@@ -1,3 +1,4 @@
+import {myProfile, myHistory} from '../lib/views';
 import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
@@ -25,7 +26,7 @@ export function Profile() {
   const activate = useAction(async () => {
     if (native && current && !current.device) await (await phoneIdentity()).activate(current);
   });
-  const profile = useResource(() => authed(t => api.profile(t)), []);
+  const profile = useResource(() => authed(myProfile), []);
   const logout = useAction(async () => {
     const token = activeToken();
     try { if (token) await api.logout(token); } finally { clearAll(); clearSession('logout'); }
@@ -90,8 +91,8 @@ function DisputeSummary({playerId}: {playerId: string}) {
 
 /** Current Elo and its last few changes, drawn as a line: chess apps put the rating first on the profile. */
 function RatingCard() {
-  const hist = useResource(() => authed(t => api.myHistory(t, null, 10)), []);
-  const items = (hist.data?.items ?? []).filter(h => !h.voided).reverse();
+  const hist = useResource(() => authed(myHistory), []);
+  const items = (hist.data?.items.slice(0, 10) ?? []).filter(h => !h.voided).reverse();
   if (hist.loading && !hist.data) return null;
   const last = items[items.length - 1];
   const points = items[0] ? [items[0].beforeMilli, ...items.map(h => h.afterMilli)] : [];

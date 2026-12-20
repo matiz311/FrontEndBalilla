@@ -8,6 +8,8 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 **Partita in diretta, da telefono a telefono.**
 
+- Quando i telefoni sono collegati, il tabellone si aggiorna direttamente. Nelle partite lunghe il gioco attivo rinnova il tempo negli ultimi cinque minuti. Per confermare il risultato serve Internet.
+
 - In Profilo puoi attivare l’accesso rapido con una sola conferma della passkey. Per le nuove partite basta toccare «Conferma risultato». Chi ha il telefono sbloccato può farlo. Conserva il codice di recupero fuori dall’app.
 
 - Su Android consenti «Dispositivi vicini» per collegarti al tavolo via Bluetooth o Wi-Fi. Il creatore vede quanti telefoni hanno ricevuto il punteggio. I trattini indicano che il primo aggiornamento deve ancora arrivare.

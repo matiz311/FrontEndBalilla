@@ -49,7 +49,7 @@ function AutoLink({session, peer, alias}: {session: LiveSession; peer: string; a
  * «Gol!» scores for this player's team, «Autogol» for the other team and counts as this player's own goal. The
  * author's phone also works alone (one phone at the table); the others score once linked to it.
  */
-export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; session: LiveSession; onTap: () => void}) {
+export function LiveScoreboard({match, session}: {match: MatchDetail; session: LiveSession}) {
   const snap = session.snapshot();
   const {board} = snap;
   const mine = match.team, theirs = other(mine);
@@ -71,7 +71,6 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
     if (!ok) { setNote(board.locked ? 'Il segnapunti è fermo.' : snap.hubOnline || session.role === 'hub' ? 'Tocco non valido.' : 'Tocco non inviato: il collegamento è caduto.'); return; }
     setNote(null);
     navigator.vibrate?.(delta > 0 ? 40 : [20, 40, 20]);
-    onTap();
   };
   const tap = (team: Team, delta: 1 | -1, ownGoal: boolean) => done(session.tap(team, delta, ownGoal), delta);
 
@@ -143,7 +142,7 @@ export function LiveScoreboard({match, session, onTap}: {match: MatchDetail; ses
           </div>
           {state.kind === 'won' && (
             <button type="button" class="primary" disabled={!canTap || disputed.length > 0}
-              onClick={() => { session.lock(); session.hint(); onTap(); }}>Chiudi il segnapunti</button>
+              onClick={() => { session.lock(); }}>Chiudi il segnapunti</button>
           )}
           {disputable && (
             <button type="button" class="link" onClick={() => done(session.dispute(disputable.id), 1)}>

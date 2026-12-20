@@ -1,5 +1,7 @@
 # FrontEndBalilla
 
+**Demo del 20 dicembre 2026 · [Meno richieste al server](docs/adr/0012-traffico-partita.md).** Con il tavolo collegato i telefoni gestiscono il punteggio senza letture periodiche. Restano le richieste per ingresso, connessione, scadenze, firme e risultato. Compatibile con la demo 82 e il servizio esistente.
+
 **Demo in collaudo, 20 dicembre 2026.** [Accesso rapido Android](docs/adr/0011-accesso-rapido.md) con attivazione una tantum tramite passkey per gli account esistenti. Nuovi account con chiave del telefono e codice di recupero. Compatibilità web mantenuta. Richiede il verificatore aggiornato sul servizio. Nessuna release pubblicata con questa modifica.
 
 Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita con Capacitor dallo stesso codice della PWA ([#7](https://github.com/matiz311/FrontEndBalilla/issues/7)). APK e file di aggiornamento sono pubblicati nelle release di questa repository. L'ingresso per le chiamate API e i file di fiducia delle passkey fanno capo al progetto Cloudflare Pages collegato a FrontEndBalilla.

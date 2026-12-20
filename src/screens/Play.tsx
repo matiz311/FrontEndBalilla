@@ -1,3 +1,5 @@
+import {beforeInvite} from '../lib/match-traffic';
+import {myProfile, myMatches, myHistory, invalidateMatches, forgetViews} from '../lib/views';
 import {useCallback, useRef, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {isNetwork} from '../lib/errors';
@@ -70,6 +72,8 @@ export function Play() {
     if (pendingId.current?.format !== format) pendingId.current = {format, id: requestId()};
     try {
       const {matchId} = await authed(t => api.createMatch(t, format, pendingId.current!.id));
+      invalidateMatches();
+      beforeInvite.set(matchId);
       pendingId.current = null;
       navigate({name: 'match', matchId});
     } catch (e) {
@@ -89,12 +93,12 @@ export function Play() {
     navigate({name: 'invite'});
   };
 
-  const open = useResource(() => authed(t => api.myMatches(t, null, 20)), []);
+  const open = useResource(() => authed(myMatches), []);
   const now = useNow(5000);
   const openMatches = (open.data?.items ?? []).filter(m => OPEN.has(m.status) && m.expiresAt > now);
 
-  const profile = useResource(() => authed(t => api.profile(t)), []);
-  const recent = useResource(() => authed(t => api.myHistory(t, null, 3)), []);
+  const profile = useResource(() => authed(myProfile), []);
+  const recent = useResource(() => authed(myHistory), []);
   const refreshAll = useCallback(() => { open.reload(); recent.reload(); }, [open.reload, recent.reload]);
   useRefreshOnResume(refreshAll);
   const rated = recent.data?.items.find(h => !h.voided);
@@ -146,14 +150,14 @@ export function Play() {
           ))}
         </ul>
       </div>
-      <button type="button" class="link" onClick={refreshAll}>Aggiorna</button>
+      <button type="button" class="link" onClick={() => { forgetViews(); refreshAll(); profile.reload(); }}>Aggiorna</button>
 
       {recent.data && recent.data.items.length > 0 && (
         <>
           <h2 class="section-title">Ultime partite</h2>
           <div class="group">
             <ul class="list">
-              {recent.data.items.map(h => <li key={h.eventSeq}><RecentRow h={h} /></li>)}
+              {recent.data.items.slice(0, 3).map(h => <li key={h.eventSeq}><RecentRow h={h} /></li>)}
             </ul>
           </div>
           <Link to={{name: 'history'}} class="button secondary">Tutto lo storico</Link>

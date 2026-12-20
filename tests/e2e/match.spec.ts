@@ -192,8 +192,8 @@ test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, go
   await linkPhones(a, b);
   await expect(a.getByText('Collegamento diretto con 1 telefono, senza server.')).toBeVisible();
 
-  // From here the server is unreachable for both phones: every change still reaches the other phone, well
-  // within the 15 s between two reads of the match, because it travels on the direct link.
+  // From here the server is unreachable for both phones. Every change still reaches the other phone
+  // over the direct link without any attempted API request while the table is connected.
   const server: string[] = [];
   for (const p of [a, b]) await p.route('**/v1/**', route => { server.push(new URL(route.request().url()).pathname); return route.abort(); });
   const direct = {timeout: 5_000};
@@ -213,6 +213,7 @@ test('segnapunti tra i telefoni: collegamento automatico senza QR aggiuntivi, go
   await a.getByRole('button', {name: /Annulla il mio ultimo tocco \(autogol\)/}).click();
   await expectBoard(a, 2, 1, direct);
   await expectBoard(b, 2, 1, direct);
+  expect(server).toEqual([]);
   // Break the WebRTC link while the API stays blocked. The guest notices it, the author can continue,
   // and automatic renegotiation after API recovery restores the same board with no duplicated goals.
   await b.evaluate(() => (window as unknown as {disconnectBalillaTestLink: () => void}).disconnectBalillaTestLink());

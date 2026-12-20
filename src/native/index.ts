@@ -107,6 +107,7 @@ function startAppUpdates(): void {
 
   const check = async ({manual = false, force = false}: {manual?: boolean; force?: boolean}): Promise<void> => {
     const s = updates.get();
+    if (!manual && (document.hidden || isCritical())) return;
     if (s.status === 'checking') return;
     if (s.status === 'installing' && installStartedAt && Date.now() - installStartedAt < INSTALL_TIMEOUT_MS) return;
     if (!manual && !force && s.lastCheck && Date.now() - s.lastCheck < AUTO_INTERVAL_MS) return;
@@ -156,7 +157,7 @@ function startAppUpdates(): void {
       // Back from the system setting: retry if the permission is now granted, otherwise check as usual.
       if (updates.get().status === 'permission') void apply(); else void check({});
     });
-    addEventListener('online', () => void check({force: true}));
+    addEventListener('online', () => void check({}));
     setInterval(() => void check({}), AUTO_INTERVAL_MS);
     await check({force: true});
   })();

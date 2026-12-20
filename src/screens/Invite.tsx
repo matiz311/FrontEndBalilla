@@ -1,3 +1,4 @@
+import {invalidateMatches, otherCreator} from '../lib/views';
 import {useEffect, useState} from 'preact/hooks';
 import {api} from '../lib/api';
 import {useCritical} from '../lib/critical';
@@ -37,12 +38,14 @@ function TableInvite({seats}: {seats: string[]}) {
   const join = useAction(async (token: string) => {
     try {
       const r = await authed(t => api.acceptPairing(t, token));
+      invalidateMatches();
       tokens.pairing.set(null);
       navigate({name: 'match', matchId: r.matchId}, {replace: true});
     } catch (e) {
       if (isNetwork(e) && choices.data?.[0]) {
         const matchId = choices.data[0].info.matchId;
         await authed(t => api.match(t, matchId));
+        invalidateMatches();
         tokens.pairing.set(null);
         navigate({name: 'match', matchId}, {replace: true});
         return;
@@ -72,6 +75,7 @@ function InvitePreview({token}: {token: string}) {
   const accept = useAction(async () => {
     try {
       const r = await authed(t => api.acceptPairing(t, token));
+      invalidateMatches();
       tokens.pairing.set(null);
       navigate({name: 'match', matchId: r.matchId}, {replace: true});
     } catch (e) {
@@ -83,6 +87,7 @@ function InvitePreview({token}: {token: string}) {
   const check = useAction(async () => {
     const matchId = preview.data!.matchId;
     await authed(t => api.match(t, matchId));
+    invalidateMatches();
     tokens.pairing.set(null);
     navigate({name: 'match', matchId}, {replace: true});
   });
@@ -92,6 +97,8 @@ function InvitePreview({token}: {token: string}) {
   const matchId = preview.data?.matchId ?? null;
   const member = useResource(async () => {
     if (!matchId) return false;
+    const info = preview.data;
+    if (info?.state === 'open' && info.format === '1v1' && await otherCreator(info.creatorAlias)) return false;
     try { await authed(t => api.match(t, matchId)); return true; } catch (e) {
       if (e instanceof ApiError && e.status === 404) return false;
       throw e;

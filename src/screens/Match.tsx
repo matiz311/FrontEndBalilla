@@ -6,13 +6,15 @@ import {drafts, inviteTokens} from '../lib/drafts';
 import {isConflict, isNetwork} from '../lib/errors';
 import {TABLE, tokenLink} from '../lib/fragment';
 import {dateTime, remaining, scoreText, statusLabel, teamLabel} from '../lib/format';
-import {authed, useResource} from '../lib/hooks';
+import {authed} from '../lib/hooks';
+import {invalidateMatches} from '../lib/views';
+import {beforeInvite, needsRenewal} from '../lib/match-traffic';
 import {useMatchSync} from '../lib/match-sync';
 import {openDisputes, ownGoalsOf} from '../lib/p2p/board';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
 import {useStore} from '../lib/store';
-import {activeToken, playerId, session} from '../lib/session';
+import {activeToken, session} from '../lib/session';
 import type {DeclarationInput, MatchDetail, MatchStatus, Participant} from '../lib/types';
 import {signChallenge} from '../lib/webauthn';
 import {LiveScoreboard, useLiveSession} from '../components/LiveScore';
@@ -35,7 +37,9 @@ const explanation: Partial<Record<MatchStatus, string>> = {
 };
 
 export function Match({matchId}: {matchId: string}) {
-  const me = useResource(() => authed(t => playerId(t, api.me)), []);
+  // The account id in the authenticated session is the same opaque player id
+  // returned by /me. The server still authorizes each operation independently.
+  const me = useStore(session)?.accountId ?? null;
   // Server state (roster, signatures, outcome) kept up to date by lib/match-sync.ts; the live score travels directly
   // between the phones (lib/p2p, ADR 0006), which also tell each other when to read the server again.
   const [linked, setLinked] = useState(false);
@@ -44,8 +48,17 @@ export function Match({matchId}: {matchId: string}) {
   const now = useNow();
 
   const m = detail.data;
-  const live = useLiveSession(m, me.data);
-  useEffect(() => { setLinked(!!live?.connected); });
+  const live = useLiveSession(m, me);
+  const direct = !!live && m?.status === 'pending' && live.connected && !live.board.locked &&
+    (live.role === 'guest' || live.snapshot().peers.length === m.participants.length - 1);
+  useEffect(() => { setLinked(direct); }, [direct]);
+  // A member may have signed while the radio was down. Check once after
+  // reconnection even when the outage was shorter than the fallback interval.
+  const lost = useRef(false);
+  useEffect(() => {
+    if (linked && !direct && m?.status === 'pending' && !live?.board.locked) lost.current = true;
+    if (direct && lost.current) { lost.current = false; refresh(); }
+  }, [direct, linked, m?.status, refresh]);
   useEffect(() => live?.onHint(refresh), [live, refresh]);
   // A closed match no longer needs its links: a short delay lets the last hint reach the other phones.
   useEffect(() => {
@@ -61,19 +74,28 @@ export function Match({matchId}: {matchId: string}) {
     if (m && (m.status !== 'pending' || m.submittedByMe || m.expiresAt <= now)) drafts.clear(m.matchId);
   }, [m?.matchId, m?.status, m?.submittedByMe, m && m.expiresAt <= now]);
 
-  // ADR 0020: a complete match closes 30 minutes after the last change. Opening it and editing the declaration are
-  // changes (later also the live score); at most one report per minute. When the deadline passes on screen, the
-  // report lets the server close the match at once and the screen shows it.
+  // The server already starts a 30-minute window when the roster fills.
+  // Normal goals stay local. Near expiry the hub also sees guest goals.
   const lastActivity = useRef(0);
-  const reportActivity = useCallback((force = false) => {
-    if (!m || m.status !== 'pending' || m.submittedByMe) return;
-    if (!force && Date.now() - lastActivity.current < 60_000) return;
-    lastActivity.current = Date.now();
-    void authed(t => api.activity(t, m.matchId)).then(() => refresh(), () => undefined);
-  }, [m?.matchId, m?.status, m?.submittedByMe, refresh]);
-  useEffect(() => { reportActivity(); }, [m?.matchId, m?.status]);
+  const reportActivity = useCallback((expired = false) => {
+    const at = Date.now();
+    if (!m || m.status !== 'pending' || m.submittedByMe || !navigator.onLine) return;
+    if (!expired && !needsRenewal(m, at, lastActivity.current, !!live?.board.locked)) return;
+    lastActivity.current = at;
+    void authed(t => api.activity(t, m.matchId)).then(r => {
+      if (r.status !== 'pending' || r.expiresAt <= at) { refresh(); return; }
+      detail.renew(m, r.expiresAt);
+      if (live?.connected && r.expiresAt !== m.expiresAt) live.hint();
+    }, () => { if (!expired) refresh(); });
+  }, [m, live, refresh, detail.renew]);
+  const seq = live?.board.seq ?? 0;
+  const previous = useRef(seq);
+  useEffect(() => {
+    if (live?.role === 'hub' && seq > previous.current) reportActivity();
+    previous.current = seq;
+  }, [seq, live, reportActivity]);
   const overdue = !!m && m.status === 'pending' && m.expiresAt <= now;
-  useEffect(() => { if (overdue) reportActivity(true); }, [overdue]);
+  useEffect(() => { if (overdue) reportActivity(true); }, [overdue, detail.online]);
 
   return (
     <Screen title={m ? (m.format === '1v1' ? 'Singolo' : 'Doppio') : 'Partita'} back={{name: 'play'}}>
@@ -82,7 +104,7 @@ export function Match({matchId}: {matchId: string}) {
       {m && (
         <>
           {/* While playing the scoreboard comes first: it is what the players look at between goals. */}
-          {live && m.status === 'pending' && <LiveScoreboard match={m} session={live} onTap={() => reportActivity()} />}
+          {live && m.status === 'pending' && <LiveScoreboard match={m} session={live} />}
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
@@ -94,12 +116,12 @@ export function Match({matchId}: {matchId: string}) {
               : 'La partita si aggiorna da sola su tutti i telefoni.'}</p>}
             <Busy busy={detail.loading} class="secondary" onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
           </div>
-          <Roster match={m} me={me.data} />
-          {me.data && isAuthor(m.participants, me.data) && (m.status === 'invited' || m.status === 'paired') &&
+          <Roster match={m} me={me} />
+          {me && isAuthor(m.participants, me) && (m.status === 'invited' || m.status === 'paired') &&
             <Invites key={m.matchId} match={m} now={now} />}
-          {m.status === 'pending' && me.data && (m.submittedByMe
+          {m.status === 'pending' && me && (m.submittedByMe
             ? <p class="panel info" role="status">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
-            : m.expiresAt > now ? <Declaration match={m} me={me.data} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
+            : m.expiresAt > now ? <Declaration match={m} me={me} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
           {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
             <Contest match={m} onDone={() => { live?.hint(); refresh(); }} />}
           <ShareMatch matchId={m.matchId} />
@@ -136,6 +158,7 @@ function Invites({match, now}: {match: MatchDetail; now: number}) {
     const seats = [];
     for (const {team, slot} of free) {
       const r = await authed(t => api.createPairing(t, match.matchId, team, slot));
+      beforeInvite.set(null);
       inviteTokens.set(match.matchId, team, slot, {token: r.pairingToken, expiresAt: r.expiresAt});
       seats.push(r.pairingToken);
     }
@@ -181,6 +204,7 @@ function SeatInvite({matchId, seat, now}: {matchId: string; seat: Seat; now: num
   const current = inviteTokens.get(matchId, seat.team, seat.slot, now);
   const create = useAction(async () => {
     const r = await authed(t => api.createPairing(t, matchId, seat.team, seat.slot));
+    beforeInvite.set(null);
     inviteTokens.set(matchId, seat.team, seat.slot, {token: r.pairingToken, expiresAt: r.expiresAt});
     force(x => x + 1);
   });
@@ -223,7 +247,7 @@ const transient = (e: unknown) => isNetwork(e) || (e instanceof ApiError && (e.s
 /** Meaning of expiresAt in each phase (BackendBalilla ADR 0020). */
 function deadlineText(m: MatchDetail): string {
   if (m.status === 'invited' || m.status === 'paired') return 'Gli altri giocatori devono entrare entro le';
-  return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Nessun limite per giocare: senza modifiche la partita si chiude alle';
+  return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Nessun limite per giocare. Se continui a giocare la scadenza si rinnova negli ultimi 5 minuti. Scadenza attuale alle';
 }
 
 function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetail; me: string; live: LiveSession | null; onChange: () => void; onActivity: () => void}) {
@@ -276,6 +300,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
         ? await (await phoneIdentity()).sign(device, 'match', {challenge: challenge.challenge})
         : await signChallenge(challenge.challenge);
       const result = await authed(t => api.confirm(t, match.matchId, challenge.challenge, assertion));
+      invalidateMatches(true);
       drafts.clear(match.matchId);
       // The first signature freezes the scoreboard on every phone; the others read the server once.
       live?.lock(); live?.hint();
@@ -373,6 +398,7 @@ function Contest({match, onDone}: {match: MatchDetail; onDone: () => void}) {
         : r.effect === 'voided' || r.status === 'voided' ? 'Risultato annullato.' : 'Contestazione registrata.');
       setConfirming(false);
     } finally {
+      invalidateMatches(true);
       onDone();
     }
   });

@@ -54,3 +54,11 @@ Aprire una issue con il modello **Esito collaudo su smartphone** (`.github/ISSUE
 2. Creare un account di prova su un secondo telefono. Conservare il codice fuori dall’app. Chiudere e riaprire, verificare l’alias. Dopo «Esci» verificare che l’app richieda un tocco per rientrare.
 3. Giocare con un avversario ancora su passkey. Verificare che il tabellone si sincronizzi, che nessun gol apra finestre di accesso e che solo «Conferma risultato» invii la dichiarazione. Verificare lo storico su entrambi.
 4. Associare un altro telefono e confrontare le impronte. Su un account usa e getta provare il recupero, verificare la revoca delle chiavi precedenti e conservare il nuovo codice. Non allegare codici o token alle segnalazioni.
+
+## Richieste durante il gioco
+
+1. Aggiornare due telefoni e creare un singolo. Contare le chiamate a /v1 dalla creazione fino alla conferma sui due schermi. Separare le fasi di ingresso, gioco e firma.
+2. Attendere la conferma di consegna del tabellone. Segnare da entrambi i telefoni, aspettare almeno 65 secondi senza cambiare schermata e segnare di nuovo. Verificare che in questa fase non partano richieste API. Ripetere con quattro telefoni.
+3. Interrompere il collegamento diretto e ripristinarlo. Verificare il recupero del tabellone e la sospensione delle letture dopo il riallineamento.
+4. Su un tavolo di prova negli ultimi cinque minuti, segnare dal telefono ospite e verificare il rinnovo senza inviare il punteggio. Controllare che la scadenza resti fissa dopo la prima firma.
+5. Firmare da entrambi i dispositivi. Verificare risultato e storico aggiornati. Uscire, cambiare account e verificare che non appaiano dati del profilo precedente.
