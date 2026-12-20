@@ -34,6 +34,10 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - nello storico, nelle partite chiuse e negli aggiornamenti testi al posto del separatore «·», e variazione di Elo colorata;
   - identificativo della build su una riga;
   - schede di accesso senza a capo.
+- **Commenti sul telefono** (revisione Graphify):
+  - oltre i 400 salvati si scartano prima quelli già inviati con la firma, mai prima di quelli esistenti solo sul telefono;
+  - se il telefono rifiuta il salvataggio la firma prosegue, e un avviso lo dice nel riquadro della dichiarazione inviata.
+- Nel Profilo il collegamento della scheda Elo si chiama «Storico Elo», distinto da «Storico» nella barra.
 
 ### Limiti e verifica
 - Il server accetta ancora un solo commento, obbligatorio, su un avversario. Parte il primo scritto, oppure «Nessun commento.», mostrato nel riepilogo. Gli altri restano sul telefono finché BackendBalilla non adotta la proposta dell'ADR 0009.

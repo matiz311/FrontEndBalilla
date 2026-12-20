@@ -12,7 +12,7 @@ import {invalidateMatches} from '../lib/views';
 import {beforeInvite, needsRenewal} from '../lib/match-traffic';
 import {useMatchSync} from '../lib/match-sync';
 import {openDisputes, ownGoalsOf} from '../lib/p2p/board';
-import {recordComments} from '../lib/comments-log';
+import {commentsUnsaved, recordComments} from '../lib/comments-log';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
 import {useStore} from '../lib/store';
@@ -124,7 +124,10 @@ export function Match({matchId}: {matchId: string}) {
           {me && isAuthor(m.participants, me) && (m.status === 'invited' || m.status === 'paired') &&
             <Invites key={m.matchId} match={m} now={now} />}
           {m.status === 'pending' && me && (m.submittedByMe
-            ? <p class="panel info" role="status">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
+            ? <div class="panel info" role="status">
+                <p style="margin: 0">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
+                {commentsUnsaved(m.matchId) && <p class="hint" style="margin: 0.5rem 0 0">Memoria del telefono piena: i commenti che restano sul telefono non sono stati salvati.</p>}
+              </div>
             : m.expiresAt > now ? <Declaration match={m} me={me} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
           {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
             <Contest match={m} live={live} onDone={() => { live?.hint(); refresh(); }} />}
@@ -310,9 +313,11 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
     if (live && openDisputes(live.board).length) { setInfo('C’è un gol contestato: prima deve decidere chi l’ha segnato.'); return; }
     const value = drafts.get(match.matchId) ?? input();
     drafts.set(match.matchId, value, match.expiresAt);
-    recordComments(match.matchId, others.map(p => ({playerId: p.playerId, alias: p.alias ?? 'Giocatore', text: comments[p.playerId]?.trim() ?? '',
+    const stored = recordComments(match.matchId, others.map(p => ({playerId: p.playerId, alias: p.alias ?? 'Giocatore', text: comments[p.playerId]?.trim() ?? '',
       sent: p.playerId === value.praisedPlayer})));
-    setInfo(null);
+    // The signature goes on anyway: only the comments kept on this phone are lost, and the player is told.
+    const unsaved = stored ? null : 'Memoria del telefono piena: i commenti che restano sul telefono non sono stati salvati. La firma prosegue.';
+    setInfo(unsaved);
     try {
       const challenge = await authed(t => api.submit(t, match.matchId, value));
       const assertion = native && device
@@ -323,9 +328,10 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
       drafts.clear(match.matchId);
       // The first signature freezes the scoreboard on every phone; the others read the server once.
       live?.lock(); live?.hint();
-      setInfo(result.finalizationStatus === 'retry_required'
+      const sent = result.finalizationStatus === 'retry_required'
         ? 'Dichiarazione salvata. La registrazione del risultato verrà ritentata automaticamente.'
-        : 'Dichiarazione inviata.');
+        : 'Dichiarazione inviata.';
+      setInfo(unsaved ? `${sent} ${unsaved}` : sent);
       onChange();
     } catch (e) {
       // After a lost answer or a conflict, the match detail says whether the signed declaration is stored.

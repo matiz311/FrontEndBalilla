@@ -348,4 +348,13 @@ test('partita in corso annullata dal segnapunti: si ferma per tutti, senza Elo',
     await expect(p.getByText('Annullata').first()).toBeVisible(SYNC);
     await expect(p.getByRole('button', {name: 'Gol per la Squadra A'})).toHaveCount(0);
   }
+  // No Elo: both players keep the initial rating and have no rating change in their history.
+  for (const p of [a, b]) {
+    await p.getByRole('link', {name: 'Profilo'}).click();
+    await expect(p.locator('.rating-value')).toHaveText('1000');
+    await expect(p.getByText('Il grafico compare dopo la prima partita confermata.')).toBeVisible();
+    await p.getByRole('link', {name: 'Storico', exact: true}).click();
+    await p.getByRole('tab', {name: 'Variazioni Elo'}).click();
+    await expect(p.getByText(/Elo \d+ → \d+/)).toHaveCount(0);
+  }
 });

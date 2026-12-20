@@ -8,18 +8,35 @@ const KEY = 'balilla.comments';
 const MAX = 400;
 const persistent = import.meta.env.VITE_NATIVE === '1';
 let memory: PlayerComment[] = [];
+/** Matches whose comments the device refused to store, to tell the player after signing. */
+const unsaved = new Set<string>();
+export const commentsUnsaved = (matchId: string) => unsaved.has(matchId);
 
 export function readComments(): PlayerComment[] {
   if (!persistent) return [...memory];
   try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') as PlayerComment[]; } catch { return []; }
 }
 
-/** Replaces the comments of one match with the ones written before signing; empty ones are not kept. */
-export function recordComments(matchId: string, items: Array<Omit<PlayerComment, 'matchId' | 'at'>>, now = Date.now()) {
-  const kept = readComments().filter(c => c.matchId !== matchId);
-  const next = [...kept, ...items.filter(i => i.text).map(i => ({...i, matchId, at: now}))].slice(-MAX);
-  if (!persistent) { memory = next; return; }
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage unavailable */ }
+/**
+ * Replaces the comments of one match with the ones written before signing; empty ones are not kept. Over the cap the
+ * comments already sent with a declaration go first, oldest first: one that exists only here is dropped last.
+ * Returns false when the device refused to store them, so the caller can say so without stopping the signature.
+ */
+export function recordComments(matchId: string, items: Array<Omit<PlayerComment, 'matchId' | 'at'>>, now = Date.now()): boolean {
+  const all = [...readComments().filter(c => c.matchId !== matchId), ...items.filter(i => i.text).map(i => ({...i, matchId, at: now}))];
+  const next = trim(all);
+  if (!persistent) { memory = next; return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(next)); unsaved.delete(matchId); return true; }
+  catch { unsaved.add(matchId); return false; }
+}
+
+export function trim(list: PlayerComment[], max = MAX): PlayerComment[] {
+  let excess = list.length - max;
+  if (excess <= 0) return list;
+  const drop = new Set<PlayerComment>();
+  for (const c of list) { if (excess === 0) break; if (c.sent) { drop.add(c); excess--; } }
+  for (const c of list) { if (excess === 0) break; if (!drop.has(c)) { drop.add(c); excess--; } }
+  return list.filter(c => !drop.has(c));
 }
 
 export const commentsOn = (playerId: string, list = readComments()) => list.filter(c => c.playerId === playerId);

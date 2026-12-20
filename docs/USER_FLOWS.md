@@ -61,10 +61,11 @@ Mostrare **Dichiara risultato** quando il dettaglio è `pending`, la raccolta è
 | Campo nel form | Valore inviato |
 | --- | --- |
 | Risultato | `score: [A, B]`, due interi distinti tra 0 e 99, nell'ordine delle squadre |
-| Giocata avversaria | `praisedPlayer` con il `playerId` di un avversario del roster e `praise` con testo obbligatorio fino a 500 caratteri |
+| Commenti sui giocatori | Uno per volta e facoltativi: prima il compagno, poi gli avversari, con tre commenti pronti. Finché il contratto non cambia ([ADR 0009](adr/0009-commenti-giocatori.md)), parte come `praisedPlayer`/`praise` il primo commento su un avversario, oppure «Nessun commento.». Gli altri restano sul telefono (`src/lib/comments-log.ts`) |
 | Miei autogol | `ownGoals`, intero tra 0 e 99 |
 | Problema del campo | `tableIssue`, testo facoltativo fino a 500 caratteri |
 
+0. Il form procede per passi: **Risultato** (punteggio, autogol, problema del campo), **un commento per giocatore**, **Riepilogo**, **Firma**. Ogni passo porta in vista il proprio titolo e gli dà il focus.
 1. Mostrare il riepilogo prima di chiedere la firma. `POST /v1/matches/{matchId}/submissions` con `{input}` fissa la bozza sul server. Dopo questo passaggio, un contenuto diverso viene rifiutato con `409 state_conflict`. Il backend mantiene la bozza iniziale. Conservare lo stesso input in memoria per recuperare anche da una risposta persa di `/submissions`.
 2. `/submissions` restituisce `challenge` base64url, `expiresAt`, `matchVersion`, `declarationSha256` e `summary`. Per questa firma la UI deve costruire le opzioni di `navigator.credentials.get()` dai byte della challenge, dal RP ID configurato e da `userVerification: "required"`. Usare la stringa originale della challenge in `POST /v1/matches/{matchId}/confirm` con `{challenge, assertion}`.
 3. Dopo la conferma mostrare **Dichiarazione inviata**. Se `finalizationStatus` è `retry_required`, la firma è salvata e la finalizzazione sarà ritentata dal Worker. Mostrare l'attesa e ricaricare il dettaglio.
@@ -79,6 +80,8 @@ Mostrare **Dichiara risultato** quando il dettaglio è `pending`, la raccolta è
 | `expired` | Spiegare che la raccolta si è chiusa con dichiarazioni mancanti. |
 | `cancelled` | Mostrare che la partita è stata chiusa prima di un risultato valido. |
 | `voided` | Mostrare l'annullamento del risultato già registrato. Ricaricare le viste Elo dal server. |
+
+Durante una partita `pending` lo stesso comando si presenta come **Annulla la partita in corso**, raggiungibile anche dal segnapunti. Dopo l'annullamento il tabellone si ferma su tutti i telefoni.
 
 **Contesta** richiede una conferma esplicita del partecipante. `POST /v1/matches/{matchId}/contest` con `{}` può annullare una partita `pending` (`cancelled`) o un risultato `confirmed` (`voided`). In `contested` o `expired` può registrare la contestazione senza cambiare l'esito. Rileggere il dettaglio dopo l'operazione, anche in caso di conflitto. L'eventuale finestra temporale del pilota è una decisione aperta. [Gestione contestazioni][contest] · [Decisioni del pilota][pilot]
 
