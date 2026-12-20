@@ -27,6 +27,14 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - ogni passo porta in vista il proprio titolo;
   - tre commenti pronti per ogni giocatore: positivo, neutro e negativo.
 
+- **Rifiniture grafiche:**
+  - durante la partita non si ripete più l'elenco delle squadre, già nelle barre dei giocatori, e «Aggiorna» diventa un collegamento discreto;
+  - riepilogo con il risultato in grande e, sugli schermi stretti, etichette sopra i valori;
+  - «Contesta l'ultimo gol» su una riga, con il dettaglio del gol sotto;
+  - nello storico, nelle partite chiuse e negli aggiornamenti testi al posto del separatore «·», e variazione di Elo colorata;
+  - identificativo della build su una riga;
+  - schede di accesso senza a capo.
+
 ### Limiti e verifica
 - Il server accetta ancora un solo commento, obbligatorio, su un avversario. Parte il primo scritto, oppure «Nessun commento.», mostrato nel riepilogo. Gli altri restano sul telefono finché BackendBalilla non adotta la proposta dell'ADR 0009.
 - La fascia sotto la barra di stato dipende da `env(safe-area-inset-top)`, passato da Capacitor 9: va verificata su Android 15 reale.

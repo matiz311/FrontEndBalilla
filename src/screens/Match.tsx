@@ -116,9 +116,11 @@ export function Match({matchId}: {matchId: string}) {
             {WAITING.has(m.status) && !live && <p class={`hint sync sync-${detail.state}`}>{detail.state === 'offline'
               ? 'Sei offline: la partita si riallinea al ritorno della rete.'
               : 'La partita si aggiorna da sola su tutti i telefoni.'}</p>}
-            <Busy busy={detail.loading} class="secondary" onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
+            {/* With the scoreboard on screen the match follows by itself: the manual refresh stays, as a quiet link. */}
+            <Busy busy={detail.loading} class={live && m.status === 'pending' ? 'link' : 'secondary'} onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
           </div>
-          <Roster match={m} me={me} />
+          {/* The scoreboard already shows both teams with their players: the roster is for forming the match and after it. */}
+          {!(live && m.status === 'pending') && <Roster match={m} me={me} />}
           {me && isAuthor(m.participants, me) && (m.status === 'invited' || m.status === 'paired') &&
             <Invites key={m.matchId} match={m} now={now} />}
           {m.status === 'pending' && me && (m.submittedByMe
@@ -348,7 +350,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
       <div class="panel">
         <h2 ref={stepRef} tabIndex={-1}>Riepilogo da firmare</h2>
         <dl class="facts">
-          <dt>Risultato</dt><dd>Squadra A {a} – {b} Squadra B</dd>
+          <dt>Risultato</dt><dd class="review-score"><span class="team-a-text">A</span> <strong class="num">{a} – {b}</strong> <span class="team-b-text">B</span></dd>
           <dt>Miei autogol</dt><dd>{og}</dd>
           <dt>Problema del campo</dt><dd>{tableIssue.trim() || 'Nessuno'}</dd>
           {others.map(p => (

@@ -9,7 +9,7 @@ export function MatchLine({m, link}: {m: MatchSummary | SharedMatch; link?: bool
   const body = (
     <>
       <span class="line-main">{names(m.participants, 'A')} <strong>{m.score ? scoreText(m.score) : 'vs'}</strong> {names(m.participants, 'B')}</span>
-      <small>{m.format} · {m.score ? dateTime(m.decidedAt ?? m.createdAt) : statusLabel[m.status]}</small>
+      <small>{m.format === '1v1' ? 'Singolo' : 'Doppio'}, {m.score ? dateTime(m.decidedAt ?? m.createdAt) : statusLabel[m.status].toLowerCase()}</small>
     </>
   );
   return link ? <Link to={{name: 'match', matchId: m.matchId}} class="item">{body}</Link> : <div class="item">{body}</div>;
@@ -20,7 +20,7 @@ export function HistoryLine({h}: {h: HistoryItem}) {
     <div class={h.voided ? 'item voided' : 'item'}>
       <span class="line-main">{names(h.participants, 'A')} <strong>{h.score ? scoreText(h.score) : '—'}</strong> {names(h.participants, 'B')}</span>
       <small>
-        {dateTime(h.decidedAt)} · {teamLabel(h.team)} · {h.voided ? 'Annullata, Elo non applicato' : `Elo ${elo(h.beforeMilli)} → ${elo(h.afterMilli)} (${eloDelta(h.deltaMilli)})`}
+        {dateTime(h.decidedAt)}, {teamLabel(h.team)}<br />{h.voided ? 'Annullata, Elo non applicato' : <>Elo {elo(h.beforeMilli)} → {elo(h.afterMilli)} (<span class={h.deltaMilli < 0 ? 'delta-down' : 'delta-up'}>{eloDelta(h.deltaMilli)}</span>)</>}
       </small>
     </div>
   );

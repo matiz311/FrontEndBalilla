@@ -54,7 +54,7 @@ function ClosedNotices({items}: {items: MatchSummary[]}) {
         {closed.map(m => (
           <li key={m.matchId}>
             <Link to={{name: 'match', matchId: m.matchId}} class="item">
-              <span>{m.format === '1v1' ? 'Singolo' : 'Doppio'} · {statusLabel[m.status]}</span>
+              <span>{m.format === '1v1' ? 'Singolo' : 'Doppio'}, {statusLabel[m.status].toLowerCase()}</span>
               <small>La partita {CLOSED[m.status]}</small>
             </Link>
             <button type="button" class="link" onClick={() => dismiss(m.matchId)}>Ho capito</button>

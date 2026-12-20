@@ -137,7 +137,7 @@ function Shares() {
         {list.data?.map(s => (
           <li key={s.id} class="item">
             <span class="line-main">{scopeLabel[s.scope]}</span>
-            <small>Creato {dateTime(s.createdAt)} · scade {dateTime(s.expiresAt)}</small>
+            <small>Creato il {dateTime(s.createdAt)}, scade il {dateTime(s.expiresAt)}</small>
             <Busy busy={revoke.busy} class="secondary" onClick={() => revoke.run(s.id)}>Revoca</Busy>
           </li>
         ))}

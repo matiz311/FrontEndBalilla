@@ -159,8 +159,8 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
               onClick={() => { session.lock(); }}>Chiudi il segnapunti</button>
           )}
           {disputable && (
-            <button type="button" class="link" onClick={() => done(session.dispute(disputable.id), 1)}>
-              Contesta l’ultimo gol ({goalText(disputable)})</button>
+            <button type="button" class="link dispute-link" onClick={() => done(session.dispute(disputable.id), 1)}>
+              <span class="main">Contesta l’ultimo gol</span><span class="goal-sub">{goalText(disputable)}</span></button>
           )}
           <button type="button" class="link" onClick={() => {
             const target = document.getElementById('annulla-title');
