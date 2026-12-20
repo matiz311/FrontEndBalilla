@@ -1,3 +1,4 @@
+import {Community} from '../components/Social';
 import {myProfile, myHistory} from '../lib/views';
 import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useState} from 'preact/hooks';
@@ -40,10 +41,11 @@ export function Profile() {
           <span class="avatar team-A" style="width: 56px; height: 56px; font-size: 2rem" aria-hidden="true">{p.alias.slice(0, 1)}</span>
           <div>
             <h2 style="margin: 0; font-size: 1.4rem">{p.alias}</h2>
-            <p>Gli altri vedono solo l’alias</p>
+            <p>Il tuo alias pubblico</p>
           </div>
         </div>
       )}
+      {p && <Community alias={p.alias} playerId={p.playerId}/> }
       {native && <section class="panel">
         <h2>Accesso rapido{current?.device ? ' attivo' : ''}</h2>
         <p>Chi usa questo telefono sbloccato può accedere, confermare i risultati e autorizzare altri telefoni. «Esci» chiude la sessione e conserva l’accesso rapido.</p>

@@ -252,6 +252,10 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     logout(req, {token}) { db.sessions.delete(token); return {status: 'revoked'}; },
     me: (req, {accountId}) => ({playerId: accountId}),
     profile: (req, {accountId}) => ({playerId: accountId, alias: alias(accountId), profile: account(accountId).profile}),
+    socialSync: () => ({revision:'mock',data:{contacts:[],invites:[]}}),
+    socialCard: (req,{accountId}) => ({alias:alias(accountId),revision:'',visibility:'private',card:{nickname:'',bio:'',role:'any',avatar:'initial',photo:'',cover:''},ratingMilli:1000000,totals:{played:0,wins:0,peakMilli:1000000}}),
+    socialContact: () => fail(503,'service_unavailable'),socialAnswer: () => fail(503,'service_unavailable'),
+    socialInvite: () => fail(503,'service_unavailable'),socialSave: () => fail(503,'service_unavailable'),
 
     transferStart(req, {accountId}) {
       const transferToken = secret('transfer');

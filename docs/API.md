@@ -104,3 +104,20 @@ La risposta contiene la chiave remota e l’eventuale busta indirizzata al chiam
 Oltre a WebAuthn, il campo interno `response` o `assertion` accetta un oggetto con `type` pari a `balilla-device-v1`, `id`, `purpose`, `user`, `challenge`, `signature`. Solo per `signup`, `recover` e `candidate` è obbligatorio anche `publicKey` in formato SPKI DER. Per `login`, `approve`, `prove` e `match` si usa la chiave registrata. Non sono ammessi altri campi.
 
 La firma SHA256withRSA (PKCS#1 v1.5, RSA 2048, esponente 65537) copre i sei valori type, RP ID, purpose, user, id e challenge in UTF-8 separati da LF senza terminatore. user è options.user.id emesso alla creazione, id è dk1_ seguito da SHA-256 dello SPKI in esadecimale minuscolo. Challenge, user, chiave e firma usano base64url senza padding. Validità, uso singolo e vincolo alla dichiarazione sono quelli delle rispettive challenge già in uso. Il riferimento locale alla chiave resta sul telefono.
+
+## Profili e amicizie · estensione facoltativa
+
+Tutte le chiamate sono POST JSON sotto `/v1/social/` con sessione Bearer, origine consentita e risposta privata senza cache HTTP. Nessuna chiamata sociale è necessaria al segnapunti. Le risposte 200 hanno i campi descritti sotto. Il limite complessivo del corpo è 32768 byte.
+
+| Operazione | Richiesta | Risultato |
+| --- | --- | --- |
+| sync | known facoltativo | revision e data con contacts e invites, oppure data null a revisione invariata |
+| contact | alias e action tra request, accept, decline, cancel, remove, block, unblock | Stato aggiornato come sync |
+| card | alias esatto e known facoltativo | alias, revision, visibility, card, ratingMilli e totals con played, wins e peakMilli. Una card invariata è null e richiede comunque l’autorizzazione |
+| save | previous (revisione, stringa vuota al primo salvataggio), visibility e card | Nuova revision, 409 se la revisione è superata |
+| invite | matchId, alias, team, slot a base zero | id ed expiresAt. Solo l’autore può riservare un posto a un amico accettato |
+| answer | id e action tra join, decline, revoke | seat con matchId, team, slot e status se si entra, altrimenti null. Solo il destinatario entra o rifiuta, il mittente può revocare |
+
+La scheda comprende nickname (32 caratteri), bio (160), role (any, attack, defence), avatar (initial, ball, cup, star, bolt), photo e cover (base64 WebP VP8 semplice, 256×256 e 480×160, fino a 13800 caratteri per immagine, stringa vuota per rimuoverle). Visibilità iniziale private, friends per amicizie confermate, public per gli utenti autenticati. La bacheca pubblica continua a usare soltanto gli alias. Nome, cognome e credenziali non sono nella scheda.
+
+I contatti riportano alias, relation (friend, incoming, outgoing, blocked) e ratingMilli valorizzato solo per gli amici. Ogni invito indica id, alias della controparte, direction (sent o received), matchId, format, team, slot ed expiresAt. Nessun segreto di pairing viene restituito. 404 per scheda non visibile o invito indisponibile, 409 per conflitto, 400 per dati non validi.

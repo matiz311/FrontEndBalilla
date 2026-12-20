@@ -17,6 +17,8 @@ describe('client ↔ public contract v1', () => {
   it('every client call matches a contract route, its auth and its body keys', async () => {
     const s = 'session.x', t = 'transfer.x', r = {id: 'c'};
     await Promise.all([
+      api.socialSync(s,'v'), api.socialContact(s,'Ada','accept'), api.socialCard(s,'Ada','v'), api.socialInvite(s,'Ada','m1','B',0),
+      api.socialAnswer(s,'id','join'),api.socialSave(s,{nickname:'',bio:'',role:'any',avatar:'initial',photo:'',cover:''},'private',''),
       api.signupOptions('alias'), api.signupVerify(r, {firstName: 'A'}), api.loginOptions(), api.loginVerify(r),
       api.recoveryOptions('recovery.x'), api.recoveryVerify('recovery.x', r), api.logout(s), api.me(s), api.profile(s),
       api.transferStart(s), api.transferStatus(t), api.transferCandidateOptions(t), api.transferCandidateVerify(t, r),

@@ -423,9 +423,19 @@
       "method": "POST",
       "path": "/v1/matches/{matchId}/signal",
       "auth": "session",
-      "body": {"required": ["peerId", "key", "to", "box"]},
+      "body": {
+        "required": [
+          "peerId",
+          "key",
+          "to",
+          "box"
+        ]
+      },
       "status": 200,
-      "response": ["key", "box"]
+      "response": [
+        "key",
+        "box"
+      ]
     },
     {
       "id": "matchActivity",
@@ -599,6 +609,115 @@
         "leaderboard",
         "live",
         "results"
+      ]
+    },
+    {
+      "id": "socialSync",
+      "method": "POST",
+      "path": "/v1/social/sync",
+      "auth": "session",
+      "body": {
+        "required": [],
+        "optional": [
+          "known"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revision",
+        "data"
+      ]
+    },
+    {
+      "id": "socialContact",
+      "method": "POST",
+      "path": "/v1/social/contact",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias",
+          "action"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revision",
+        "data"
+      ]
+    },
+    {
+      "id": "socialCard",
+      "method": "POST",
+      "path": "/v1/social/card",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias"
+        ],
+        "optional": [
+          "known"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "alias",
+        "revision",
+        "visibility",
+        "card",
+        "ratingMilli",
+        "totals"
+      ]
+    },
+    {
+      "id": "socialSave",
+      "method": "POST",
+      "path": "/v1/social/save",
+      "auth": "session",
+      "body": {
+        "required": [
+          "card",
+          "visibility",
+          "previous"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revision"
+      ]
+    },
+    {
+      "id": "socialInvite",
+      "method": "POST",
+      "path": "/v1/social/invite",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias",
+          "matchId",
+          "team",
+          "slot"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "id",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "socialAnswer",
+      "method": "POST",
+      "path": "/v1/social/answer",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id",
+          "action"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "seat"
       ]
     }
   ]

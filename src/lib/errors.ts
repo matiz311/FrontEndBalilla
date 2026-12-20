@@ -1,6 +1,9 @@
 import {ApiError} from './api';
 
 const messages: Record<string, string> = {
+  profile_not_found: 'Scheda privata o giocatore non disponibile.',
+  invalid_input: 'Controlla i dati inseriti e le immagini.',
+  photo_invalid: 'Scegli una foto JPEG, PNG o WebP fino a 10 MB e riprova.',
   network: 'Connessione assente o lenta. Controlla la rete e riprova.',
   unauthorized: 'La sessione non è più valida. Accedi di nuovo.',
   login_failed: 'Accesso non riuscito. Riprova o recupera l’account.',

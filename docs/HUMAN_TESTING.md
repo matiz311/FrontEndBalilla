@@ -63,3 +63,12 @@ Aprire una issue con il modello **Esito collaudo su smartphone** (`.github/ISSUE
 3. Interrompere il collegamento diretto e ripristinarlo. Verificare il recupero del tabellone e la sospensione delle letture dopo il riallineamento.
 4. Su un tavolo di prova negli ultimi cinque minuti, segnare dal telefono ospite e verificare il rinnovo senza inviare il punteggio. Controllare che la scadenza resti fissa dopo la prima firma.
 5. Firmare da entrambi i dispositivi. Verificare risultato e storico aggiornati. Uscire, cambiare account e verificare che non appaiano dati del profilo precedente.
+
+## Prova sociale su Android
+
+Usare la stessa build sociale su quattro dispositivi di prova. La 0.4.0 pubblica è il riferimento di regressione per l’ingresso con QR.
+
+1. In Profilo → La mia scheda imposta foto, copertina, ruolo e biografia. Controlla la rimozione delle immagini, il cambio di visibilità, un secondo dispositivo e l’assenza di riferimenti privati nella bacheca.
+2. In Amici cerca un alias esatto. Prova richiesta, rifiuto, annullamento, accettazione, preferito, rimozione, blocco e sblocco. Un account esterno non deve vedere le foto riservate. Cambiare utente deve azzerare la vista in memoria.
+3. Il creatore apre Doppio → Invita amici senza QR e assegna A2, B1 e B2. Gli altri aprono Gioca e scelgono Entra senza QR. Se la pagina era già aperta, toccano Controlla inviti. Provare revoca, rifiuto, scadenza, blocco a invito pendente e sostituzione con QR dopo revoca.
+4. Verificare che il tabellone si colleghi, provare un gol su ciascun dispositivo, le firme, il risultato e i confronti nello storico. Verificare l’assenza di letture sociali periodiche durante il gioco.
