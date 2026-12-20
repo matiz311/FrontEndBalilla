@@ -1,3 +1,4 @@
+import type {SocialReply,ContactAction,CardReply,PlayerCard,Visibility} from './types';
 import {beginCritical} from './critical';
 import {apiBase} from './platform';
 import type {
@@ -79,6 +80,15 @@ export function createApi(transport: Transport = defaultTransport()) {
     logout: (s: string) => call<{status: string}>('POST', '/auth/logout', {bearer: s}),
     me: (s: string) => call<{playerId: string}>('GET', '/me', {bearer: s}),
     profile: (s: string) => call<Profile>('GET', '/me/profile', {bearer: s}),
+    socialSync: (s: string, known?: string) => call<SocialReply>('POST','/social/sync',{bearer:s,body:{known}}),
+    socialContact: (s: string, alias: string, action: ContactAction) => call<SocialReply>('POST','/social/contact',{bearer:s,body:{alias,action}}),
+    socialCard: (s: string, alias: string, known?: string) => call<CardReply>('POST','/social/card',{bearer:s,body:{alias,known}}),
+    socialSave: (s: string, card: PlayerCard, visibility: Visibility, previous: string) =>
+      call<{revision:string}>('POST','/social/save',{bearer:s,body:{card,visibility,previous}}),
+    socialInvite: (s: string, alias: string, matchId: string, team: Team, slot: number) =>
+      call<{id:string;expiresAt:number}>('POST','/social/invite',{bearer:s,body:{alias,matchId,team,slot}}),
+    socialAnswer: (s: string, id: string, action: 'join'|'decline'|'revoke') =>
+      call<{seat:PairingAccepted|null}>('POST','/social/answer',{bearer:s,body:{id,action}}),
 
     // Device transfer
     transferStart: (s: string) => call<{transferToken: string; expiresAt: number}>('POST', '/auth/transfer/start', {bearer: s}),

@@ -43,3 +43,7 @@ Per il primo incremento conservare sessione, token dei link e bozze in memoria. 
 Il service worker memorizza la shell e gli asset di ogni build in una cache per versione e mostra una vista offline generica. Gli aggiornamenti seguono l'[ADR 0003](adr/0003-aggiornamenti-in-app.md). Le route API usano la rete e restituiscono `Cache-Control: no-store`. Le operazioni firmate richiedono una challenge valida e l'azione del giocatore.
 
 [Guida di sviluppo UI](USER_FLOWS.md) · [Avvio locale](LOCAL_DEVELOPMENT.md) · [Specifica WebAuthn](https://www.w3.org/TR/webauthn-3/)
+
+## Schede e inviti nominativi
+
+Il [modulo sociale](adr/0013-social.md) è indipendente dal segnapunti. Le funzioni mantengono i controlli di accesso del servizio. Non aggiungere le foto alla bacheca, ai link pubblici o agli eventi dei gol.

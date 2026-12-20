@@ -1,3 +1,5 @@
+import {social} from '../lib/social';
+import {DirectInvites} from '../components/Social';
 import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {api, ApiError} from '../lib/api';
@@ -152,6 +154,8 @@ function Roster({match, me}: {match: MatchDetail; me: string | null}) {
 
 function Invites({match, now}: {match: MatchDetail; now: number}) {
   const free = freeSeats(match.format, match.participants);
+  const reserved = useStore(social).invites.filter(i => i.direction === 'sent' && i.matchId === match.matchId && i.expiresAt > now &&
+    free.some(s => s.team === i.team && s.slot === i.slot));
   const [group, setGroup] = useState<string[] | null>(null);
   const individual = free.some(s => inviteTokens.get(match.matchId, s.team, s.slot, now));
   const table = useAction(async () => {
@@ -189,12 +193,13 @@ function Invites({match, now}: {match: MatchDetail; now: number}) {
   return (
     <div class="panel">
       <h2>Inviti</h2>
-      {match.format === '2v2' && free.length > 1 && (!individual || table.busy) && <>
+      {(!individual || reserved.length>0) && <DirectInvites match={match} free={free} now={now}/>}
+      {match.format === '2v2' && !reserved.length && free.length > 1 && (!individual || table.busy) && <>
         <Busy busy={table.busy} class="primary" onClick={() => table.run()}>Mostra QR unico del tavolo</Busy>
         <p class="hint">Chi lo inquadra può scegliere qualsiasi posto libero. Per assegnare i posti usa gli inviti singoli.</p>
       </>}
       <Message error={table.error} />
-      {!table.busy && free.map(seat => <SeatInvite key={`${seat.team}${seat.slot}`} matchId={match.matchId} seat={seat} now={now} />)}
+      {!table.busy && free.filter(s => !reserved.some(i => i.team === s.team && i.slot === s.slot)).map(seat => <SeatInvite key={`${seat.team}${seat.slot}`} matchId={match.matchId} seat={seat} now={now} />)}
     </div>
   );
 }

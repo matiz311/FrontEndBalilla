@@ -1,3 +1,4 @@
+import {FriendInbox} from '../components/Social';
 import {beforeInvite} from '../lib/match-traffic';
 import {myProfile, myMatches, myHistory, invalidateMatches, forgetViews} from '../lib/views';
 import {useCallback, useRef, useState} from 'preact/hooks';
@@ -111,6 +112,7 @@ export function Play() {
         </p>
       )}
       {open.data && <ClosedNotices items={open.data.items} />}
+      <FriendInbox/>
       <Message error={create.error} />
       <div class="big-actions">
         <Busy busy={create.busy} class="primary" onClick={() => create.run('1v1')}>

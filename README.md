@@ -1,5 +1,7 @@
 # FrontEndBalilla
 
+**Ramo feat/social · 20 dicembre 2026.** La [0.4.0](https://github.com/matiz311/FrontEndBalilla/releases/tag/v0.4.0) è la versione pubblicata. Questo ramo aggiunge scheda privata per impostazione iniziale, miniature, amicizie, preferiti, classifica amici e inviti nominativi. [Integrazione e passaggio del design](docs/adr/0013-social.md). Provati localmente quattro account simulati fino alla conferma. Da verificare su telefoni fisici.
+
 **Android 0.4.0 · 20 dicembre 2026 · [Meno richieste al server](docs/adr/0012-traffico-partita.md).** Con il tavolo collegato i telefoni gestiscono il punteggio senza letture periodiche. Restano le richieste per ingresso, connessione, scadenze, firme e risultato. Compatibile con la demo 82 e il servizio esistente.
 
 **Demo in collaudo, 20 dicembre 2026.** [Accesso rapido Android](docs/adr/0011-accesso-rapido.md) con attivazione una tantum tramite passkey per gli account esistenti. Nuovi account con chiave del telefono e codice di recupero. Compatibilità web mantenuta. Richiede il verificatore aggiornato sul servizio. La versione 0.4.0 (codice 400) mantiene le funzioni della demo 84 e permette di aggiornare anche i dispositivi con la candidata 0.3.0 (codice 300).

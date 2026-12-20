@@ -59,3 +59,22 @@ export type SharedView =
   | {scope: 'leaderboard'; ownerAlias: string | null; items: LeaderboardItem[]; nextCursor: string | null};
 
 export type TransferStatus = 'awaiting_candidate' | 'awaiting_approval' | 'awaiting_proof' | 'completed';
+
+export type Visibility = 'private' | 'friends' | 'public';
+export interface PlayerCard {
+  nickname: string; bio: string; role: 'any'|'attack'|'defence';
+  avatar: 'initial'|'ball'|'cup'|'bolt'|'star'; photo: string; cover: string;
+}
+export interface CardReply {
+  alias: string; revision: string; visibility: Visibility; card: PlayerCard | null;
+  ratingMilli: number; totals: {played: number; wins: number; peakMilli: number};
+}
+export type Relation = 'friend'|'incoming'|'outgoing'|'blocked';
+export type ContactAction = 'request'|'accept'|'decline'|'cancel'|'remove'|'block'|'unblock';
+export interface Contact {alias: string; relation: Relation; ratingMilli: number|null}
+export interface SeatInvite {
+  id: string; direction: 'sent'|'received'; alias: string; matchId: string; format: Format;
+  team: Team; slot: number; expiresAt: number;
+}
+export interface SocialList {contacts: Contact[]; invites: SeatInvite[]}
+export interface SocialReply {revision: string; data: SocialList|null}
