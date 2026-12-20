@@ -1,6 +1,6 @@
 # FrontEndBalilla
 
-**Ramo feat/profilo · 20 dicembre 2026.** Sopra la 0.3.1: schede giocatore, amicizie e inviti nominativi della PR #39, con alias a tag di quattro cifre e profilo personalizzabile ([ADR 0013](docs/adr/0013-social.md), [ADR 0014](docs/adr/0014-profilo-personalizzato.md)). Richiede BackendBalilla con le migrazioni 0015 e 0016. Da verificare su telefoni fisici.
+**Ramo feat/profilo · 20 dicembre 2026.** Sopra la 0.3.1: amicizie e inviti nominativi della PR #39, alias con numero di quattro cifre e profilo personalizzato. L'aspetto del profilo resta sui telefoni e si scambia al tavolo ([ADR 0013](docs/adr/0013-social.md), [ADR 0014](docs/adr/0014-profilo-personalizzato.md), [ADR 0015](docs/adr/0015-schede-sui-telefoni.md)). Richiede BackendBalilla con le migrazioni 0015 e 0016. Da verificare su telefoni fisici.
 
 **Android 0.3.1 · 20 dicembre 2026 · design adattabile, dichiarazione a passi e annullamento della partita in corso ([CHANGELOG](CHANGELOG.md)).** La 0.3.1 (codice 301) aggiorna anche i telefoni con la candidata 0.3.0 (codice 300).
 

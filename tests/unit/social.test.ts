@@ -1,8 +1,8 @@
 import {afterEach, expect, it, vi} from 'vitest';
 import {session} from '../../src/lib/session';
 import {api, ApiError} from '../../src/lib/api';
-import {social, syncSocial, comparisons, loadCard, cleanWebP} from '../../src/lib/social';
-import type {CardReply, HistoryItem} from '../../src/lib/types';
+import {social, syncSocial, comparisons, cleanWebP} from '../../src/lib/social';
+import type {HistoryItem} from '../../src/lib/types';
 
 const me = {accountId: 'user', sessionToken: 'session.local', expiresAt: Date.now() + 100000};
 afterEach(() => {
@@ -27,30 +27,6 @@ it('shares a pending read, reuses the list and drops it on logout', async () => 
   expect(social.get().contacts[0]?.alias).toBe('Ada');
   session.set(null);
   expect(social.get().contacts).toEqual([]);
-});
-
-it('reauthorizes cached pictures and removes them on loss of access', async () => {
-  session.set(me);
-  const data: CardReply = {
-    alias: 'Ada',
-    visibility: 'friends',
-    revision: 'a',
-    ratingMilli: 1000000,
-    totals: {played: 0, wins: 0, peakMilli: 1000000},
-    card: {nickname: '', role: 'any', bio: '', avatar: 'initial', photo: 'thumb', cover: ''},
-  };
-  const read = vi
-    .spyOn(api, 'socialCard')
-    .mockResolvedValueOnce(data)
-    .mockResolvedValueOnce({...data, card: null})
-    .mockRejectedValueOnce(new ApiError(404, 'profile_not_found'))
-    .mockResolvedValueOnce(data);
-  await loadCard('Ada');
-  expect((await loadCard('Ada')).card.photo).toBe('thumb');
-  expect(read).toHaveBeenLastCalledWith(me.sessionToken, 'Ada', 'a');
-  await expect(loadCard('Ada')).rejects.toMatchObject({status: 404});
-  await loadCard('Ada');
-  expect(read).toHaveBeenLastCalledWith(me.sessionToken, 'Ada', undefined);
 });
 
 it('counts team wins and opponents separately and skips voids', () => {

@@ -73,3 +73,8 @@ Test:
 - `tests/e2e/match.spec.ts`: WebRTC reale tra contesti Chromium, con il server bloccato durante i gol, singolo e doppio.
 
 **Contestazioni (19/12/2026).** Il protocollo passa alla v3 per i gol contestati e la chiusura del segnapunti: vedi [ADR 0007](0007-gol-contestati.md). Il formato dei QR (`balilla-p2p`, versione 2) non cambia.
+
+
+## Schede giocatore (20 dicembre 2026)
+
+Sul canale della partita viaggiano anche le schede dei giocatori, un messaggio `card` per scheda, senza cambiare la versione del protocollo: un telefono che non le conosce le ignora. Regole e limiti nell'[ADR 0015](0015-schede-sui-telefoni.md).

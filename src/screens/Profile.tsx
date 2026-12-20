@@ -1,5 +1,6 @@
 import {Comparisons, Friends, FriendsSummary, MyCard, OtherPlayer, ProfileEditor, type ProfileView} from '../components/Social';
-import {handle, staleSocial} from '../lib/social';
+import {handle} from '../lib/social';
+import {forgetCards} from '../lib/cards';
 import {myProfile, myHistory} from '../lib/views';
 import {native, phoneIdentity} from '../lib/platform';
 import {useCallback, useEffect, useState} from 'preact/hooks';
@@ -31,12 +32,12 @@ export function Profile() {
   const profile = useResource(() => authed(myProfile), []);
   const logout = useAction(async () => {
     const token = activeToken();
-    try { if (token) await api.logout(token); } finally { clearAll(); clearSession('logout'); }
+    // The cards of the players met stay with the account that met them: another account on this phone starts empty.
+    try { if (token) await api.logout(token); } finally { clearAll(); forgetCards(); clearSession('logout'); }
   });
   // The profile opens editor, friends, head to head and other players' cards as views of its own: one thing per screen,
   // back to the profile with the arrow. Each view starts at the top.
   const [view, setView] = useState<ProfileView>({kind: 'main'});
-  const [cardKey, setCardKey] = useState(0);
   const open = (v: ProfileView) => { setView(v); requestAnimationFrame(() => window.scrollTo(0, 0)); };
   const home = () => open({kind: 'main'});
   const p = profile.data;
@@ -44,10 +45,7 @@ export function Profile() {
 
   if (p && view.kind === 'edit') return (
     <Screen title="Modifica profilo" onBack={home}>
-      <ProfileEditor me={me} profile={p} onDone={changed => {
-        if (changed) { staleSocial(); setCardKey(k => k + 1); }
-        void profile.reload(); home();
-      }} />
+      <ProfileEditor profile={p} onDone={() => { void profile.reload(); home(); }} />
     </Screen>
   );
   if (p && view.kind === 'friends') return <Screen title="Amici" onBack={home}><Friends playerId={p.playerId} onOpen={open} /></Screen>;
@@ -59,7 +57,7 @@ export function Profile() {
   return (
     <Screen title="Profilo">
       <Message error={profile.error} />
-      {p && <MyCard key={me + cardKey} me={me} onEdit={() => open({kind: 'edit'})} />}
+      {p && <MyCard profile={p} onEdit={() => open({kind: 'edit'})} />}
       <RatingCard />
       {p && <FriendsSummary onOpen={open} />}
       {native && <section class="panel">

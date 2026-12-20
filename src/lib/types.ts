@@ -66,14 +66,13 @@ export type SharedView =
 export type TransferStatus = 'awaiting_candidate' | 'awaiting_approval' | 'awaiting_proof' | 'completed';
 
 export type Visibility = 'private' | 'friends' | 'public';
+/** Drawings of the player cards kept on the phones (ADR 0015). */
 export type Avatar = 'initial'|'ball'|'star'|'cup'|'bolt'|'flame'|'crown'|'shield'|'rocket'|'target'|'heart'|'rod';
 export type CardColor = ''|'felt'|'wood'|'blue'|'coral'|'gold'|'violet'|'teal'|'chalk';
+/** Card stored by the service (ADR 0013, BackendBalilla ADR 0025): still in the contract, no longer used by the app. */
 export interface PlayerCard {
   nickname: string; bio: string; role: 'any'|'attack'|'defence';
-  avatar: Avatar; photo: string; cover: string;
-  // Optional since BackendBalilla ADR 0026: '' when not given; cards saved before lack them.
-  color?: CardColor; hand?: ''|'right'|'left'|'both'; shot?: ''|'pull'|'push'|'snake'|'bank'|'pass'|'block';
-  country?: string; home?: string; birthday?: string;
+  avatar: 'initial'|'ball'|'cup'|'bolt'|'star'; photo: string; cover: string;
 }
 export interface CardReply {
   alias: string; tag?: number; revision: string; visibility: Visibility; card: PlayerCard | null;

@@ -479,9 +479,6 @@ button.swatch[aria-pressed="true"] { outline: 3px solid var(--chalk); outline-of
 label.file-btn { margin: 0; width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   border: 1px solid var(--line-strong); border-radius: var(--r-control); cursor: pointer; box-sizing: border-box; }
 label.file-btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.birthday { display: flex; gap: 0.5rem; align-items: center; }
-.birthday select { flex: 1; margin: 0; }
-.counter { text-align: right; margin: 0.25rem 0 0; font-size: 0.8125rem; }
 .alias-now { margin: 0; font-size: 1.25rem; }
 .save-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--felt-deep); border-top: 1px solid var(--line);
   padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
@@ -489,6 +486,7 @@ label.file-btn:focus-within { outline: 3px solid var(--focus); outline-offset: 2
 .dock-buttons { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0.5rem; max-width: 40rem; margin: 0 auto; }
 .dock-buttons button { margin: 0; width: 100%; min-height: 52px; }
 body:has(.save-dock) .tabbar { display: none; }
+.editor > .hint { margin: 0 0 1rem; }
 
 /* Friends and head to head */
 .search-row { display: flex; gap: 0.5rem; }
@@ -516,3 +514,10 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 .highlight .num { color: var(--muted); font-size: 0.875rem; }
 .wl { margin-left: auto; font: 800 1.2rem/1 var(--display); }
 .wl .w { color: var(--up); } .wl .l { color: var(--down); }
+
+/* Players' cards in the team bar of the scoreboard (ADR 0015): badges side by side, slightly overlapped. */
+.team-badges { display: flex; flex: none; }
+.team-badges .badge { border-color: var(--ground); }
+.team-badges .badge + .badge { margin-left: -10px; }
+.team-badges.team-A .badge:first-child { box-shadow: 0 0 0 2px var(--team-a); }
+.team-badges.team-B .badge:first-child { box-shadow: 0 0 0 2px var(--team-b); }

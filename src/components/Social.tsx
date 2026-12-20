@@ -5,18 +5,17 @@ import {useCritical} from '../lib/critical';
 import {dateTime, elo, remaining} from '../lib/format';
 import {session} from '../lib/session';
 import {useStore} from '../lib/store';
-import {
-  avatars, colors, countries, fullCard, handle, hands, monthDays, months, roles, shots, tagText, visibilities,
-  thumbnail, loadCard, comparisons, changeContact, social, syncSocial, staleSocial,
-} from '../lib/social';
+import {avatars, colors, handle, hands, roles, shots, tagText, thumbnail, comparisons, changeContact, social, syncSocial, staleSocial} from '../lib/social';
+import {cardByHandle, emptyCard, myCard, onCards, saveMyCard, type LocalCard} from '../lib/cards';
+import {liveSessions} from '../lib/p2p/session';
 import {forgetViews, invalidateMatches, myHistory} from '../lib/views';
 import {inviteTokens} from '../lib/drafts';
 import {beforeInvite} from '../lib/match-traffic';
 import {navigate} from '../lib/router';
-import type {Avatar, CardColor, CardReply, Contact, ContactAction, HistoryItem, PlayerCard, Profile, SeatInvite, Visibility, MatchDetail} from '../lib/types';
+import type {Avatar, CardColor, Contact, ContactAction, HistoryItem, Profile, SeatInvite, MatchDetail} from '../lib/types';
 import type {Seat} from '../lib/roster';
 import {Icon} from './icons';
-import {CardFace} from './PlayerCard';
+import {CardFace, type CardStats} from './PlayerCard';
 import {Busy, Copy, Message, useAction, useNow, useRefreshOnResume} from './ui';
 
 const actions: Record<ContactAction, string> = {
@@ -28,7 +27,6 @@ const actions: Record<ContactAction, string> = {
   block: 'Blocca',
   unblock: 'Sblocca',
 };
-type Card = CardReply & {card: PlayerCard};
 export type ProfileView = {kind: 'main'} | {kind: 'edit'} | {kind: 'friends'} | {kind: 'versus'} | {kind: 'player'; who: string};
 
 /** One choice among a few, as a row of chips: faster on a phone than a drop-down and readable at a glance. */
@@ -45,52 +43,54 @@ function Choice<T extends string>({label, value, options, onPick}: {label: strin
   );
 }
 
+/** Played, won and best Elo from the history pages on this phone (the newest 20 matches at first). */
+function useStats(): CardStats | undefined {
+  const history = useResource(() => authed(myHistory), []);
+  const items = history.data?.items.filter(h => !h.voided && h.score) ?? [];
+  if (!history.data) return undefined;
+  const wins = items.filter(h => h.score![0] > h.score![1] === (h.team === 'A')).length;
+  return {played: items.length, wins, peakMilli: Math.max(1_000_000, ...items.map(h => h.afterMilli))};
+}
+function useCard<T>(read: () => T): T {
+  const [, force] = useState(0);
+  useEffect(() => onCards(() => force(x => x + 1)), []);
+  return read();
+}
+
 // ---- Own card on the profile -----------------------------------------------------------------------------------------
-export function MyCard({me, onEdit}: {me: string; onEdit: () => void}) {
-  const result = useResource(() => loadCard(me), [me]);
-  const c = result.data;
-  if (!c) return <><Message error={result.error} />{result.loading && <p role="status">Caricamento della scheda…</p>}</>;
+export function MyCard({profile, onEdit}: {profile: Profile; onEdit: () => void}) {
+  const card = useCard(() => myCard(profile.playerId));
+  const stats = useStats();
   return (
     <>
-      <CardFace reply={c} card={c.card} own />
+      <CardFace alias={profile.alias} tag={profile.tag} card={card} stats={stats} />
       <div class="pc-actions">
         <button type="button" class="secondary" onClick={onEdit}><Icon name="edit" size={20} /> Modifica profilo</button>
-        <Copy text={handle(c.alias, c.tag)} label="Copia il tuo alias" />
+        <Copy text={handle(profile.alias, profile.tag)} label="Copia il tuo alias" />
       </div>
-      <p class="hint pc-visibility">Scheda visibile a: {visibilities[c.visibility].label.toLowerCase()}. Il numero dopo il # distingue chi ha il tuo stesso alias.</p>
+      <p class="hint pc-visibility">La scheda resta su questo telefono. La vedono i giocatori con cui giochi, quando i telefoni si collegano al tavolo.</p>
     </>
   );
 }
 
 // ---- Editor -----------------------------------------------------------------------------------------------------------
-export function ProfileEditor({me, profile, onDone}: {me: string; profile: Profile; onDone: (changed: boolean) => void}) {
-  const result = useResource(() => loadCard(me), [me]);
-  if (!result.data) return <><Message error={result.error} />{result.loading && <p role="status">Caricamento…</p>}</>;
-  return <Editor initial={result.data} profile={profile} onDone={onDone} />;
-}
-
-function Editor({initial, profile, onDone}: {initial: Card; profile: Profile; onDone: (changed: boolean) => void}) {
-  const [card, set] = useState(() => fullCard(initial.card));
-  const [visibility, show] = useState(initial.visibility);
+export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () => void}) {
+  const [card, set] = useState(() => myCard(profile.playerId));
   const [changed, dirty] = useState(false);
   useCritical(changed, 'modifica profilo');
-  const patch = (part: Partial<PlayerCard>) => { set(p => ({...p, ...part})); dirty(true); };
+  const patch = (part: Partial<LocalCard>) => { set(p => ({...p, ...part})); dirty(true); };
   const image = useAction(async (file: File, key: 'photo' | 'cover') => { patch({[key]: await thumbnail(file, key === 'cover')}); });
-  const save = useAction(async () => {
-    // Fields left empty are not sent: a service without ADR 0026 still takes the card.
-    const out: PlayerCard = {nickname: card.nickname.trim(), bio: card.bio.trim(), role: card.role, avatar: card.avatar, photo: card.photo, cover: card.cover};
-    for (const k of ['color', 'hand', 'shot', 'country', 'home', 'birthday'] as const) if (card[k].trim()) (out as unknown as Record<string, string>)[k] = card[k].trim();
-    await authed(t => api.socialSave(t, out, visibility, initial.revision));
+  const save = () => {
+    const saved = saveMyCard(profile.playerId, {...card, nickname: card.nickname.trim()});
+    // A match in progress sends the new card to the table at once.
+    for (const s of liveSessions.all()) s.setCard(saved);
     dirty(false);
-    onDone(true);
-  });
-  const leave = () => { if (!changed || confirm('Uscire senza salvare le modifiche?')) { dirty(false); onDone(false); } };
-  const [month, day] = card.birthday ? card.birthday.split('-').map(Number) : [0, 0];
-  const setBirthday = (m: number, d: number) => patch({birthday: m && d ? `${String(m).padStart(2, '0')}-${String(Math.min(d, monthDays[m - 1]!)).padStart(2, '0')}` : ''});
-  const list = useMemo(countries, []);
+    onDone();
+  };
+  const leave = () => { if (!changed || confirm('Uscire senza salvare le modifiche?')) { dirty(false); onDone(); } };
   return (
     <div class="editor">
-      <div class="editor-preview"><CardFace reply={initial} card={card} compact /></div>
+      <div class="editor-preview"><CardFace alias={profile.alias} tag={profile.tag} card={card} compact /></div>
 
       <AliasSection profile={profile} />
 
@@ -101,7 +101,7 @@ function Editor({initial, profile, onDone}: {initial: Card; profile: Profile; on
             <div key={key} class="file-pick">
               <label class="secondary file-btn">
                 <Icon name="camera" size={20} /> {key === 'photo' ? 'Scegli foto' : 'Scegli copertina'}
-                <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" disabled={image.busy || save.busy}
+                <input type="file" class="sr-only" accept="image/jpeg,image/png,image/webp" disabled={image.busy}
                   onChange={e => { const file = e.currentTarget.files?.[0]; if (file) void image.run(file, key); e.currentTarget.value = ''; }} />
               </label>
               {card[key] && <button type="button" class="link" onClick={() => patch({[key]: ''})}>{key === 'photo' ? 'Rimuovi foto' : 'Rimuovi copertina'}</button>}
@@ -115,7 +115,7 @@ function Editor({initial, profile, onDone}: {initial: Card; profile: Profile; on
             {(Object.keys(avatars) as Avatar[]).map(a => (
               <button key={a} type="button" class="avatar-pick" aria-pressed={card.avatar === a} aria-label={avatars[a]} title={avatars[a]}
                 onClick={() => patch({avatar: a})}>
-                {a === 'initial' ? <span class="initial">{initial.alias.slice(0, 1)}</span> : <Icon name={a} size={26} />}
+                {a === 'initial' ? <span class="initial">{profile.alias.slice(0, 1)}</span> : <Icon name={a} size={26} />}
               </button>
             ))}
           </div>
@@ -132,65 +132,21 @@ function Editor({initial, profile, onDone}: {initial: Card; profile: Profile; on
       </section>
 
       <section class="panel">
-        <h2>Chi sei</h2>
-        <label for="nickname">Soprannome</label>
-        <input id="nickname" value={card.nickname} maxLength={32} placeholder={initial.alias} onInput={e => patch({nickname: e.currentTarget.value})} />
-        <p class="hint">Compare al posto dell'alias sulla tua scheda. Partite e classifica usano sempre l'alias.</p>
-        <label for="bio">Biografia</label>
-        <textarea id="bio" rows={3} value={card.bio} maxLength={160} onInput={e => patch({bio: e.currentTarget.value.replace(/[\r\n]/g, ' ')})} />
-        <p class="hint counter">{card.bio.length} su 160</p>
-      </section>
-
-      <section class="panel">
         <h2>Come giochi</h2>
+        <label for="nickname">Soprannome</label>
+        <input id="nickname" value={card.nickname} maxLength={32} placeholder={profile.alias} onInput={e => patch({nickname: e.currentTarget.value})} />
+        <p class="hint">Compare al posto dell'alias sulla tua scheda. Partite e classifica usano sempre l'alias.</p>
         <Choice label="Attaccante o difensore?" value={card.role} options={roles} onPick={role => patch({role})} />
         <Choice label="Mano" value={card.hand} options={hands} onPick={hand => patch({hand})} />
         <Choice label="Colpo preferito" value={card.shot} options={shots} onPick={shot => patch({shot})} />
       </section>
 
-      <section class="panel">
-        <h2>Da dove giochi</h2>
-        <label for="country">Paese</label>
-        <select id="country" value={card.country} onChange={e => patch({country: e.currentTarget.value})}>
-          <option value="">Non indicato</option>
-          {list.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
-        </select>
-        <label for="home">Tavolo di casa</label>
-        <input id="home" value={card.home} maxLength={40} placeholder="Il bar, l'oratorio, l'ufficio…" onInput={e => patch({home: e.currentTarget.value})} />
-        <fieldset class="choice">
-          <legend>Compleanno, senza anno</legend>
-          <div class="birthday">
-            <label for="bday" class="sr-only">Giorno</label>
-            <select id="bday" value={day || ''} onChange={e => setBirthday(month || 1, Number(e.currentTarget.value))}>
-              <option value="">Giorno</option>
-              {Array.from({length: month ? monthDays[month - 1]! : 31}, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-            </select>
-            <label for="bmonth" class="sr-only">Mese</label>
-            <select id="bmonth" value={month || ''} onChange={e => setBirthday(Number(e.currentTarget.value), day || 1)}>
-              <option value="">Mese</option>
-              {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-            </select>
-            {card.birthday && <button type="button" class="link" onClick={() => patch({birthday: ''})}>Togli</button>}
-          </div>
-        </fieldset>
-      </section>
-
-      <section class="panel">
-        <h2>Chi vede la scheda</h2>
-        <div class="chips" role="radiogroup" aria-label="Chi vede la scheda">
-          {(Object.keys(visibilities) as Visibility[]).map(v => (
-            <button key={v} type="button" role="radio" class="chip" aria-checked={visibility === v}
-              onClick={() => { show(v); dirty(true); }}>{visibilities[v].label}</button>
-          ))}
-        </div>
-        <p class="hint">{visibilities[visibility].hint} Alias, numero, Elo e classifica restano sempre visibili; nome e cognome restano privati.</p>
-      </section>
+      <p class="hint">Niente di questa scheda passa dal server: la ricevono solo i telefoni dei giocatori con cui giochi, e la conservano per le partite successive.</p>
 
       <div class="save-dock">
-        <Message error={save.error} />
         <div class="dock-buttons">
-          <button type="button" class="secondary" disabled={save.busy} onClick={leave}>Annulla</button>
-          <Busy class="primary" busy={save.busy} disabled={!changed || image.busy} onClick={() => save.run()}>Salva profilo</Busy>
+          <button type="button" class="secondary" onClick={leave}>Annulla</button>
+          <button type="button" class="primary" disabled={!changed || image.busy} onClick={save}>Salva profilo</button>
         </div>
       </div>
     </div>
@@ -367,24 +323,30 @@ export function Friends({playerId, onOpen}: {playerId: string; onOpen: (v: Profi
 }
 
 // ---- Another player's card -------------------------------------------------------------------------------------------
+/** A player found by «alias#0193»: the card remembered from the table, the friendship, and how the two of you fare. */
 export function OtherPlayer({who: name, me, playerId}: {who: string; me: string; playerId: string}) {
-  const result = useResource(() => loadCard(name), [name]);
+  const seen = useCard(() => cardByHandle(name));
   const list = useStore(social);
   const history = useResource(() => authed(myHistory), []);
   const {fav, toggle} = useFavourites(playerId);
+  const contact = list.contacts.find(x => x.alias.normalize('NFKC').toLowerCase() === name.replace(/#\d+$/, '').trim().normalize('NFKC').toLowerCase()
+    && (!/#\d+$/.test(name) || x.tag === Number(name.match(/#(\d+)$/)![1])));
+  const alias = seen?.alias ?? contact?.alias ?? name.replace(/#\d+$/, '').trim();
+  const tag = seen?.tag ?? contact?.tag ?? (Number(name.match(/#(\d+)$/)?.[1]) || null);
+  const key = handle(alias, tag), self = key === me;
   const change = useAction(async (action: ContactAction) => {
     if (['remove', 'block'].includes(action) && !confirm(`${actions[action]}?`)) return;
-    await changeContact(handle(c!.alias, c!.tag), action);
+    await changeContact(key, action);
   });
-  const c = result.data;
-  if (!c) return <><Message error={result.error} />{result.loading && <p role="status">Caricamento della scheda…</p>}</>;
-  const key = handle(c.alias, c.tag), self = key === me;
-  const rel = list.contacts.find(x => who(x) === key)?.relation;
+  const rel = contact?.relation;
   const vs = history.data ? comparisons(history.data.items, me).vs.get(key) : undefined;
   return (
     <>
-      <CardFace reply={c} card={c.card} />
-      {vs && <p class="versus-line">Contro di te: <strong class="num">{vs.wins}</strong> vinte da te, <strong class="num">{vs.played - vs.wins}</strong> perse</p>}
+      {seen ? <CardFace alias={alias} tag={tag} card={seen.card} />
+        : <CardFace alias={alias} tag={tag} card={{...emptyCard()}} compact />}
+      {!seen && !self && <p class="hint">Non avete ancora giocato insieme da questo telefono: il suo profilo arriva alla prima partita, quando i telefoni si collegano.</p>}
+      {rel === 'friend' && contact?.ratingMilli != null && <p class="versus-line">Elo <strong class="num">{elo(contact.ratingMilli)}</strong></p>}
+      {vs && <p class="versus-line">Tra voi: <strong class="num">{vs.wins}</strong> vinte da te, <strong class="num">{vs.played - vs.wins}</strong> perse</p>}
       {!self && (
         <div class="pc-actions">
           {rel === 'friend' ? <>

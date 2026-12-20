@@ -16,7 +16,6 @@ test('Quattro amici, foto e copertina, ingresso senza QR e risultato', async ({b
   await go(a, 'Profilo');
   await btn(a, 'Modifica profilo').click();
   await a.getByLabel('Soprannome').fill('Punta');
-  await a.getByRole('radio', {name: 'Amici'}).click();
   await btn(a, 'Attacco').click();
   const buf = await a.screenshot();
   for (const label of ['Scegli foto', 'Scegli copertina']) {
@@ -38,9 +37,8 @@ test('Quattro amici, foto e copertina, ingresso senza QR e risultato', async ({b
     if (i === 1) {
       await p.getByLabel('Cerca un giocatore').fill(names[0]);
       await btn(p, 'Mostra scheda').click();
-      await expect(p.getByRole('heading', {name: 'Punta', exact: true})).toBeVisible();
-      await expect(p.getByRole('img', {name: 'Foto profilo'})).toBeVisible();
-      await expect(p.getByRole('img', {name: 'Copertina'})).toBeVisible();
+      // The look of a card travels only between phones at the table (ADR 0015): not yet.
+      await expect(p.getByText(/Non avete ancora giocato insieme/)).toBeVisible();
     }
   }
   await createMatch(a, '2v2');
@@ -63,11 +61,20 @@ test('Quattro amici, foto e copertina, ingresso senza QR e risultato', async ({b
     await p.waitForURL(/\/partita\//);
   }
   for (const p of ps) await expect(p.getByRole('heading', {name: 'Segnapunti'})).toBeVisible({timeout: 18000});
+  // Linked at the table: a's photo reaches the other phones through the hub.
+  for (const p of [b, c, d]) await expect(p.getByRole('img', {name: 'Foto di Punta'})).toBeVisible({timeout: 18000});
   // The four signatures share the service's per-address identity limit with the signups just made.
   if (pause) await new Promise(r => setTimeout(r, pause));
   for (const p of ps) await declare(p, 10, 7);
   for (const p of ps) await expect(p.getByText('Risultato confermato').first()).toBeVisible({timeout: 21000});
   await go(b, 'Profilo');
   await expect(b.locator('.player-card')).toContainText('1 vinta e 0 perse');
+  // After the match b keeps a's card, photo and cover included.
+  await b.getByRole('button', {name: /^Amici/}).click();
+  await b.getByLabel('Cerca un giocatore').fill(names[0]);
+  await btn(b, 'Mostra scheda').click();
+  await expect(b.getByRole('heading', {name: 'Punta', exact: true})).toBeVisible();
+  await expect(b.getByRole('img', {name: 'Foto di Punta'})).toBeVisible();
+  await expect(b.getByRole('img', {name: 'Copertina'})).toBeVisible();
   expect(contractViolations).toEqual([]);
 });

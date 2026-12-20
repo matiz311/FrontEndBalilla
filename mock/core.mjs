@@ -237,22 +237,12 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
 
   // ---- player cards and contacts ---------------------------------------------------------------------------------
   const CARD = {nickname: '', bio: '', role: 'any', avatar: 'initial', photo: '', cover: ''};
-  const EXTRAS = {color: ['', 'felt', 'wood', 'blue', 'coral', 'gold', 'violet', 'teal', 'chalk'], hand: ['', 'right', 'left', 'both'],
-    shot: ['', 'pull', 'push', 'snake', 'bank', 'pass', 'block']};
-  const AVATARS = ['initial', 'ball', 'star', 'cup', 'bolt', 'flame', 'crown', 'shield', 'rocket', 'target', 'heart', 'rod'];
-  const DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   function validCard(card, visibility) {
     const bad = () => fail(400, 'invalid_input');
     if (!['private', 'friends', 'public'].includes(visibility) || !card || typeof card !== 'object' || Array.isArray(card)) bad();
-    const keys = [...Object.keys(CARD), 'color', 'hand', 'shot', 'country', 'home', 'birthday'];
-    if (!Object.keys(CARD).every(k => typeof card[k] === 'string') || !Object.keys(card).every(k => keys.includes(k) && typeof card[k] === 'string')) bad();
-    const x = {color: '', hand: '', shot: '', country: '', home: '', birthday: '', ...card};
-    if (card.nickname.length > 32 || card.bio.length > 160 || x.home.length > 40 || /[\p{Cc}\p{Cf}]/u.test(card.nickname + card.bio + x.home)) bad();
-    if (!['any', 'attack', 'defence'].includes(card.role) || !AVATARS.includes(card.avatar)) bad();
-    for (const [k, list] of Object.entries(EXTRAS)) if (!list.includes(x[k])) bad();
-    if (!/^([A-Z]{2})?$/.test(x.country)) bad();
-    const b = /^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/.exec(x.birthday);
-    if (x.birthday && (!b || Number(b[2]) > DAYS[Number(b[1]) - 1])) bad();
+    if (Object.keys(card).length !== Object.keys(CARD).length || !Object.keys(CARD).every(k => typeof card[k] === 'string')) bad();
+    if (card.nickname.length > 32 || card.bio.length > 160 || /[\p{Cc}\p{Cf}]/u.test(card.nickname + card.bio)) bad();
+    if (!['any', 'attack', 'defence'].includes(card.role) || !['initial', 'ball', 'star', 'cup', 'bolt'].includes(card.avatar)) bad();
     for (const k of ['photo', 'cover']) if (card[k] && (card[k].length > 13800 || !/^UklGR/.test(card[k]))) bad();
   }
   const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);

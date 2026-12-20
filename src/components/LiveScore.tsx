@@ -9,6 +9,8 @@ import {connect} from '../lib/p2p/connect';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import type {MatchDetail, Team} from '../lib/types';
 import type {Board} from '../lib/p2p/board';
+import {cardById, myCard, onCards, rememberCard} from '../lib/cards';
+import {Badge} from './PlayerCard';
 
 const other = (t: Team): Team => t === 'A' ? 'B' : 'A';
 const authorOf = (m: MatchDetail) => m.participants.find(p => p.team === 'A' && p.slot === 0);
@@ -23,6 +25,27 @@ export function useLiveSession(match: MatchDetail | null, me: string | null): Li
   }, [match?.matchId, match?.status, me, author]);
   useEffect(() => { session?.setRoster(match?.participants.map(p => ({playerId: p.playerId, team: p.team})) ?? []); }, [session, match?.participants.length]);
   useEffect(() => session?.subscribe(() => force(x => x + 1)), [session]);
+  // Player cards (ADR 0015): this phone's card goes to the table; the cards received stay on the phone for later.
+  useEffect(() => {
+    if (!session || !me) return;
+    const send = () => session.setCard(myCard(me));
+    send();
+    return onCards(send);
+  }, [session, me]);
+  useEffect(() => {
+    if (!session || !match) return;
+    const kept = new Map<string, number>();
+    const keep = () => {
+      for (const [playerId, card] of session.receivedCards()) {
+        const p = match.participants.find(x => x.playerId === playerId);
+        if (!p?.alias || kept.get(playerId) === card.rev) continue;
+        kept.set(playerId, card.rev);
+        rememberCard(playerId, p.alias, p.tag, card);
+      }
+    };
+    keep();
+    return session.subscribe(keep);
+  }, [session, match?.matchId, match?.participants.length]);
   useEffect(() => {
     if (!session) return;
     const check = () => { if (!document.hidden) session.checkDelivery(); };
@@ -112,7 +135,7 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
         <strong>{status}</strong>
       </p>}
       <div class="table-side">
-      <TeamBar match={match} team={theirs} me={session.me} />
+      <TeamBar match={match} team={theirs} me={session.me} session={session} />
       <div class="table-board" role="group" aria-label="Punteggio in diretta">
         <div class="board-half">
           <Goals team={theirs} value={waiting ? null : value(theirs)} />
@@ -126,7 +149,7 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
           <Goals team={mine} value={waiting ? null : value(mine)} />
         </div>
       </div>
-      <TeamBar match={match} team={mine} me={session.me} />
+      <TeamBar match={match} team={mine} me={session.me} session={session} />
       </div>
       <div class="controls-side">
       {!waiting && <p class="sr-only" aria-live="polite">{teamLabel('A')} {board.a}, {teamLabel('B')} {board.b}</p>}
@@ -233,13 +256,17 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
 }
 
 /** One team at the table, like a player bar in a chess app: the opponents above the board, your team below. */
-function TeamBar({match, team, me}: {match: MatchDetail; team: Team; me: string}) {
+function TeamBar({match, team, me, session}: {match: MatchDetail; team: Team; me: string; session?: LiveSession}) {
   const players = match.participants.filter(p => p.team === team);
   const names = players.map(p => p.playerId === me ? `${p.alias ?? 'Tu'} (tu)` : p.alias ?? 'Giocatore').join(' e ') || '—';
   const initial = (players[0]?.alias ?? teamLabel(team).slice(-1)).slice(0, 1);
+  // Each player's card when this phone has it (own, received now, or remembered); the team letter otherwise.
+  const cards = players.map(p => ({p, card: p.playerId === me ? myCard(me) : session?.cardOf(p.playerId) ?? cardById(p.playerId)?.card}));
+  const shown = cards.filter(c => c.card && (c.card.rev || c.p.playerId !== me));
   return (
     <div class="group-row" style="padding-inline: 0">
-      <span class={`avatar team-${team}`} aria-hidden="true">{initial}</span>
+      {shown.length ? <span class={`team-badges team-${team}`}>{shown.map(({p, card}) => <Badge key={p.playerId} card={card!} alias={p.alias ?? '?'} size={40} />)}</span>
+        : <span class={`avatar team-${team}`} aria-hidden="true">{initial}</span>}
       <div class="grow">
         <div class="title ellipsis">{names}</div>
         <div class="sub">{teamLabel(team)}{team === match.team ? ', la tua' : ''}</div>

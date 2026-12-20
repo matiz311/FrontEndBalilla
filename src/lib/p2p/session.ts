@@ -1,6 +1,7 @@
 import type {Team} from '../types';
 import {applyDispute, applyGoal, emptyBoard, goalId, isDispute, isGoal, lastDisputable, lastUndoable, replay, undoOf, type Board, type Dispute, type Goal} from './board';
 import type {Link} from './link';
+import {readCard, type LocalCard} from '../cards';
 
 // Live session of a match between the phones of the table (ADR 0006), in memory only. Star topology: the phone that
 // created the match (hub) keeps the authoritative board and relays every message; each other phone has one link to it.
@@ -13,6 +14,9 @@ import type {Link} from './link';
 //   hub → guest   {t:'rejected', id}                                   a tap could not be applied
 //   any           {t:'lock'}                                           someone signed: the board freezes
 //   any           {t:'hint'}                                           the match changed on the server: read it once
+//   guest → hub   {t:'card', card}                                     the sender's player card (ADR 0015 of FrontEndBalilla)
+//   hub → guests  {t:'card', playerId, card}                           a card of the table, one per message (64 KB cap)
+// Phones without cards ignore the card messages, so v3 stays the version: cards are never needed to play.
 
 export type Role = 'hub' | 'guest';
 export interface Snapshot {confirmed: number; transport: string; role: Role; board: Board; peers: string[]; hubOnline: boolean; pending: boolean; deliveryNotice: string | null}
@@ -33,6 +37,8 @@ export class LiveSession {
   private teams = new Map<string, Team>();
   private listeners = new Set<() => void>();
   private hintListeners = new Set<() => void>();
+  private mine: LocalCard | null = null;
+  private cards = new Map<string, LocalCard>();   // received, by player id of the roster
 
   constructor(readonly matchId: string, readonly me: string, readonly role: Role) {}
 
@@ -82,6 +88,9 @@ export class LiveSession {
         this.guests.set(who, link);
         if (msg.ack === true) this.missed.set(link, 0);
         if (previous && previous !== link) previous.close();
+        // The new phone gets the cards of the table: the hub's own and those of the phones already linked.
+        if (this.mine) link.send({t: 'card', playerId: this.me, card: this.mine});
+        for (const [id, c] of this.cards) if (id !== who) link.send({t: 'card', playerId: id, card: c});
         // A hub that restarted (empty board) takes back the board of the phone that reconnects.
         if (theirs.seq > this.board.seq && this.board.seq === 0) {
           this.board = {...theirs, locked: this.board.locked || theirs.locked};
@@ -108,6 +117,10 @@ export class LiveSession {
       }
       else if (msg?.t === 'lock') this.hubLock();
       else if (msg?.t === 'hint') { this.relay({t: 'hint'}, who); this.hinted(); }
+      else if (msg?.t === 'card') {
+        // A phone speaks only for its own player; a bad card is dropped, never a reason to stop the match.
+        if (this.takeCard(who, msg.card)) this.relay({t: 'card', playerId: who, card: this.cards.get(who)}, who);
+      }
     };
     link.onClose = () => {
       this.missed.delete(link);
@@ -164,7 +177,10 @@ export class LiveSession {
     this.hub?.close();
     this.hub = link;
     this.hubReady = false;
-    const hello = () => { if (!link.send({t: 'hello', ack: true, v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked, disputes: this.board.disputes})) link.close(); };
+    const hello = () => {
+      if (!link.send({t: 'hello', ack: true, v: PROTOCOL, matchId: this.matchId, playerId: this.me, goals: this.board.goals, locked: this.board.locked, disputes: this.board.disputes})) link.close();
+      else if (this.mine) link.send({t: 'card', card: this.mine});
+    };
     link.onOpen = () => { if (this.hub === link) { hello(); this.changed(); } };
     link.onMessage = m => {
       if (this.hub !== link) return;
@@ -201,6 +217,7 @@ export class LiveSession {
         this.deliveryNotice = 'Tocco non applicato. Controlla il punteggio e riprova.';
         this.changed();
       } else if (msg?.t === 'hint') this.hinted();
+      else if (msg?.t === 'card' && typeof msg.playerId === 'string') this.takeCard(msg.playerId, msg.card);
     };
     link.onClose = () => {
       this.missed.delete(link);
@@ -209,6 +226,27 @@ export class LiveSession {
     if (link.open) hello();
     this.changed();
   }
+
+  // ---- player cards (ADR 0015) -------------------------------------------------------------------------------------
+  private takeCard(playerId: string, raw: unknown): boolean {
+    if (!this.roster.has(playerId)) return false;
+    const card = readCard(raw), old = this.cards.get(playerId);
+    if (!card || (old && old.rev >= card.rev)) return false;
+    this.cards.set(playerId, card);
+    this.changed();
+    return true;
+  }
+  /** This phone's card, sent now to the linked phones and to every phone that links later. */
+  setCard(card: LocalCard | null) {
+    const same = this.mine?.rev === card?.rev;
+    this.mine = card && card.rev ? card : null;
+    if (same || !this.mine) return;
+    if (this.role === 'hub') this.relay({t: 'card', playerId: this.me, card: this.mine});
+    else if (this.hub?.open) this.hub.send({t: 'card', card: this.mine});
+  }
+  /** Cards received in this match, by player id. */
+  cardOf(playerId: string): LocalCard | undefined { return this.cards.get(playerId); }
+  receivedCards(): Array<[string, LocalCard]> { return [...this.cards]; }
 
   // ---- both ------------------------------------------------------------------------------------------------------
   /** A tap on this phone. The hub applies it at once; another phone sends it to the hub and shows the hub's board. */
@@ -282,6 +320,7 @@ export class LiveSession {
 const sessions = new Map<string, LiveSession>();
 export const liveSessions = {
   get: (matchId: string) => sessions.get(matchId),
+  all: () => [...sessions.values()],
   ensure(matchId: string, me: string, role: Role): LiveSession {
     let s = sessions.get(matchId);
     if (!s || s.me !== me || s.role !== role) { s?.close(); s = new LiveSession(matchId, me, role); sessions.set(matchId, s); }

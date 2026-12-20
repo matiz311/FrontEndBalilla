@@ -9,10 +9,11 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 - Scheda con privacy, immagini e ruolo. Amici, inviti nominativi, confronti e preferiti ([ADR 0013](docs/adr/0013-social.md)).
-- Profilo personalizzato ([ADR 0014](docs/adr/0014-profilo-personalizzato.md)), richiede BackendBalilla con la migrazione 0016:
+- Profilo personalizzato ([ADR 0014](docs/adr/0014-profilo-personalizzato.md), [ADR 0015](docs/adr/0015-schede-sui-telefoni.md)). Richiede BackendBalilla con la migrazione 0016 per il numero:
   - alias con un numero di quattro cifre (`Mario#0193`): più giocatori possono avere lo stesso alias, «Copia il tuo alias» lo copia con il numero e la ricerca degli amici lo accetta;
   - cambio alias dalla modifica del profilo, una volta ogni 30 giorni, mantenendo il numero quando è libero;
-  - scheda giocatore con copertina, dodici avatar disegnati, nove colori, ruolo, mano, colpo preferito, paese, tavolo di casa e compleanno; statistiche di partite, vittorie ed Elo massimo;
+  - scheda con soprannome, dodici avatar disegnati, nove colori, attaccante o difensore in evidenza, mano, colpo preferito, foto e copertina; statistiche dallo storico;
+  - la scheda resta sul telefono: al tavolo i telefoni collegati se la scambiano, la mostrano nella barra delle squadre e la conservano per le volte successive (al più 60 giocatori, cancellati all'uscita dall'account);
   - modifica con anteprima dal vivo, scelte a pulsanti e barra «Salva profilo» in basso; amici, testa a testa e schede degli altri come schermate a sé;
   - in classifica il numero compare solo sulle righe con un alias ripetuto, e gli inviti mostrano chi invita con il suo numero.
 
