@@ -4,7 +4,7 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
-## 0.4.0 — 20 dicembre 2026
+## 0.3.0 — 20 dicembre 2026
 
 **Partita in diretta, da telefono a telefono.**
 
@@ -21,7 +21,7 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 - A fine partita controlla il risultato e i tuoi autogol, indica una buona giocata avversaria e conferma.
 - La partita si aggiorna da sola: non serve più premere «Aggiorna».
 
-**Distribuzione:** GitHub Release v0.4.0, aggiornamento facoltativo dall'app.
+**Distribuzione:** GitHub Release v0.3.0, aggiornamento facoltativo dall'app.
 
 ## 0.2.7 — 13 dicembre 2026
 

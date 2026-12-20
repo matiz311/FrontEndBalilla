@@ -9,10 +9,10 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-20
+## [0.3.0] - 2026-12-20
 
 ### Sintesi
-Aggiornamento facoltativo per Android. Incorpora il segnapunti diretto, il tavolo e l’accesso rapido della demo 84. La candidata 0.3.0 è stata distribuita solo come APK di prova.
+Aggiornamento facoltativo per Android. Incorpora il segnapunti diretto, il tavolo e l’accesso rapido della demo 84. La precedente candidata 0.3.0 è stata distribuita come APK di prova; questa è la pubblicazione ufficiale rinumerata.
 
 ### Funzionalità
 - Nel singolo e nel doppio il creatore gestisce il collegamento tra i telefoni. Per il doppio si può usare un QR comune. Il tabellone mostra gol, autogol, contestazioni e correzioni.
