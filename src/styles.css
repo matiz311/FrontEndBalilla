@@ -429,7 +429,8 @@ body.in-game main { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom)); 
 .pc-names { margin-top: 40px; }
 .player-card.compact .pc-head { margin-top: -28px; }
 .player-card.compact .pc-names { margin-top: 32px; }
-.badge { display: grid; place-items: center; flex: none; border-radius: var(--r-control); border: 3px solid var(--felt); object-fit: cover;
+/* Round, ringed in the card's felt: a photo is cropped to the circle (centre of the square thumbnail). */
+.pc-badge { display: grid; place-items: center; flex: none; border-radius: 50%; border: 3px solid var(--felt); object-fit: cover; padding: 0;
   font: 800 1.6rem/1 var(--display); text-transform: uppercase; box-sizing: border-box; }
 .pc-names { min-width: 0; padding-bottom: 0.15rem; flex: 1; }
 .pc-names h2 { margin: 0; font-size: 1.5rem; line-height: 1.15; overflow-wrap: anywhere; }
@@ -517,7 +518,7 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 
 /* Players' cards in the team bar of the scoreboard (ADR 0015): badges side by side, slightly overlapped. */
 .team-badges { display: flex; flex: none; }
-.team-badges .badge { border-color: var(--ground); }
-.team-badges .badge + .badge { margin-left: -10px; }
-.team-badges.team-A .badge:first-child { box-shadow: 0 0 0 2px var(--team-a); }
-.team-badges.team-B .badge:first-child { box-shadow: 0 0 0 2px var(--team-b); }
+.team-badges .pc-badge { border-color: var(--ground); }
+.team-badges .pc-badge + .pc-badge { margin-left: -10px; }
+.team-badges.team-A .pc-badge { box-shadow: 0 0 0 2px var(--team-a); }
+.team-badges.team-B .pc-badge { box-shadow: 0 0 0 2px var(--team-b); }

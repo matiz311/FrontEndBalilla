@@ -51,7 +51,7 @@ test('stesso alias con numeri diversi, scheda personalizzata, amicizia e cambio 
   await createMatch(a, '1v1');
   await accept(c, await inviteLink(a, /Squadra B, posto 1/), /Squadra B, posto 1/);
   await linkPhones(a, c);
-  await expect(c.locator('.team-badges .badge')).toHaveCount(1);
+  await expect(c.locator('.team-badges .pc-badge')).toHaveCount(1);
   // The tab bar is hidden while playing: back to Gioca first (the link to the table stays up).
   for (const p of [a, c]) await p.getByRole('link', {name: 'Indietro'}).click();
   await tab(c, 'Profilo');
