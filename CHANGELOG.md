@@ -44,6 +44,8 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 - **Commenti sul telefono** (revisione Graphify):
   - oltre i 400 salvati si scartano prima quelli già inviati con la firma, mai prima di quelli esistenti solo sul telefono;
   - se il telefono rifiuta il salvataggio la firma prosegue, e un avviso lo dice nel riquadro della dichiarazione inviata.
+  - un registro salvato rovinato viene ignorato e non blocca mai la firma;
+  - un commento conta come inviato solo dopo la conferma della firma, anche dopo una risposta persa, mai se la firma viene annullata.
 - Nel Profilo il collegamento della scheda Elo si chiama «Storico Elo», distinto da «Storico» nella barra.
 
 ### Limiti e verifica

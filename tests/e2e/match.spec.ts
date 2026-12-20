@@ -360,6 +360,7 @@ test('partita in corso annullata dal segnapunti: si ferma per tutti, senza Elo',
     await expect(p.getByText('Il grafico compare dopo la prima partita confermata.')).toBeVisible();
     await p.getByRole('link', {name: 'Storico', exact: true}).click();
     await p.getByRole('tab', {name: 'Variazioni Elo'}).click();
+    await expect(p.getByText('Nessuna variazione Elo registrata.')).toBeVisible(SYNC);
     await expect(p.getByText(/Elo \d+ → \d+/)).toHaveCount(0);
   }
 });

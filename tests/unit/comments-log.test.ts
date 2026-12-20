@@ -29,3 +29,26 @@ describe('storage refused', () => {
     expect(log.commentsUnsaved('m1')).toBe(true);
   });
 });
+
+describe('damaged or unconfirmed data', () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetModules(); });
+  const native = async (stored: string | null) => {
+    let saved = stored;
+    vi.stubEnv('VITE_NATIVE', '1');
+    vi.stubGlobal('localStorage', {getItem: () => saved, setItem: (_k: string, v: string) => { saved = v; }});
+    vi.resetModules();
+    return {log: await import('../../src/lib/comments-log'), saved: () => saved};
+  };
+  it.each(['{}', 'null', '42', '[1, {"x": 1}]', 'not json'])('a stored value like %s never stops recording', async stored => {
+    const {log} = await native(stored);
+    expect(log.readComments()).toEqual([]);
+    expect(log.recordComments('m1', [{playerId: 'p1', alias: 'x', text: 'Bella giocata', sent: false}])).toBe(true);
+  });
+  it('marks a comment sent only when told the signature went through', async () => {
+    const {log} = await native('[]');
+    log.recordComments('m1', [{playerId: 'p1', alias: 'x', text: 'Uno', sent: false}, {playerId: 'p2', alias: 'y', text: 'Due', sent: false}]);
+    expect(log.readComments().every(c => !c.sent)).toBe(true);
+    log.markSent('m1', 'p2');
+    expect(log.readComments().map(c => [c.playerId, c.sent])).toEqual([['p1', false], ['p2', true]]);
+  });
+});

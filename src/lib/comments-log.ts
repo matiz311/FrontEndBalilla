@@ -14,7 +14,8 @@ export const commentsUnsaved = (matchId: string) => unsaved.has(matchId);
 
 export function readComments(): PlayerComment[] {
   if (!persistent) return [...memory];
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '[]') as PlayerComment[]; } catch { return []; }
+  // Stored data is never trusted to have the right shape: a broken value must not stop a signature.
+  try { const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? v.filter(isComment) : []; } catch { return []; }
 }
 
 /**
@@ -37,6 +38,19 @@ export function trim(list: PlayerComment[], max = MAX): PlayerComment[] {
   for (const c of list) { if (excess === 0) break; if (c.sent) { drop.add(c); excess--; } }
   for (const c of list) { if (excess === 0) break; if (!drop.has(c)) { drop.add(c); excess--; } }
   return list.filter(c => !drop.has(c));
+}
+
+const isComment = (c: unknown): c is PlayerComment => {
+  const x = c as PlayerComment;
+  return !!x && typeof x === 'object' && typeof x.matchId === 'string' && typeof x.playerId === 'string' && typeof x.text === 'string' && typeof x.sent === 'boolean';
+};
+
+/** Marks as sent the comment that left with a signed declaration; a failed or cancelled signature leaves it unsent. */
+export function markSent(matchId: string, playerId: string): boolean {
+  const list = readComments();
+  const next = list.map(c => c.matchId === matchId ? {...c, sent: c.playerId === playerId} : c);
+  if (!persistent) { memory = next; return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(next)); return true; } catch { return false; }
 }
 
 export const commentsOn = (playerId: string, list = readComments()) => list.filter(c => c.playerId === playerId);

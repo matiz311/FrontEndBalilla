@@ -12,7 +12,7 @@ import {invalidateMatches} from '../lib/views';
 import {beforeInvite, needsRenewal} from '../lib/match-traffic';
 import {useMatchSync} from '../lib/match-sync';
 import {openDisputes, ownGoalsOf} from '../lib/p2p/board';
-import {commentsUnsaved, recordComments} from '../lib/comments-log';
+import {commentsUnsaved, markSent, recordComments} from '../lib/comments-log';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
 import {useStore} from '../lib/store';
@@ -330,8 +330,11 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
     if (live && openDisputes(live.board).length) { setInfo('C’è un gol contestato: prima deve decidere chi l’ha segnato.'); return; }
     const value = drafts.get(match.matchId) ?? input();
     drafts.set(match.matchId, value, match.expiresAt);
-    const stored = recordComments(match.matchId, others.map(p => ({playerId: p.playerId, alias: p.alias ?? 'Giocatore', text: comments[p.playerId]?.trim() ?? '',
-      sent: p.playerId === value.praisedPlayer})));
+    // Saved as unsent first: the comment counts as sent only once the signed declaration is confirmed.
+    let stored = false;
+    try {
+      stored = recordComments(match.matchId, others.map(p => ({playerId: p.playerId, alias: p.alias ?? 'Giocatore', text: comments[p.playerId]?.trim() ?? '', sent: false})));
+    } catch { /* the local record never stops a signature */ }
     // The signature goes on anyway: only the comments kept on this phone are lost, and the player is told.
     const unsaved = stored ? null : 'Memoria del telefono piena: i commenti che restano sul telefono non sono stati salvati. La firma prosegue.';
     setInfo(unsaved);
@@ -342,6 +345,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
         : await signChallenge(challenge.challenge);
       const result = await authed(t => api.confirm(t, match.matchId, challenge.challenge, assertion));
       invalidateMatches(true);
+      if (stored) markSent(match.matchId, value.praisedPlayer);
       drafts.clear(match.matchId);
       // The first signature freezes the scoreboard on every phone; the others read the server once.
       live?.lock(); live?.hint();
@@ -357,7 +361,7 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
         if (token) {
           try {
             const fresh = await api.match(token, match.matchId);
-            if (fresh.submittedByMe) { drafts.clear(match.matchId); live?.lock(); live?.hint(); onChange(); return; }
+            if (fresh.submittedByMe) { if (stored) markSent(match.matchId, value.praisedPlayer); drafts.clear(match.matchId); live?.lock(); live?.hint(); onChange(); return; }
           } catch { /* keep the original error */ }
         }
         onChange();
