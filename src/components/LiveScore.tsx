@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState} from 'preact/hooks';
 import {teamLabel} from '../lib/format';
 import {abacus, gameState, stateText} from '../lib/game';
+import {Icon} from './icons';
 import {disputeStatus, lastDisputable, lastUndoable, openDisputes, ownGoalsOf, type Goal} from '../lib/p2p/board';
 import {recordMatch} from '../lib/p2p/dispute-log';
 import {p2pSupported} from '../lib/p2p/link';
@@ -36,11 +37,15 @@ function AutoLink({session, peer, alias}: {session: LiveSession; peer: string; a
   const [notice, setNotice] = useState({text: 'Collegamento automatico…', detail: ''});
   useEffect(() => connect(session, peer, (text, detail) => setNotice({text, detail})), [session, peer]);
   return <li class="off">
-    <span role="status">{alias} · {notice.text}</span>
-    {notice.detail && <details>
-      <summary>Dettagli collegamento</summary>
-      <span style="white-space:pre-line">{notice.detail}</span>
-    </details>}
+    <Icon name="signal" />
+    <span class="peer-text" role="status">
+      <span class="peer-name">Collegamento con {alias}</span>
+      <span class="peer-state">{notice.text || 'Mi collego…'}</span>
+      {notice.detail && <details>
+        <summary>Dettagli collegamento</summary>
+        <span style="white-space:pre-line">{notice.detail}</span>
+      </details>}
+    </span>
   </li>;
 }
 
@@ -58,7 +63,7 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
   const waiting = !closed && !linked && board.seq === 0;
   const total = match.participants.length - 1;
   const status = session.role === 'guest'
-    ? snap.hubOnline ? 'Punteggio ricevuto' : waiting ? 'In attesa del punteggio' : 'Ultimo punteggio ricevuto · collegamento interrotto'
+    ? snap.hubOnline ? 'Punteggio ricevuto' : waiting ? 'In attesa del punteggio' : 'Ultimo punteggio ricevuto, collegamento interrotto'
     : snap.peers.length ? `Punteggio ricevuto da ${snap.confirmed} su ${total}` : 'Punteggio solo su questo telefono';
   const canTap = linked && !closed && !snap.pending;
   const last = lastUndoable(board, session.me);
@@ -80,6 +85,9 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
   const disputable = canTap ? lastDisputable(board, session.me, match.team) : null;
   useEffect(() => { recordMatch(match.matchId, board, aliasOf); }, [board.disputes.length, board.seq]);
   const goalText = (g: Goal) => `+1 ${teamLabel(g.team)}${g.ownGoal ? ', autogol' : ''} di ${aliasOf(g.by)}`;
+  // Phones still to link, shown right above the goal buttons: that is where a player looks when a goal cannot be scored.
+  const toLink = match.participants.filter(p => p.playerId !== session.me && (session.role === 'hub' || p === author) &&
+    !(session.role === 'hub' ? snap.peers.includes(p.playerId) : snap.hubOnline));
   const state = gameState(board.a, board.b);
   const said = closed ? null : stateText(state, teamLabel);
   const chip = state.kind === 'won' ? 'Finita' : state.kind === 'deuce' || state.kind === 'advantage' ? 'Ai vantaggi' : null;
@@ -91,6 +99,7 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
       {!closed && <p class={`hint sync sync-${session.connected ? 'live' : 'idle'}`} role="status">
         <strong>{status}</strong>
       </p>}
+      <div class="table-side">
       <TeamBar match={match} team={theirs} me={session.me} />
       <div class="table-board" role="group" aria-label="Punteggio in diretta">
         <div class="board-half">
@@ -106,9 +115,14 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
         </div>
       </div>
       <TeamBar match={match} team={mine} me={session.me} />
+      </div>
+      <div class="controls-side">
       {!waiting && <p class="sr-only" aria-live="polite">{teamLabel('A')} {board.a}, {teamLabel('B')} {board.b}</p>}
       {said && <p class={`game-state${leaderTeam ? ` team-${leaderTeam}` : ''}`} role="status">{said}</p>}
 
+      {!closed && match.expiresAt > Date.now() && toLink.length > 0 && <ul class="peers" aria-label="Collegamento dei telefoni">
+        {toLink.map(p => <AutoLink key={p.playerId} session={session} peer={p.playerId} alias={aliasOf(p.playerId)} />)}
+      </ul>}
       {toDecide.map(g => (
         <div key={g.id} class="notice" role="alert" style="margin-bottom: 0.75rem">
           <p style="margin: 0 0 0.5rem"><strong>{aliasOf(board.disputes.find(d => d.goal === g.id && d.kind === 'dispute')!.by)} contesta il tuo gol</strong> ({goalText(g)}). Decidi tu.</p>
@@ -148,6 +162,10 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
             <button type="button" class="link" onClick={() => done(session.dispute(disputable.id), 1)}>
               Contesta l’ultimo gol ({goalText(disputable)})</button>
           )}
+          <button type="button" class="link" onClick={() => {
+            const target = document.getElementById('annulla-title');
+            target?.scrollIntoView({block: 'center'}); target?.focus();
+          }}>Annulla la partita</button>
           <details class="fix">
             <summary>Correggi il punteggio</summary>
             <p class="hint">Per un gol segnato per errore o non segnato da nessuno.</p>
@@ -183,15 +201,10 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
           ? snap.peers.length
             ? `Collegamento diretto con ${snap.peers.length} ${snap.peers.length === 1 ? 'telefono' : 'telefoni'}, senza server.`
             : 'Puoi già segnare su questo telefono.'
-          : snap.hubOnline ? 'Collegamento diretto con il telefono dell’autore, senza server.' : 'Segnapunti non sincronizzato.'}
+          : snap.hubOnline ? 'Collegamento diretto con il telefono dell’autore, senza server.' : `Potrai segnare appena questo telefono è collegato a quello di ${author?.alias ?? 'chi ha creato la partita'}.`}
       </p>
       {session.connected && snap.transport && <details class="hint"><summary>Dettagli collegamento</summary>{snap.transport}</details>}
-      {!closed && match.expiresAt > Date.now() && <ul class="peers">
-        {match.participants.filter(p => p.playerId !== session.me && (session.role === 'hub' || p === author)).map(p =>
-          (session.role === 'hub' ? snap.peers.includes(p.playerId) : snap.hubOnline)
-            ? <li class="on" key={p.playerId}>{aliasOf(p.playerId)} · collegato</li>
-            : <AutoLink key={p.playerId} session={session} peer={p.playerId} alias={aliasOf(p.playerId)} />)}
-      </ul>}
+      </div>
     </section>
   );
 }
@@ -205,7 +218,7 @@ function TeamBar({match, team, me}: {match: MatchDetail; team: Team; me: string}
     <div class="group-row" style="padding-inline: 0">
       <span class={`avatar team-${team}`} aria-hidden="true">{initial}</span>
       <div class="grow">
-        <div class="title">{names}</div>
+        <div class="title ellipsis">{names}</div>
         <div class="sub">{teamLabel(team)}{team === match.team ? ', la tua' : ''}</div>
       </div>
     </div>
