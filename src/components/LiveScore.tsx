@@ -54,7 +54,7 @@ function AutoLink({session, peer, alias}: {session: LiveSession; peer: string; a
  * «Gol!» scores for this player's team, «Autogol» for the other team and counts as this player's own goal. The
  * author's phone also works alone (one phone at the table); the others score once linked to it.
  */
-export function LiveScoreboard({match, session}: {match: MatchDetail; session: LiveSession}) {
+export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; session: LiveSession; onClosed?: () => void}) {
   const snap = session.snapshot();
   const {board} = snap;
   const mine = match.team, theirs = other(mine);
@@ -82,14 +82,26 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
   const aliasOf = (id: string) => match.participants.find(p => p.playerId === id)?.alias ?? 'Giocatore';
   const disputed = openDisputes(board);
   const toDecide = disputed.filter(g => g.by === session.me);
-  const disputable = canTap ? lastDisputable(board, session.me, match.team) : null;
   useEffect(() => { recordMatch(match.matchId, board, aliasOf); }, [board.disputes.length, board.seq]);
   const goalText = (g: Goal) => `+1 ${teamLabel(g.team)}${g.ownGoal ? ', autogol' : ''} di ${aliasOf(g.by)}`;
   // Phones still to link, shown right above the goal buttons: that is where a player looks when a goal cannot be scored.
   const toLink = match.participants.filter(p => p.playerId !== session.me && (session.role === 'hub' || p === author) &&
     !(session.role === 'hub' ? snap.peers.includes(p.playerId) : snap.hubOnline));
   const state = gameState(board.a, board.b);
-  const said = closed ? null : stateText(state, teamLabel);
+  // A won game stops new goals: only an undo of a mistaken tap can reopen it (owner, 20/12/2026).
+  const finished = state.kind === 'won';
+  const canScore = canTap && !finished;
+  const said = closed || finished ? null : stateText(state, teamLabel);
+  const disputable = canTap && !finished ? lastDisputable(board, session.me, match.team) : null;
+  // While playing, the scoring bar sits fixed at the bottom like a chess app's: the navigation bar steps aside.
+  useEffect(() => {
+    document.body.classList.toggle('in-game', !closed);
+    return () => document.body.classList.remove('in-game');
+  }, [closed]);
+  const closeAndDeclare = () => { session.lock(); session.hint(); onClosed?.(); };
+  const undoLabel = last ? `Annulla il mio ultimo tocco (${last.ownGoal ? 'autogol' : `${last.delta > 0 ? '+1' : '−1'} ${last.team}`})` : 'Annulla il mio ultimo tocco';
+  // Short subtitles in the narrow bar; the buttons' accessible names keep the full words.
+  const undoSub = last ? (last.ownGoal ? 'autogol' : `${last.delta > 0 ? '+1' : '−1'} ${last.team}`) : '—';
   const chip = state.kind === 'won' ? 'Finita' : state.kind === 'deuce' || state.kind === 'advantage' ? 'Ai vantaggi' : null;
   const leaderTeam = 'leader' in state ? state.leader : null;
 
@@ -136,28 +148,39 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
         <p key={g.id} class="info" role="status">Gol contestato ({goalText(g)}): decide {aliasOf(g.by)}.</p>
       ))}
       {closed ? (
-        <p class="info" role="status">{`Il segnapunti è fermo sul ${board.a} – ${board.b}. Ora ognuno dichiara il risultato e firma: serve l’accordo di tutti.`}</p>
+        match.status === 'pending' && !match.submittedByMe ? (
+          <div class="end-card closed-card" role="status">
+            <p class="end-title"><strong>Partita chiusa</strong><span class="num end-score">{board.a} – {board.b}</span></p>
+            <p class="hint" style="margin: 0">Ognuno dichiara e firma: serve l’accordo di tutti.</p>
+            <button type="button" class="primary" onClick={() => onClosed?.()}>Dichiara il risultato</button>
+          </div>
+        ) : <p class="hint" role="status">Il segnapunti è fermo sul {board.a} – {board.b}.</p>
       ) : (
         <>
-          <div class="goal-pad">
-            <button type="button" class={`goal team-${mine}`} disabled={!canTap}
-              aria-label={`Gol per la ${teamLabel(mine)}`} onClick={() => tap(mine, 1, false)}>Gol</button>
-            <div class="goal-row">
-              <button type="button" class={`own-goal team-${theirs}`} disabled={!canTap}
-                aria-label={`Autogol: un gol alla ${teamLabel(theirs)}`} onClick={() => tap(theirs, 1, true)}>
-                Autogol<span class="goal-sub">+1 {teamLabel(theirs)}</span>
-              </button>
-              <button type="button" class="undo" disabled={!canTap || !last}
-                aria-label={last ? `Annulla il mio ultimo tocco (${last.ownGoal ? 'autogol' : `${last.delta > 0 ? '+1' : '−1'} ${last.team}`})` : 'Annulla il mio ultimo tocco'}
-                onClick={() => done(session.undo(), -1)}>
-                Annulla tocco<span class="goal-sub">{last ? (last.ownGoal ? 'il tuo autogol' : `${last.delta > 0 ? '+1' : '−1'} ${teamLabel(last.team)}`) : 'nessun tocco'}</span>
-              </button>
-            </div>
+          <div class={`goal-dock${finished ? ' finished' : ''}`} role="group" aria-label={finished ? 'Fine partita' : 'Segna'}>
+            {finished && 'leader' in state ? (
+              <div class="end-card">
+                <p class="end-title"><strong class={`team-${state.leader === 'A' ? 'a' : 'b'}-text`}>Vince la {teamLabel(state.leader)}</strong>
+                  <span class="num end-score">{board.a} – {board.b}</span></p>
+                <button type="button" class="primary" disabled={!canTap || disputed.length > 0} onClick={closeAndDeclare}>Chiudi e dichiara il risultato</button>
+                {disputed.length > 0 && <p class="hint" style="margin: 0">Prima va deciso il gol contestato.</p>}
+                <button type="button" class="link" disabled={!canTap || !last} aria-label={undoLabel} onClick={() => done(session.undo(), -1)}>Annulla l’ultimo tocco</button>
+              </div>
+            ) : (
+              <div class="dock-row">
+                <button type="button" class={`own-goal team-${theirs}`} disabled={!canScore}
+                  aria-label={`Autogol: un gol alla ${teamLabel(theirs)}`} onClick={() => tap(theirs, 1, true)}>
+                  Autogol<span class="goal-sub">+1 {theirs}</span>
+                </button>
+                <button type="button" class={`goal team-${mine}`} disabled={!canScore}
+                  aria-label={`Gol per la ${teamLabel(mine)}`} onClick={() => tap(mine, 1, false)}>Gol</button>
+                <button type="button" class="undo" disabled={!canTap || !last} aria-label={undoLabel}
+                  onClick={() => done(session.undo(), -1)}>
+                  Annulla<span class="goal-sub">{undoSub}</span>
+                </button>
+              </div>
+            )}
           </div>
-          {state.kind === 'won' && (
-            <button type="button" class="primary" disabled={!canTap || disputed.length > 0}
-              onClick={() => { session.lock(); }}>Chiudi il segnapunti</button>
-          )}
           {disputable && (
             <button type="button" class="link dispute-link" onClick={() => done(session.dispute(disputable.id), 1)}>
               <span class="main">Contesta l’ultimo gol</span><span class="goal-sub">{goalText(disputable)}</span></button>
@@ -175,7 +198,7 @@ export function LiveScoreboard({match, session}: {match: MatchDetail; session: L
                   <span>{teamLabel(team)}</span>
                   <button type="button" class="secondary" disabled={!canTap || value(team) === 0}
                     aria-label={`Togli un gol alla ${teamLabel(team)}`} onClick={() => tap(team, -1, false)}>−1</button>
-                  <button type="button" class="secondary" disabled={!canTap || value(team) === 99}
+                  <button type="button" class="secondary" disabled={!canScore || value(team) === 99}
                     aria-label={`Aggiungi un gol alla ${teamLabel(team)}`} onClick={() => tap(team, 1, false)}>+1</button>
                 </div>
               ))}

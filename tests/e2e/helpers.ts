@@ -98,6 +98,9 @@ export const SYNC = {timeout: 30_000};
  * form appears by itself when the last player joins: the view syncs without «Aggiorna». */
 export async function declare(page: Page, scoreA?: number, scoreB?: number) {
   await expect(page.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible(SYNC);
+  // While the table is still playing the declaration is folded into one line.
+  const fold = page.getByRole('button', {name: 'Compila la dichiarazione'});
+  if (await fold.isVisible()) await fold.click();
   if (scoreA !== undefined && scoreB !== undefined) {
     await page.getByRole('spinbutton', {name: 'Squadra A'}).fill(String(scoreA));
     await page.getByRole('spinbutton', {name: 'Squadra B'}).fill(String(scoreB));

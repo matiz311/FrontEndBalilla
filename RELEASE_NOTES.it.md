@@ -11,6 +11,7 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 - La partita si adatta allo schermo e alla dimensione del testo del telefono: «Gol» resta sempre in vista. In orizzontale il tavolo sta a sinistra e i pulsanti a destra.
 - Lo stato del collegamento compare subito sopra i pulsanti. Finché il telefono non è collegato, «Gol» è tratteggiato.
 - La dichiarazione procede un passo alla volta: prima il risultato, poi un commento facoltativo su ogni giocatore con tre frasi pronte, infine la conferma.
+- «Gol» è sempre in basso, sotto il pollice. A partita vinta si chiude con un solo pulsante, «Chiudi e dichiara il risultato», e non si possono più segnare gol.
 - Puoi annullare una partita in corso con «Annulla la partita»: vale per tutti e l'Elo non cambia.
 
 **Distribuzione:** GitHub Release v0.3.1, aggiornamento facoltativo dall'app.

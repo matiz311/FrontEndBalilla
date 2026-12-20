@@ -34,6 +34,13 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - nello storico, nelle partite chiuse e negli aggiornamenti testi al posto del separatore «·», e variazione di Elo colorata;
   - identificativo della build su una riga;
   - schede di accesso senza a capo.
+- **In partita** (prova sul Huawei, 20/12/2026):
+  - «Autogol», «Gol» e «Annulla» stanno in una barra fissa in basso, sempre visibile con qualunque dimensione del testo; durante il gioco la barra di navigazione si nasconde e si esce con la freccia in alto;
+  - a partita vinta non si possono più segnare gol né aggiungerli con «Correggi»: resta solo l'annullamento dell'ultimo tocco;
+  - al posto dei pulsanti compare «Vince la Squadra X» con il punteggio e un solo pulsante, «Chiudi e dichiara il risultato», che porta alla dichiarazione;
+  - sugli altri telefoni la partita chiusa mostra «Partita chiusa» con il punteggio e il pulsante «Dichiara il risultato»;
+  - durante il gioco la dichiarazione resta su una riga, «Compila la dichiarazione», e si apre da sola alla chiusura;
+  - testi più brevi su scadenza e dichiarazione.
 - **Commenti sul telefono** (revisione Graphify):
   - oltre i 400 salvati si scartano prima quelli già inviati con la firma, mai prima di quelli esistenti solo sul telefono;
   - se il telefono rifiuta il salvataggio la firma prosegue, e un avviso lo dice nel riquadro della dichiarazione inviata.

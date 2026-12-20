@@ -99,6 +99,17 @@ export function Match({matchId}: {matchId: string}) {
   const overdue = !!m && m.status === 'pending' && m.expiresAt <= now;
   useEffect(() => { if (overdue) reportActivity(true); }, [overdue, detail.online]);
 
+  // While the table is playing the declaration stays one line; it opens by itself once the scoreboard is closed.
+  const [declOpen, setDeclOpen] = useState(false);
+  const playingLive = !!live && !!m && m.status === 'pending' && !live.board.locked && !m.submittedByMe && !drafts.get(m.matchId);
+  const openDeclaration = useCallback(() => {
+    setDeclOpen(true);
+    requestAnimationFrame(() => {
+      const h = document.querySelector<HTMLElement>('#dichiara h2');
+      h?.scrollIntoView({block: 'start', behavior: 'smooth'}); h?.focus();
+    });
+  }, []);
+
   return (
     <Screen title={m ? (m.format === '1v1' ? 'Singolo' : 'Doppio') : 'Partita'} back={{name: 'play'}}>
       {!m && detail.loading && <p role="status">Caricamento…</p>}
@@ -106,7 +117,7 @@ export function Match({matchId}: {matchId: string}) {
       {m && (
         <>
           {/* While playing the scoreboard comes first: it is what the players look at between goals. */}
-          {live && m.status === 'pending' && <LiveScoreboard match={m} session={live} />}
+          {live && m.status === 'pending' && <LiveScoreboard match={m} session={live} onClosed={openDeclaration} />}
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
@@ -128,7 +139,13 @@ export function Match({matchId}: {matchId: string}) {
                 <p style="margin: 0">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
                 {commentsUnsaved(m.matchId) && <p class="hint" style="margin: 0.5rem 0 0">Memoria del telefono piena: i commenti che restano sul telefono non sono stati salvati.</p>}
               </div>
-            : m.expiresAt > now ? <Declaration match={m} me={me} live={live} onChange={refresh} onActivity={reportActivity} /> : null)}
+            : m.expiresAt > now ? (playingLive && !declOpen
+              ? <div class="panel decl-folded" id="dichiara">
+                  <h2 tabIndex={-1}>Dichiara il risultato</h2>
+                  <p class="hint">A fine partita. Si apre da sola quando chiudi il segnapunti.</p>
+                  <button type="button" class="secondary" onClick={openDeclaration}>Compila la dichiarazione</button>
+                </div>
+              : <div id="dichiara"><Declaration match={m} me={me} live={live} onChange={refresh} onActivity={reportActivity} /></div>) : null)}
           {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
             <Contest match={m} live={live} onDone={() => { live?.hint(); refresh(); }} />}
           <ShareMatch matchId={m.matchId} />
@@ -254,7 +271,7 @@ const transient = (e: unknown) => isNetwork(e) || (e instanceof ApiError && (e.s
 /** Meaning of expiresAt in each phase (BackendBalilla ADR 0020). */
 function deadlineText(m: MatchDetail): string {
   if (m.status === 'invited' || m.status === 'paired') return 'Gli altri giocatori devono entrare entro le';
-  return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Nessun limite per giocare. Se continui a giocare la scadenza si rinnova negli ultimi 5 minuti. Scadenza attuale alle';
+  return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Se nessuno gioca o firma, si chiude alle';
 }
 
 function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetail; me: string; live: LiveSession | null; onChange: () => void; onActivity: () => void}) {
@@ -406,10 +423,9 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
   return (
     <form class="panel" onSubmit={e => { e.preventDefault(); if (valid && !awaitingGoal) { setCommentAt(0); setStep(locked || !others.length ? 'review' : 'comments'); } }}>
       <h2 ref={stepRef} tabIndex={-1}>Dichiara il risultato</h2>
-      <p class="hint">Gioca in {teamLabel(match.team)}. Indica i gol nell'ordine Squadra A – Squadra B.</p>
-      {proposed && !locked && <p class="hint">{scoreEdited
-        ? 'Hai modificato il risultato: non segue più il segnapunti.'
-        : 'Risultato e autogol sono proposti dal segnapunti: controllali prima di firmare.'}</p>}
+      <p class="hint">{proposed && !locked
+        ? scoreEdited ? 'Hai modificato il risultato: non segue più il segnapunti.' : 'Proposto dal segnapunti: controlla e prosegui.'
+        : `Giochi in ${teamLabel(match.team)}. Gol nell'ordine Squadra A – Squadra B.`}</p>
       {proposed && proposed[0] === proposed[1] && !scoreEdited && <p class="hint">Il segnapunti è in parità: la partita non può finire pari.</p>}
       <fieldset class="score-input" disabled={locked}>
         <legend>Risultato</legend>
