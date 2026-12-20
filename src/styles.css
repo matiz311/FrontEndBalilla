@@ -372,8 +372,12 @@ body.in-game main { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom)); 
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--felt-deep); border-top: 1px solid var(--line);
   padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
-.dock-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 0.5rem; max-width: 40rem; margin: 0 auto; }
-.dock-row button { margin: 0; width: 100%; min-width: 0; min-height: 68px; padding: 0.35rem 0.4rem; font-size: 0.9375rem; line-height: 1.15; overflow-wrap: anywhere; }
+.dock-row { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.6fr) minmax(max-content, 1fr); gap: 0.5rem; max-width: 40rem; margin: 0 auto; align-items: stretch; }
+/* Side buttons never break a word (Huawei with large system text showed «Autogo / l»): they size to their label and
+   centre it; «Gol» takes what is left. */
+.dock-row button { margin: 0; width: 100%; min-width: 0; min-height: 68px; padding: 0.35rem 0.6rem; font-size: 0.9375rem; line-height: 1.15;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; text-align: center; white-space: nowrap; }
+.dock-row button .goal-sub { display: block; font-weight: 400; font-size: 0.8125rem; }
 .dock-row .goal { border: 0; color: var(--ground); font: 800 clamp(1.7rem, 1.3rem + 2vw, 2.3rem)/1 var(--display); }
 .dock-row .goal.team-A { background: var(--team-a); }
 .dock-row .goal.team-B { background: var(--team-b); }
@@ -394,3 +398,22 @@ body.in-game main { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom)); 
   .dock-row button, .end-card button { min-width: 0; }
 }
 .closed-card { background: var(--felt); border-radius: var(--r-group); padding: 1rem; margin: 0 0 1rem; }
+
+/* ---- Declaration: one question per screen (owner, 20/12/2026) --------------------------------------------------- */
+.more-title { font-size: 1rem; color: var(--muted); margin: 1.5rem 0 0.5rem; }
+.wizard h2 { margin-bottom: 0.6rem; }
+.wizard h3 { font-size: 1.25rem; margin: 0.25rem 0 0.35rem; }
+.wizard .progress { display: flex; gap: 4px; }
+.wizard .progress span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.wizard .progress span.done { background: var(--wood-text); }
+.wizard .step-count { margin: 0.35rem 0 0.75rem; font-size: 0.875rem; }
+.wizard textarea { min-height: 6rem; }
+.wizard-actions { display: grid; gap: 0.5rem; margin-top: 1rem; }
+.wizard-actions button { margin: 0; width: 100%; }
+.wizard-actions button.primary { min-height: 56px; font-size: 1.0625rem; }
+.wizard-actions button.link { justify-self: center; width: auto; }
+.stepper { display: grid; grid-template-columns: 56px minmax(0, 8rem) 56px; gap: 0.5rem; justify-content: center; align-items: center; margin: 0.75rem 0; }
+.stepper button { margin: 0; min-height: 56px; font-size: 1.5rem; padding: 0; }
+.stepper input { margin: 0; text-align: center; font: 800 2rem/1 var(--display); min-height: 56px; }
+.confirm .goal-row button { margin: 0; }
+.confirm .hint { margin: 0.5rem 0; }

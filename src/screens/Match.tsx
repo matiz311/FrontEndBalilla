@@ -99,25 +99,39 @@ export function Match({matchId}: {matchId: string}) {
   const overdue = !!m && m.status === 'pending' && m.expiresAt <= now;
   useEffect(() => { if (overdue) reportActivity(true); }, [overdue, detail.online]);
 
-  // While the table is playing the declaration stays one line; it opens by itself once the scoreboard is closed.
+  // Three moments, one screen each (owner, 20/12/2026): the field while playing, then the closing, then the declaration
+  // one step at a time. Everything else sits under the field, under «Altre azioni», for when something goes wrong.
   const [declOpen, setDeclOpen] = useState(false);
-  const playingLive = !!live && !!m && m.status === 'pending' && !live.board.locked && !m.submittedByMe && !drafts.get(m.matchId);
+  const inLive = !!live && m?.status === 'pending';
+  const declarable = !!m && !!me && m.status === 'pending' && !m.submittedByMe && m.expiresAt > now;
+  const wizard = declarable && (!live || declOpen || !!drafts.get(m!.matchId));
+  // When the match starts the field comes into view, wherever the page was (the invite QR is further down).
+  useEffect(() => { if (inLive) window.scrollTo(0, 0); }, [inLive]);
   const openDeclaration = useCallback(() => {
     setDeclOpen(true);
     requestAnimationFrame(() => {
-      const h = document.querySelector<HTMLElement>('#dichiara h2');
-      h?.scrollIntoView({block: 'start', behavior: 'smooth'}); h?.focus();
+      window.scrollTo(0, 0);
+      document.querySelector<HTMLElement>('#dichiara h2')?.focus({preventScroll: true});
     });
   }, []);
+  const closeNow = () => { live?.lock(); live?.hint(); openDeclaration(); };
+  const backToField = () => { setDeclOpen(false); requestAnimationFrame(() => window.scrollTo(0, 0)); };
+
+  const declaration = m && me && wizard
+    ? <div id="dichiara"><Declaration key={m.matchId} match={m} me={me} live={live} onChange={refresh} onActivity={reportActivity} onBack={live ? backToField : undefined} /></div>
+    : null;
 
   return (
     <Screen title={m ? (m.format === '1v1' ? 'Singolo' : 'Doppio') : 'Partita'} back={{name: 'play'}}>
       {!m && detail.loading && <p role="status">Caricamento…</p>}
       {!m && <Message error={detail.error} />}
-      {m && (
+      {/* The declaration of a live match is a screen of its own: nothing else to scroll through. */}
+      {m && live && wizard && declaration}
+      {m && !(live && wizard) && (
         <>
-          {/* While playing the scoreboard comes first: it is what the players look at between goals. */}
-          {live && m.status === 'pending' && <LiveScoreboard match={m} session={live} onClosed={openDeclaration} />}
+          {inLive && <LiveScoreboard match={m} session={live!} onClosed={openDeclaration} />}
+          {declaration}
+          {inLive && <h2 class="more-title">Altre azioni</h2>}
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
@@ -127,31 +141,41 @@ export function Match({matchId}: {matchId: string}) {
             {WAITING.has(m.status) && !live && <p class={`hint sync sync-${detail.state}`}>{detail.state === 'offline'
               ? 'Sei offline: la partita si riallinea al ritorno della rete.'
               : 'La partita si aggiorna da sola su tutti i telefoni.'}</p>}
+            {inLive && declarable && !live!.board.locked &&
+              <CloseNow disabled={live!.snapshot().pending || openDisputes(live!.board).length > 0} onClose={closeNow} />}
             {/* With the scoreboard on screen the match follows by itself: the manual refresh stays, as a quiet link. */}
-            <Busy busy={detail.loading} class={live && m.status === 'pending' ? 'link' : 'secondary'} onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
+            <Busy busy={detail.loading} class={inLive ? 'link' : 'secondary'} onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
           </div>
           {/* The scoreboard already shows both teams with their players: the roster is for forming the match and after it. */}
-          {!(live && m.status === 'pending') && <Roster match={m} me={me} />}
+          {!inLive && <Roster match={m} me={me} />}
           {me && isAuthor(m.participants, me) && (m.status === 'invited' || m.status === 'paired') &&
             <Invites key={m.matchId} match={m} now={now} />}
-          {m.status === 'pending' && me && (m.submittedByMe
-            ? <div class="panel info" role="status">
-                <p style="margin: 0">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
-                {commentsUnsaved(m.matchId) && <p class="hint" style="margin: 0.5rem 0 0">Memoria del telefono piena: i commenti che restano sul telefono non sono stati salvati.</p>}
-              </div>
-            : m.expiresAt > now ? (playingLive && !declOpen
-              ? <div class="panel decl-folded" id="dichiara">
-                  <h2 tabIndex={-1}>Dichiara il risultato</h2>
-                  <p class="hint">A fine partita. Si apre da sola quando chiudi il segnapunti.</p>
-                  <button type="button" class="secondary" onClick={openDeclaration}>Compila la dichiarazione</button>
-                </div>
-              : <div id="dichiara"><Declaration match={m} me={me} live={live} onChange={refresh} onActivity={reportActivity} /></div>) : null)}
+          {m.status === 'pending' && me && m.submittedByMe &&
+            <div class="panel info" role="status">
+              <p style="margin: 0">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
+              {commentsUnsaved(m.matchId) && <p class="hint" style="margin: 0.5rem 0 0">Memoria del telefono piena: i commenti che restano sul telefono non sono stati salvati.</p>}
+            </div>}
           {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
             <Contest match={m} live={live} onDone={() => { live?.hint(); refresh(); }} />}
           <ShareMatch matchId={m.matchId} />
         </>
       )}
     </Screen>
+  );
+}
+
+/** Closing before the table says who won (an agreed stop): two taps, because it stops the scoreboard for everybody. */
+function CloseNow({disabled, onClose}: {disabled: boolean; onClose: () => void}) {
+  const [asking, setAsking] = useState(false);
+  if (!asking) return <button type="button" class="secondary" disabled={disabled} onClick={() => setAsking(true)}>Chiudi la partita ora</button>;
+  return (
+    <div class="confirm" role="group" aria-label="Chiudi la partita">
+      <p class="hint">Il segnapunti si ferma per tutti, poi ognuno dichiara e firma.</p>
+      <div class="goal-row">
+        <button type="button" class="secondary" onClick={() => setAsking(false)}>No, continua</button>
+        <button type="button" class="primary" onClick={onClose}>Sì, chiudi e dichiara</button>
+      </div>
+    </div>
   );
 }
 
@@ -264,7 +288,7 @@ function SeatInvite({matchId, seat, now}: {matchId: string; seat: Seat; now: num
   );
 }
 
-type Step = 'form' | 'comments' | 'review';
+type Step = 'score' | 'ownGoals' | 'issue' | 'comments' | 'review';
 
 const transient = (e: unknown) => isNetwork(e) || (e instanceof ApiError && (e.status === 429 || e.status === 503));
 
@@ -274,7 +298,7 @@ function deadlineText(m: MatchDetail): string {
   return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Se nessuno gioca o firma, si chiude alle';
 }
 
-function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetail; me: string; live: LiveSession | null; onChange: () => void; onActivity: () => void}) {
+function Declaration({match, me, live, onChange, onActivity, onBack}: {match: MatchDetail; me: string; live: LiveSession | null; onChange: () => void; onActivity: () => void; onBack?: () => void}) {
   const saved = drafts.get(match.matchId);
   const opp = opponents(match.participants, match.team);
   // With the shared scoreboard the result and my own goals are proposed from the match; the player can still edit
@@ -291,14 +315,16 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
   const [comments, setComments] = useState<Record<string, string>>(() => saved ? {[saved.praisedPlayer]: saved.praise === NO_COMMENT ? '' : saved.praise} : {});
   const [commentAt, setCommentAt] = useState(0);
   const stepRef = useRef<HTMLHeadingElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
   const [ownGoals, setOwnGoals] = useState(saved ? String(saved.ownGoals) : String(myOwnGoals));
   const [tableIssue, setTableIssue] = useState(saved?.tableIssue ?? '');
-  const [step, setStep] = useState<Step>('form');
+  const locked0 = !!saved;
+  const [step, setStep] = useState<Step>(locked0 ? 'review' : 'score');
   // Every step brings its title into view and focus: the player never looks for the next box on the page.
   const moved = useRef(false);
   useEffect(() => {
     if (!moved.current) { moved.current = true; return; }
-    stepRef.current?.focus(); stepRef.current?.closest('.panel')?.scrollIntoView({block: 'start'});
+    topRef.current?.scrollIntoView({block: 'start'}); stepRef.current?.focus({preventScroll: true});
   }, [step, commentAt]);
   const [info, setInfo] = useState<string | null>(null);
   const awaitingGoal = (live?.snapshot().pending ?? false) || (live ? openDisputes(live.board).length > 0 : false);
@@ -311,7 +337,6 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
   useEffect(() => { if (!locked && !ownGoalsEdited && step !== 'review') setOwnGoals(String(myOwnGoals)); }, [myOwnGoals, step]);
 
   const a = Number(scoreA), b = Number(scoreB), og = Number(ownGoals);
-  const valid = scoreA !== '' && scoreB !== '' && validScore(a, b) && Number.isInteger(og) && og >= 0 && og <= 99 && tableIssue.length <= 500;
   // Today the server keeps one comment, on an opponent, and requires it (contract /v1): the first opponent with a comment
   // is sent, or «Nessun commento.» when none was written. The others stay on this phone (docs/adr/0009-commenti-giocatori.md).
   const sentTo = opp.find(p => comments[p.playerId]?.trim()) ?? opp[0];
@@ -371,11 +396,101 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
   });
 
   const aliasOf = (p: Participant) => p.alias ?? 'Giocatore';
+  const scoreOk = scoreA !== '' && scoreB !== '' && validScore(a, b);
+  const ownOk = ownGoals !== '' && Number.isInteger(og) && og >= 0 && og <= 99;
+  // A poll, one question per screen: what is required first, then what is optional, then the signature.
+  const order: Step[] = ['score', 'ownGoals', 'issue', ...(others.length ? ['comments' as const] : []), 'review'];
+  const total = 3 + others.length + 1;
+  const at = step === 'score' ? 1 : step === 'ownGoals' ? 2 : step === 'issue' ? 3 : step === 'comments' ? 4 + commentAt : total;
+  const go = (to: Step, comment = 0) => { setCommentAt(comment); setStep(to); };
+  const after = (from: Step) => order[order.indexOf(from) + 1]!;
+  const before = (from: Step) => {
+    const prev = order[order.indexOf(from) - 1];
+    if (prev === 'comments') go('comments', others.length - 1); else if (prev) go(prev);
+  };
 
-  if (step === 'review') {
-    return (
-      <div class="panel">
-        <h2 ref={stepRef} tabIndex={-1}>Riepilogo da firmare</h2>
+  let body;
+  if (step === 'score') {
+    body = (
+      <form onSubmit={e => { e.preventDefault(); if (scoreOk && !awaitingGoal) go('ownGoals'); }}>
+        <h3 ref={stepRef} tabIndex={-1}>Risultato finale</h3>
+        <p class="hint">{proposed && !scoreEdited ? 'Dal segnapunti. Se è giusto, vai avanti.' : `Giochi in ${teamLabel(match.team)}.`}</p>
+        {proposed && proposed[0] === proposed[1] && !scoreEdited && <p class="hint">Il segnapunti è in parità: la partita non può finire pari.</p>}
+        <fieldset class="score-input">
+          <legend class="sr-only">Risultato</legend>
+          <label for="score-a" class="team-a-text">Squadra A</label>
+          <input id="score-a" type="number" inputMode="numeric" min={0} max={99} required value={scoreA} onInput={e => { setScoreA(e.currentTarget.value); setScoreEdited(true); onActivity(); }} />
+          <label for="score-b" class="team-b-text">Squadra B</label>
+          <input id="score-b" type="number" inputMode="numeric" min={0} max={99} required value={scoreB} onInput={e => { setScoreB(e.currentTarget.value); setScoreEdited(true); onActivity(); }} />
+        </fieldset>
+        {scoreA !== '' && scoreB !== '' && !validScore(a, b) && (scoreEdited || !proposed || a !== b) &&
+          <p class="error" role="alert">Due numeri interi diversi tra 0 e 99.</p>}
+        {awaitingGoal && <p class="hint" role="status">Prima si decide l’ultimo gol in sospeso o contestato, sul segnapunti.</p>}
+        <div class="wizard-actions">
+          <button type="submit" class="primary" disabled={!scoreOk || awaitingGoal}>Avanti</button>
+          {onBack && <button type="button" class="link" onClick={onBack}>Torna al segnapunti</button>}
+        </div>
+      </form>
+    );
+  } else if (step === 'ownGoals') {
+    const set = (n: number) => { setOwnGoals(String(Math.max(0, Math.min(99, n)))); setOwnGoalsEdited(true); };
+    body = (
+      <form onSubmit={e => { e.preventDefault(); if (ownOk) go('issue'); }}>
+        <h3 ref={stepRef} tabIndex={-1}>Quanti autogol hai fatto?</h3>
+        <p class="hint">{board ? 'Contati dal segnapunti.' : 'Solo i tuoi.'}</p>
+        <div class="stepper">
+          <button type="button" class="secondary" aria-label="Un autogol in meno" disabled={!ownOk || og <= 0} onClick={() => set(og - 1)}>−</button>
+          <label for="own-goals" class="sr-only">I miei autogol</label>
+          <input id="own-goals" type="number" inputMode="numeric" min={0} max={99} required value={ownGoals} onInput={e => { setOwnGoals(e.currentTarget.value); setOwnGoalsEdited(true); }} />
+          <button type="button" class="secondary" aria-label="Un autogol in più" disabled={!ownOk || og >= 99} onClick={() => set(og + 1)}>+</button>
+        </div>
+        <div class="wizard-actions">
+          <button type="submit" class="primary" disabled={!ownOk}>Avanti</button>
+          <button type="button" class="link" onClick={() => before('ownGoals')}>Indietro</button>
+        </div>
+      </form>
+    );
+  } else if (step === 'issue') {
+    body = (
+      <form onSubmit={e => { e.preventDefault(); if (tableIssue.length <= 500) go(after('issue')); }}>
+        <h3 ref={stepRef} tabIndex={-1}>Problemi con il campo?</h3>
+        <p class="hint">Facoltativo: una stecca rotta, la pallina che si incastra.</p>
+        <label for="issue" class="sr-only">Problema del campo (facoltativo)</label>
+        <textarea id="issue" maxLength={500} value={tableIssue} onInput={e => setTableIssue(e.currentTarget.value)} />
+        <div class="wizard-actions">
+          <button type="submit" class="primary">{tableIssue.trim() ? 'Avanti' : 'Nessun problema'}</button>
+          <button type="button" class="link" onClick={() => before('issue')}>Indietro</button>
+        </div>
+      </form>
+    );
+  } else if (step === 'comments') {
+    const p = others[commentAt]!;
+    const teammate = p.team === match.team;
+    const text = comments[p.playerId] ?? '';
+    const last = commentAt + 1 >= others.length;
+    const next = () => { if (!last) go('comments', commentAt + 1); else go('review'); };
+    body = (
+      <form onSubmit={e => { e.preventDefault(); next(); }}>
+        <h3 ref={stepRef} tabIndex={-1}>Un commento su {aliasOf(p)}</h3>
+        <p class="hint">{teammate ? 'Il tuo compagno di squadra.' : `Avversario, ${teamLabel(p.team)}.`} Facoltativo.</p>
+        <div class="quick" role="group" aria-label="Commenti pronti">
+          {QUICK.map(q => (
+            <button key={q.text} type="button" class={`chip-${q.tone}`} aria-pressed={text === q.text}
+              onClick={() => setComments({...comments, [p.playerId]: text === q.text ? '' : q.text})}>{q.text}</button>
+          ))}
+        </div>
+        <label for="comment">Oppure scrivi tu</label>
+        <textarea id="comment" maxLength={500} value={text} onInput={e => setComments({...comments, [p.playerId]: e.currentTarget.value})} />
+        <div class="wizard-actions">
+          <button type="submit" class="primary">{text.trim() ? (last ? 'Vai al riepilogo' : 'Avanti') : (last ? 'Salta e vai al riepilogo' : 'Salta')}</button>
+          <button type="button" class="link" onClick={() => commentAt ? go('comments', commentAt - 1) : before('comments')}>Indietro</button>
+        </div>
+      </form>
+    );
+  } else {
+    body = (
+      <div>
+        <h3 ref={stepRef} tabIndex={-1}>Riepilogo da firmare</h3>
         <dl class="facts">
           <dt>Risultato</dt><dd class="review-score"><span class="team-a-text">A</span> <strong class="num">{a} – {b}</strong> <span class="team-b-text">B</span></dd>
           <dt>Miei autogol</dt><dd>{og}</dd>
@@ -388,78 +503,37 @@ function Declaration({match, me, live, onChange, onActivity}: {match: MatchDetai
             </Fragment>
           ))}
         </dl>
-        <p class="hint">{native && device ? 'Il telefono firma' : 'Firmi con la passkey'} questa dichiarazione per la partita {match.format}. Dopo l'invio non è modificabile.</p>
+        <p class="hint">{native && device ? 'Il telefono firma' : 'Firmi con la passkey'}. Dopo l'invio non si modifica.</p>
+        {locked && <p class="hint">La bozza è già registrata sul server: resta solo la firma.</p>}
         <Message error={sign.error} info={info} />
         {awaitingGoal && <p class="hint" role="status">Prima di firmare: attendi la conferma dell’ultimo tocco e la decisione sui gol contestati.</p>}
-        <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>{native && device ? 'Conferma risultato' : 'Firma e invia'}</Busy>
-        {!locked && <button type="button" class="secondary" disabled={sign.busy} onClick={() => { setCommentAt(Math.max(0, others.length - 1)); setStep(others.length ? 'comments' : 'form'); }}>Indietro</button>}
+        <div class="wizard-actions">
+          <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>{native && device ? 'Conferma risultato' : 'Firma e invia'}</Busy>
+          {!locked && <button type="button" class="link" disabled={sign.busy} onClick={() => before('review')}>Indietro</button>}
+          {locked && onBack && <button type="button" class="link" onClick={onBack}>Torna al segnapunti</button>}
+        </div>
       </div>
     );
   }
 
-  if (step === 'comments') {
-    const p = others[commentAt]!;
-    const teammate = p.team === match.team;
-    const text = comments[p.playerId] ?? '';
-    const next = () => { if (commentAt + 1 < others.length) setCommentAt(commentAt + 1); else setStep('review'); };
-    return (
-      <form class="panel" onSubmit={e => { e.preventDefault(); next(); }}>
-        <p class="hint" style="margin: 0">Commento {commentAt + 1} di {others.length}</p>
-        <h2 ref={stepRef} tabIndex={-1}>Un commento su {aliasOf(p)}</h2>
-        <p class="hint">{teammate ? 'Il tuo compagno di squadra.' : `Avversario, ${teamLabel(p.team)}.`} Facoltativo e privato.</p>
-        <div class="quick" role="group" aria-label="Commenti pronti">
-          {QUICK.map(q => (
-            <button key={q.text} type="button" class={`chip-${q.tone}`} aria-pressed={text === q.text}
-              onClick={() => setComments({...comments, [p.playerId]: text === q.text ? '' : q.text})}>{q.text}</button>
-          ))}
-        </div>
-        <label for="comment">Oppure scrivi tu</label>
-        <textarea id="comment" maxLength={500} value={text} onInput={e => setComments({...comments, [p.playerId]: e.currentTarget.value})} />
-        <div class="goal-row">
-          <button type="button" class="secondary" onClick={() => { setComments({...comments, [p.playerId]: ''}); next(); }}>Salta</button>
-          <button type="submit" class="primary">{commentAt + 1 < others.length ? 'Avanti' : 'Vai al riepilogo'}</button>
-        </div>
-        <button type="button" class="link" onClick={() => commentAt ? setCommentAt(commentAt - 1) : setStep('form')}>Indietro</button>
-      </form>
-    );
-  }
-
   return (
-    <form class="panel" onSubmit={e => { e.preventDefault(); if (valid && !awaitingGoal) { setCommentAt(0); setStep(locked || !others.length ? 'review' : 'comments'); } }}>
-      <h2 ref={stepRef} tabIndex={-1}>Dichiara il risultato</h2>
-      <p class="hint">{proposed && !locked
-        ? scoreEdited ? 'Hai modificato il risultato: non segue più il segnapunti.' : 'Proposto dal segnapunti: controlla e prosegui.'
-        : `Giochi in ${teamLabel(match.team)}. Gol nell'ordine Squadra A – Squadra B.`}</p>
-      {proposed && proposed[0] === proposed[1] && !scoreEdited && <p class="hint">Il segnapunti è in parità: la partita non può finire pari.</p>}
-      <fieldset class="score-input" disabled={locked}>
-        <legend>Risultato</legend>
-        <label for="score-a">Squadra A</label>
-        <input id="score-a" type="number" inputMode="numeric" min={0} max={99} required value={scoreA} onInput={e => { setScoreA(e.currentTarget.value); setScoreEdited(true); onActivity(); }} />
-        <label for="score-b">Squadra B</label>
-        <input id="score-b" type="number" inputMode="numeric" min={0} max={99} required value={scoreB} onInput={e => { setScoreB(e.currentTarget.value); setScoreEdited(true); onActivity(); }} />
-      </fieldset>
-      {scoreA !== '' && scoreB !== '' && !validScore(a, b) && (scoreEdited || !proposed || a !== b) &&
-        <p class="error" role="alert">Due numeri interi diversi tra 0 e 99.</p>}
-      <fieldset disabled={locked}>
-        <legend>Altro</legend>
-        <label for="own-goals">I miei autogol</label>
-        <input id="own-goals" type="number" inputMode="numeric" min={0} max={99} required value={ownGoals} onInput={e => { setOwnGoals(e.currentTarget.value); setOwnGoalsEdited(true); }} />
-        <label for="issue">Problema del campo (facoltativo)</label>
-        <textarea id="issue" maxLength={500} value={tableIssue} onInput={e => setTableIssue(e.currentTarget.value)} />
-      </fieldset>
-      {locked && <p class="hint">La bozza è già registrata sul server: puoi solo completare la firma.</p>}
-      <Message error={sign.error} />
-      <button type="submit" class="primary" disabled={!valid || awaitingGoal}>{locked || !others.length ? 'Continua al riepilogo' : 'Avanti: commenti sui giocatori'}</button>
-    </form>
+    <div class="panel wizard" ref={topRef}>
+      <h2 tabIndex={-1}>Dichiara il risultato</h2>
+      <div class="progress" role="progressbar" aria-label="Avanzamento" aria-valuemin={1} aria-valuemax={total} aria-valuenow={at} aria-valuetext={`Passo ${at} di ${total}`}>
+        {Array.from({length: total}, (_, i) => <span key={i} class={i < at ? 'done' : ''} />)}
+      </div>
+      <p class="hint step-count">Passo {at} di {total}</p>
+      {body}
+    </div>
   );
 }
 
 const NO_COMMENT = 'Nessun commento.';
 /** Ready-made comments next to every box: one positive, one neutral, one negative. */
 const QUICK = [
-  {tone: 'up', text: 'Bella giocata, bravo giocatore'},
-  {tone: 'neutral', text: 'Partita regolare, continua così'},
-  {tone: 'down', text: 'Pessimo a perdere'},
+  {tone: 'up', text: 'Gran partita, complimenti!'},
+  {tone: 'neutral', text: 'Partita corretta, alla prossima'},
+  {tone: 'down', text: 'Poco fair play oggi'},
 ] as const;
 
 function Contest({match, onDone, live}: {match: MatchDetail; onDone: () => void; live?: LiveSession | null}) {

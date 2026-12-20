@@ -23,9 +23,9 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - l'etichetta «la tua» non va più a capo.
 - **Annulla la partita in corso**, anche da un collegamento nel segnapunti. Con una conferma che ne spiega l'effetto il server la annulla per tutti (`contest` su `pending`, contratto invariato), il tabellone si ferma su tutti i telefoni e l'Elo non cambia.
 - **Dichiarazione a passi** ([ADR 0009](docs/adr/0009-commenti-giocatori.md), proposta):
-  - prima il risultato, poi un commento facoltativo alla volta (nel doppio prima il compagno, poi gli avversari), riepilogo e firma;
-  - ogni passo porta in vista il proprio titolo;
-  - tre commenti pronti per ogni giocatore: positivo, neutro e negativo.
+  - una schermata a sé, una domanda per volta come un sondaggio, con barra di avanzamento e pulsanti «Avanti» e «Indietro»: prima i dati obbligatori (risultato, autogol con − e +), poi i facoltativi (problema del campo, un commento per giocatore, nel doppio prima il compagno e poi gli avversari), infine riepilogo e firma;
+  - nella partita in diretta il segnapunti sparisce durante la dichiarazione, e dal primo passo si torna al campo;
+  - tre commenti pronti per ogni giocatore: «Gran partita, complimenti!», «Partita corretta, alla prossima», «Poco fair play oggi».
 
 - **Rifiniture grafiche:**
   - durante la partita non si ripete più l'elenco delle squadre, già nelle barre dei giocatori, e «Aggiorna» diventa un collegamento discreto;
@@ -39,7 +39,10 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - a partita vinta non si possono più segnare gol né aggiungerli con «Correggi»: resta solo l'annullamento dell'ultimo tocco;
   - al posto dei pulsanti compare «Vince la Squadra X» con il punteggio e un solo pulsante, «Chiudi e dichiara il risultato», che porta alla dichiarazione;
   - sugli altri telefoni la partita chiusa mostra «Partita chiusa» con il punteggio e il pulsante «Dichiara il risultato»;
-  - durante il gioco la dichiarazione resta su una riga, «Compila la dichiarazione», e si apre da sola alla chiusura;
+  - all'inizio della partita la pagina torna in cima, sul campo, anche se l'autore era sceso al QR dell'invito;
+  - sopra il campo non c'è più testo da leggere: stato, scadenza, annullamento e condivisione stanno sotto, in «Altre azioni»;
+  - «Chiudi la partita ora», in «Altre azioni», chiude anche prima della vittoria (stop concordato), con una conferma perché ferma il segnapunti di tutti;
+  - «Autogol» e «Annulla» non spezzano più la parola con il testo di sistema grande e hanno l'etichetta centrata;
   - testi più brevi su scadenza e dichiarazione.
 - **Commenti sul telefono** (revisione Graphify):
   - oltre i 400 salvati si scartano prima quelli già inviati con la firma, mai prima di quelli esistenti solo sul telefono;

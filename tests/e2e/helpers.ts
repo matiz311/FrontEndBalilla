@@ -97,22 +97,22 @@ export const SYNC = {timeout: 30_000};
 /** Declares and signs. Without scores the proposal of the shared scoreboard is kept (it must already be shown). The
  * form appears by itself when the last player joins: the view syncs without «Aggiorna». */
 export async function declare(page: Page, scoreA?: number, scoreB?: number) {
-  await expect(page.getByRole('heading', {name: 'Dichiara il risultato'})).toBeVisible(SYNC);
-  // While the table is still playing the declaration is folded into one line.
-  const fold = page.getByRole('button', {name: 'Compila la dichiarazione'});
-  if (await fold.isVisible()) await fold.click();
+  await openDeclaration(page);
   if (scoreA !== undefined && scoreB !== undefined) {
     await page.getByRole('spinbutton', {name: 'Squadra A'}).fill(String(scoreA));
     await page.getByRole('spinbutton', {name: 'Squadra B'}).fill(String(scoreB));
   }
-  await page.getByRole('button', {name: 'Avanti: commenti sui giocatori'}).click();
-  // One comment at a time, teammate first: a ready-made one, a written one, then skip the rest.
-  await expect(page.getByText(/^Commento 1 di/)).toBeVisible();
-  await page.getByRole('button', {name: 'Bella giocata, bravo giocatore'}).click();
+  // One question per screen: result, own goals, table, then one comment per player, teammate first.
+  await page.getByRole('button', {name: 'Avanti', exact: true}).click();
+  await expect(page.getByRole('heading', {name: 'Quanti autogol hai fatto?'})).toBeFocused();
+  await page.getByRole('button', {name: 'Avanti', exact: true}).click();
+  await page.getByRole('button', {name: 'Nessun problema'}).click();
+  await expect(page.getByRole('heading', {name: /^Un commento su/})).toBeVisible();
+  await page.getByRole('button', {name: 'Gran partita, complimenti!'}).click();
   for (let i = 0; i < 4; i++) {
-    const last = page.getByRole('button', {name: 'Vai al riepilogo'});
+    const last = page.getByRole('button', {name: /vai al riepilogo$/i});
     if (await last.isVisible()) { await last.click(); break; }
-    await page.getByRole('button', {name: 'Avanti', exact: true}).click();
+    await page.getByRole('button', {name: /^(Avanti|Salta)$/}).click();
     if (i === 0) await page.getByLabel('Oppure scrivi tu').fill('Bella rullata dalla difesa');
   }
   await expect(page.getByRole('heading', {name: 'Riepilogo da firmare'})).toBeVisible();
@@ -120,6 +120,20 @@ export async function declare(page: Page, scoreA?: number, scoreB?: number) {
   await expect(page.getByText('Dichiarazione inviata e firmata')
     .or(page.getByText('Risultato confermato').first())
     .or(page.getByText('Senza consenso').first())).toBeVisible();
+}
+
+/** Opens the declaration: straight away without a scoreboard, from the closed field, or by closing the match first. */
+export async function openDeclaration(page: Page) {
+  const title = page.getByRole('heading', {name: 'Dichiara il risultato'});
+  const open = page.getByRole('button', {name: 'Dichiara il risultato', exact: true});
+  const close = page.getByRole('button', {name: 'Chiudi la partita ora'});
+  await expect(title.or(open).or(close).first()).toBeVisible(SYNC);
+  if (await close.isVisible()) {
+    await close.click();
+    await page.getByRole('button', {name: 'Sì, chiudi e dichiara'}).click();
+  } else if (await open.isVisible()) await open.click();
+  await expect(page.getByRole('heading', {name: 'Risultato finale'})
+    .or(page.getByRole('heading', {name: 'Riepilogo da firmare'}))).toBeVisible();
 }
 
 /** Goals shown by the scoreboard of a phone. */

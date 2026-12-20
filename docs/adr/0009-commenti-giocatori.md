@@ -16,9 +16,9 @@ Il contratto `/v1` accetta invece un solo commento, su un avversario e obbligato
 
 - La dichiarazione è a passi: **Risultato** (punteggio, autogol, problema del campo), **un commento alla volta**, **Riepilogo**, **Firma**. A ogni passo la pagina porta in vista il titolo e gli dà il focus.
 - Ogni commento ha «Salta» e tre commenti pronti:
-  - «Bella giocata, bravo giocatore»;
-  - «Partita regolare, continua così»;
-  - «Pessimo a perdere».
+  - «Gran partita, complimenti!»;
+  - «Partita corretta, alla prossima»;
+  - «Poco fair play oggi».
 - Con la firma parte il primo commento scritto su un avversario. Se non ce n'è nessuno parte «Nessun commento.». Il riepilogo mostra quale commento viene inviato.
 - Gli altri commenti (compagno, secondo avversario) restano sul telefono (`src/lib/comments-log.ts`): nell'app tra un avvio e l'altro, nella PWA solo in memoria.
 
