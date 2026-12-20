@@ -8,82 +8,25 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
-Candidata sopra la 0.3.0 non pubblicata: da integrare nella 0.3.0 o in una 0.4.0, a scelta del proprietario.
+
+## [0.4.0] - 2026-12-20
 
 ### Sintesi
-Nuova interfaccia «Tavolo» ispirata alle app di scacchi, con i colori del sito, e gol contestati al tavolo ([DESIGN.md](DESIGN.md), [ADR 0007](docs/adr/0007-gol-contestati.md)).
+Aggiornamento facoltativo per Android. Incorpora il segnapunti diretto, il tavolo e l’accesso rapido della demo 84. La candidata 0.3.0 è stata distribuita solo come APK di prova.
 
 ### Funzionalità
-- Ridotte le richieste durante il gioco e gli accessi ripetuti a profilo, partite e storico. Nuovo controllo delle scadenze e ripresa delle letture in caso di disconnessione. [ADR 0012](docs/adr/0012-traffico-partita.md).
-- Accesso rapido Android e firma al tocco con chiave del telefono. Supporto delle passkey esistenti, associazione e recupero. [Decisione](docs/adr/0011-accesso-rapido.md).
-- Dopo la demo 72 il creatore prova Bluetooth LE diretto e coordina la riconnessione automatica. Dettagli tecnici facoltativi.
-- Demo Android #33 con Nearby Connections, permessi per la rete locale, ripiego su WebRTC e conferme del tabellone. Prova fisica ancora necessaria.
-- Collegamento automatico e riconnessione del segnapunti dopo l’ingresso in partita. QR unico facoltativo per il doppio e condivisione degli inviti singoli. Richiede il servizio dell’[ADR 0008](docs/adr/0008-collegamento-automatico.md).
-- **Tema e navigazione:**
-  - tema unico color panno, font del sito serviti dall'app;
-  - icone in un solo set e barra in basso con icone;
-  - pulsanti Indietro, Condividi e avatar da 48 px.
-- **Segnapunti come un tavolo:**
-  - avversari sopra e la tua squadra sotto, numeri grandi;
-  - pallottoliere a 10 palline con un blocco «10» ogni dieci gol;
-  - «Palla partita», «Ai vantaggi», «Vantaggio» e «Vince»: partita a 10, dal 9 pari vince chi va avanti di 2.
-- **Chiudi il segnapunti** a partita vinta: il tabellone si ferma su tutti i telefoni. Firme e accordo restano obbligatori.
-- **Gol contestati (P2P v3):**
-  - la squadra che subisce un gol lo contesta una volta, chi l'ha segnato lo conferma o lo annulla;
-  - elenco «Gol della partita» con l'esito di ogni contestazione;
-  - registro sul telefono per partita e per giocatore, con i totali nel Profilo.
-- **Gioca:** Singolo e Doppio con un solo tocco, partite in corso con il tempo rimasto, ultime partite con vittoria o sconfitta e variazione di Elo.
-- **Classifica** con righe alterne e la tua riga evidenziata; **Profilo** con l'Elo, il grafico e i gol contestati.
+- Nel singolo e nel doppio il creatore gestisce il collegamento tra i telefoni. Per il doppio si può usare un QR comune. Il tabellone mostra gol, autogol, contestazioni e correzioni.
+- Con i telefoni collegati si sospendono le letture periodiche della partita. L’app riutilizza le viste già caricate e rinnova la scadenza per attività negli ultimi cinque minuti.
+- Accesso rapido e conferma con la chiave del telefono. Gli account esistenti possono attivare la funzione in Profilo con una passkey.
 
 ### Correzioni
-- Colori di squadra come testo piccolo con contrasto ≥ 4,5:1.
-- «Esci» rispetta la dimensione minima del bersaglio.
+- Riconnessione automatica e verifica dei tocchi in attesa. Il creatore vede quanti telefoni hanno ricevuto l’aggiornamento.
+- Ridotte le richieste duplicate all’apertura del tavolo e durante la navigazione.
 
 ### Limiti
-- La regola del 10 è solo una guida: la dichiarazione accetta ogni risultato valido per il server.
-- Le contestazioni restano sul telefono; il salvataggio sul server è solo una proposta dell'ADR 0007.
-- Il protocollo P2P passa da v2 a v3: tutti i telefoni di prova devono usare questa candidata.
-- Il nuovo collegamento richiede internet per la negoziazione e un percorso diretto per i gol. Verifiche della candidata nel README.
-
-## [0.3.0] - 2026-12-13
-### Sintesi
-Partita in diretta senza server: un segnapunti con gol e autogol a un tocco viaggia direttamente tra i telefoni del tavolo, collegati con i QR ([#6](https://github.com/matiz311/FrontEndBalilla/issues/6), [ADR 0006](docs/adr/0006-segnapunti-peer-to-peer.md)). La schermata della partita si aggiorna da sola.
-
-### Funzionalità
-- **Collegamento diretto tra i telefoni** (`src/lib/p2p/`):
-  - WebRTC con canale dati cifrato e `iceServers` vuoto: nessun server di segnalazione, STUN o TURN;
-  - offerta e risposta in due QR da circa 200 caratteri (scansione reciproca), con il testo del codice per chi non può inquadrare;
-  - il telefono dell'autore è il centro della stella: un collegamento nel singolo, tre nel doppio;
-  - servono la stessa Wi‑Fi o l'hotspot di un telefono, non internet.
-- **Segnapunti** (`src/components/LiveScore.tsx`):
-  - tabellone grande con i colori delle squadre e animazione a ogni gol, anche degli altri;
-  - «Gol!» per la propria squadra e «Autogol», che dà il gol agli avversari e lo conta tra i propri;
-  - «Annulla il mio ultimo tocco», «Correggi il punteggio» e vibrazione al tocco.
-
-  Ogni gol ha un identificativo ed è contato una sola volta, con ordine deciso dal telefono dell'autore. Il marcatore è il giocatore del telefono che lo registra. La prima firma blocca il tabellone su tutti i telefoni. Il telefono dell'autore funziona anche da solo.
-- **Dichiarazione precompilata** con punteggio e autogol del giocatore. Resta privata e firmata. Consenso ed Elo usano solo le dichiarazioni, e il punteggio non viene mai inviato al server.
-- **Stato della partita senza «Aggiorna»** (`src/lib/match-sync.ts`). Il dettaglio sul server (roster, firme, esito) si rilegge da solo:
-  - ogni 5 s mentre la squadra si forma;
-  - poi ogni 15 s, o 60 s con un collegamento attivo;
-  - subito quando un altro telefono segnala una firma o una contestazione sul collegamento diretto (`hint`), al ritorno in primo piano o della rete.
-
-  Una lettura alla volta, solo in primo piano e con rete, con rallentamento dopo gli errori.
-
-### Correzioni
-- Conferma del tocco dal centro, recupero alla riconnessione con lo stesso identificativo, segnalazione del rifiuto e alternativa di verifica manuale. Un nuovo tocco dello stesso ospite e la firma attendono la conferma di quello precedente. Protocollo P2P v2 della candidata 0.3.0: installare la stessa candidata su tutti i telefoni.
-- Il controllo periodico della partita mostrava «Attendere…» sul pulsante «Aggiorna» ogni 5 secondi e un errore rosso a ogni lettura fallita. Ora le letture in background sono silenziose.
-- Il controllo continuava offline o in secondo piano e non rallentava dopo gli errori.
-- Durante il gioco il modulo non mostra più l'errore «Due numeri interi diversi» per la parità proposta dal segnapunti.
-- End-to-end:
-  - i test della partita non premono più «Aggiorna» e attendono l'allineamento automatico (`SYNC`);
-  - nuovi test con WebRTC reale e server bloccato durante i gol, nel singolo e nel doppio a stella;
-  - `linkPhones` scambia i codici dei QR come testo.
-
-### Limiti
-- Rete locale comune obbligatoria: le Wi‑Fi con isolamento dei client bloccano il collegamento (usare l'hotspot). Su reti diverse, per esempio due telefoni sui dati mobili, il collegamento non è possibile senza un server STUN o TURN, escluso per decisione.
-- Due scansioni per ogni telefono da collegare. Se Android sospende l'app il collegamento può cadere e si rifà con i QR, senza perdere il punteggio.
-- La risoluzione mDNS degli indirizzi locali è verificata solo tra contesti Chromium: da provare sui telefoni (prova 22 di docs/HUMAN_TESTING.md).
-- Il segnapunti sul server della BackendBalilla #36 non è usato: contrasta con la decisione del proprietario.
+- Aggiornare tutti i telefoni per il nuovo segnapunti. Servono il permesso Dispositivi vicini e Internet per ingresso, negoziazione, eventuale ripristino, dichiarazioni e conferma.
+- Conservare il codice di recupero. Con l’accesso rapido, chi ha il telefono sbloccato può confermare un risultato.
+- Prove automatiche della demo anche in doppio. Restano da verificare quattro telefoni fisici contemporaneamente e l’installazione su ciascun modello Android.
 
 ## [0.2.7] - 2026-12-13
 ### Correzioni

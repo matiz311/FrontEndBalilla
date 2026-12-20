@@ -2,9 +2,9 @@
 
 Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGELOG.md). Le voci elencate sotto ogni versione compaiono anche nell'app, in **Profilo** e **Informazioni**.
 
-> **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Le versioni successive si installano da sole.
+> **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
-## 0.3.0 — 13 dicembre 2026
+## 0.4.0 — 20 dicembre 2026
 
 **Partita in diretta, da telefono a telefono.**
 
@@ -18,10 +18,10 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 - Il telefono che crea la partita gestisce il collegamento. Se si interrompe, i telefoni riprovano automaticamente. Serve internet per avviare o ristabilire il collegamento.
 - Un tocco sbagliato? «Annulla il mio ultimo tocco» o «Correggi il punteggio».
 - Se il collegamento cade mentre segni, il tocco rimane in attesa: l’app prova a ricollegarsi e verifica se il gol è già stato contato. Se non riesci a ricollegarti, confronta il risultato con gli altri giocatori prima della firma.
-- A fine partita il risultato e i tuoi autogol sono già scritti nella dichiarazione: controlli, firmi e basta.
+- A fine partita controlla il risultato e i tuoi autogol, indica una buona giocata avversaria e conferma.
 - La partita si aggiorna da sola: non serve più premere «Aggiorna».
 
-**Distribuzione:** GitHub Release v0.3.0, aggiornamento automatico dall'app.
+**Distribuzione:** GitHub Release v0.4.0, aggiornamento facoltativo dall'app.
 
 ## 0.2.7 — 13 dicembre 2026
 
