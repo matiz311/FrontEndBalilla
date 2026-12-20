@@ -52,31 +52,3 @@ jobs:
         run: |
           gh workflow run site.yml --repo "$GITHUB_REPOSITORY" --ref main \
             || echo '::warning::Sito vetrina non avviato, site.yml non è ancora su main'
-
-      - name: Rimuovi release rinumerata 0.4.0 dopo verifica 0.3.0
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          [ "$(node -p "require('./package.json').version")" = "0.3.0" ] || exit 0
-          latest="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
-          [ "$latest" = "v0.3.0" ] || { echo "Latest non è v0.3.0"; exit 1; }
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.3.0" > "$RUNNER_TEMP/release-030.json"
-          node -e '
-            const r=require(process.argv[1]);
-            const names=["balilla-0.3.0.apk","update.json","BUILD_INFO.json","SHA256SUMS.txt"];
-            for(const name of names) if(!r.assets.some(a=>a.name===name && a.state==="uploaded" && a.size>0 && a.digest?.startsWith("sha256:"))) throw Error("Asset mancante/non verificabile: "+name);
-            const apk=r.assets.find(a=>a.name===names[0]);
-            if(apk.size!==5200041 || apk.digest!=="sha256:9dc0c0d3aca73fcd04c248333699c8be89dbf3c6635cd032e415fd2d3ff40f3d") throw Error("APK differente da quello verificato");
-            if(r.target_commitish!=="e9771698fa351263ff20e8d88b43875304293c95") throw Error("Commit inatteso");
-          ' "$RUNNER_TEMP/release-030.json"
-          if gh release view v0.4.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release delete v0.4.0 --repo "$GITHUB_REPOSITORY" --yes
-          fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.4.0" >/dev/null 2>&1; then
-            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/v0.4.0"
-          fi
-          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "v0.3.0"
-          if gh release view v0.4.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 1; fi
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.4.0" >/dev/null 2>&1; then exit 1; fi
