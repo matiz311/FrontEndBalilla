@@ -69,7 +69,6 @@ export function Friendly() {
         <SoloScoreboard id={`friendly-${current.id}`} mine="A" closeLabel="Chiudi e salva"
           names={{A: label(current, 'mine'), B: label(current, 'theirs')}} onClose={(score, at) => void save.run(score, at)} />
         <h2 class="more-title">Altre azioni</h2>
-        <p class="hint">Senza Elo e senza firme: il risultato resta solo tuo.</p>
         <button type="button" class="link" onClick={quit}>Annulla l’amichevole</button>
       </Screen>
     );
@@ -77,7 +76,6 @@ export function Friendly() {
 
   return (
     <Screen title="Amichevole" back={{name: 'play'}}>
-      <p class="hint" style="margin-top: -0.5rem">Segni tu i punti, gli altri non devono registrarsi né firmare. Non conta per l’Elo.</p>
       <Message error={save.error} info={done} />
       {unsent > 0 && <p class="hint" role="status">{unsent === 1 ? 'Un risultato' : `${unsent} risultati`} in attesa di rete.</p>}
       <fieldset class="choice">

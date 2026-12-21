@@ -16,6 +16,7 @@ Aggiornamento facoltativo per Android: si gioca più in fretta tra amici. Richie
 
 ### Funzionalità
 - **Notifica ad app chiusa:** «Partita firmata: confermi?» arriva entro circa 15 minuti, anche con l'app chiusa e senza servizi Google; il tocco apre la partita. Richiede BackendBalilla con la migrazione 0018 (ADR 0028).
+- **Redesign essenziale** ([ADR 0017](docs/adr/0017-redesign-essenziale.md)): tolti i testi esplicativi; Gioca con riquadri e icone (Singolo, Doppio, QR, Amichevole) e alias con Elo in alto; nella partita in formazione prima gli inviti; tutorial di sei schede al primo avvio dell'app, riapribile da Profilo e Informazioni.
 - **In partita:** «Gol» a tutta larghezza, in fondo allo schermo e alto almeno 96 px, sempre fisso; «Autogol» e «Annulla» sopra, più piccoli ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)).
 - **Amichevole** da Gioca: segna un solo telefono, nessuno firma, gli altri non servono registrati, nessun Elo. Risultati salvati per chi segna, anche senza rete (reinvio all'apertura).
 - **Partita tra amici:** «Metti al tavolo» fa entrare subito un amico; il creatore segna per tutti sul suo telefono e firma; gli amici trovano «Da confermare» in Gioca e confermano con una firma entro 24 ore. Richiede BackendBalilla con la migrazione 0017 (ADR 0027).

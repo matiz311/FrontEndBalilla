@@ -32,13 +32,11 @@ const CONTESTABLE = new Set<MatchStatus>(['pending', 'confirmed', 'contested', '
 const CANCELLABLE = new Set<MatchStatus>(['invited', 'paired']);
 
 const explanation: Partial<Record<MatchStatus, string>> = {
-  invited: 'Invita gli altri giocatori. Il segnapunti si collega da solo quando tutti sono entrati.',
-  paired: 'Alcuni posti sono occupati. La raccolta dei risultati parte quando tutti hanno accettato.',
-  confirmed: 'Le dichiarazioni concordano: il risultato è registrato e l’Elo è aggiornato.',
-  contested: 'Le dichiarazioni complete non raggiungono il consenso: l’Elo resta invariato. Puoi creare una nuova partita da Gioca.',
-  expired: 'La raccolta si è chiusa con dichiarazioni mancanti. L’Elo resta invariato.',
+  confirmed: 'Elo aggiornato.',
+  contested: 'Dichiarazioni diverse: Elo invariato.',
+  expired: 'Firme mancanti: Elo invariato.',
   cancelled: 'La partita è stata chiusa prima di un risultato valido.',
-  voided: 'Il risultato registrato è stato annullato. Storico e classifica sono stati ricalcolati.',
+  voided: 'Risultato annullato, classifica ricalcolata.',
 };
 
 export function Match({matchId}: {matchId: string}) {
@@ -153,21 +151,19 @@ export function Match({matchId}: {matchId: string}) {
             {WAITING.has(m.status) && m.expiresAt > now && <p class="hint">{deadlineText(m)} {dateTime(m.expiresAt)} (tra {remaining(m.expiresAt, now)}).</p>}
             {/* Background read failures only slow the sync down (indicator below): no alert for them. */}
             {detail.error && !transient(detail.error) ? <Message error={detail.error} /> : null}
-            {WAITING.has(m.status) && !live && <p class={`hint sync sync-${detail.state}`}>{detail.state === 'offline'
-              ? 'Sei offline: la partita si riallinea al ritorno della rete.'
-              : 'La partita si aggiorna da sola su tutti i telefoni.'}</p>}
             {inLive && declarable && !live!.board.locked &&
               <CloseNow disabled={live!.snapshot().pending || openDisputes(live!.board).length > 0} onClose={closeNow} />}
             {/* With the scoreboard on screen the match follows by itself: the manual refresh stays, as a quiet link. */}
             <Busy busy={detail.loading} class={inLive ? 'link' : 'secondary'} onClick={() => void detail.refreshNow()}>Aggiorna</Busy>
           </div>
           {/* The scoreboard already shows both teams with their players: the roster is for forming the match and after it. */}
-          {!inLive && <Roster match={m} me={me} />}
+          {/* Forming the match: the invitations (QR, friends) come first, the roster after (redesign, ADR 0017). */}
           {me && isAuthor(m.participants, me) && (m.status === 'invited' || m.status === 'paired') &&
             <Invites key={m.matchId} match={m} now={now} onChanged={refresh} />}
+          {!inLive && <Roster match={m} me={me} />}
           {m.status === 'pending' && me && m.submittedByMe &&
             <div class="panel info" role="status">
-              <p style="margin: 0">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
+              <p style="margin: 0">Dichiarazione inviata e firmata. In attesa degli altri.</p>
               {commentsUnsaved(m.matchId) && <p class="hint" style="margin: 0.5rem 0 0">Memoria del telefono piena: i commenti che restano sul telefono non sono stati salvati.</p>}
             </div>}
           {(CONTESTABLE.has(m.status) || (CANCELLABLE.has(m.status) && m.expiresAt > now)) &&
@@ -185,7 +181,6 @@ function CloseNow({disabled, onClose}: {disabled: boolean; onClose: () => void})
   if (!asking) return <button type="button" class="secondary" disabled={disabled} onClick={() => setAsking(true)}>Chiudi la partita ora</button>;
   return (
     <div class="confirm" role="group" aria-label="Chiudi la partita">
-      <p class="hint">Il segnapunti si ferma per tutti, poi ognuno dichiara e firma.</p>
       <div class="goal-row">
         <button type="button" class="secondary" onClick={() => setAsking(false)}>No, continua</button>
         <button type="button" class="primary" onClick={onClose}>Sì, chiudi e dichiara</button>
@@ -244,7 +239,6 @@ function Invites({match, now, onChanged}: {match: MatchDetail; now: number; onCh
     const code = TABLE + group.join(',');
     return <div class="panel">
       <h2>Un QR per tutto il tavolo</h2>
-      <p class="hint">Da Gioca, ognuno inquadra questo codice e sceglie il proprio posto. Puoi anche inviare il codice da incollare nell’app.</p>
       <QrCode value={code} label="QR unico del tavolo" />
       <div class="row"><Copy text={code} label="Copia codice tavolo" />
         <Busy busy={revoke.busy} class="secondary" onClick={() => revoke.run()}>Revoca posti liberi</Busy></div>
@@ -257,7 +251,6 @@ function Invites({match, now, onChanged}: {match: MatchDetail; now: number; onCh
       {(!individual || reserved.length>0) && <DirectInvites match={match} free={free} now={now} onSeated={onChanged}/>}
       {match.format === '2v2' && !reserved.length && free.length > 1 && (!individual || table.busy) && <>
         <Busy busy={table.busy} class="primary" onClick={() => table.run()}>Mostra QR unico del tavolo</Busy>
-        <p class="hint">Chi lo inquadra può scegliere qualsiasi posto libero. Per assegnare i posti usa gli inviti singoli.</p>
       </>}
       <Message error={table.error} />
       {!table.busy && free.filter(s => !reserved.some(i => i.team === s.team && i.slot === s.slot)).map(seat => <SeatInvite key={`${seat.team}${seat.slot}`} matchId={match.matchId} seat={seat} now={now} />)}
@@ -434,7 +427,7 @@ function Declaration({match, me, live, preset, onChange, onActivity, onBack}: {m
     body = (
       <form onSubmit={e => { e.preventDefault(); if (scoreOk && !awaitingGoal) go('ownGoals'); }}>
         <h3 ref={stepRef} tabIndex={-1}>Risultato finale</h3>
-        <p class="hint">{proposed && !scoreEdited ? 'Dal segnapunti. Se è giusto, vai avanti.' : `Giochi in ${teamLabel(match.team)}.`}</p>
+        <p class="hint">{proposed && !scoreEdited ? 'Dal segnapunti.' : `Tu: ${teamLabel(match.team)}.`}</p>
         {proposed && proposed[0] === proposed[1] && !scoreEdited && <p class="hint">Il segnapunti è in parità: la partita non può finire pari.</p>}
         <fieldset class="score-input">
           <legend class="sr-only">Risultato</legend>
@@ -457,7 +450,6 @@ function Declaration({match, me, live, preset, onChange, onActivity, onBack}: {m
     body = (
       <form onSubmit={e => { e.preventDefault(); if (ownOk) go('issue'); }}>
         <h3 ref={stepRef} tabIndex={-1}>Quanti autogol hai fatto?</h3>
-        <p class="hint">{board ? 'Contati dal segnapunti.' : 'Solo i tuoi.'}</p>
         <div class="stepper">
           <button type="button" class="secondary" aria-label="Un autogol in meno" disabled={!ownOk || og <= 0} onClick={() => set(og - 1)}>−</button>
           <label for="own-goals" class="sr-only">I miei autogol</label>
@@ -474,7 +466,7 @@ function Declaration({match, me, live, preset, onChange, onActivity, onBack}: {m
     body = (
       <form onSubmit={e => { e.preventDefault(); if (tableIssue.length <= 500) go(after('issue')); }}>
         <h3 ref={stepRef} tabIndex={-1}>Problemi con il campo?</h3>
-        <p class="hint">Facoltativo: una stecca rotta, la pallina che si incastra.</p>
+        <p class="hint">Facoltativo.</p>
         <label for="issue" class="sr-only">Problema del campo (facoltativo)</label>
         <textarea id="issue" maxLength={500} value={tableIssue} onInput={e => setTableIssue(e.currentTarget.value)} />
         <div class="wizard-actions">
@@ -492,7 +484,7 @@ function Declaration({match, me, live, preset, onChange, onActivity, onBack}: {m
     body = (
       <form onSubmit={e => { e.preventDefault(); next(); }}>
         <h3 ref={stepRef} tabIndex={-1}>Un commento su {aliasOf(p)}</h3>
-        <p class="hint">{teammate ? 'Il tuo compagno di squadra.' : `Avversario, ${teamLabel(p.team)}.`} Facoltativo.</p>
+        <p class="hint">{teammate ? 'Compagno' : `Avversario, ${teamLabel(p.team)}`}. Facoltativo.</p>
         <div class="quick" role="group" aria-label="Commenti pronti">
           {QUICK.map(q => (
             <button key={q.text} type="button" class={`chip-${q.tone}`} aria-pressed={text === q.text}
@@ -526,10 +518,10 @@ function Declaration({match, me, live, preset, onChange, onActivity, onBack}: {m
             </Fragment>
           ))}
         </dl>
-        <p class="hint">{native && device ? 'Il telefono firma' : 'Firmi con la passkey'}. Dopo l'invio non si modifica.</p>
+        <p class="hint">Dopo l'invio non si modifica.</p>
         {locked && <p class="hint">La bozza è già registrata sul server: resta solo la firma.</p>}
         <Message error={sign.error} info={info} />
-        {awaitingGoal && <p class="hint" role="status">Prima di firmare: attendi la conferma dell’ultimo tocco e la decisione sui gol contestati.</p>}
+        {awaitingGoal && <p class="hint" role="status">Prima si decide l’ultimo gol.</p>}
         <div class="wizard-actions">
           <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>{native && device ? 'Conferma risultato' : 'Firma e invia'}</Busy>
           {!locked && <button type="button" class="link" disabled={sign.busy} onClick={() => before('review')}>{toConfirm ? 'Cambia il risultato' : 'Indietro'}</button>}
@@ -625,14 +617,14 @@ function teamNames(m: MatchDetail, me: string | null): Record<'A' | 'B', string>
 /** What a friends' match expects from this phone, in one line (BackendBalilla ADR 0027). */
 function FriendsNote({match, creator, onDeclare, declaring}: {match: MatchDetail; creator: boolean; onDeclare: () => void; declaring: boolean}) {
   const author = match.participants.find(p => p.team === 'A' && p.slot === 0)?.alias ?? 'Chi ha creato la partita';
-  if (match.status !== 'pending') return <p class="hint">Partita tra amici: i tuoi amici entrano subito, senza QR. Tu segni i punti per tutti e firmi per primo.</p>;
+  if (match.status !== 'pending') return null;
   if (creator) return match.submittedByMe
-    ? <p class="hint">Hai firmato. I tuoi amici trovano il risultato da confermare all’apertura di Balilla e hanno 24 ore per firmare.</p>
+    ? <p class="hint">Firmato. Gli amici hanno 24 ore per firmare.</p>
     : null;
   if (match.submittedByMe || declaring) return null;
   return (
     <div class="panel info" role="status">
-      <p style="margin: 0">{author} segna i punti per tutti. Quando firma, qui trovi il risultato da confermare.</p>
+      <p style="margin: 0">Segna {author}.</p>
       <button type="button" class="link" onClick={onDeclare}>Dichiara tu il risultato</button>
     </div>
   );

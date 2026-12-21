@@ -176,7 +176,6 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
         match.status === 'pending' && !match.submittedByMe ? (
           <div class="end-card closed-card" role="status">
             <p class="end-title"><strong>Partita chiusa</strong><span class="num end-score">{board.a} – {board.b}</span></p>
-            <p class="hint" style="margin: 0">Ognuno dichiara e firma: serve l’accordo di tutti.</p>
             <button type="button" class="primary" onClick={() => onClosed?.()}>Dichiara il risultato</button>
           </div>
         ) : <p class="hint" role="status">Il segnapunti è fermo sul {board.a} – {board.b}.</p>
@@ -220,7 +219,6 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
           }}>Annulla la partita</button>
           <details class="fix">
             <summary>Correggi il punteggio</summary>
-            <p class="hint">Per un gol segnato per errore o non segnato da nessuno.</p>
             <div class="fix-grid">
               {(['A', 'B'] as const).map(team => (
                 <div key={team} class={`team-${team}`}>

@@ -1,4 +1,5 @@
 import {native} from '../lib/platform';
+import {openTutorial} from '../components/Tutorial';
 import {Link, Screen} from '../components/ui';
 import {VersionPanel} from '../components/Updates';
 import {session} from '../lib/session';
@@ -11,8 +12,8 @@ export function Info() {
   return (
     <Screen title="Informazioni" back={back()}>
       <div class="panel">
-        <p>Balilla registra partite di calcio balilla 1 contro 1 e 2 contro 2. Ogni giocatore firma con una chiave del telefono o una passkey la dichiarazione del risultato. Il servizio registra il risultato quando le dichiarazioni concordano e aggiorna un unico Elo globale, che parte da 1000.</p>
-        <p>L'app è una PWA: si installa dal browser e si aggiorna da sola, senza store.</p>
+        <p>Calcio balilla 1 contro 1 e 2 contro 2, con un Elo globale.</p>
+        <button type="button" class="secondary" onClick={openTutorial}>Come si gioca</button>
         <ul>
           <li><Link to={{name: 'privacy'}}>Informativa privacy</Link></li>
           <li><Link to={{name: 'terms'}}>Condizioni d'uso</Link></li>
