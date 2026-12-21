@@ -4,6 +4,17 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.0 — 21 dicembre 2026
+
+**Amici e profilo.**
+
+- Nuova scheda «Amici»: cerchi un giocatore, chiedi l'amicizia, vedi la classifica degli amici e con chi hai giocato.
+- Puoi invitare un amico a una partita senza QR.
+- Il tuo alias ha un numero (`Mario#0193`): più giocatori possono avere lo stesso nome. Puoi cambiarlo una volta al mese.
+- Personalizza la tua scheda: avatar, colore, ruolo, mano, colpo preferito, foto e copertina.
+
+**Distribuzione:** GitHub Release v0.5.0, aggiornamento facoltativo dall'app.
+
 ## 0.3.1 — 20 dicembre 2026
 
 **Più comoda su ogni telefono.**

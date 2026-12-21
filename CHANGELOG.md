@@ -8,6 +8,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-21
+
+### Sintesi
+Aggiornamento facoltativo per Android: profili, amici e alias con numero. Il numero di versione supera la candidata 0.4.0 (codice 400) ancora installata su qualche telefono. Richiede BackendBalilla con le migrazioni 0015 e 0016, pubblicate sul pilota il 21/12/2026.
+
+### Funzionalità
 - Scheda con privacy, immagini e ruolo. Amici, inviti nominativi, confronti e preferiti ([ADR 0013](docs/adr/0013-social.md)).
 - Profilo personalizzato ([ADR 0014](docs/adr/0014-profilo-personalizzato.md), [ADR 0015](docs/adr/0015-schede-sui-telefoni.md)). Richiede BackendBalilla con la migrazione 0016 per il numero:
   - alias con un numero di quattro cifre (`Mario#0193`): più giocatori possono avere lo stesso alias, «Copia il tuo alias» lo copia con il numero e la ricerca degli amici lo accetta;
@@ -17,6 +24,13 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
   - modifica con anteprima dal vivo, scelte a pulsanti e barra «Salva profilo» in basso;
   - scheda «Amici» nella barra in basso, con il numero delle richieste da accettare: ricerca, richieste, classifica degli amici e «Con chi hai giocato» (giocatori delle ultime partite e del tavolo, con «Chiedi amicizia» su ogni riga); testa a testa e schede degli altri si aprono da lì;
   - in classifica il numero compare solo sulle righe con un alias ripetuto, e gli inviti mostrano chi invita con il suo numero.
+
+### Correzioni
+- Revisione Graphify dei commenti sul telefono e rifiniture del design Tavolo nelle schede di profilo e amici.
+
+### Limiti
+- La scheda personalizzata resta sui telefoni e si scambia solo al tavolo, tra telefoni collegati.
+- Verificato con test automatici sul mock e CI; da provare su più modelli di telefono.
 
 ## [0.3.1] - 2026-12-20
 
