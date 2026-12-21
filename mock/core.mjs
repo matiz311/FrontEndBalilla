@@ -47,7 +47,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   const db = {
     accounts: new Map(), credentials: new Map(), sessions: new Map(), challenges: new Map(),
     recovery: new Map(), matches: new Map(), requests: new Map(), pairings: new Map(), shares: new Map(),
-    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0, friendly: new Map(),
+    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0, friendly: new Map(), notify: new Map(),
   };
 
   // ---- helpers -------------------------------------------------------------------------------------------------
@@ -378,6 +378,26 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       m.status = m.participants.length === seats(m.format) ? 'pending' : 'paired';
       if (m.status === 'pending') m.expiresAt = now() + INACTIVITY_MS;
       return {matchId, team, slot, status: m.status};
+    },
+    // ADR 0028: read-only token for the Android background check.
+    notifyCreate(req, {accountId}) {
+      const token = secret('notify');
+      db.notify.set(token, accountId);
+      return {token};
+    },
+    notifyRevoke(req, {accountId, body}) {
+      let revoked = 0;
+      for (const [t, a] of db.notify) if (a === accountId && (!body.token || body.token === t)) { db.notify.delete(t); revoked++; }
+      return {revoked};
+    },
+    notifyPending(req, {body}) {
+      const accountId = db.notify.get(body.token);
+      if (!accountId) fail(401, 'notify_revoked');
+      const items = [...db.matches.values()].filter(m => { refresh(m); return m.participants.some(p => p.playerId === accountId); })
+        .map(m => matchItem(m, accountId)).filter(m => m.toConfirm)
+        .map(m => ({matchId: m.matchId, expiresAt: m.expiresAt, ...(({alias, tag}) => ({alias, tag}))(proposalOf(db.matches.get(m.matchId))),
+          score: proposalOf(db.matches.get(m.matchId)).score}));
+      return {items};
     },
     saveFriendly(req, {accountId, body}) {
       const {id, format, team, names = [], score, startedAt, endedAt} = body;

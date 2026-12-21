@@ -135,3 +135,12 @@ Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz31
   - `POST /v1/friendly` (201): `id` scelto dall'app (16–64 caratteri `A-Za-z0-9_-`), `format`, `team`, `score` [A, B] da 0 a 99, `startedAt`, `endedAt`, `names` facoltativo (al massimo 1 nel singolo e 3 nel doppio, 24 caratteri). Ripetere lo stesso contenuto con lo stesso `id` è accettato; un contenuto diverso è 409.
   - `GET /v1/me/friendly`: `items` dal più recente, con `cursor` e `limit` fino a 100.
   - `POST /v1/friendly/delete`: `id`, risposta `deleted`.
+
+### Notifiche ad app chiusa · estensione candidata
+
+[ADR 0028 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0028-notifiche-senza-servizi-terzi.md), senza servizi terzi.
+
+- `POST /v1/me/notify` (sessione): `token` di sola lettura (`notify.` + 32 byte). Al massimo 5 per account, il più vecchio lascia il posto.
+- `POST /v1/me/notify/revoke` (sessione): `token` facoltativo, senza revoca tutti; risposta `revoked`.
+- `POST /v1/notify/pending` (senza sessione): `token`; risposta `items` con `matchId`, `expiresAt`, `alias`, `tag`, `score` delle partite tra amici in attesa della firma del titolare. 401 `notify_revoked` se il gettone non vale più.
+- L'app Android chiama `pending` da WorkManager ogni 15 minuti con rete e mostra una notifica per ogni partita nuova; il tocco apre `balilla://partita?id=…`.
