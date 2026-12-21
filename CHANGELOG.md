@@ -8,6 +8,9 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+- **In partita:** «Gol» a tutta larghezza, in fondo allo schermo e alto almeno 96 px, sempre fisso; «Autogol» e «Annulla» sopra, più piccoli ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)).
+- **Amichevole** da Gioca: segna un solo telefono, nessuno firma, gli altri non servono registrati, nessun Elo. Risultati salvati per chi segna, anche senza rete (reinvio all'apertura).
+- **Partita tra amici:** «Metti al tavolo» fa entrare subito un amico; il creatore segna per tutti sul suo telefono e firma; gli amici trovano «Da confermare» in Gioca e confermano con una firma entro 24 ore. Richiede BackendBalilla con la migrazione 0017 (ADR 0027).
 - Scheda con privacy, immagini e ruolo. Amici, inviti nominativi, confronti e preferiti ([ADR 0013](docs/adr/0013-social.md)).
 - Profilo personalizzato ([ADR 0014](docs/adr/0014-profilo-personalizzato.md), [ADR 0015](docs/adr/0015-schede-sui-telefoni.md)). Richiede BackendBalilla con la migrazione 0016 per il numero:
   - alias con un numero di quattro cifre (`Mario#0193`): più giocatori possono avere lo stesso alias, «Copia il tuo alias» lo copia con il numero e la ricerca degli amici lo accetta;

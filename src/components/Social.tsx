@@ -519,7 +519,7 @@ export function FriendInbox() {
   );
 }
 
-export function DirectInvites({match, free, now}: {match: MatchDetail; free: Seat[]; now: number}) {
+export function DirectInvites({match, free, now, onSeated}: {match: MatchDetail; free: Seat[]; now: number; onSeated?: (status: string) => void}) {
   const {contacts, invites} = useStore(social);
   const [show, toggle] = useState(() =>
     invites.some((i) => i.matchId === match.matchId && i.direction === 'sent' && i.expiresAt > now),
@@ -552,6 +552,15 @@ export function DirectInvites({match, free, now}: {match: MatchDetail; free: Sea
       ],
     });
   });
+  // Friends' match (BackendBalilla ADR 0027): the friend sits down at once, no invitation to accept. The match then has
+  // 24 hours for the signatures and the friend confirms the creator's score from the app.
+  const seatNow = useAction(async (alias: string, seat: Seat) => {
+    const r = await authed((t) => api.socialSeat(t, alias, match.matchId, seat.team, seat.slot));
+    beforeInvite.set(null);
+    inviteTokens.clear(match.matchId, seat.team, seat.slot);
+    invalidateMatches(true);
+    onSeated?.(r.status);
+  });
   const revoke = useAction(async (id: string) => {
     await authed((t) => api.socialAnswer(t, id, 'revoke'));
     staleSocial();
@@ -560,9 +569,9 @@ export function DirectInvites({match, free, now}: {match: MatchDetail; free: Sea
   return (
     <>
       <Busy busy={refresh.busy} onClick={() => refresh.run()}>
-        {show ? 'Aggiorna posti riservati' : 'Invita amici senza QR'}
+        {show ? 'Aggiorna amici' : 'Gioca con gli amici, senza QR'}
       </Busy>
-      <Message error={refresh.error ?? send.error ?? revoke.error} />
+      <Message error={refresh.error ?? seatNow.error ?? send.error ?? revoke.error} />
       {show && (
         <div>
           {free
@@ -586,7 +595,8 @@ export function DirectInvites({match, free, now}: {match: MatchDetail; free: Sea
                       onSubmit={(e) => {
                         e.preventDefault();
                         const alias = String(new FormData(e.currentTarget).get('friend') ?? '');
-                        if (alias) void send.run(alias, seat);
+                        const how = (e as SubmitEvent).submitter?.getAttribute('value');
+                        if (alias) void (how === 'invite' ? send.run(alias, seat) : seatNow.run(alias, seat));
                       }}
                     >
                       <label>
@@ -601,9 +611,11 @@ export function DirectInvites({match, free, now}: {match: MatchDetail; free: Sea
                           ))}
                         </select>
                       </label>
-                      <button type="submit" disabled={send.busy}>
-                        Invita in {seat.team}
-                        {seat.slot + 1}
+                      <button type="submit" class="primary" value="seat" disabled={seatNow.busy || send.busy}>
+                        Metti al tavolo in {seat.team}{seat.slot + 1}
+                      </button>
+                      <button type="submit" class="link" value="invite" disabled={seatNow.busy || send.busy}>
+                        Oppure manda un invito da accettare
                       </button>
                     </form>
                   ) : (
@@ -612,7 +624,7 @@ export function DirectInvites({match, free, now}: {match: MatchDetail; free: Sea
                 </div>
               );
             })}
-          <p class="hint">L’amico trova l’invito in Gioca. Per liberare un posto riservato, revoca l’invito.</p>
+          <p class="hint">«Metti al tavolo»: l’amico entra subito. Tu segni i punti per tutti e firmi; l’amico conferma dall’app entro 24 ore. Un invito invece va accettato in Gioca.</p>
         </div>
       )}
     </>

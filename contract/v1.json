@@ -741,6 +741,79 @@
       "response": [
         "seat"
       ]
+    },
+    {
+      "id": "socialSeat",
+      "method": "POST",
+      "path": "/v1/social/seat",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias",
+          "matchId",
+          "team",
+          "slot"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "team",
+        "slot",
+        "status"
+      ]
+    },
+    {
+      "id": "saveFriendly",
+      "method": "POST",
+      "path": "/v1/friendly",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id",
+          "format",
+          "team",
+          "score",
+          "startedAt",
+          "endedAt"
+        ],
+        "optional": [
+          "names"
+        ]
+      },
+      "status": 201,
+      "response": [
+        "id"
+      ]
+    },
+    {
+      "id": "listFriendly",
+      "method": "GET",
+      "path": "/v1/me/friendly",
+      "auth": "session",
+      "paginated": {
+        "maxLimit": 100
+      },
+      "status": 200,
+      "response": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    {
+      "id": "deleteFriendly",
+      "method": "POST",
+      "path": "/v1/friendly/delete",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "deleted"
+      ]
     }
   ]
 }

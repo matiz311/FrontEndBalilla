@@ -20,6 +20,8 @@ export function useLiveSession(match: MatchDetail | null, me: string | null): Li
   const [, force] = useState(0);
   const author = match ? authorOf(match)?.playerId : undefined;
   const session = useMemo(() => {
+    // A friends' match is scored on the creator's phone alone (ADR 0027 of BackendBalilla): no link between phones.
+    if (match?.kind === 'friends') return null;
     if (!match || !me || !author || match.status !== 'pending' || !p2pSupported()) return liveSessions.get(match?.matchId ?? '') ?? null;
     return liveSessions.ensure(match.matchId, me, author === me ? 'hub' : 'guest');
   }, [match?.matchId, match?.status, me, author]);
@@ -190,17 +192,21 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
                 <button type="button" class="link" disabled={!canTap || !last} aria-label={undoLabel} onClick={() => done(session.undo(), -1)}>Annulla l’ultimo tocco</button>
               </div>
             ) : (
+              /* «Gol» spans the whole width at the very bottom edge, tall enough to find with the thumb without looking
+                 (owner, 21/12/2026); «Autogol» and «Annulla» sit above it, smaller, so a blind tap never hits them. */
               <div class="dock-row">
-                <button type="button" class={`own-goal team-${theirs}`} disabled={!canScore}
-                  aria-label={`Autogol: un gol alla ${teamLabel(theirs)}`} onClick={() => tap(theirs, 1, true)}>
-                  Autogol<span class="goal-sub">+1 {theirs}</span>
-                </button>
+                <div class="dock-side">
+                  <button type="button" class={`own-goal team-${theirs}`} disabled={!canScore}
+                    aria-label={`Autogol: un gol alla ${teamLabel(theirs)}`} onClick={() => tap(theirs, 1, true)}>
+                    Autogol<span class="goal-sub">+1 {theirs}</span>
+                  </button>
+                  <button type="button" class="undo" disabled={!canTap || !last} aria-label={undoLabel}
+                    onClick={() => done(session.undo(), -1)}>
+                    Annulla<span class="goal-sub">{undoSub}</span>
+                  </button>
+                </div>
                 <button type="button" class={`goal team-${mine}`} disabled={!canScore}
                   aria-label={`Gol per la ${teamLabel(mine)}`} onClick={() => tap(mine, 1, false)}>Gol</button>
-                <button type="button" class="undo" disabled={!canTap || !last} aria-label={undoLabel}
-                  onClick={() => done(session.undo(), -1)}>
-                  Annulla<span class="goal-sub">{undoSub}</span>
-                </button>
               </div>
             )}
           </div>
@@ -275,7 +281,7 @@ function TeamBar({match, team, me, session}: {match: MatchDetail; team: Team; me
   );
 }
 
-function Goals({team, value}: {team: Team; value: number | null}) {
+export function Goals({team, value}: {team: Team; value: number | null}) {
   return (
     <div class={`board-team team-${team}`}>
       {/* The key restarts the animation on every change, also those made on the other phones. */}
@@ -285,7 +291,7 @@ function Goals({team, value}: {team: Team; value: number | null}) {
 }
 
 /** The bead counter of a real table: scored beads slide to the right; every ten collapse into a «10» block. */
-function Rod({team, value}: {team: Team; value: number}) {
+export function Rod({team, value}: {team: Team; value: number}) {
   const {scored, free} = abacus(value);
   return (
     <div class="rod" aria-hidden="true">
@@ -296,7 +302,7 @@ function Rod({team, value}: {team: Team; value: number}) {
   );
 }
 
-function Tens({team, value}: {team: Team; value: number}) {
+export function Tens({team, value}: {team: Team; value: number}) {
   const {tens} = abacus(value);
   if (!tens) return null;
   return (

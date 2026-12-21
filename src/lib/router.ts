@@ -4,7 +4,7 @@ import {takeFragmentToken, type TokenKind} from './fragment';
 export type Route =
   | {name: 'home'} | {name: 'access'} | {name: 'play'} | {name: 'match'; matchId: string} | {name: 'invite'}
   | {name: 'history'} | {name: 'leaderboard'} | {name: 'friends'} | {name: 'profile'} | {name: 'device'} | {name: 'shared'}
-  | {name: 'info'} | {name: 'privacy'} | {name: 'terms'}
+  | {name: 'friendly'} | {name: 'info'} | {name: 'privacy'} | {name: 'terms'}
   | {name: 'notFound'};
 
 export function parse(pathname: string): Route {
@@ -22,6 +22,7 @@ export function parse(pathname: string): Route {
     case '/profilo': return {name: 'profile'};
     case '/dispositivo': return {name: 'device'};
     case '/condiviso': return {name: 'shared'};
+    case '/amichevole': return {name: 'friendly'};
     case '/info': return {name: 'info'};
     case '/privacy': return {name: 'privacy'};
     case '/condizioni': return {name: 'terms'};
@@ -42,6 +43,7 @@ export function href(route: Route): string {
     case 'profile': return '/profilo';
     case 'device': return '/dispositivo';
     case 'shared': return '/condiviso';
+    case 'friendly': return '/amichevole';
     case 'info': return '/info';
     case 'privacy': return '/privacy';
     case 'terms': return '/condizioni';

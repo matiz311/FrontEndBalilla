@@ -11,13 +11,21 @@ export interface SignupResult extends Session {recoveryCode: string}
 export interface Participant {playerId: string; alias: string | null; tag?: number | null; team: Team; slot: number}
 export interface PublicParticipant {alias: string | null; tag?: number | null; team: Team; slot: number}
 
+/** 'friends': the creator seats friends directly, scores for everybody and signs first (BackendBalilla ADR 0027). */
+export type MatchKind = 'ranked' | 'friends';
+/** In a friends' match, the score signed by the creator, shown to the friends who still have to confirm it. */
+export interface Proposal {score: [number, number]; alias: string | null; tag?: number | null; signedAt: number}
 export interface MatchDetail {
-  matchId: string; format: Format; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
-  score: [number, number] | null; submittedByMe: boolean; participants: Participant[];
+  matchId: string; format: Format; kind?: MatchKind; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
+  score: [number, number] | null; submittedByMe: boolean; participants: Participant[]; proposal?: Proposal | null;
 }
 export interface MatchSummary {
-  matchId: string; format: Format; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
+  matchId: string; format: Format; kind?: MatchKind; toConfirm?: boolean; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
   score: [number, number] | null; decidedAt: number | null; participants: PublicParticipant[];
+}
+/** Friendly match: no Elo, no other signature, the other places need no account (BackendBalilla ADR 0027). */
+export interface FriendlyMatch {
+  id: string; format: Format; team: Team; names: string[]; score: [number, number]; startedAt: number; endedAt: number;
 }
 export interface HistoryItem {
   eventSeq: number; matchId: string; decidedAt: number; team: Team; score: [number, number] | null; voided: boolean;

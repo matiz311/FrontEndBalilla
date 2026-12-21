@@ -117,6 +117,7 @@ Tutte le chiamate sono POST JSON sotto `/v1/social/` con sessione Bearer, origin
 | card | alias (o alias#tag) e known facoltativo | alias, tag, revision, visibility, card, ratingMilli e totals con played, wins e peakMilli. Una card invariata è null e richiede comunque l’autorizzazione |
 | save | previous (revisione, stringa vuota al primo salvataggio), visibility e card | Nuova revision, 409 se la revisione è superata |
 | invite | matchId, alias, team, slot a base zero | id ed expiresAt. Solo l’autore può riservare un posto a un amico accettato |
+| seat | matchId, alias, team, slot a base zero | matchId, team, slot e status. Solo l'autore, finché la partita si forma, mette un amico direttamente nel posto: niente da accettare. La partita diventa `kind: "friends"`. 409 `not_friend` se non c'è amicizia ([backend ADR 0027](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0027-partite-tra-amici-e-amichevoli.md)) |
 | answer | id e action tra join, decline, revoke | seat con matchId, team, slot e status se si entra, altrimenti null. Solo il destinatario entra o rifiuta, il mittente può revocare |
 
 La scheda comprende nickname (32 caratteri), bio (160), role (any, attack, defence), avatar (initial, ball, cup, star, bolt), photo e cover (base64 WebP VP8 semplice, 256×256 e 480×160, fino a 13800 caratteri per immagine, stringa vuota per rimuoverle). Visibilità iniziale private, friends per amicizie confermate, public per gli utenti autenticati. La bacheca pubblica continua a usare soltanto gli alias. Nome, cognome e credenziali non sono nella scheda. L'app dalla 0.4 non usa più `card` e `save`: l'aspetto del profilo resta sui telefoni ([ADR 0015](adr/0015-schede-sui-telefoni.md)).
@@ -124,3 +125,13 @@ La scheda comprende nickname (32 caratteri), bio (160), role (any, attack, defen
 Ogni giocatore ha un `tag` da 1 a 9999, unico per alias, che l'app mostra a quattro cifre (`Mario#0193`). Contatti, inviti, partite, storico, classifica e pairing (`creatorTag`) lo riportano; viste condivise e bacheca pubblica no. Un alias senza tag usato da più giocatori risponde 409 `alias_ambiguous`.
 
 I contatti riportano alias, tag, relation (friend, incoming, outgoing, blocked) e ratingMilli valorizzato solo per gli amici. Ogni invito indica id, alias e tag della controparte, direction (sent o received), matchId, format, team, slot ed expiresAt. Nessun segreto di pairing viene restituito. 404 per scheda non visibile o invito indisponibile, 409 per conflitto, 400 per dati non validi.
+
+## Partite tra amici e amichevoli · estensione candidata
+
+Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0027-partite-tra-amici-e-amichevoli.md). Additiva: i client che non la conoscono ignorano i campi nuovi.
+
+- **Partita tra amici.** `GET /v1/matches/{id}` aggiunge `kind` (`ranked` o `friends`) e `proposal`: per `friends`, il punteggio firmato dal creatore (`score`, `alias`, `tag`, `signedAt`), altrimenti null. `GET /v1/me/matches` aggiunge `kind` e `toConfirm` (il creatore ha firmato, io non ancora). La finestra delle firme dopo la prima firma è di 24 ore invece di 15 minuti. Ognuno conferma con la propria dichiarazione firmata. Nessun push: l'avviso compare nell'app.
+- **Amichevole.** Nessun Elo, nessuna firma degli altri, gli altri posti non hanno account.
+  - `POST /v1/friendly` (201): `id` scelto dall'app (16–64 caratteri `A-Za-z0-9_-`), `format`, `team`, `score` [A, B] da 0 a 99, `startedAt`, `endedAt`, `names` facoltativo (al massimo 1 nel singolo e 3 nel doppio, 24 caratteri). Ripetere lo stesso contenuto con lo stesso `id` è accettato; un contenuto diverso è 409.
+  - `GET /v1/me/friendly`: `items` dal più recente, con `cursor` e `limit` fino a 100.
+  - `POST /v1/friendly/delete`: `id`, risposta `deleted`.

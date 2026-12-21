@@ -22,6 +22,7 @@ import {activeToken, session} from '../lib/session';
 import type {DeclarationInput, MatchDetail, MatchStatus, Participant} from '../lib/types';
 import {signChallenge} from '../lib/webauthn';
 import {LiveScoreboard, useLiveSession} from '../components/LiveScore';
+import {SoloScoreboard, writeSolo} from '../components/SoloScore';
 import {QrCode} from '../components/QrCode';
 import {Busy, Copy, Message, Screen, ShareButton, useAction, useNow} from '../components/ui';
 
@@ -75,7 +76,7 @@ export function Match({matchId}: {matchId: string}) {
   useCritical(playing, 'partita');
   // A declaration draft is useless once the match no longer accepts it (signed, expired, confirmed, contested...).
   useEffect(() => {
-    if (m && (m.status !== 'pending' || m.submittedByMe || m.expiresAt <= now)) drafts.clear(m.matchId);
+    if (m && (m.status !== 'pending' || m.submittedByMe || m.expiresAt <= now)) { drafts.clear(m.matchId); writeSolo(`match-${m.matchId}`, null); }
   }, [m?.matchId, m?.status, m?.submittedByMe, m && m.expiresAt <= now]);
 
   // The server already starts a 30-minute window when the roster fills.
@@ -106,7 +107,15 @@ export function Match({matchId}: {matchId: string}) {
   const [declOpen, setDeclOpen] = useState(false);
   const inLive = !!live && m?.status === 'pending';
   const declarable = !!m && !!me && m.status === 'pending' && !m.submittedByMe && m.expiresAt > now;
-  const wizard = declarable && (!live || declOpen || !!drafts.get(m!.matchId));
+  // Friends' match (BackendBalilla ADR 0027): the creator scores on this phone alone and signs first; the friends find the
+  // signed score here and confirm it with their own signature.
+  const friends = m?.kind === 'friends';
+  const creator = !!m && !!me && isAuthor(m.participants, me);
+  const [preset, setPreset] = useState<[number, number] | null>(null);
+  const wizard = declarable && (friends
+    ? declOpen || !!drafts.get(m!.matchId) || (!creator && !!m!.proposal)
+    : !live || declOpen || !!drafts.get(m!.matchId));
+  const solo = friends && creator && declarable && !wizard;
   // When the match starts the field comes into view, wherever the page was (the invite QR is further down).
   useEffect(() => { if (inLive) window.scrollTo(0, 0); }, [inLive]);
   const openDeclaration = useCallback(() => {
@@ -120,7 +129,8 @@ export function Match({matchId}: {matchId: string}) {
   const backToField = () => { setDeclOpen(false); requestAnimationFrame(() => window.scrollTo(0, 0)); };
 
   const declaration = m && me && wizard
-    ? <div id="dichiara"><Declaration key={m.matchId} match={m} me={me} live={live} onChange={refresh} onActivity={reportActivity} onBack={live ? backToField : undefined} /></div>
+    ? <div id="dichiara"><Declaration key={m.matchId} match={m} me={me} live={live} preset={preset} onChange={refresh} onActivity={reportActivity}
+        onBack={live || (friends && creator) ? backToField : undefined} /></div>
     : null;
 
   return (
@@ -132,8 +142,11 @@ export function Match({matchId}: {matchId: string}) {
       {m && !(live && wizard) && (
         <>
           {inLive && <LiveScoreboard match={m} session={live!} onClosed={openDeclaration} />}
+          {solo && <SoloScoreboard id={`match-${m.matchId}`} mine={m.team} names={teamNames(m, me)} closeLabel="Chiudi e firma il risultato"
+            onTap={() => reportActivity()} onClose={score => { setPreset(score); openDeclaration(); }} />}
+          {friends && WAITING.has(m.status) && <FriendsNote match={m} creator={creator} onDeclare={openDeclaration} declaring={wizard} />}
           {declaration}
-          {inLive && <h2 class="more-title">Altre azioni</h2>}
+          {(inLive || solo) && <h2 class="more-title">Altre azioni</h2>}
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
@@ -151,7 +164,7 @@ export function Match({matchId}: {matchId: string}) {
           {/* The scoreboard already shows both teams with their players: the roster is for forming the match and after it. */}
           {!inLive && <Roster match={m} me={me} />}
           {me && isAuthor(m.participants, me) && (m.status === 'invited' || m.status === 'paired') &&
-            <Invites key={m.matchId} match={m} now={now} />}
+            <Invites key={m.matchId} match={m} now={now} onChanged={refresh} />}
           {m.status === 'pending' && me && m.submittedByMe &&
             <div class="panel info" role="status">
               <p style="margin: 0">Dichiarazione inviata e firmata. In attesa delle dichiarazioni degli altri giocatori.</p>
@@ -200,7 +213,7 @@ function Roster({match, me}: {match: MatchDetail; me: string | null}) {
   );
 }
 
-function Invites({match, now}: {match: MatchDetail; now: number}) {
+function Invites({match, now, onChanged}: {match: MatchDetail; now: number; onChanged: () => void}) {
   const free = freeSeats(match.format, match.participants);
   const reserved = useStore(social).invites.filter(i => i.direction === 'sent' && i.matchId === match.matchId && i.expiresAt > now &&
     free.some(s => s.team === i.team && s.slot === i.slot));
@@ -241,7 +254,7 @@ function Invites({match, now}: {match: MatchDetail; now: number}) {
   return (
     <div class="panel">
       <h2>Inviti</h2>
-      {(!individual || reserved.length>0) && <DirectInvites match={match} free={free} now={now}/>}
+      {(!individual || reserved.length>0) && <DirectInvites match={match} free={free} now={now} onSeated={onChanged}/>}
       {match.format === '2v2' && !reserved.length && free.length > 1 && (!individual || table.busy) && <>
         <Busy busy={table.busy} class="primary" onClick={() => table.run()}>Mostra QR unico del tavolo</Busy>
         <p class="hint">Chi lo inquadra può scegliere qualsiasi posto libero. Per assegnare i posti usa gli inviti singoli.</p>
@@ -303,13 +316,15 @@ function deadlineText(m: MatchDetail): string {
   return m.submittedByMe ? 'Le altre firme sono attese entro le' : 'Se nessuno gioca o firma, si chiude alle';
 }
 
-function Declaration({match, me, live, onChange, onActivity, onBack}: {match: MatchDetail; me: string; live: LiveSession | null; onChange: () => void; onActivity: () => void; onBack?: () => void}) {
+function Declaration({match, me, live, preset, onChange, onActivity, onBack}: {match: MatchDetail; me: string; live: LiveSession | null; preset?: [number, number] | null; onChange: () => void; onActivity: () => void; onBack?: () => void}) {
   const saved = drafts.get(match.matchId);
+  // A friend confirms the score signed by the creator in one step (ADR 0027 of BackendBalilla); «Cambia» goes back to it.
+  const toConfirm = !saved && match.kind === 'friends' && !isAuthor(match.participants, me) ? match.proposal ?? null : null;
   const opp = opponents(match.participants, match.team);
   // With the shared scoreboard the result and my own goals are proposed from the match; the player can still edit
   // them, and from then on the proposal stops following the scoreboard. The signed declaration is what counts.
   const board = live?.board;
-  const proposed: [number, number] | null = board && (board.seq > 0 || live!.connected) ? [board.a, board.b] : null;
+  const proposed: [number, number] | null = toConfirm?.score ?? preset ?? (board && (board.seq > 0 || live!.connected) ? [board.a, board.b] : null);
   const myOwnGoals = board ? ownGoalsOf(board, me) : 0;
   const [scoreA, setScoreA] = useState(saved ? String(saved.score[0]) : proposed ? String(proposed[0]) : '');
   const [scoreB, setScoreB] = useState(saved ? String(saved.score[1]) : proposed ? String(proposed[1]) : '');
@@ -324,7 +339,7 @@ function Declaration({match, me, live, onChange, onActivity, onBack}: {match: Ma
   const [ownGoals, setOwnGoals] = useState(saved ? String(saved.ownGoals) : String(myOwnGoals));
   const [tableIssue, setTableIssue] = useState(saved?.tableIssue ?? '');
   const locked0 = !!saved;
-  const [step, setStep] = useState<Step>(locked0 ? 'review' : 'score');
+  const [step, setStep] = useState<Step>(locked0 || toConfirm ? 'review' : 'score');
   // Every step brings its title into view and focus: the player never looks for the next box on the page.
   const moved = useRef(false);
   useEffect(() => {
@@ -495,7 +510,10 @@ function Declaration({match, me, live, onChange, onActivity, onBack}: {match: Ma
   } else {
     body = (
       <div>
-        <h3 ref={stepRef} tabIndex={-1}>Riepilogo da firmare</h3>
+        <h3 ref={stepRef} tabIndex={-1}>{toConfirm ? 'Confermi il risultato?' : 'Riepilogo da firmare'}</h3>
+        {toConfirm && <p class="notice" role="status">
+          <strong>{toConfirm.alias ?? 'Chi ha creato la partita'}</strong> ha firmato {toConfirm.score[0]} – {toConfirm.score[1]}.
+          Se è giusto, conferma con la tua firma. Se non lo è, cambia il risultato: senza l’accordo di tutti l’Elo non cambia.</p>}
         <dl class="facts">
           <dt>Risultato</dt><dd class="review-score"><span class="team-a-text">A</span> <strong class="num">{a} – {b}</strong> <span class="team-b-text">B</span></dd>
           <dt>Miei autogol</dt><dd>{og}</dd>
@@ -514,7 +532,7 @@ function Declaration({match, me, live, onChange, onActivity, onBack}: {match: Ma
         {awaitingGoal && <p class="hint" role="status">Prima di firmare: attendi la conferma dell’ultimo tocco e la decisione sui gol contestati.</p>}
         <div class="wizard-actions">
           <Busy busy={sign.busy} disabled={awaitingGoal} class="primary" onClick={() => sign.run()}>{native && device ? 'Conferma risultato' : 'Firma e invia'}</Busy>
-          {!locked && <button type="button" class="link" disabled={sign.busy} onClick={() => before('review')}>Indietro</button>}
+          {!locked && <button type="button" class="link" disabled={sign.busy} onClick={() => before('review')}>{toConfirm ? 'Cambia il risultato' : 'Indietro'}</button>}
           {locked && onBack && <button type="button" class="link" onClick={onBack}>Torna al segnapunti</button>}
         </div>
       </div>
@@ -594,6 +612,28 @@ function ShareMatch({matchId}: {matchId: string}) {
       <Message error={create.error} />
       {link ? <div class="row"><ShareButton url={link} title="Partita di calcio balilla" /><Copy text={link} label="Copia link" /></div>
         : <Busy busy={create.busy} class="secondary" onClick={() => create.run()}>Crea link della partita</Busy>}
+    </div>
+  );
+}
+
+/** Team names for the single-phone scoreboard: the players' aliases, with «tu» for this phone. */
+function teamNames(m: MatchDetail, me: string | null): Record<'A' | 'B', string> {
+  const names = (t: 'A' | 'B') => m.participants.filter(p => p.team === t).map(p => p.playerId === me ? 'tu' : p.alias ?? 'Giocatore').join(' e ');
+  return {A: names('A') || 'Squadra A', B: names('B') || 'Squadra B'};
+}
+
+/** What a friends' match expects from this phone, in one line (BackendBalilla ADR 0027). */
+function FriendsNote({match, creator, onDeclare, declaring}: {match: MatchDetail; creator: boolean; onDeclare: () => void; declaring: boolean}) {
+  const author = match.participants.find(p => p.team === 'A' && p.slot === 0)?.alias ?? 'Chi ha creato la partita';
+  if (match.status !== 'pending') return <p class="hint">Partita tra amici: i tuoi amici entrano subito, senza QR. Tu segni i punti per tutti e firmi per primo.</p>;
+  if (creator) return match.submittedByMe
+    ? <p class="hint">Hai firmato. I tuoi amici trovano il risultato da confermare all’apertura di Balilla e hanno 24 ore per firmare.</p>
+    : null;
+  if (match.submittedByMe || declaring) return null;
+  return (
+    <div class="panel info" role="status">
+      <p style="margin: 0">{author} segna i punti per tutti. Quando firma, qui trovi il risultato da confermare.</p>
+      <button type="button" class="link" onClick={onDeclare}>Dichiara tu il risultato</button>
     </div>
   );
 }
