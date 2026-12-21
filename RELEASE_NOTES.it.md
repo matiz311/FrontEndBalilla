@@ -4,27 +4,59 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
-## 0.6.0 — 21 dicembre 2026
+## 0.4.0 — 21 dicembre 2026
+
+**Più chiara, meno testo.**
+
+- Gioca ha i riquadri con le icone: Singolo, Doppio, QR e Amichevole.
+- Spariti i testi di spiegazione: i comandi principali sono subito in vista.
+- Al primo avvio un breve tutorial ti mostra come si gioca. Lo riapri da «Come si gioca».
+
+**Distribuzione:** GitHub Release v0.4.0, aggiornamento facoltativo dall'app.
+
+## 0.3.6 — 21 dicembre 2026
+
+**Notifiche.**
+
+- Ti arriva una notifica quando c'è una partita da confermare, anche con l'app chiusa.
+
+**Distribuzione:** GitHub Release v0.3.6, aggiornamento facoltativo dall'app.
+
+## 0.3.5 — 21 dicembre 2026
 
 **Tra amici, più in fretta.**
 
-- «Gol» è grande, a tutta larghezza e sempre in basso: lo trovi col pollice senza guardare.
+- «Gol» è grande e sempre in basso: lo trovi col pollice senza guardare.
 - Amichevole: segni tu i punti, gli altri non devono registrarsi né firmare. Non conta per l'Elo.
-- Partita tra amici: «Metti al tavolo» e l'amico entra subito. Tu segni per tutti e firmi; l'amico conferma dall'app entro 24 ore.
-- Ti arriva una notifica quando c'è una partita da confermare, anche con l'app chiusa.
+- Partita tra amici: «Metti al tavolo» e l'amico entra subito. Tu segni e firmi; l'amico conferma entro 24 ore.
 
-**Distribuzione:** GitHub Release v0.6.0, aggiornamento facoltativo dall'app.
+**Distribuzione:** GitHub Release v0.3.5, aggiornamento facoltativo dall'app.
 
-## 0.5.0 — 21 dicembre 2026
+## 0.3.4 — 21 dicembre 2026
 
-**Amici e profilo.**
+**Amici a portata di mano.**
 
-- Nuova scheda «Amici»: cerchi un giocatore, chiedi l'amicizia, vedi la classifica degli amici e con chi hai giocato.
-- Puoi invitare un amico a una partita senza QR.
-- Il tuo alias ha un numero (`Mario#0193`): più giocatori possono avere lo stesso nome. Puoi cambiarlo una volta al mese.
-- Personalizza la tua scheda: avatar, colore, ruolo, mano, colpo preferito, foto e copertina.
+- Nuova scheda «Amici» nella barra: richieste, classifica degli amici e con chi hai giocato.
 
-**Distribuzione:** GitHub Release v0.5.0, aggiornamento facoltativo dall'app.
+**Distribuzione:** GitHub Release v0.3.4, aggiornamento facoltativo dall'app.
+
+## 0.3.3 — 21 dicembre 2026
+
+**Il tuo profilo.**
+
+- Il tuo alias ha un numero (`Mario#0193`): più giocatori possono avere lo stesso nome.
+- Personalizza la tua scheda: avatar, colore, ruolo, foto e copertina.
+
+**Distribuzione:** GitHub Release v0.3.3, aggiornamento facoltativo dall'app.
+
+## 0.3.2 — 21 dicembre 2026
+
+**Amici.**
+
+- Cerca un giocatore e chiedi l'amicizia.
+- Invita un amico a una partita senza QR.
+
+**Distribuzione:** GitHub Release v0.3.2, aggiornamento facoltativo dall'app.
 
 ## 0.3.1 — 20 dicembre 2026
 

@@ -9,48 +9,81 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
-## [0.6.0] - 2026-12-21
+## [0.4.0] - 2026-12-21
 
 ### Sintesi
-Aggiornamento facoltativo per Android: si gioca più in fretta tra amici. Richiede BackendBalilla con le migrazioni 0017 e 0018, pubblicate sul pilota il 21/12/2026.
+Interfaccia essenziale: i comandi principali sono subito in vista e i testi di spiegazione lasciano il posto a icone e a un breve tutorial al primo avvio. Chiude la serie 0.3.2–0.3.6 pubblicata lo stesso giorno. Le release 0.5.0 e 0.6.0 del 21/12/2026 sono state ritirate e rinumerate: l'app non era ancora distribuita.
 
 ### Funzionalità
-- **Notifica ad app chiusa:** «Partita firmata: confermi?» arriva entro circa 15 minuti, anche con l'app chiusa e senza servizi Google; il tocco apre la partita. Richiede BackendBalilla con la migrazione 0018 (ADR 0028).
-- **Redesign essenziale** ([ADR 0017](docs/adr/0017-redesign-essenziale.md)): tolti i testi esplicativi; Gioca con riquadri e icone (Singolo, Doppio, QR, Amichevole) e alias con Elo in alto; nella partita in formazione prima gli inviti; tutorial di sei schede al primo avvio dell'app, riapribile da Profilo e Informazioni.
-- **In partita:** «Gol» a tutta larghezza, in fondo allo schermo e alto almeno 96 px, sempre fisso; «Autogol» e «Annulla» sopra, più piccoli ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)).
-- **Amichevole** da Gioca: segna un solo telefono, nessuno firma, gli altri non servono registrati, nessun Elo. Risultati salvati per chi segna, anche senza rete (reinvio all'apertura).
-- **Partita tra amici:** «Metti al tavolo» fa entrare subito un amico; il creatore segna per tutti sul suo telefono e firma; gli amici trovano «Da confermare» in Gioca e confermano con una firma entro 24 ore. Richiede BackendBalilla con la migrazione 0017 (ADR 0027).
+- **Redesign essenziale** ([ADR 0017](docs/adr/0017-redesign-essenziale.md)): Gioca con riquadri e icone (Singolo, Doppio, QR, Amichevole) e alias con Elo in alto; nella partita in formazione prima gli inviti.
+- **Tutorial** di sei schede al primo avvio dell'app, riapribile da «Come si gioca» in Profilo e Informazioni.
 
 ### Correzioni
-- Il pulsante «Gol» non cambia più dimensione con lo scorrimento e non si confonde con «Autogol» e «Annulla».
+- Meno testo da leggere su ogni schermata: restano etichette brevi e messaggi d'errore che dicono cosa fare.
 
 ### Limiti
-- La notifica ad app chiusa arriva con un ritardo fino a 15 minuti; il risparmio energetico di alcuni telefoni (Huawei compreso) può allungarlo. Serve il permesso delle notifiche su Android 13 e successivi.
-- Una partita tra amici conta per l'Elo solo quando tutti hanno firmato lo stesso risultato, entro 24 ore.
-- Verificato con test automatici sul mock e CI; da provare su telefoni fisici.
+- Nessuna modifica al servizio rispetto alla 0.3.6.
+- Verificato con test automatici e controlli di accessibilità sul mock; da provare su telefoni fisici.
 
-## [0.5.0] - 2026-12-21
+## [0.3.6] - 2026-12-21
 
-### Sintesi
-Aggiornamento facoltativo per Android: profili, amici e alias con numero. Il numero di versione supera la candidata 0.4.0 (codice 400) ancora installata su qualche telefono. Richiede BackendBalilla con le migrazioni 0015 e 0016, pubblicate sul pilota il 21/12/2026.
-
-### Funzionalità
-- Scheda con privacy, immagini e ruolo. Amici, inviti nominativi, confronti e preferiti ([ADR 0013](docs/adr/0013-social.md)).
-- Profilo personalizzato ([ADR 0014](docs/adr/0014-profilo-personalizzato.md), [ADR 0015](docs/adr/0015-schede-sui-telefoni.md)). Richiede BackendBalilla con la migrazione 0016 per il numero:
-  - alias con un numero di quattro cifre (`Mario#0193`): più giocatori possono avere lo stesso alias, «Copia il tuo alias» lo copia con il numero e la ricerca degli amici lo accetta;
-  - cambio alias dalla modifica del profilo, una volta ogni 30 giorni, mantenendo il numero quando è libero;
-  - scheda con soprannome, dodici avatar disegnati, nove colori, attaccante o difensore in evidenza, mano, colpo preferito, foto e copertina; statistiche dallo storico;
-  - la scheda resta sul telefono: al tavolo i telefoni collegati se la scambiano, la mostrano nella barra delle squadre e la conservano per le volte successive (al più 60 giocatori, cancellati all'uscita dall'account);
-  - modifica con anteprima dal vivo, scelte a pulsanti e barra «Salva profilo» in basso;
-  - scheda «Amici» nella barra in basso, con il numero delle richieste da accettare: ricerca, richieste, classifica degli amici e «Con chi hai giocato» (giocatori delle ultime partite e del tavolo, con «Chiedi amicizia» su ogni riga); testa a testa e schede degli altri si aprono da lì;
-  - in classifica il numero compare solo sulle righe con un alias ripetuto, e gli inviti mostrano chi invita con il suo numero.
+### Novità
+- **Notifica ad app chiusa:** «Partita firmata: confermi?» arriva entro circa 15 minuti, senza servizi Google; il tocco apre la partita (BackendBalilla ADR 0028).
+- **Versione dell'app** inviata al servizio con le azioni di gioco (header `Balilla-App`), per contare i giocatori per versione senza telemetria continua (BackendBalilla ADR 0029).
 
 ### Correzioni
-- Revisione Graphify dei commenti sul telefono e rifiniture del design Tavolo nelle schede di profilo e amici.
+- Il controllo in background si ferma all'uscita dall'account e quando il gettone non vale più.
 
-### Limiti
-- La scheda personalizzata resta sui telefoni e si scambia solo al tavolo, tra telefoni collegati.
-- Verificato con test automatici sul mock e CI; da provare su più modelli di telefono.
+### Limiti e verifica
+- Richiede BackendBalilla con le migrazioni 0018 e 0019: un servizio precedente rifiuta l'header della versione.
+- Ritardo della notifica fino a 15 minuti, di più con il risparmio energetico di alcuni telefoni; permesso delle notifiche su Android 13 e successivi.
+
+## [0.3.5] - 2026-12-21
+
+### Novità
+- **Amichevole** da Gioca: segna un solo telefono, nessuno firma, gli altri non servono registrati, nessun Elo.
+- **Partita tra amici:** «Metti al tavolo» fa entrare subito un amico; il creatore segna per tutti e firma; gli amici trovano «Da confermare» e confermano entro 24 ore (BackendBalilla ADR 0027).
+
+### Correzioni
+- «Gol» a tutta larghezza, in fondo allo schermo e alto almeno 96 px, sempre fisso; «Autogol» e «Annulla» sopra, più piccoli ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)).
+
+### Limiti e verifica
+- Richiede BackendBalilla con la migrazione 0017.
+- Una partita tra amici conta per l'Elo solo quando tutti hanno firmato lo stesso risultato.
+
+## [0.3.4] - 2026-12-21
+
+### Novità
+- Scheda «Amici» nella barra in basso, con il numero delle richieste da accettare, la classifica degli amici e «Con chi hai giocato».
+
+### Correzioni
+- Testa a testa e schede degli altri si aprono dalla scheda Amici.
+
+### Limiti e verifica
+- Test automatici sul mock.
+
+## [0.3.3] - 2026-12-21
+
+### Novità
+- Alias con un numero di quattro cifre (`Mario#0193`) e cambio alias una volta ogni 30 giorni ([ADR 0014](docs/adr/0014-profilo-personalizzato.md)).
+- Scheda personalizzata: soprannome, avatar, colori, ruolo, mano, colpo preferito, foto e copertina; resta sul telefono e si scambia al tavolo ([ADR 0015](docs/adr/0015-schede-sui-telefoni.md)).
+
+### Correzioni
+- Bolla della foto rotonda e senza cornice; alias non ripetuto nella scheda.
+
+### Limiti e verifica
+- Richiede BackendBalilla con la migrazione 0016.
+
+## [0.3.2] - 2026-12-21
+
+### Novità
+- Profili pubblici con privacy, amicizie, blocchi, preferiti, confronti e inviti nominativi senza QR ([ADR 0013](docs/adr/0013-social.md)).
+
+### Correzioni
+- Allineamento della PR #39 alla 0.3.1.
+
+### Limiti e verifica
+- Richiede BackendBalilla con la migrazione 0015.
 
 ## [0.3.1] - 2026-12-20
 
