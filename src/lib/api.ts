@@ -1,6 +1,7 @@
 import type {AliasChanged,SocialReply,ContactAction,CardReply,PlayerCard,Visibility} from './types';
 import {beginCritical} from './critical';
-import {apiBase} from './platform';
+import {apiBase, native} from './platform';
+import {installed} from './release';
 import type {
   FriendlyMatch, ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
   PairingAccepted, PairingCreated, PairingPreview, Profile, PublicBoard, Session, ShareCreated, ShareItem, ShareScope, SharedView,
@@ -22,6 +23,11 @@ export class ApiError extends Error {
 
 export interface Transport {fetch: typeof fetch; base: string; timeoutMs: number}
 
+/** «0.4.0+ci.12.1.abcdef; android»: the version, the build and the platform, nothing about the device. */
+export function appHeader(): string {
+  const build = installed.buildId.split('+')[1]?.replace(/[^0-9A-Za-z.-]/g, '-').slice(0, 64);
+  return `${installed.version}${build ? `+${build}` : ''}; ${native ? 'android' : 'web'}`;
+}
 const defaultTransport = (): Transport => ({fetch: (...args) => globalThis.fetch(...args), base: apiBase(), timeoutMs: 20_000});
 
 type Json = Record<string, unknown>;
@@ -30,6 +36,8 @@ export function createApi(transport: Transport = defaultTransport()) {
   async function call<T>(method: 'GET' | 'POST' | 'DELETE', path: string, opts: {body?: Json; bearer?: string; query?: Record<string, string | number | null | undefined>} = {}): Promise<T> {
     const headers: Record<string, string> = {};
     if (opts.bearer) headers.Authorization = `Bearer ${opts.bearer}`;
+    // Version of this app for the server's per-player count (BackendBalilla ADR 0029): only with a session.
+    if (opts.bearer) headers['Balilla-App'] = appHeader();
     let body: string | undefined;
     if (method === 'POST') {
       headers['Content-Type'] = 'application/json';
