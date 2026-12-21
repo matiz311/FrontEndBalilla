@@ -18,3 +18,14 @@ describe('parseDeepLink', () => {
     expect(parseDeepLink('balilla://invito')).toBeNull();
   });
 });
+
+describe('link di una notifica (partita da confermare)', () => {
+  it('apre solo partite con identificativo valido', async () => {
+    const {parseMatchLink} = await import('../../src/native/deep-link');
+    expect(parseMatchLink('balilla://partita?id=abc_DEF-123')).toBe('abc_DEF-123');
+    expect(parseMatchLink('balilla://partita/?id=m1')).toBe('m1');
+    expect(parseMatchLink('balilla://partita?id=../x')).toBeNull();
+    expect(parseMatchLink('balilla://invito?id=m1')).toBeNull();
+    expect(parseMatchLink('https://x/partita?id=m1')).toBeNull();
+  });
+});

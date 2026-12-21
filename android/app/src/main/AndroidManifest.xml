@@ -30,6 +30,7 @@
                 <data android:scheme="balilla" android:host="invito" />
                 <data android:scheme="balilla" android:host="dispositivo" />
                 <data android:scheme="balilla" android:host="condiviso" />
+                <data android:scheme="balilla" android:host="partita" />
             </intent-filter>
 
         </activity>
@@ -74,4 +75,6 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Friends' matches to confirm, with the app closed (BackendBalilla ADR 0028). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

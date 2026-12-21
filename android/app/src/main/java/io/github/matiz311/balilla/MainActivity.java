@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BalillaIdentityPlugin.class);
         registerPlugin(BalillaNearbyPlugin.class);
         registerPlugin(BalillaBlePlugin.class);
+        registerPlugin(BalillaNotifyPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

@@ -8,6 +8,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+- **Notifica ad app chiusa:** «Partita firmata: confermi?» arriva entro circa 15 minuti, anche con l'app chiusa e senza servizi Google; il tocco apre la partita. Richiede BackendBalilla con la migrazione 0018 (ADR 0028).
 - **In partita:** «Gol» a tutta larghezza, in fondo allo schermo e alto almeno 96 px, sempre fisso; «Autogol» e «Annulla» sopra, più piccoli ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)).
 - **Amichevole** da Gioca: segna un solo telefono, nessuno firma, gli altri non servono registrati, nessun Elo. Risultati salvati per chi segna, anche senza rete (reinvio all'apertura).
 - **Partita tra amici:** «Metti al tavolo» fa entrare subito un amico; il creatore segna per tutti sul suo telefono e firma; gli amici trovano «Da confermare» in Gioca e confermano con una firma entro 24 ore. Richiede BackendBalilla con la migrazione 0017 (ADR 0027).

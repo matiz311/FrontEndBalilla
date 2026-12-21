@@ -10,6 +10,13 @@ const HOSTS: Record<string, {kind: TokenKind; route: Route['name']}> = {
 
 export interface DeepLink {kind: TokenKind; route: 'invite' | 'device' | 'shared'; token: string}
 
+/** balilla://partita?id=<matchId>, from a notification of a friends' match to confirm. */
+export function parseMatchLink(url: string): string | null {
+  const m = /^balilla:\/\/partita\/?\?(.*)$/i.exec(url.trim());
+  const id = m ? new URLSearchParams(m[1] ?? '').get('id') : null;
+  return id && /^[\w-]{1,128}$/.test(id) ? id : null;
+}
+
 /** Parses a link that opened the app. Only balilla:// links with a well-formed token of the expected kind count. */
 export function parseDeepLink(url: string): DeepLink | null {
   const m = /^balilla:\/\/([a-z]+)\/?\?(.*)$/i.exec(url.trim());

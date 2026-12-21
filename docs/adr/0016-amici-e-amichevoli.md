@@ -17,7 +17,7 @@ Schermata `/amichevole`, da Gioca. Un telefono segna per tutti, nessuno firma, g
 - Sul telefono del creatore il segnapunti è locale (nessun collegamento tra telefoni): segna per tutti, chiude e firma con la dichiarazione già compilata.
 - Gli amici trovano «Da confermare» in Gioca (all'apertura e al rientro nell'app) e, nella partita, «Confermi il risultato?» con il punteggio firmato dal creatore: una firma, come sempre. Possono cambiare il risultato: senza l'accordo di tutti l'Elo non cambia.
 - 24 ore per firmare dopo la prima firma.
-- Nessuna notifica push ad app chiusa (decisione del proprietario: «solo dentro l'app»). Servirebbe Firebase Cloud Messaging, da decidere a parte.
+- Notifica ad app chiusa (richiesta del proprietario, stesso giorno): dopo l'accesso l'app ottiene un gettone di sola lettura e il plugin nativo `BalillaNotify` pianifica con WorkManager un controllo ogni 15 minuti con rete. Ogni partita nuova da confermare diventa una notifica «Partita firmata: confermi?»; il tocco apre la partita (`balilla://partita?id=…`). Su Android 13 e successivi l'app chiede il permesso delle notifiche. All'uscita il controllo si ferma. Niente Firebase: non serve un progetto Google e funziona anche sui Huawei senza servizi Google ([ADR 0028 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0028-notifiche-senza-servizi-terzi.md)). Ritardo fino a 15 minuti; il risparmio energetico di alcuni telefoni può allungarlo.
 
 ## Contratto
 

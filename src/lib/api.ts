@@ -131,6 +131,12 @@ export function createApi(transport: Transport = defaultTransport()) {
     myHistory: (s: string, cursor?: string | null, limit?: number) => call<Page<HistoryItem>>('GET', '/me/history', {bearer: s, query: page(cursor, limit)}),
     leaderboard: (s: string, cursor?: string | null, limit?: number) => call<Page<LeaderboardItem>>('GET', '/leaderboard', {bearer: s, query: page(cursor, limit)}),
 
+    // Notifications with the app closed (BackendBalilla ADR 0028)
+    notifyCreate: (s: string) => call<{token: string}>('POST', '/me/notify', {bearer: s, body: {}}),
+    /** What the Android background check reads (also usable from the web for a check on demand). */
+    notifyPending: (token: string) => call<{items: {matchId: string; expiresAt: number; alias: string | null; tag?: number | null; score: [number, number]}[]}>('POST', '/notify/pending', {body: {token}}),
+    notifyRevoke: (s: string, token?: string) => call<{revoked: number}>('POST', '/me/notify/revoke', {bearer: s, body: token ? {token} : {}}),
+
     // Friendly matches (no Elo)
     saveFriendly: (s: string, f: FriendlyMatch) =>
       call<{id: string}>('POST', '/friendly', {bearer: s, body: {...f} as unknown as Json}),
