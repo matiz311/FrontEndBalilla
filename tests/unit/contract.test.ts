@@ -18,7 +18,7 @@ describe('client ↔ public contract v1', () => {
     const s = 'session.x', t = 'transfer.x', r = {id: 'c'};
     await Promise.all([
       api.socialSync(s,'v'), api.socialContact(s,'Ada','accept'), api.socialCard(s,'Ada','v'), api.socialInvite(s,'Ada','m1','B',0),
-      api.socialAnswer(s,'id','join'),api.socialSave(s,{nickname:'',bio:'',role:'any',avatar:'initial',photo:'',cover:''},'private',''),
+      api.socialAnswer(s,'id','join'),api.socialSeat(s,'Ada','m1','B',0),api.saveFriendly(s,{id:'f'.repeat(20),format:'1v1',team:'A',names:[],score:[10,5],startedAt:1,endedAt:2}),api.myFriendly(s),api.deleteFriendly(s,'f'.repeat(20)),api.notifyCreate(s),api.notifyRevoke(s),api.notifyPending('notify.x'),api.socialSave(s,{nickname:'',bio:'',role:'any',avatar:'initial',photo:'',cover:''},'private',''),
       api.signupOptions('alias'), api.signupVerify(r, {firstName: 'A'}), api.loginOptions(), api.loginVerify(r),
       api.recoveryOptions('recovery.x'), api.recoveryVerify('recovery.x', r), api.logout(s), api.me(s), api.profile(s), api.changeAlias(s, 'Ada'),
       api.transferStart(s), api.transferStatus(t), api.transferCandidateOptions(t), api.transferCandidateVerify(t, r),

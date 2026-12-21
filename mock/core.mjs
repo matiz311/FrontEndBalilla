@@ -39,6 +39,7 @@ function checkResponse(route, data) {
 
 const INACTIVITY_MS = 30 * 60 * 1000;  // BackendBalilla ADR 0020
 const SIGN_WINDOW_MS = 15 * 60 * 1000;
+const FRIENDS_SIGN_WINDOW_MS = 24 * 60 * 60 * 1000;  // BackendBalilla ADR 0027
 const ALIAS_CHANGE_MS = 30 * 24 * 60 * 60 * 1000;   // BackendBalilla ADR 0026
 
 export function createMockBackend({contract, rpId = null, now = () => Date.now()}) {
@@ -46,7 +47,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   const db = {
     accounts: new Map(), credentials: new Map(), sessions: new Map(), challenges: new Map(),
     recovery: new Map(), matches: new Map(), requests: new Map(), pairings: new Map(), shares: new Map(),
-    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0,
+    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0, friendly: new Map(), notify: new Map(),
   };
 
   // ---- helpers -------------------------------------------------------------------------------------------------
@@ -206,9 +207,16 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     const next = offset + limit < items.length ? b64url(enc.encode(JSON.stringify({r: route.id, o: offset + limit}))) : null;
     return {items: page, nextCursor: next};
   }
+  // Friends' match (ADR 0027): the creator's signed score, shown to the others.
+  const proposalOf = m => {
+    if (m.kind !== 'friends') return null;
+    const author = m.participants.find(p => p.team === 'A' && p.slot === 0).playerId, d = m.submissions.get(author);
+    return d ? {score: d.score, alias: alias(author), tag: tagOf(author), signedAt: m.signedAt ?? now()} : null;
+  };
   const matchItem = (m, accountId) => {
     const mine = m.participants.find(p => p.playerId === accountId);
-    return {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt, team: mine.team,
+    return {matchId: m.matchId, format: m.format, kind: m.kind ?? 'ranked', toConfirm: !!proposalOf(m) && m.status === 'pending' && !m.submissions.has(accountId),
+      status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt, team: mine.team,
       score: m.status === 'confirmed' ? m.score : null, decidedAt: m.status === 'confirmed' ? m.decidedAt : null, participants: sortParticipants(publicParticipants(m))};
   };
   const historyItems = (accountId, share) => db.events.filter(e => e.changes.some(c => c.accountId === accountId) || (e.voided && e.lastChanges?.some(c => c.accountId === accountId)))
@@ -356,6 +364,61 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     },
     socialAnswer: () => fail(503, 'service_unavailable'),
     socialInvite: () => fail(503, 'service_unavailable'),
+    // ADR 0027: the creator seats a friend directly; the match becomes a friends' match.
+    socialSeat(req, {accountId, body}) {
+      const friend = findHandle(body.alias).id, {matchId, team, slot} = body;
+      const m = db.matches.get(matchId);
+      if (!m || m.participants[0].playerId !== accountId) fail(404, 'match_not_found');
+      refresh(m);
+      if (!db.links.get(pairKey(accountId, friend))?.accepted) fail(409, 'not_friend');
+      if (!['A', 'B'].includes(team) || !Number.isSafeInteger(slot) || slot < 0 || slot >= seats(m.format) / 2 || (team === 'A' && slot === 0)) fail(400, 'invalid_slot');
+      if (!['invited', 'paired'].includes(m.status) || m.participants.some(p => p.playerId === friend || (p.team === team && p.slot === slot))) fail(409, 'state_conflict');
+      m.kind = 'friends';
+      m.participants.push({playerId: friend, team, slot});
+      m.status = m.participants.length === seats(m.format) ? 'pending' : 'paired';
+      if (m.status === 'pending') m.expiresAt = now() + INACTIVITY_MS;
+      return {matchId, team, slot, status: m.status};
+    },
+    // ADR 0028: read-only token for the Android background check.
+    notifyCreate(req, {accountId}) {
+      const token = secret('notify');
+      db.notify.set(token, accountId);
+      return {token};
+    },
+    notifyRevoke(req, {accountId, body}) {
+      let revoked = 0;
+      for (const [t, a] of db.notify) if (a === accountId && (!body.token || body.token === t)) { db.notify.delete(t); revoked++; }
+      return {revoked};
+    },
+    notifyPending(req, {body}) {
+      const accountId = db.notify.get(body.token);
+      if (!accountId) fail(401, 'notify_revoked');
+      const items = [...db.matches.values()].filter(m => { refresh(m); return m.participants.some(p => p.playerId === accountId); })
+        .map(m => matchItem(m, accountId)).filter(m => m.toConfirm)
+        .map(m => ({matchId: m.matchId, expiresAt: m.expiresAt, ...(({alias, tag}) => ({alias, tag}))(proposalOf(db.matches.get(m.matchId))),
+          score: proposalOf(db.matches.get(m.matchId)).score}));
+      return {items};
+    },
+    saveFriendly(req, {accountId, body}) {
+      const {id, format, team, names = [], score, startedAt, endedAt} = body;
+      if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(id) || !['1v1', '2v2'].includes(format) || !['A', 'B'].includes(team) ||
+          !Array.isArray(names) || names.length > (format === '2v2' ? 3 : 1) || names.some(n => typeof n !== 'string' || n.trim().length > 24) ||
+          !Array.isArray(score) || score.length !== 2 || score.some(x => !Number.isSafeInteger(x) || x < 0 || x > 99) ||
+          !Number.isSafeInteger(startedAt) || !Number.isSafeInteger(endedAt) || startedAt > endedAt) fail(400, 'invalid_input');
+      const row = {id, format, team, names: names.map(n => n.trim()), score, startedAt, endedAt, owner: accountId};
+      const old = db.friendly.get(id);
+      if (old && JSON.stringify(old) !== JSON.stringify(row)) fail(409, 'state_conflict');
+      db.friendly.set(id, row);
+      return {id};
+    },
+    listFriendly: (req, {accountId, query, route}) => paginate([...db.friendly.values()].filter(f => f.owner === accountId)
+      .sort((a, b) => b.endedAt - a.endedAt).map(({owner, ...f}) => f), query, route, 30),
+    deleteFriendly(req, {accountId, body}) {
+      const f = db.friendly.get(body.id);
+      if (!f || f.owner !== accountId) return {deleted: false};
+      db.friendly.delete(body.id);
+      return {deleted: true};
+    },
 
     transferStart(req, {accountId}) {
       const transferToken = secret('transfer');
@@ -451,9 +514,9 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     },
     getMatch(req, {params, accountId}) {
       const m = matchFor(params.matchId, accountId);
-      return {matchId: m.matchId, format: m.format, status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt,
+      return {matchId: m.matchId, format: m.format, kind: m.kind ?? 'ranked', status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt,
         team: m.participants.find(p => p.playerId === accountId).team, score: m.status === 'confirmed' ? m.score : null,
-        submittedByMe: m.submissions.has(accountId),
+        submittedByMe: m.submissions.has(accountId), proposal: proposalOf(m),
         participants: sortParticipants(m.participants.map(p => ({playerId: p.playerId, alias: alias(p.playerId), tag: tagOf(p.playerId), team: p.team, slot: p.slot})))};
     },
     createPairing(req, {body, accountId}) {
@@ -522,7 +585,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       if (m.status !== 'pending' || m.submissions.has(accountId) || entry.expiresAt <= now()) fail(409, 'state_conflict');
       db.challenges.delete(body.challenge);
       m.submissions.set(accountId, JSON.parse(m.drafts.get(accountId)));
-      if (m.submissions.size === 1) m.expiresAt = now() + SIGN_WINDOW_MS;  // the first signature opens the window
+      if (m.submissions.size === 1) { m.expiresAt = now() + (m.kind === 'friends' ? FRIENDS_SIGN_WINDOW_MS : SIGN_WINDOW_MS); m.signedAt = now(); }
       const finalizationStatus = finalize(m);
       return {status: 'accepted', matchVersion: m.version, declarationSha256: entry.data.declarationSha256, finalizationStatus};
     },

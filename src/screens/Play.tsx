@@ -112,6 +112,7 @@ export function Play() {
         </p>
       )}
       {open.data && <ClosedNotices items={open.data.items} />}
+      {open.data && <ToConfirm items={open.data.items} now={now} />}
       <FriendInbox/>
       <Message error={create.error} />
       <div class="big-actions">
@@ -120,7 +121,8 @@ export function Play() {
         <Busy busy={create.busy} class="primary" onClick={() => create.run('2v2')}>
           Doppio <span class="sub">2 contro 2</span></Busy>
       </div>
-      <p class="hint">Crei la partita e inviti gli altri giocatori con un QR temporaneo.</p>
+      <p class="hint">Crei la partita e inviti gli altri con un QR, oppure metti al tavolo i tuoi amici senza QR.</p>
+      <Link to={{name: 'friendly'}} class="button secondary">Amichevole <span class="sub">senza Elo, senza firme degli altri</span></Link>
 
       {scan ? <div class="panel"><Scanner onResult={openInvite} onClose={() => setScan(false)} /></div> :
         <button type="button" class="wood" onClick={() => setScan(true)}><Icon name="scan" />Entra con un QR di invito</button>}
@@ -166,6 +168,32 @@ export function Play() {
         </>
       )}
     </Screen>
+  );
+}
+
+/**
+ * Friends' matches signed by their creator and waiting for my signature (BackendBalilla ADR 0027): the notice comes
+ * up at every opening of Gioca and on return to the app; there is no push with the app closed (owner, 21/12/2026).
+ */
+function ToConfirm({items, now}: {items: MatchSummary[]; now: number}) {
+  const waiting = items.filter(m => m.toConfirm && m.status === 'pending' && m.expiresAt > now);
+  if (!waiting.length) return null;
+  return (
+    <div class="panel notice" role="alert">
+      <h2>Da confermare</h2>
+      <ul class="list">
+        {waiting.map(m => (
+          <li key={m.matchId}>
+            <Link to={{name: 'match', matchId: m.matchId}} class="group-row">
+              <div class="grow">
+                <div class="title">{m.format === '1v1' ? 'Singolo' : 'Doppio'}{against(m.participants, m.team)}</div>
+                <div class="sub">È stata firmata: confermi il risultato? Hai tempo fino alle {dateTime(m.expiresAt)}.</div>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

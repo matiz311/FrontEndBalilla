@@ -1,5 +1,7 @@
 # FrontEndBalilla
 
+**Ramo feat/amici-amichevole · 21 dicembre 2026.** Sopra `feat/profilo`: «Gol» a tutta larghezza e fisso in basso, amichevoli senza Elo e senza firme degli altri, partite tra amici con posto diretto, punteggio tenuto dal creatore e conferma degli amici dall'app entro 24 ore ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)). Notifica ad app chiusa con un controllo Android ogni 15 minuti, senza Firebase. Richiede BackendBalilla con le migrazioni 0017 e 0018. Verificato su mock (Playwright 21 superati, 1 saltato; Vitest 102); da provare su telefoni fisici e sul Worker.
+
 **Ramo feat/profilo · 20 dicembre 2026.** Sopra la 0.3.1: amicizie e inviti nominativi della PR #39, alias con numero di quattro cifre e profilo personalizzato. L'aspetto del profilo resta sui telefoni e si scambia al tavolo ([ADR 0013](docs/adr/0013-social.md), [ADR 0014](docs/adr/0014-profilo-personalizzato.md), [ADR 0015](docs/adr/0015-schede-sui-telefoni.md)). Richiede BackendBalilla con le migrazioni 0015 e 0016. Da verificare su telefoni fisici.
 
 **Android 0.3.1 · 20 dicembre 2026 · design adattabile, dichiarazione a passi e annullamento della partita in corso ([CHANGELOG](CHANGELOG.md)).** La 0.3.1 (codice 301) aggiorna anche i telefoni con la candidata 0.3.0 (codice 300).

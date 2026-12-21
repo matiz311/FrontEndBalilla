@@ -9,6 +9,25 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
+### Sintesi
+Aggiornamento facoltativo per Android: si gioca più in fretta tra amici. Richiede BackendBalilla con le migrazioni 0017 e 0018, pubblicate sul pilota il 21/12/2026.
+
+### Funzionalità
+- **Notifica ad app chiusa:** «Partita firmata: confermi?» arriva entro circa 15 minuti, anche con l'app chiusa e senza servizi Google; il tocco apre la partita. Richiede BackendBalilla con la migrazione 0018 (ADR 0028).
+- **In partita:** «Gol» a tutta larghezza, in fondo allo schermo e alto almeno 96 px, sempre fisso; «Autogol» e «Annulla» sopra, più piccoli ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)).
+- **Amichevole** da Gioca: segna un solo telefono, nessuno firma, gli altri non servono registrati, nessun Elo. Risultati salvati per chi segna, anche senza rete (reinvio all'apertura).
+- **Partita tra amici:** «Metti al tavolo» fa entrare subito un amico; il creatore segna per tutti sul suo telefono e firma; gli amici trovano «Da confermare» in Gioca e confermano con una firma entro 24 ore. Richiede BackendBalilla con la migrazione 0017 (ADR 0027).
+
+### Correzioni
+- Il pulsante «Gol» non cambia più dimensione con lo scorrimento e non si confonde con «Autogol» e «Annulla».
+
+### Limiti
+- La notifica ad app chiusa arriva con un ritardo fino a 15 minuti; il risparmio energetico di alcuni telefoni (Huawei compreso) può allungarlo. Serve il permesso delle notifiche su Android 13 e successivi.
+- Una partita tra amici conta per l'Elo solo quando tutti hanno firmato lo stesso risultato, entro 24 ore.
+- Verificato con test automatici sul mock e CI; da provare su telefoni fisici.
+
 ## [0.5.0] - 2026-12-21
 
 ### Sintesi

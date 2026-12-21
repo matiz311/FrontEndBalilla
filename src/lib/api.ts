@@ -2,7 +2,7 @@ import type {AliasChanged,SocialReply,ContactAction,CardReply,PlayerCard,Visibil
 import {beginCritical} from './critical';
 import {apiBase} from './platform';
 import type {
-  ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
+  FriendlyMatch, ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
   PairingAccepted, PairingCreated, PairingPreview, Profile, PublicBoard, Session, ShareCreated, ShareItem, ShareScope, SharedView,
   SignupResult, SubmissionChallenge, Team, TransferStatus,
 } from './types';
@@ -88,6 +88,8 @@ export function createApi(transport: Transport = defaultTransport()) {
       call<{revision:string}>('POST','/social/save',{bearer:s,body:{card,visibility,previous}}),
     socialInvite: (s: string, alias: string, matchId: string, team: Team, slot: number) =>
       call<{id:string;expiresAt:number}>('POST','/social/invite',{bearer:s,body:{alias,matchId,team,slot}}),
+    socialSeat: (s: string, alias: string, matchId: string, team: Team, slot: number) =>
+      call<{matchId: string; team: Team; slot: number; status: MatchStatus}>('POST','/social/seat',{bearer:s,body:{alias,matchId,team,slot}}),
     socialAnswer: (s: string, id: string, action: 'join'|'decline'|'revoke') =>
       call<{seat:PairingAccepted|null}>('POST','/social/answer',{bearer:s,body:{id,action}}),
 
@@ -128,6 +130,18 @@ export function createApi(transport: Transport = defaultTransport()) {
     myMatches: (s: string, cursor?: string | null, limit?: number) => call<Page<MatchSummary>>('GET', '/me/matches', {bearer: s, query: page(cursor, limit)}),
     myHistory: (s: string, cursor?: string | null, limit?: number) => call<Page<HistoryItem>>('GET', '/me/history', {bearer: s, query: page(cursor, limit)}),
     leaderboard: (s: string, cursor?: string | null, limit?: number) => call<Page<LeaderboardItem>>('GET', '/leaderboard', {bearer: s, query: page(cursor, limit)}),
+
+    // Notifications with the app closed (BackendBalilla ADR 0028)
+    notifyCreate: (s: string) => call<{token: string}>('POST', '/me/notify', {bearer: s, body: {}}),
+    /** What the Android background check reads (also usable from the web for a check on demand). */
+    notifyPending: (token: string) => call<{items: {matchId: string; expiresAt: number; alias: string | null; tag?: number | null; score: [number, number]}[]}>('POST', '/notify/pending', {body: {token}}),
+    notifyRevoke: (s: string, token?: string) => call<{revoked: number}>('POST', '/me/notify/revoke', {bearer: s, body: token ? {token} : {}}),
+
+    // Friendly matches (no Elo)
+    saveFriendly: (s: string, f: FriendlyMatch) =>
+      call<{id: string}>('POST', '/friendly', {bearer: s, body: {...f} as unknown as Json}),
+    myFriendly: (s: string, cursor?: string | null, limit?: number) => call<Page<FriendlyMatch>>('GET', '/me/friendly', {bearer: s, query: page(cursor, limit)}),
+    deleteFriendly: (s: string, id: string) => call<{deleted: boolean}>('POST', '/friendly/delete', {bearer: s, body: {id}}),
 
     // Shares
     createShare: (s: string, scope: ShareScope, subjectId?: string) =>

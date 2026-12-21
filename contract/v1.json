@@ -741,6 +741,123 @@
       "response": [
         "seat"
       ]
+    },
+    {
+      "id": "socialSeat",
+      "method": "POST",
+      "path": "/v1/social/seat",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias",
+          "matchId",
+          "team",
+          "slot"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "team",
+        "slot",
+        "status"
+      ]
+    },
+    {
+      "id": "saveFriendly",
+      "method": "POST",
+      "path": "/v1/friendly",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id",
+          "format",
+          "team",
+          "score",
+          "startedAt",
+          "endedAt"
+        ],
+        "optional": [
+          "names"
+        ]
+      },
+      "status": 201,
+      "response": [
+        "id"
+      ]
+    },
+    {
+      "id": "listFriendly",
+      "method": "GET",
+      "path": "/v1/me/friendly",
+      "auth": "session",
+      "paginated": {
+        "maxLimit": 100
+      },
+      "status": 200,
+      "response": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    {
+      "id": "deleteFriendly",
+      "method": "POST",
+      "path": "/v1/friendly/delete",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "deleted"
+      ]
+    },
+    {
+      "id": "notifyCreate",
+      "method": "POST",
+      "path": "/v1/me/notify",
+      "auth": "session",
+      "body": {
+        "required": []
+      },
+      "status": 200,
+      "response": [
+        "token"
+      ]
+    },
+    {
+      "id": "notifyRevoke",
+      "method": "POST",
+      "path": "/v1/me/notify/revoke",
+      "auth": "session",
+      "body": {
+        "required": [],
+        "optional": [
+          "token"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revoked"
+      ]
+    },
+    {
+      "id": "notifyPending",
+      "method": "POST",
+      "path": "/v1/notify/pending",
+      "auth": "none",
+      "body": {
+        "required": [
+          "token"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "items"
+      ]
     }
   ]
 }

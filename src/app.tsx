@@ -13,6 +13,7 @@ import {Match} from './screens/Match';
 import {Play} from './screens/Play';
 import {Profile} from './screens/Profile';
 import {Friends} from './screens/Friends';
+import {Friendly} from './screens/Friendly';
 import {Shared} from './screens/Shared';
 import {Info, Privacy, Terms} from './screens/Info';
 import {UpdateBanner} from './components/Updates';
@@ -50,6 +51,7 @@ export function App() {
     case 'history': content = <History />; break;
     case 'leaderboard': content = <Leaderboard />; break;
     case 'friends': content = <Friends />; break;
+    case 'friendly': content = <Friendly />; break;
     case 'profile': content = <Profile />; break;
     default: content = <section class="screen"><h1>Pagina non trovata</h1><Link to={{name: 'play'}}>Torna a Gioca</Link></section>;
   }

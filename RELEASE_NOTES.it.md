@@ -4,6 +4,17 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.6.0 — 21 dicembre 2026
+
+**Tra amici, più in fretta.**
+
+- «Gol» è grande, a tutta larghezza e sempre in basso: lo trovi col pollice senza guardare.
+- Amichevole: segni tu i punti, gli altri non devono registrarsi né firmare. Non conta per l'Elo.
+- Partita tra amici: «Metti al tavolo» e l'amico entra subito. Tu segni per tutti e firmi; l'amico conferma dall'app entro 24 ore.
+- Ti arriva una notifica quando c'è una partita da confermare, anche con l'app chiusa.
+
+**Distribuzione:** GitHub Release v0.6.0, aggiornamento facoltativo dall'app.
+
 ## 0.5.0 — 21 dicembre 2026
 
 **Amici e profilo.**

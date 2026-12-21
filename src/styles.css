@@ -373,18 +373,21 @@ button.link { color: var(--chalk); }
 /* «Gol» always sits under the thumb, whatever the screen or the system text size; the navigation bar steps aside
    while playing, as in chess apps (the back arrow at the top leaves the match). */
 body.in-game .tabbar { display: none; }
-body.in-game main { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom)); }
+body.in-game main { padding-bottom: calc(clamp(96px, 16svh, 168px) + 52px + 2rem + env(safe-area-inset-bottom)); }
 .goal-dock {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--felt-deep); border-top: 1px solid var(--line);
   padding: 0.6rem max(1rem, env(safe-area-inset-right)) calc(0.6rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
-.dock-row { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 1.6fr) minmax(max-content, 1fr); gap: 0.5rem; max-width: 40rem; margin: 0 auto; align-items: stretch; }
-/* Side buttons never break a word (Huawei with large system text showed «Autogo / l»): they size to their label and
-   centre it; «Gol» takes what is left. */
-.dock-row button { margin: 0; width: 100%; min-width: 0; min-height: 68px; padding: 0.35rem 0.6rem; font-size: 0.9375rem; line-height: 1.15;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; text-align: center; white-space: nowrap; }
+.dock-row { display: grid; gap: 0.5rem; max-width: 40rem; margin: 0 auto; }
+.dock-side { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+/* Side buttons never break a word (Huawei with large system text showed «Autogo / l»). */
+.dock-row button { margin: 0; width: 100%; min-width: 0; min-height: 52px; padding: 0.3rem 0.6rem; font-size: 0.9375rem; line-height: 1.15;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem; text-align: center; white-space: nowrap; }
+.dock-side button { flex-direction: row; gap: 0.4rem; }
+/* «Gol»: the whole width, at least 96 px tall (about a thumb and a half), up to 22% of a tall screen. */
+.dock-row button.goal { min-height: clamp(96px, 16svh, 168px); border-radius: var(--r-group); }
 .dock-row button .goal-sub { display: block; font-weight: 400; font-size: 0.8125rem; }
-.dock-row .goal { border: 0; color: var(--ground); font: 800 clamp(1.7rem, 1.3rem + 2vw, 2.3rem)/1 var(--display); }
+.dock-row .goal { border: 0; color: var(--ground); font: 800 clamp(2.4rem, 1.8rem + 3vw, 3.4rem)/1 var(--display); letter-spacing: 0.02em; }
 .dock-row .goal.team-A { background: var(--team-a); }
 .dock-row .goal.team-B { background: var(--team-b); }
 .dock-row .goal:disabled { background: transparent; color: var(--muted); border: 2px dashed var(--line-strong); opacity: 1; }
@@ -528,3 +531,10 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 .team-badges .pc-badge + .pc-badge { margin-left: -10px; }
 .team-badges.team-A .pc-badge { box-shadow: 0 0 0 2px var(--team-a); }
 .team-badges.team-B .pc-badge { box-shadow: 0 0 0 2px var(--team-b); }
+
+/* ---- One phone for the whole table (owner, 21/12/2026) ----------------------------------------------------------- */
+.solo-name { justify-content: center; margin: 0.25rem 0; }
+.dock-row button.goal-small { border: 2px solid currentColor; background: transparent; font-weight: 700; }
+.dock-row button.goal-small.team-A { color: var(--team-a-text); }
+.dock-row button.goal-small.team-B { color: var(--team-b-text); }
+.dock-row button.goal-small .goal-sub { color: var(--muted); max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
