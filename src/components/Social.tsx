@@ -68,7 +68,7 @@ export function MyCard({profile, onEdit}: {profile: Profile; onEdit: () => void}
         <button type="button" class="secondary" onClick={onEdit}><Icon name="edit" size={20} /> Modifica profilo</button>
         <Copy text={handle(profile.alias, profile.tag)} label="Copia il tuo alias" />
       </div>
-      <p class="hint pc-visibility">La scheda resta su questo telefono. La vedono i giocatori con cui giochi, quando i telefoni si collegano al tavolo.</p>
+      <p class="hint pc-visibility">La scheda resta su questo telefono.</p>
     </>
   );
 }
@@ -135,13 +135,11 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
         <h2>Come giochi</h2>
         <label for="nickname">Soprannome</label>
         <input id="nickname" value={card.nickname} maxLength={32} placeholder={profile.alias} onInput={e => patch({nickname: e.currentTarget.value})} />
-        <p class="hint">Compare al posto dell'alias sulla tua scheda. Partite e classifica usano sempre l'alias.</p>
         <Choice label="Attaccante o difensore?" value={card.role} options={roles} onPick={role => patch({role})} />
         <Choice label="Mano" value={card.hand} options={hands} onPick={hand => patch({hand})} />
         <Choice label="Colpo preferito" value={card.shot} options={shots} onPick={shot => patch({shot})} />
       </section>
 
-      <p class="hint">Niente di questa scheda passa dal server: la ricevono solo i telefoni dei giocatori con cui giochi, e la conservano per le partite successive.</p>
 
       <div class="save-dock">
         <div class="dock-buttons">
@@ -170,14 +168,13 @@ function AliasSection({profile}: {profile: Profile}) {
     <section class="panel">
       <h2>Alias</h2>
       <p class="alias-now"><strong>{current.alias}</strong><span class="tag">{tagText(current.tag)}</span></p>
-      <p class="hint">Lo vedono tutti, in partita e in classifica. Il numero lo distingue da chi ha il tuo stesso alias: per farti trovare dai il tuo alias con il numero.</p>
       {waiting ? <p class="hint">Potrai cambiarlo di nuovo dal {dateTime(current.next!)}.</p>
         : !open ? <button type="button" class="secondary" onClick={() => setOpen(true)}>Cambia alias</button>
         : (
           <form onSubmit={e => { e.preventDefault(); if (ok) void change.run(); }}>
             <label for="new-alias">Nuovo alias</label>
             <input id="new-alias" value={value} minLength={3} maxLength={32} autoComplete="off" onInput={e => setValue(e.currentTarget.value)} />
-            <p class="hint">Si può cambiare una volta ogni 30 giorni. Il numero resta lo stesso se è libero.</p>
+            <p class="hint">Una volta ogni 30 giorni.</p>
             <Message error={change.error} />
             <div class="goal-row">
               <button type="button" class="secondary" onClick={() => { setOpen(false); setValue(''); }}>Annulla</button>
@@ -261,7 +258,7 @@ export function Friends({playerId, me, onOpen}: {playerId: string; me: string; o
   const metSection = (
   <section class="panel">
     <h2>Con chi hai giocato</h2>
-    {!others.length && <p class="hint">Dopo la prima partita trovi qui i giocatori incontrati, per chiedere l'amicizia con un tocco.</p>}
+    {!others.length && <p class="hint">Nessun giocatore incontrato.</p>}
     <ul class="contact-list met">
       {others.slice(0, 30).map(([key, m]) => {
         const rel = list.contacts.find(c => who(c) === key)?.relation;
@@ -287,7 +284,7 @@ export function Friends({playerId, me, onOpen}: {playerId: string; me: string; o
   const rankSection = (
   <section class="panel">
     <h2>Classifica amici</h2>
-    {!friends.length && <p class="hint">Quando un giocatore accetta la tua richiesta compare qui, con il suo Elo. I preferiti hanno la stella.</p>}
+    {!friends.length && <p class="hint">Nessun amico.</p>}
     <ol class="friend-rank">
       {friends.map((c, i) => (
         <li key={who(c)}>
@@ -314,7 +311,6 @@ export function Friends({playerId, me, onOpen}: {playerId: string; me: string; o
           <input id="find" value={query} maxLength={37} autoComplete="off" autoCapitalize="off" placeholder="Alias o alias#numero" onInput={e => setQuery(e.currentTarget.value)} />
           <button type="submit" class="secondary" disabled={q.length < 3} aria-label="Mostra scheda"><Icon name="search" size={20} /></button>
         </div>
-        <p class="hint">Se più giocatori hanno lo stesso alias, aggiungi il loro numero: Mario#0193.</p>
         <div class="goal-row">
           <button type="button" class="primary" disabled={q.length < 3 || change.busy} onClick={() => void change.run(q, 'request')}>Chiedi amicizia</button>
         </div>
@@ -398,7 +394,7 @@ export function OtherPlayer({who: name, me, playerId}: {who: string; me: string;
     <>
       {seen ? <CardFace alias={alias} tag={tag} card={seen.card} />
         : <CardFace alias={alias} tag={tag} card={{...emptyCard()}} compact />}
-      {!seen && !self && <p class="hint">Non avete ancora giocato insieme da questo telefono: il suo profilo arriva alla prima partita, quando i telefoni si collegano.</p>}
+      {!seen && !self && <p class="hint">Non avete ancora giocato insieme.</p>}
       {rel === 'friend' && contact?.ratingMilli != null && <p class="versus-line">Elo <strong class="num">{elo(contact.ratingMilli)}</strong></p>}
       {vs && <p class="versus-line">Tra voi: <strong class="num">{vs.wins}</strong> vinte da te, <strong class="num">{vs.played - vs.wins}</strong> perse</p>}
       {!self && (
@@ -446,13 +442,12 @@ export function Comparisons({me, onOpen}: {me: string; onOpen: (v: ProfileView) 
       )}
       <section class="panel">
         <h2>Contro ogni avversario</h2>
-        {first.data && !vs.size && <p class="hint">Gioca una partita confermata per vedere i confronti.</p>}
+        {first.data && !vs.size && <p class="hint">Nessun confronto.</p>}
         <ul class="contact-list">
           {[...vs].sort((a, b) => b[1].played - a[1].played).map(([h, v]) => (
             <li key={h}>{name(h)}<span class="wl num"><span class="w">{v.wins}</span> – <span class="l">{v.played - v.wins}</span></span></li>
           ))}
         </ul>
-        <p class="hint">Calcolato su questo telefono da {rows.length} {rows.length === 1 ? 'partita' : 'partite'} dello storico, senza quelle annullate.</p>
         <Message error={first.error ?? more.error} />
         {cursor && <Busy class="secondary" busy={more.busy} onClick={() => more.run()}>Includi altre partite</Busy>}
       </section>
@@ -619,12 +614,11 @@ export function DirectInvites({match, free, now, onSeated}: {match: MatchDetail;
                       </button>
                     </form>
                   ) : (
-                    <p class="hint">Nessun altro amico disponibile. Aggiungi amici dal Profilo.</p>
+                    <p class="hint">Nessun altro amico.</p>
                   )}
                 </div>
               );
             })}
-          <p class="hint">«Metti al tavolo»: l’amico entra subito. Tu segni i punti per tutti e firmi; l’amico conferma dall’app entro 24 ore. Un invito invece va accettato in Gioca.</p>
         </div>
       )}
     </>

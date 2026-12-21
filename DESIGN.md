@@ -58,6 +58,8 @@ Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, 
 
 ## Testi
 
+Dal 21/12/2026 ([ADR 0017](docs/adr/0017-redesign-essenziale.md)): **niente testi che spiegano**. Le spiegazioni vivono nel tutorial iniziale (`src/components/Tutorial.tsx`). Sullo schermo restano solo etichette, stati, scadenze, errori e avvertenze di sicurezza, in una riga. Le azioni principali sono riquadri con icona.
+
 Italiano semplice, frasi brevi, verbi che dicono cosa succede: «Crea la partita», «Entra con un QR di invito», «Chiudi il segnapunti», «Confermo il gol». Niente «·» per separare informazioni: due righe o una virgola. Gli errori dicono cosa è successo e cosa fare.
 
 ## Movimento

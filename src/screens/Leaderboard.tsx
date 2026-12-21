@@ -10,7 +10,6 @@ export function Leaderboard() {
   const profile = useResource(() => authed(myProfile), []);
   return (
     <Screen title="Classifica">
-      <p class="hint" style="margin-top: -0.5rem">Elo globale, iniziale 1000, calcolato dal server sulle partite confermate.</p>
       <Message error={list.error} />
       {!list.loading && list.done && !list.items.length && <p class="panel">Classifica ancora vuota. Gioca la prima partita da Gioca.</p>}
       {list.items.length > 0 && <LeaderboardTable items={list.items} me={profile.data?.alias} meTag={profile.data?.tag} />}

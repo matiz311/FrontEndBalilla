@@ -31,7 +31,6 @@ export function Access({onDone, title = 'Accedi a Balilla'}: {onDone: () => void
       {mode === 'login' && <Login onDone={s => { session.set(s); onDone(); }} />}
       {mode === 'signup' && <Signup onDone={({recoveryCode, ...s}) => setRecoveryCode({code: recoveryCode, session: s})} />}
       {mode === 'recovery' && <Recovery onDone={({recoveryCode, ...s}) => setRecoveryCode({code: recoveryCode, session: s})} />}
-      <p class="hint">Per usare l'account su un nuovo telefono, apri <strong>Profilo → Associa un dispositivo</strong> su quello già collegato e inquadra il QR.</p>
       <p class="hint"><Link to={{name: 'info'}}>Informazioni, privacy e condizioni d'uso</Link></p>
     </Screen>
   );
@@ -79,17 +78,16 @@ function Signup({onDone}: {onDone: (r: Session & {recoveryCode: string}) => void
     <form class="panel" onSubmit={e => { e.preventDefault(); if (aliasOk) run(); }}>
       <label for="alias">Alias pubblico</label>
       <input id="alias" value={alias} onInput={e => setAlias(e.currentTarget.value)} minLength={3} maxLength={32} required autoComplete="username" aria-describedby="alias-hint" />
-      <p id="alias-hint" class="hint">Visibile agli altri giocatori e in classifica. Da 3 a 32 caratteri.</p>
+      <p id="alias-hint" class="hint">Da 3 a 32 caratteri.</p>
       <fieldset>
         <legend>Profilo privato (facoltativo)</legend>
-        <p class="hint">Nome e cognome restano visibili solo a te e sono cifrati sul server.</p>
         <label for="first">Nome</label>
         <input id="first" value={firstName} onInput={e => setFirstName(e.currentTarget.value)} maxLength={100} autoComplete="given-name" />
         <label for="last">Cognome</label>
         <input id="last" value={lastName} onInput={e => setLastName(e.currentTarget.value)} maxLength={100} autoComplete="family-name" />
       </fieldset>
       <Message error={error} />
-      {native && <p class="hint">Chi usa questo telefono sbloccato può accedere e confermare i risultati. Conserva il codice di recupero anche fuori dal telefono.</p>}
+      {native && <p class="hint">Conserva il codice di recupero anche fuori dal telefono.</p>}
       <Busy busy={busy} class="primary" type="submit" disabled={!aliasOk}>{native ? 'Crea account' : 'Crea passkey e account'}</Busy>
     </form>
   );
@@ -108,7 +106,7 @@ function Recovery({onDone}: {onDone: (r: Session & {recoveryCode: string}) => vo
   });
   return (
     <form class="panel" onSubmit={e => { e.preventDefault(); if (code.trim()) run(); }}>
-      <p>Il recupero abilita questo dispositivo, revoca tutte le chiavi precedenti e chiude le sessioni aperte. Riceverai un nuovo codice.</p>
+      <p>Revoca tutte le chiavi precedenti. Riceverai un nuovo codice.</p>
       <label for="recovery">Codice di recupero</label>
       <input id="recovery" value={code} onInput={e => setCode(e.currentTarget.value)} autoComplete="off" autoCapitalize="off" spellcheck={false} required />
       <Message error={error} />
@@ -124,7 +122,7 @@ export function RecoveryCodePanel({code, onContinue}: {code: string; onContinue:
   return (
     <Screen title="Codice di recupero">
       <div class="panel">
-        <p>Conserva questo codice in un luogo sicuro, per esempio nel gestore di password. Serve se perdi l’accesso, anche dopo aver disinstallato l’app. Non verrà mostrato di nuovo.</p>
+        <p>Salvalo in un posto sicuro: serve se perdi l’accesso. Non lo vedrai più.</p>
         <code class="secret" aria-label="Codice di recupero">{code}</code>
         <Copy text={code} label="Copia codice" />
         <label class="check">

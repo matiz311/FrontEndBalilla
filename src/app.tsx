@@ -17,6 +17,7 @@ import {Friendly} from './screens/Friendly';
 import {Shared} from './screens/Shared';
 import {Info, Privacy, Terms} from './screens/Info';
 import {UpdateBanner} from './components/Updates';
+import {TutorialHost} from './components/Tutorial';
 import {Icon, type IconName} from './components/icons';
 
 const tabs: Array<{to: Route; label: string; icon: IconName; match: Route['name'][]}> = [
@@ -59,10 +60,11 @@ export function App() {
   return (
     <div class="app">
       <a class="skip" href="#main">Vai al contenuto</a>
-      {!online && <p class="offline" role="status">Sei offline. Le azioni che richiedono rete riprenderanno al ritorno della connessione.</p>}
+      {!online && <p class="offline" role="status">Sei offline.</p>}
       {import.meta.env.VITE_BALILLA_PREVIEW === '1' && <p class="preview-banner" role="note">Anteprima con dati sintetici: nessun collegamento al servizio reale, tutto si azzera ricaricando.</p>}
       <UpdateBanner />
       <main id="main">{content}</main>
+      {s && <TutorialHost auto={!publicView} />}
       {s && !publicView && (
         <nav class="tabbar" aria-label="Navigazione principale">
           {tabs.map(t => (

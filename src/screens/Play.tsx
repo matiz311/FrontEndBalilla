@@ -107,8 +107,9 @@ export function Play() {
   return (
     <Screen title="Gioca">
       {profile.data && (
-        <p class="hint" style="margin-top: -0.5rem">
-          Ciao {profile.data.alias}. {rated ? <>Elo {elo(rated.afterMilli)} <span class={rated.deltaMilli < 0 ? 'delta-down' : 'delta-up'}>{eloDelta(rated.deltaMilli)} nell’ultima partita</span></> : 'Elo iniziale 1000.'}
+        <p class="play-me" style="margin-top: -0.5rem">
+          <strong>{profile.data.alias}</strong> <span class="num play-elo">{rated ? elo(rated.afterMilli) : '1000'}</span>
+          {rated && <span class={`num ${rated.deltaMilli < 0 ? 'delta-down' : 'delta-up'}`} aria-label={`${eloDelta(rated.deltaMilli)} nell’ultima partita`}>{eloDelta(rated.deltaMilli)}</span>}
         </p>
       )}
       {open.data && <ClosedNotices items={open.data.items} />}
@@ -117,29 +118,28 @@ export function Play() {
       <Message error={create.error} />
       <div class="big-actions">
         <Busy busy={create.busy} class="primary" onClick={() => create.run('1v1')}>
-          Singolo <span class="sub">1 contro 1</span></Busy>
+          <Icon name="profile" />Singolo <span class="sub">1 contro 1</span></Busy>
         <Busy busy={create.busy} class="primary" onClick={() => create.run('2v2')}>
-          Doppio <span class="sub">2 contro 2</span></Busy>
+          <Icon name="friends" />Doppio <span class="sub">2 contro 2</span></Busy>
       </div>
-      <p class="hint">Crei la partita e inviti gli altri con un QR, oppure metti al tavolo i tuoi amici senza QR.</p>
-      <Link to={{name: 'friendly'}} class="button secondary">Amichevole <span class="sub">senza Elo, senza firme degli altri</span></Link>
-
-      {scan ? <div class="panel"><Scanner onResult={openInvite} onClose={() => setScan(false)} /></div> :
-        <button type="button" class="wood" onClick={() => setScan(true)}><Icon name="scan" />Entra con un QR di invito</button>}
-      <form onSubmit={e => { e.preventDefault(); openInvite(paste); }}>
-        <label for="paste">Oppure incolla l'invito</label>
-        <div class="row" style="flex-wrap: nowrap">
-          <input id="paste" value={paste} onInput={e => setPaste(e.currentTarget.value)} autoComplete="off" autoCapitalize="off" spellcheck={false} style="flex: 1" />
-          <button type="submit" class="secondary" disabled={!paste.trim()} style="flex: none; width: auto; min-width: 0; margin: 0">Apri invito</button>
+      {scan ? <div class="panel"><Scanner onResult={openInvite} onClose={() => setScan(false)} /></div> : (
+        <div class="tiles">
+          <button type="button" class="wood" onClick={() => setScan(true)} aria-label="Entra con un QR di invito"><Icon name="scan" />QR</button>
+          <Link to={{name: 'friendly'}} class="button secondary"><Icon name="heart" />Amichevole</Link>
         </div>
-        {pasteError && <p class="error" role="alert">{pasteError}</p>}
+      )}
+      <form class="paste-row" onSubmit={e => { e.preventDefault(); openInvite(paste); }}>
+        <input id="paste" aria-label="Oppure incolla l'invito" placeholder="Incolla un invito" value={paste} onInput={e => setPaste(e.currentTarget.value)}
+          autoComplete="off" autoCapitalize="off" spellcheck={false} />
+        <button type="submit" class="secondary" disabled={!paste.trim()}>Apri invito</button>
       </form>
+      {pasteError && <p class="error" role="alert">{pasteError}</p>}
 
       <h2 class="section-title">In corso</h2>
       <Message error={open.error} />
       <div class="group">
         {open.loading && !open.data && <p class="group-empty" role="status">Caricamento…</p>}
-        {open.data && !openMatches.length && <p class="group-empty">Nessuna partita aperta. Creane una qui sopra.</p>}
+        {open.data && !openMatches.length && <p class="group-empty">Nessuna partita aperta.</p>}
         <ul class="list">
           {openMatches.map(m => (
             <li key={m.matchId}>
@@ -187,7 +187,7 @@ function ToConfirm({items, now}: {items: MatchSummary[]; now: number}) {
             <Link to={{name: 'match', matchId: m.matchId}} class="group-row">
               <div class="grow">
                 <div class="title">{m.format === '1v1' ? 'Singolo' : 'Doppio'}{against(m.participants, m.team)}</div>
-                <div class="sub">È stata firmata: confermi il risultato? Hai tempo fino alle {dateTime(m.expiresAt)}.</div>
+                <div class="sub">Confermi? Entro le {dateTime(m.expiresAt)}</div>
               </div>
             </Link>
           </li>

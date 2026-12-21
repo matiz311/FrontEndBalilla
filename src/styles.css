@@ -538,3 +538,31 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 .dock-row button.goal-small.team-A { color: var(--team-a-text); }
 .dock-row button.goal-small.team-B { color: var(--team-b-text); }
 .dock-row button.goal-small .goal-sub { color: var(--muted); max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Redesign essenziale (ADR 0017): tiles and first-launch tutorial ---------------------------------------------- */
+.big-actions button { justify-items: center; text-align: center; min-height: 104px; }
+.big-actions button svg { width: 32px; height: 32px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.6rem; }
+.tiles > button, .tiles > a.button { margin: 0; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.35rem; text-align: center; font-weight: 700; }
+.tiles svg { width: 30px; height: 30px; }
+.tiles .button.secondary svg { color: var(--team-b-text); }
+.paste-row { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+.paste-row input { flex: 1; margin: 0; }
+.paste-row button { flex: none; width: auto; margin: 0; }
+.tutorial { position: fixed; inset: 0; z-index: 50; background: var(--ground); display: flex; flex-direction: column; padding: calc(1rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom)); outline: none; }
+.tutorial-skip { align-self: flex-end; min-height: 48px; }
+.tutorial-track { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.tutorial-track::-webkit-scrollbar { display: none; }
+.tutorial-card { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 0.75rem; padding: 0 1rem; }
+.tutorial-card h3 { font-size: 1.6rem; margin: 0.5rem 0 0; }
+.tutorial-card p { color: var(--muted); font-size: 1.125rem; margin: 0; max-width: 18rem; }
+.tutorial-art { width: 152px; height: 152px; border-radius: 50%; background: var(--felt); border: 2px solid var(--wood); display: grid; place-items: center; color: var(--chalk); }
+.tutorial-art.team-a { color: var(--team-a); }
+.tutorial-art.team-b { color: var(--team-b); }
+.tutorial-dots { display: flex; justify-content: center; gap: 0.5rem; margin: 1rem 0; }
+.tutorial-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.tutorial-dots span.on { background: var(--chalk); width: 22px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { .tutorial-track { scroll-behavior: auto; } }
+.play-me { display: flex; align-items: baseline; gap: 0.6rem; font-size: 1.125rem; }
+.play-elo { font: 800 1.6rem/1 var(--display); color: var(--chalk); }

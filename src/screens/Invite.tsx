@@ -121,7 +121,7 @@ function InvitePreview({token}: {token: string}) {
           </dl>
           {member.data ? (
             <>
-              <p class="notice" role="status">Sei già in questa partita: l'invito serve a un altro giocatore. Se l'altro telefono è entrato con il tuo stesso account, esci dal profilo e registrati con un altro alias.</p>
+              <p class="notice" role="status">Sei già in questa partita: l'invito è per un altro giocatore.</p>
               <button type="button" class="primary" onClick={() => { tokens.pairing.set(null); navigate({name: 'match', matchId: p.matchId}, {replace: true}); }}>Apri la partita</button>
             </>
           ) : (

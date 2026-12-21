@@ -1,3 +1,4 @@
+import {openTutorial} from '../components/Tutorial';
 import {MyCard, ProfileEditor} from '../components/Social';
 import {forgetCards} from '../lib/cards';
 import {myProfile, myHistory} from '../lib/views';
@@ -54,12 +55,12 @@ export function Profile() {
       <RatingCard />
       <div class="group">
         <Link to={{name: 'friends'}} class="group-row"><Icon name="friends" /><span class="grow"><span class="title">Trova amici</span>
-          <span class="sub">e chi hai incontrato al tavolo, nella scheda Amici</span></span><Icon name="chevron" size={20} /></Link>
+</span><Icon name="chevron" size={20} /></Link>
       </div>
       {native && <section class="panel">
         <h2>Accesso rapido{current?.device ? ' attivo' : ''}</h2>
-        <p>Chi usa questo telefono sbloccato può accedere, confermare i risultati e autorizzare altri telefoni. «Esci» chiude la sessione e conserva l’accesso rapido.</p>
-        {current?.device ? <p class="hint">Se perdi il telefono, usa il codice di recupero su un altro dispositivo per revocare tutte le chiavi.</p> : <>
+        <p>Chi ha il telefono sbloccato può firmare per te.</p>
+        {current?.device ? <p class="hint">Telefono perso? Usa il codice di recupero.</p> : <>
           <p>Conferma una volta con la passkey. Le prossime partite richiederanno solo un tocco.</p>
           <Message error={activate.error} />
           <Busy busy={activate.busy} class="primary" onClick={() => activate.run()}>Attiva accesso rapido</Busy>
@@ -72,14 +73,16 @@ export function Profile() {
             <dt>Nome</dt><dd>{p.profile?.firstName ?? '—'}</dd>
             <dt>Cognome</dt><dd>{p.profile?.lastName ?? '—'}</dd>
           </dl>
-          <p class="hint" style="margin-bottom: 0">Li vedi solo tu, cifrati sul server.</p>
         </div>
       )}
       {p && <DisputeSummary playerId={p.playerId} />}
       <Transfer />
       <Shares />
       <VersionPanel />
-      <div class="group"><Link to={{name: 'info'}} class="group-row"><Icon name="info" /><span class="grow">Informazioni, privacy e condizioni d'uso</span></Link></div>
+      <div class="group">
+        <button type="button" class="group-row" onClick={openTutorial}><Icon name="play" /><span class="grow">Come si gioca</span></button>
+        <Link to={{name: 'info'}} class="group-row"><Icon name="info" /><span class="grow">Informazioni, privacy e condizioni d'uso</span></Link>
+      </div>
       <Message error={logout.error} />
       <Busy busy={logout.busy} class="danger" onClick={() => logout.run()}>Esci</Busy>
     </Screen>
@@ -97,7 +100,6 @@ function DisputeSummary({playerId}: {playerId: string}) {
         <dt>Contestati da te</dt><dd class="num">{s.raised}</dd>
         <dt>Contestati a te</dt><dd class="num">{s.received}{s.received ? `: ${s.kept} confermati, ${s.annulled} annullati` : ''}</dd>
       </dl>
-      <p class="hint" style="margin-bottom: 0">Registro delle partite giocate con questo telefono.</p>
     </section>
   );
 }
@@ -155,7 +157,6 @@ function Shares() {
           </li>
         ))}
       </ul>
-      <p class="hint">Il link completo si vede solo quando lo crei: per condividerlo di nuovo creane uno nuovo e revoca il precedente.</p>
     </div>
   );
 }
