@@ -29,3 +29,13 @@ describe('link di una notifica (partita da confermare)', () => {
     expect(parseMatchLink('https://x/partita?id=m1')).toBeNull();
   });
 });
+
+describe('link di una notifica (richiesta di amicizia)', () => {
+  it('riconosce balilla://amici', async () => {
+    const {isFriendsLink} = await import('../../src/native/deep-link');
+    expect(isFriendsLink('balilla://amici')).toBe(true);
+    expect(isFriendsLink('balilla://amici/')).toBe(true);
+    expect(isFriendsLink('balilla://amici?x=1')).toBe(false);
+    expect(isFriendsLink('https://x/amici')).toBe(false);
+  });
+});

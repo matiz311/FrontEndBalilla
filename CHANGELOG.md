@@ -9,6 +9,15 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
+### Correzioni
+- **Notifica delle richieste di amicizia:** quando qualcuno ti chiede l'amicizia arriva «Richiesta di amicizia» anche con l'app chiusa; il tocco apre la scheda Amici (BackendBalilla ADR 0028, aggiunta del 22/12/2026).
+
+### Limiti e verifica
+- Stesso controllo in background delle partite da confermare: ritardo fino a 15 minuti, di più con il risparmio energetico di alcuni telefoni.
+- Servizio aggiornato sul pilota il 22/12/2026. Test unitari e CI; da provare su telefoni fisici.
+
 ## [0.4.0] - 2026-12-21
 
 ### Sintesi

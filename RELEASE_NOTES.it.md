@@ -4,6 +4,14 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.4.1 — 22 dicembre 2026
+
+**Richieste di amicizia.**
+
+- Ti arriva una notifica quando qualcuno ti chiede l'amicizia, anche con l'app chiusa. Toccala per rispondere.
+
+**Distribuzione:** GitHub Release v0.4.1, aggiornamento facoltativo dall'app.
+
 ## 0.4.0 — 21 dicembre 2026
 
 **Più chiara, meno testo.**

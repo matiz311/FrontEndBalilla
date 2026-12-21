@@ -10,6 +10,9 @@ const HOSTS: Record<string, {kind: TokenKind; route: Route['name']}> = {
 
 export interface DeepLink {kind: TokenKind; route: 'invite' | 'device' | 'shared'; token: string}
 
+/** balilla://amici, from a notification of a friend request. */
+export const isFriendsLink = (url: string) => /^balilla:\/\/amici\/?$/i.test(url.trim());
+
 /** balilla://partita?id=<matchId>, from a notification of a friends' match to confirm. */
 export function parseMatchLink(url: string): string | null {
   const m = /^balilla:\/\/partita\/?\?(.*)$/i.exec(url.trim());

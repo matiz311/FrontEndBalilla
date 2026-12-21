@@ -31,6 +31,7 @@
                 <data android:scheme="balilla" android:host="dispositivo" />
                 <data android:scheme="balilla" android:host="condiviso" />
                 <data android:scheme="balilla" android:host="partita" />
+                <data android:scheme="balilla" android:host="amici" />
             </intent-filter>
 
         </activity>

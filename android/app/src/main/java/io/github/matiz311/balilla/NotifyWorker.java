@@ -54,7 +54,8 @@ public final class NotifyWorker extends Worker {
                 return Result.success();
             }
             if (code != 200) return Result.success(); // older server or temporary error: try at the next round
-            JSONArray items = new JSONObject(read(http.getInputStream())).getJSONArray("items");
+            JSONObject response = new JSONObject(read(http.getInputStream()));
+            JSONArray items = response.getJSONArray("items");
             Set<String> seen = new HashSet<>(p.getStringSet("seen", new HashSet<>()));
             Set<String> now = new HashSet<>();
             for (int i = 0; i < items.length(); i++) {
@@ -62,6 +63,15 @@ public final class NotifyWorker extends Worker {
                 String id = m.getString("matchId");
                 now.add(id);
                 if (!seen.contains(id)) show(c, m);
+            }
+            // Friend requests waiting for an answer (22/12/2026): one notification each, keyed by alias and number.
+            JSONArray requests = response.optJSONArray("requests");
+            if (requests != null) for (int i = 0; i < requests.length(); i++) {
+                JSONObject r = requests.getJSONObject(i);
+                String who = r.isNull("alias") ? "Un giocatore" : r.getString("alias") + (r.isNull("tag") ? "" : String.format(java.util.Locale.ROOT, "#%04d", r.getInt("tag")));
+                String key = "req:" + who;
+                now.add(key);
+                if (!seen.contains(key)) showRequest(c, who);
             }
             p.edit().putStringSet("seen", now).apply(); // forget matches already signed or closed
             return Result.success();
@@ -78,6 +88,26 @@ public final class NotifyWorker extends Worker {
         int n, total = 0;
         while ((n = in.read(buf)) > 0 && (total += n) < 65536) out.write(buf, 0, n);
         return out.toString("UTF-8");
+    }
+
+    private static void showRequest(Context c, String who) {
+        channel(c);
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("balilla://amici"), c, MainActivity.class);
+        PendingIntent tap = PendingIntent.getActivity(c, ("req:" + who).hashCode(), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        NotificationCompat.Builder n = new NotificationCompat.Builder(c, CHANNEL)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle("Richiesta di amicizia")
+            .setContentText(who + " vuole giocare con te")
+            .setContentIntent(tap)
+            .setAutoCancel(true);
+        try { NotificationManagerCompat.from(c).notify(("req:" + who).hashCode(), n.build()); } catch (SecurityException ignored) { /* permission off */ }
+    }
+
+    private static void channel(Context c) {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Partite e amici", NotificationManager.IMPORTANCE_DEFAULT);
+            c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        }
     }
 
     private static void show(Context c, JSONObject m) throws Exception {

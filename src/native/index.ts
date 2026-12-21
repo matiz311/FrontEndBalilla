@@ -9,7 +9,7 @@ import {session} from '../lib/session';
 import type {Session} from '../lib/types';
 import {patchUpdates, setUpdateEngine, updates} from '../lib/updates';
 import {validUpdate, type AppUpdateInfo} from './update-info';
-import {parseDeepLink, parseMatchLink} from './deep-link';
+import {isFriendsLink, parseDeepLink, parseMatchLink} from './deep-link';
 import {startNotifications} from './notify';
 import {navigate, tokens, visit} from '../lib/router';
 
@@ -170,6 +170,7 @@ function openDeepLinks(): void {
     // A notification of a friends' match to confirm (ADR 0028 of BackendBalilla) opens that match.
     const matchId = url ? parseMatchLink(url) : null;
     if (matchId) { navigate({name: 'match', matchId}); return; }
+    if (url && isFriendsLink(url)) { navigate({name: 'friends'}); return; }
     const link = url ? parseDeepLink(url) : null;
     if (!link) return;
     tokens[link.kind].set(link.token);
