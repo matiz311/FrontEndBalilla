@@ -114,3 +114,19 @@ describe('cache of the cards seen at the table', () => {
     expect(seenCards()).toEqual([]);
   });
 });
+
+describe('stile della scheda (ADR 0018)', () => {
+  const base = {rev: 1, nickname: 'Bomber', role: 'any', hand: '', shot: '', avatar: 'ball', color: 'gold', photo: '', cover: ''};
+  it('una scheda di un’app precedente prende i valori predefiniti', () => {
+    const c = readCard(base)!;
+    expect([c.motto, c.title, c.frame, c.pattern, c.emblems]).toEqual(['', '', '', '', []]);
+  });
+  it('legge motto, titolo, cornice, copertina disegnata ed emblemi', () => {
+    const c = readCard({...base, motto: 'Mai una rullata', title: 'bomber', frame: 'gold', pattern: 'pitch', emblems: ['cup', 'cup', 'star', 'bolt', 'flame']})!;
+    expect(c).toMatchObject({motto: 'Mai una rullata', title: 'bomber', frame: 'gold', pattern: 'pitch', emblems: ['cup', 'star', 'bolt']});
+  });
+  it('scarta solo i campi nuovi non validi, non la scheda', () => {
+    const c = readCard({...base, motto: 'x'.repeat(81), title: 're', frame: 1, pattern: '<b>', emblems: ['initial', 'nope']})!;
+    expect([c.nickname, c.motto, c.title, c.frame, c.pattern, c.emblems]).toEqual(['Bomber', '', '', '', '', []]);
+  });
+});

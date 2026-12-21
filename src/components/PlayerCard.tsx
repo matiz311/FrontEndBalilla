@@ -1,6 +1,6 @@
 // The player card (ADR 0015): one face for the own profile, the editor preview, the table and the players met.
 import type {LocalCard} from '../lib/cards';
-import {colors, hands, shots, tagText} from '../lib/social';
+import {colors, hands, shots, tagText, titles} from '../lib/social';
 import {elo} from '../lib/format';
 import {Icon} from './icons';
 
@@ -10,9 +10,10 @@ export interface CardStats {played: number; wins: number; peakMilli: number; rat
 /** Photo, or the chosen drawing on the chosen colour, or the initial. */
 export function Badge({card, alias, size = 64}: {card: LocalCard; alias: string; size?: number}) {
   const tone = colors[card.color] ?? colors[''];
-  if (card.photo) return <img class="pc-badge" width={size} height={size} alt={`Foto di ${card.nickname || alias}`} src={src(card.photo)} />;
+  const frame = card.frame ? ` frame-${card.frame}` : '';
+  if (card.photo) return <img class={`pc-badge${frame}`} width={size} height={size} alt={`Foto di ${card.nickname || alias}`} src={src(card.photo)} />;
   return (
-    <span class="pc-badge" style={{width: size, height: size, background: tone.bg, color: tone.ink, fontSize: size * 0.5}} aria-hidden="true">
+    <span class={`pc-badge${frame}`} style={{width: size, height: size, background: tone.bg, color: tone.ink, fontSize: size * 0.5}} aria-hidden="true">
       {card.avatar === 'initial' ? alias.slice(0, 1) : <Icon name={card.avatar} size={Math.round(size * 0.55)} />}
     </span>
   );
@@ -29,16 +30,23 @@ export function CardFace({alias, tag, card, stats, compact = false}: {alias: str
   const list = traits(card);
   return (
     <article class={`player-card${compact ? ' compact' : ''}`} style={{'--card': tone.bg}} aria-label={`Scheda di ${card.nickname || alias}`}>
-      <div class="pc-cover">{card.cover && <img src={src(card.cover)} alt="Copertina" />}</div>
+      <div class={`pc-cover${!card.cover && card.pattern ? ` pattern-${card.pattern}` : ''}`}>{card.cover && <img src={src(card.cover)} alt="Copertina" />}</div>
       <div class="pc-head">
         <Badge card={card} alias={alias} size={compact ? 56 : 72} />
         <div class="pc-names">
           <h2>{card.nickname || alias}</h2>
           {/* The alias under the title only when it adds something: a nickname above it, or its number. */}
           {(card.nickname || tag) && <p class="pc-handle">{alias}<span class="tag">{tagText(tag)}</span></p>}
-          {card.role !== 'any' && <p class="pc-role">{card.role === 'attack' ? 'Attaccante' : 'Difensore'}</p>}
+          {(card.role !== 'any' || card.title) && <p class="pc-chips">
+            {card.title && <span class="pc-title">{titles[card.title]}</span>}
+            {card.role !== 'any' && <span class="pc-role">{card.role === 'attack' ? 'Attaccante' : 'Difensore'}</span>}
+          </p>}
         </div>
       </div>
+      {card.motto && <p class="pc-bio">«{card.motto}»</p>}
+      {card.emblems.length > 0 && <ul class="pc-emblems" aria-label="Emblemi">
+        {card.emblems.map(e => <li key={e}><Icon name={e} size={20} /></li>)}
+      </ul>}
       {list.length > 0 && <ul class="pc-traits">{list.map(t => <li key={t}>{t}</li>)}</ul>}
       {!compact && stats && (
         <dl class="pc-stats">

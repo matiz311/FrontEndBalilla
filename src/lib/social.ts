@@ -3,7 +3,7 @@ import {authed} from './hooks';
 import {session, activeToken} from './session';
 import {store} from './store';
 import type {Avatar, CardColor, ContactAction, HistoryItem, SocialList, SocialReply} from './types';
-import type {LocalCard} from './cards';
+import type {CardFrame, CardPattern, CardTitle, LocalCard} from './cards';
 
 export const social = store<SocialList>({contacts: [], invites: []});
 let version: string | undefined,
@@ -120,6 +120,12 @@ export const colors: Record<CardColor, {label: string; bg: string; ink: string}>
   teal: {label: 'Acqua', bg: '#5cc4b5', ink: '#0c3324'},
   chalk: {label: 'Gesso', bg: '#e9efe6', ink: '#0c3324'},
 };
+export const titles: Record<CardTitle, string> = {
+  '': 'Nessuno', bomber: 'Bomber', muro: 'Muro', regista: 'Regista', mago: 'Mago della rullata', cecchino: 'Cecchino',
+  capitano: 'Capitano', rookie: 'Matricola', veterano: 'Veterano', leggenda: 'Leggenda del bar',
+};
+export const frames: Record<CardFrame, string> = {'': 'Nessuna', gold: 'Dorata', silver: 'Argentata', bronze: 'Bronzea', wood: 'Di legno', neon: 'Luminosa', team: 'Del colore della scheda'};
+export const patterns: Record<CardPattern, string> = {'': 'Tinta unita', stripes: 'Righe', dots: 'Pois', pitch: 'Campo', gradient: 'Sfumato', carbon: 'Carbonio', waves: 'Onde'};
 export const roles: Record<LocalCard['role'], string> = {any: 'Tutti e due', attack: 'Attacco', defence: 'Difesa'};
 export const hands: Record<LocalCard['hand'], string> = {'': 'Non indicata', right: 'Destra', left: 'Sinistra', both: 'Tutte e due'};
 export const shots: Record<LocalCard['shot'], string> = {

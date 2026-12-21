@@ -5,8 +5,9 @@ import {useCritical} from '../lib/critical';
 import {dateTime, elo, remaining} from '../lib/format';
 import {session} from '../lib/session';
 import {useStore} from '../lib/store';
-import {avatars, colors, handle, hands, roles, shots, tagText, thumbnail, comparisons, changeContact, social, syncSocial, staleSocial} from '../lib/social';
-import {cardByHandle, emptyCard, myCard, onCards, saveMyCard, seenCards, type LocalCard} from '../lib/cards';
+import {avatars, colors, frames, handle, hands, patterns, roles, shots, tagText, titles, thumbnail, comparisons, changeContact, social, syncSocial, staleSocial} from '../lib/social';
+import {cardByHandle, emptyCard, myCard, onCards, saveMyCard, seenCards, MOTTO_MAX, type Emblem, type LocalCard} from '../lib/cards';
+import {onTheme, savedTheme, setTheme, resolve, themeChoices, themes, type ThemeId} from '../lib/theme';
 import {liveSessions} from '../lib/p2p/session';
 import {forgetViews, invalidateMatches, myHistory} from '../lib/views';
 import {inviteTokens} from '../lib/drafts';
@@ -81,7 +82,7 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
   const patch = (part: Partial<LocalCard>) => { set(p => ({...p, ...part})); dirty(true); };
   const image = useAction(async (file: File, key: 'photo' | 'cover') => { patch({[key]: await thumbnail(file, key === 'cover')}); });
   const save = () => {
-    const saved = saveMyCard(profile.playerId, {...card, nickname: card.nickname.trim()});
+    const saved = saveMyCard(profile.playerId, {...card, nickname: card.nickname.trim(), motto: card.motto.replace(/\s+/g, ' ').trim()});
     // A match in progress sends the new card to the table at once.
     for (const s of liveSessions.all()) s.setCard(saved);
     dirty(false);
@@ -132,6 +133,32 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
       </section>
 
       <section class="panel">
+        <h2>Stile</h2>
+        <label for="motto">Motto</label>
+        <input id="motto" value={card.motto} maxLength={MOTTO_MAX} placeholder="Una frase per gli avversari" onInput={e => patch({motto: e.currentTarget.value})} />
+        <Choice label="Titolo" value={card.title} options={titles} onPick={title => patch({title})} />
+        <Choice label="Cornice" value={card.frame} options={frames} onPick={frame => patch({frame})} />
+        <Choice label={`Copertina disegnata${card.cover ? ' (si vede se togli la foto)' : ''}`} value={card.pattern} options={patterns} onPick={pattern => patch({pattern})} />
+        <fieldset class="choice">
+          <legend>Emblemi <span class="tag">{card.emblems.length}/3</span></legend>
+          <div class="avatar-grid">
+            {(Object.keys(avatars) as Avatar[]).filter((a): a is Emblem => a !== 'initial').map(a => {
+              const on = card.emblems.includes(a);
+              return (
+                <button key={a} type="button" class="avatar-pick" aria-pressed={on} aria-label={`Emblema ${avatars[a]}`} title={avatars[a]}
+                  disabled={!on && card.emblems.length >= 3}
+                  onClick={() => patch({emblems: on ? card.emblems.filter(x => x !== a) : [...card.emblems, a]})}>
+                  <Icon name={a} size={26} />
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      </section>
+
+      <ThemePicker />
+
+      <section class="panel">
         <h2>Come giochi</h2>
         <label for="nickname">Soprannome</label>
         <input id="nickname" value={card.nickname} maxLength={32} placeholder={profile.alias} onInput={e => patch({nickname: e.currentTarget.value})} />
@@ -148,6 +175,32 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
         </div>
       </div>
     </div>
+  );
+}
+
+/** App theme (ADR 0018): applied at once, kept on this phone, separate from the card. */
+export function ThemePicker() {
+  const [current, set] = useState<ThemeId>(savedTheme);
+  useEffect(() => onTheme(set), []);
+  return (
+    <section class="panel">
+      <h2>Tema dell’app</h2>
+      <div class="theme-grid" role="group" aria-label="Tema dell’app">
+        {themeChoices.map(c => {
+          const t = c.id === 'auto' ? null : themes.find(x => x.id === c.id)!;
+          const shown = t ?? resolve('auto');
+          return (
+            <button key={c.id} type="button" class="theme-pick" aria-pressed={current === c.id} onClick={() => setTheme(c.id)}
+              style={{background: shown.tokens['--ground'], color: shown.tokens['--chalk'], borderColor: shown.tokens['--line-strong']}}>
+              <span class="theme-dots" aria-hidden="true">
+                {(c.id === 'auto' ? ['#0f5132', '#ffffff', '#e9efe6'] : [t!.tokens['--felt']!, t!.tokens['--wood']!, t!.tokens['--chalk']!]).map((col, i) => <i key={i} style={{background: col}} />)}
+              </span>
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

@@ -1,5 +1,7 @@
 # FrontEndBalilla
 
+**Ramo feat/temi-profilo · 22 dicembre 2026.** Sette temi dell'app più Automatico e scheda con motto, titolo, cornice, copertina disegnata ed emblemi ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)). Solo app, nessuna modifica al servizio. Vitest 115, Playwright 21 + 1 saltato sul mock.
+
 **Ramo feat/redesign · 21 dicembre 2026.** Sopra `feat/amici-amichevole`: interfaccia essenziale senza testi esplicativi, Gioca a riquadri con icone, inviti prima della formazione, tutorial di sei schede al primo avvio dell'app ([ADR 0017](docs/adr/0017-redesign-essenziale.md)). Nessuna modifica al contratto API. Verificato su mock (Playwright e Vitest); da provare su telefono.
 
 **Ramo feat/amici-amichevole · 21 dicembre 2026.** Sopra `feat/profilo`: «Gol» a tutta larghezza e fisso in basso, amichevoli senza Elo e senza firme degli altri, partite tra amici con posto diretto, punteggio tenuto dal creatore e conferma degli amici dall'app entro 24 ore ([ADR 0016](docs/adr/0016-amici-e-amichevoli.md)). Notifica ad app chiusa con un controllo Android ogni 15 minuti, senza Firebase. Richiede BackendBalilla con le migrazioni 0017 e 0018. Verificato su mock (Playwright 21 superati, 1 saltato; Vitest 102); da provare su telefoni fisici e sul Worker.
