@@ -46,3 +46,10 @@ describe('client ↔ public contract v1', () => {
     expect([...used].sort()).toEqual(routes.map(x => x.id).sort());   // the client covers the whole contract
   });
 });
+
+describe('versione dell’app (BackendBalilla ADR 0029)', () => {
+  it('ha il formato atteso dal server', async () => {
+    const {appHeader} = await import('../../src/lib/api');
+    expect(appHeader()).toMatch(/^[0-9A-Za-z.-]+(\+[0-9A-Za-z.-]{1,64})?; (android|web)$/);  // build: «0.4.0+ci.1.1.abc; android»
+  });
+});

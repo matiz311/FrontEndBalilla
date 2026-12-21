@@ -144,3 +144,7 @@ Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz31
 - `POST /v1/me/notify/revoke` (sessione): `token` facoltativo, senza revoca tutti; risposta `revoked`.
 - `POST /v1/notify/pending` (senza sessione): `token`; risposta `items` con `matchId`, `expiresAt`, `alias`, `tag`, `score` delle partite tra amici in attesa della firma del titolare. 401 `notify_revoked` se il gettone non vale più.
 - L'app Android chiama `pending` da WorkManager ogni 15 minuti con rete e mostra una notifica per ogni partita nuova; il tocco apre `balilla://partita?id=…`.
+
+### Versione dell'app · estensione candidata
+
+[ADR 0029 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0029-versione-app-per-giocatore.md). Con una sessione l'app manda `Balilla-App: <versione>[+<build>]; <android|web>`. Il server lo registra, una riga per giocatore, solo su creazione e accettazione di partite, firme, «Metti al tavolo» e amichevoli. Il preflight CORS lo ammette; un server che non lo conosce rifiuta il preflight, quindi il servizio va aggiornato prima dell'app.
