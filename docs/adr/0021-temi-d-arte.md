@@ -17,3 +17,4 @@
 - Astratto perde i cerchi e le righe di sfondo, che finivano sotto i pulsanti, e riceve il suo quadro.
 - Le irregolarità (tessere, pennellate, matita) vengono da un caso ripetibile: ogni build produce lo stesso disegno.
 - Contrasto come gli altri temi: 4,5:1 per testi e «Gol», 3:1 per squadre e aste (test). La scelta resta sul telefono.
+- **Bauhaus e Astratto** si somigliavano (anelli, griglie, fondo crema). Astratto resta com'è, perché nasce dal poster del proprietario. Bauhaus passa ai tessuti al telaio: fondo nero, fili nei colori primari, nessuna curva (Arte moderna v2).

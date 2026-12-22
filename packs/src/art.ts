@@ -31,8 +31,8 @@ export const modern: Theme[] = [
   art('futurismo', 'Futurismo', 'dark', {ground: '#14161f', felt: '#262a3b', chalk: '#fdf4ea', wood: '#f0692e', woodText: '#ff9d6d', teamA: '#ff9a5e', teamB: '#7cc6f0'}),
   // Fans and sunbursts, black and gold.
   art('deco', 'Déco', 'dark', {ground: '#0d1413', felt: '#17302e', chalk: '#f7f1e1', wood: '#cfa957', woodText: '#e6c883', teamA: '#e3c06f', teamB: '#8ad0c2'}),
-  // Circle, square, triangle.
-  art('bauhaus', 'Bauhaus', 'light', {ground: '#efeade', felt: '#fbf9f3', chalk: '#1a1a1a', wood: '#c8321f', woodText: '#ab2817', teamA: '#1f4f9c', teamB: '#bb2d1b'}),
+  // The loom: threads of primary colours on black (kept apart from Astratto, owner's request of 22/12/2026).
+  art('bauhaus', 'Bauhaus', 'dark', {ground: '#141414', felt: '#262729', chalk: '#f5f3ec', wood: '#ee5a42', woodText: '#ff9382', teamA: '#f0c02a', teamB: '#8db4f5'}),
   // A dream plain at dusk.
   art('surrealismo', 'Surrealismo', 'dark', {ground: '#152a3d', felt: '#20415a', chalk: '#fdf0dd', wood: '#e8a95f', woodText: '#f4c68d', teamA: '#f3bb78', teamB: '#a8dbe0'}),
   // Dots, panels, loud colour.

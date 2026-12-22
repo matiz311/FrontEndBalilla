@@ -6,7 +6,7 @@ import type {Theme} from '../../src/lib/theme';
 export interface PackSource {id: string; label: string; version: number; access: 'free' | 'premium'; themes: Theme[]}
 export const sources: PackSource[] = [
   {id: 'antica', label: 'Arte antica', version: 1, access: 'free', themes: ancient},
-  {id: 'moderna', label: 'Arte moderna', version: 1, access: 'free', themes: modern},
+  {id: 'moderna', label: 'Arte moderna', version: 2, access: 'free', themes: modern},
   {id: 'nord', label: 'Amarcord Nord', version: 1, access: 'free', themes: north},
   {id: 'sud', label: 'Amarcord Centro-Sud', version: 1, access: 'free', themes: south},
 ];

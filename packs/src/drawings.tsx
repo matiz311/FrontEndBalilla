@@ -243,14 +243,18 @@ function Deco() {
 }
 
 function Bauhaus() {
-  // Primary shapes on a grid: quarter discs, bars, weaves, one thin diagonal to upset it.
-  const b = '#1f4f9c', r = '#c8321f', y = '#e8b71d', k = '#1a1a1a', c = '#efeade', gr = '#b9b3a4', S = 43.4;
-  const q = (x: number, v: number, t: number, a: string, z: string) => { const X = x * S, Y = v * S, o = [[0, 0, 0], [S, 0, 1], [S, S, 2], [0, S, 3]][t]!; return <g key={`${x}-${v}`}><path d={`M${f(X)} ${f(Y)}h${S}v${S}h${-S}z`} fill={z} /><path d={slice(X + o[0]!, Y + o[1]!, 0, S, o[2]! * Math.PI / 2, (o[2]! + 1) * Math.PI / 2)} fill={a} /><path d={slice(X + o[0]!, Y + o[1]!, 0, S / 2.3, o[2]! * Math.PI / 2, (o[2]! + 1) * Math.PI / 2)} fill={z} /></g>; };
-  return <><Bg c={c} />
-    {q(0, 0, 2, b, c)}{q(1, 0, 3, r, y)}{q(0, 1, 1, k, r)}{q(1, 1, 0, y, b)}{q(0, 2, 0, y, k)}{q(1, 2, 2, b, c)}{q(6, 0, 3, k, y)}{q(7, 0, 2, r, c)}{q(6, 2, 1, b, r)}{q(7, 2, 0, y, k)}{q(5, 2, 3, r, c)}{q(7, 1, 1, b, gr)}
-    <circle cx="152" cy="66" r="52" fill={r} /><path d={slice(152, 66, 0, 52, -Math.PI / 2, Math.PI / 2)} fill={k} /><circle cx="152" cy="66" r="31" fill={c} /><path d={slice(152, 66, 0, 31, Math.PI / 2, Math.PI * 1.5)} fill={b} /><circle cx="152" cy="66" r="12" fill={y} />
-    <path d="M214 0h40v64h-40z" fill={b} /><path d={n(8).map(i => `M214 ${4 + i * 8}h40`).join('')} stroke={c} stroke-width="3" /><path d={poly([[214, 130], [260, 48], [306, 130]])} fill={y} /><path d={poly([[260, 48], [306, 130], [260, 130]])} fill={k} /><path d={n(6).map(i => `M${264 + i * 7} 128v${-60 + i * 12}`).join('')} stroke={c} stroke-width="1.6" />
-    <path d={n(7).map(i => n(5).map(z => ring(266 + i * 5.6, 48 + z * 5.6, 1.5)).join('')).join('')} fill={k} /><path d="M92 126h116M92 121h90M92 116h60" stroke={k} stroke-width="2.4" /><path d="M76 134L330-6" stroke={k} stroke-width="2" /><path d="M84 134L338-6" stroke={r} stroke-width="4" /><path d="M200 0a66 66 0 0 1 0 130" fill="none" stroke={k} stroke-width="1.4" /></>;
+  // The weaving workshop, not the circles: a cloth on the loom, threads over and under, colour changing by steps. No curve at all, so
+  // that it never looks like Astratto.
+  const b = '#2a62c0', r = '#d8351f', y = '#f0bf1f', w = '#f1eee6', k = '#141414', gr = '#6f7480', S = 10, m = new Marks();
+  const warp = [r, r, k, y, b, b, w, k, r, y, y, k, b, w, b, k, y, r, r, w, k, b, b, y, k, r, w, r, k, b, y, y, w, k, r, b], weft = [b, y, k, w, r, r, k, y, b, w, k, r, y];
+  // Large stepped fields decide which thread is on top, and how fine the stripes are.
+  const field = (u: number, v: number) => (u < 11 ? (u + v < 9 ? 0 : v > 8 ? 1 : 2) : u < 23 ? (v < 3 + Math.floor((u - 11) / 3) * 2 ? 3 : 1) : v > 11 - Math.floor((u - 23) / 2) ? 2 : u > 30 && v < 4 ? 1 : 0);
+  for (let u = 0; u < 36; u++) for (let v = 0; v < 13; v++) { const x = u * S, z = v * S, over = (u + v) % 2 === 0, c1 = warp[u]!, c2 = weft[v]!, q = field(u, v);
+    const col = (c: string, t: number) => { for (let i = 0; i < t; i++) m.add(c, `M${f(x + i * S / t + 0.5)} ${z}h${f(S / t - 1)}v${S}h${f(1 - S / t)}z`); }, line = (c: string, t: number) => { for (let i = 0; i < t; i++) m.add(c, `M${x} ${f(z + i * S / t + 0.5)}h${S}v${f(S / t - 1)}h-${S}z`); };
+    if (q === 0) { if (over) col(c1 === k ? gr : c1, 3); else line(c2 === k ? w : c2, 3); } else if (q === 1) line(v % 3 === 0 ? w : v % 3 === 1 ? r : b, over ? 1 : 2); else if (q === 2) col(u % 4 < 2 ? y : u % 4 === 2 ? b : w, over ? 1 : 4); else { if (over) line(y, 4); else col(r, 2); } }
+  // Two solid bars, off balance, and loose threads at the hem.
+  return <><Bg c={k} />{m.fill()}<path d="M140 0h30v90h-30z" fill={k} /><path d="M144 0h22v86h-22z" fill={r} /><path d="M250 40h110v20H250z" fill={k} /><path d="M254 44h106v12H254z" fill={y} /><path d="M40 90h70v20H40z" fill={k} /><path d="M44 94h62v12H44z" fill={w} />
+    <path d={n(9).map(i => `M${146.5 + i * 2.4} 3v80`).join('')} stroke="#a8200f" stroke-width=".7" /><path d={n(4).map(i => `M256 ${46.5 + i * 2.4}h104`).join('')} stroke="#c2930c" stroke-width=".7" /><path d={n(4).map(i => `M46 ${96.5 + i * 2.4}h58`).join('')} stroke="#bdb8aa" stroke-width=".7" /></>;
 }
 
 function Surrealismo() {
@@ -297,7 +301,7 @@ const FRIEZES: Record<ArtId, [number, string, ComponentChildren]> = {
   futurismo: [30, '#262a3b', <><path d="M0 16L10 0h7L7 16z" fill="#f0692e" /><path d="M10 16L20 0h4L14 16z" fill="#f7b03c" /><path d="M20 16L30 0h-3L17 16z" fill="#2f7fc0" /></>],
   astratto: [44, '#efe3c8', <><path d="M0 0h14v16H0z" fill="#56728a" /><path d="M14 0h6v16h-6z" fill="#d0711f" /><circle cx="32" cy="8" r="6" fill="#c4561a" /><circle cx="32" cy="8" r="2.5" fill="#1d1d1b" /><path d="M20 0v16M44 0v16" stroke="#1d1d1b" stroke-width="2" /></>],
   deco: [24, '#0d1413', <g fill="none" stroke="#cfa957" stroke-width="1.6"><path d="M1 16a11 12 0 0 1 22 0M5 16a7 8 0 0 1 14 0M9 16a3 4 0 0 1 6 0M12 0v4" /></g>],
-  bauhaus: [48, '#efeade', <><path d="M0 0h16v16H0z" fill="#1f4f9c" /><circle cx="24" cy="8" r="8" fill="#e8b71d" /><path d="M32 16L40 0l8 16z" fill="#c8321f" /></>],
+  bauhaus: [48, '#141414', <><path d="M1 0h3v16H1zM6 0h3v16H6z" fill="#d8351f" /><path d="M12 1h12v3H12zM12 6h12v3H12zM12 11h12v3H12z" fill="#f0bf1f" /><path d="M26 0h2v16h-2zM30 0h2v16h-2zM34 0h2v16h-2z" fill="#2a62c0" /><path d="M38 3h9v4h-9zM38 10h9v4h-9z" fill="#f1eee6" /></>],
   surrealismo: [60, '#2f6a80', <><path d="M0 11h60v5H0z" fill="#dcae6b" /><path d="M14 0v3M44 0v2" stroke="#f6ecd8" /><circle cx="14" cy="6" r="3.6" fill="#f6ecd8" /><path d="M36 5q8-5 16 0 1 9-4 7-2-5-7 0-6 1-5-7z" fill="#a8322d" /></>],
   africana: [72, '#16110f', <><path d="M0 0h36v5H0z" fill="#f04b2b" /><path d="M36 0h36v5H36z" fill="#f9bd17" /><path d="M2 0h4v5H2zM12 0h4v5h-4zM22 0h4v5h-4z" fill="#fbf6ea" /><path d="M40 0v5M46 0v5M52 0v5M58 0v5M64 0v5M70 0v5" stroke="#16110f" stroke-width="2" /><path d="M2 15l4-7 4 7zM13 15l4-7 4 7z" fill="none" stroke="#fbf6ea" stroke-width="1.8" /><path d="M25 7h15v9H25z" fill="#1f5a96" /><path d="M28 7v9M32 7v9M36 7v9" stroke="#16110f" stroke-width="1.6" /><circle cx="47" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><circle cx="56" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><path d="M62 7h9v9h-9z" fill="#1f8f6a" /><path d="M62 7l9 9M71 7l-9 9" stroke="#16110f" stroke-width="1.4" /></>],
   bozzetto: [90, '#fbfafa', <><path d={n(12).map(i => `M${2 + i * 1.8} ${i % 3}v${13 - (i * 5) % 6}`).join('')} stroke="#c4c1be" stroke-width="1.7" /><path d="M30 13Q38 1 62 5q12 2 18 7-20-5-32-3T30 13z" fill="#b63d1a" /><path d="M34 14Q42 7 58 9t22 3q-14 4-24 3t-22-1z" fill="#3a1d1c" /><path d="M0 10q12-9 24-2t22-1 20 1 24 2M0 9q10-6 24 0t24-2 18 2 24 0M28 14Q38 0 64 5" fill="none" stroke="#1d181b" stroke-width=".7" /></>],

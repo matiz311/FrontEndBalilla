@@ -39,13 +39,13 @@
   },
   {
    "id": "moderna",
-   "version": 1,
+   "version": 2,
    "label": "Arte moderna",
    "access": "free",
    "themes": 9,
-   "file": "moderna-d5750a3de1d9.json",
-   "bytes": 207958,
-   "sha256": "d5750a3de1d9790ccd4b999510ef99f594636b7ffddae0e3b7ee75e59726e59c",
+   "file": "moderna-60b9448115b6.json",
+   "bytes": 225917,
+   "sha256": "60b9448115b63f395141daf42b8f440f1ebe7b5dd36c4049e878d34010568d26",
    "swatches": [
     [
      "#fafcfd",
@@ -64,8 +64,8 @@
      "#cfa957"
     ],
     [
-     "#fbf9f3",
-     "#c8321f"
+     "#262729",
+     "#ee5a42"
     ],
     [
      "#20415a",

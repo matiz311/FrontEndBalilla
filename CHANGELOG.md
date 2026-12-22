@@ -8,6 +8,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+- **Pacchetto Arte moderna v2:** Bauhaus ridisegnato come tessuto al telaio su fondo nero, perché somigliava ad Astratto. Non richiede una nuova versione dell'app.
 
 ## [0.5.1] - 2026-12-22
 
