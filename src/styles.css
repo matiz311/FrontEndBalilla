@@ -597,3 +597,18 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 .theme-dots { display: flex; gap: 0.25rem; }
 .theme-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(127,127,127,.5); }
 @media (prefers-reduced-motion: no-preference) { .app { transition: background-color 0.2s; } }
+
+/* ---- Theme «Astratto» (22/12/2026): flat shapes of a cubist poster behind every screen, never behind text ---------- */
+html[data-theme="astratto"] body {
+  background:
+    radial-gradient(circle at 100% 18%, transparent 0 34px, #c4561a 35px 52px, #efe3c8 53px 60px, #56728a 61px 74px, transparent 75px) no-repeat,
+    linear-gradient(90deg, transparent calc(100% - 7px), #1d1d1b calc(100% - 7px) calc(100% - 4px), transparent calc(100% - 4px)) no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 18px, rgba(29,29,27,.14) 18px 20px, transparent 20px 38px, rgba(196,86,26,.16) 38px 46px) left bottom / 100% 120px no-repeat,
+    var(--ground);
+  background-attachment: fixed;
+}
+html[data-theme="astratto"] .panel, html[data-theme="astratto"] .group { border: 2px solid var(--line-strong); }
+.pc-cover.pattern-abstract { background:
+  radial-gradient(circle at 78% 50%, #efe3c8 0 10px, #c4561a 11px 20px, #efe3c8 21px 26px, #1d1d1b 27px 29px, transparent 30px),
+  radial-gradient(circle at 24% 120%, #1d1d1b 0 34px, transparent 35px),
+  linear-gradient(90deg, #56728a 0 18%, #efe3c8 18% 22%, #d0711f 22% 34%, #1d1d1b 34% 35%, #e7d8b8 35% 62%, #1d1d1b 62% 63%, #56728a 63% 100%); }

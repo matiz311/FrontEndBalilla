@@ -21,10 +21,10 @@ export interface LocalCard {
 }
 export type CardTitle = '' | 'bomber' | 'muro' | 'regista' | 'mago' | 'cecchino' | 'capitano' | 'rookie' | 'veterano' | 'leggenda';
 export type CardFrame = '' | 'gold' | 'silver' | 'bronze' | 'wood' | 'neon' | 'team';
-export type CardPattern = '' | 'stripes' | 'dots' | 'pitch' | 'gradient' | 'carbon' | 'waves';
+export type CardPattern = '' | 'stripes' | 'dots' | 'pitch' | 'gradient' | 'carbon' | 'waves' | 'abstract';
 export const TITLES: CardTitle[] = ['', 'bomber', 'muro', 'regista', 'mago', 'cecchino', 'capitano', 'rookie', 'veterano', 'leggenda'];
 export const FRAMES: CardFrame[] = ['', 'gold', 'silver', 'bronze', 'wood', 'neon', 'team'];
-export const PATTERNS: CardPattern[] = ['', 'stripes', 'dots', 'pitch', 'gradient', 'carbon', 'waves'];
+export const PATTERNS: CardPattern[] = ['', 'stripes', 'dots', 'pitch', 'gradient', 'carbon', 'waves', 'abstract'];
 export const MOTTO_MAX = 80;
 export type Emblem = Exclude<Avatar, 'initial'>;
 export interface SeenCard {playerId: string; alias: string; tag: number | null; card: LocalCard; seenAt: number}

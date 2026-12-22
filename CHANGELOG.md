@@ -8,6 +8,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+- **Tema Astratto:** carta crema, linee nere, blu ardesia e arancio, con anelli e righe ai margini dello schermo; anche come copertina della scheda ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)).
 
 ## [0.4.2] - 2026-12-22
 

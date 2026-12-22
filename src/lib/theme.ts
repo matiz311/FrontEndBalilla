@@ -3,7 +3,7 @@
 // Every theme keeps the contrast of DESIGN.md (4.5:1 for text): tests/unit/theme.test.ts checks it.
 
 export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso'
-  | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio';
+  | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio' | 'astratto';
 type Tokens = Record<string, string>;
 export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens}
 
@@ -72,6 +72,14 @@ export const themes: Theme[] = [
     '--team-a': '#1f5fae', '--team-b': '#c0392b', '--team-a-text': '#1b529a', '--team-b-text': '#9e3520',
     '--up': '#285c31', '--down': '#9e3520', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e5efdc', '--notice-bg': '#f8ebc4',
     '--focus': '#a35f00'}},
+  // Abstract (owner's request of 22/12/2026, from a cubist-style poster): cream paper, black lines, slate blue and
+  // burnt orange. The art behind the screens is drawn in styles.css (html[data-theme="astratto"]).
+  {id: 'astratto', label: 'Astratto', scheme: 'light', tokens: {
+    '--ground': '#efe3c8', '--felt': '#f8f0de', '--felt-alt': '#f4ead3', '--felt-deep': '#e7d8b8', '--line': '#cbb892', '--line-strong': '#1d1d1b',
+    '--chalk': '#1d1d1b', '--muted': '#4a463e', '--wood': '#c4561a', '--wood-text': '#9a4212',
+    '--team-a': '#56728a', '--team-b': '#d0711f', '--team-a-text': '#3b5468', '--team-b-text': '#8f4510',
+    '--up': '#2f5d3a', '--down': '#8f4510', '--error': '#8a1f0f', '--error-bg': '#f9ddd2', '--info-bg': '#e3e6e3', '--notice-bg': '#f6e6b8',
+    '--focus': '#3b5468'}},
   {id: 'gesso', label: 'Gesso', scheme: 'light', tokens: {
     '--ground': '#f3f0e8', '--felt': '#ffffff', '--felt-alt': '#f8f6f0', '--felt-deep': '#e9e4d8', '--line': '#d8d1c1', '--line-strong': '#9c927c',
     '--chalk': '#1b2a21', '--muted': '#4c5a50', '--wood': '#8a5a2b', '--wood-text': '#7a4c20',
