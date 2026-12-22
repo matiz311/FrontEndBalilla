@@ -3,7 +3,7 @@ import {beginCritical} from './critical';
 import {apiBase, native} from './platform';
 import {installed} from './release';
 import type {
-  FriendlyMatch, ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
+  PendingNotifications, FriendlyMatch, ConfirmResult, ContestResult, MatchStatus, DeclarationInput, Format, HistoryItem, LeaderboardItem, MatchDetail, MatchSummary, Page,
   PairingAccepted, PairingCreated, PairingPreview, Profile, PublicBoard, Session, ShareCreated, ShareItem, ShareScope, SharedView,
   SignupResult, SubmissionChallenge, Team, TransferStatus,
 } from './types';
@@ -142,7 +142,7 @@ export function createApi(transport: Transport = defaultTransport()) {
     // Notifications with the app closed (BackendBalilla ADR 0028)
     notifyCreate: (s: string) => call<{token: string}>('POST', '/me/notify', {bearer: s, body: {}}),
     /** What the Android background check reads (also usable from the web for a check on demand). */
-    notifyPending: (token: string) => call<{items: {matchId: string; expiresAt: number; alias: string | null; tag?: number | null; score: [number, number]}[]}>('POST', '/notify/pending', {body: {token}}),
+    notifyPending: (token: string) => call<PendingNotifications>('POST', '/notify/pending', {body: {token}}),
     notifyRevoke: (s: string, token?: string) => call<{revoked: number}>('POST', '/me/notify/revoke', {bearer: s, body: token ? {token} : {}}),
 
     // Friendly matches (no Elo)

@@ -24,7 +24,7 @@ Non sono disponibili dispositivi Apple.
    - le passkey create dal sito non valgono nell'app: chi passa all'app si registra di nuovo o usa il codice di recupero.
 4. **Sessione persistente solo nell'app.** Il token di sessione resta nell'archivio protetto dal Keystore (`capacitor-secure-storage-plugin`) fino alla scadenza (30 giorni, lato server) o al logout. La passkey resta obbligatoria per accesso, firme, contestazioni e autorizzazione dei dispositivi. La PWA non cambia: sessione solo in memoria.
 5. **Chiamate API** con HTTP nativo verso `https://bou5p2d.pages.dev/v1`, senza intestazione `Origin` e con token Bearer, come già ammesso dal router del Worker. Il contratto `/v1` non cambia.
-6. **Aggiornamenti** (sostituiscono il service worker nell'app):
+6. **Aggiornamenti** (sostituiscono il service worker nell'app; quando si installano lo decide ora l'[ADR 0024](0024-aggiornamenti-discreti.md)):
    - l'app legge `update.json` dell'ultima release a ogni avvio, al ritorno in primo piano e ogni 10 minuti;
    - una versione con `versionCode` maggiore si installa da sola fuori dalle operazioni critiche (`src/lib/critical.ts`);
    - `BalillaUpdater` scarica solo da `github.com/matiz311/FrontEndBalilla/releases/download/`, segue i reindirizzamenti HTTPS solo verso GitHub e verifica dimensione e SHA-256;

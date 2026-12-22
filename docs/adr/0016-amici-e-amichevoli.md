@@ -14,8 +14,8 @@ Schermata `/amichevole`, da Gioca. Un telefono segna per tutti, nessuno firma, g
 ## Partita tra amici
 
 - Nella partita in formazione, «Gioca con gli amici, senza QR» → «Metti al tavolo»: l'amico entra subito, senza accettare. Resta possibile l'invito da accettare.
-- Sul telefono del creatore il segnapunti è locale (nessun collegamento tra telefoni): segna per tutti, chiude e firma con la dichiarazione già compilata.
-- Gli amici trovano «Da confermare» in Gioca (all'apertura e al rientro nell'app) e, nella partita, «Confermi il risultato?» con il punteggio firmato dal creatore: una firma, come sempre. Possono cambiare il risultato: senza l'accordo di tutti l'Elo non cambia.
+- Il creatore può segnare per tutti e firmare per primo. Dalla 0.5.0 anche gli amici collegati possono segnare dal proprio telefono.
+- Gli amici trovano «Da confermare» in Gioca (all'apertura e al rientro nell'app) e, nella partita, «Confermi il risultato?» con il punteggio firmato dal creatore: una firma, come sempre. Possono cambiare il risultato: tutti devono firmare. Nel doppio, dopo la quarta firma, bastano tre punteggi uguali per confermare. Nel singolo servono due punteggi uguali.
 - 24 ore per firmare dopo la prima firma.
 - Notifica ad app chiusa (richiesta del proprietario, stesso giorno): dopo l'accesso l'app ottiene un gettone di sola lettura e il plugin nativo `BalillaNotify` pianifica con WorkManager un controllo ogni 15 minuti con rete. Ogni partita nuova da confermare diventa una notifica «Partita firmata: confermi?»; il tocco apre la partita (`balilla://partita?id=…`). Su Android 13 e successivi l'app chiede il permesso delle notifiche. All'uscita il controllo si ferma. Niente Firebase: non serve un progetto Google e funziona anche sui Huawei senza servizi Google ([ADR 0028 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0028-notifiche-senza-servizi-terzi.md)). Ritardo fino a 15 minuti; il risparmio energetico di alcuni telefoni può allungarlo.
 

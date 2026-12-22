@@ -413,7 +413,8 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
         .map(m => ({matchId: m.matchId, expiresAt: m.expiresAt, ...(({alias, tag}) => ({alias, tag}))(proposalOf(db.matches.get(m.matchId))),
           score: proposalOf(db.matches.get(m.matchId)).score}));
       const requests = [...db.links.values()].filter(l => !l.accepted && l.recipient === accountId).map(l => ({alias: alias(l.sender), tag: tagOf(l.sender)}));
-      return {items, requests, tables: tablesOf(accountId)};
+      const tables = tablesOf(accountId).map(t => ({...t, expiresAt: db.matches.get(t.matchId).expiresAt}));
+      return {items: items.slice(0, 20), requests: requests.slice(0, 20), tables: tables.slice(0, 10)};
     },
     listTeams(req, {accountId}) {
       const rec = list => ({played: list.length, won: list.filter(Boolean).length});
@@ -539,11 +540,11 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       const existing = db.requests.get(key);
       if (existing) {
         const m = db.matches.get(existing);
-        if (m.format !== format || m.expiresAt - m.createdAt !== ttlMs) fail(409, 'state_conflict');
+        if (m.format !== format || m.initialTtlMs !== ttlMs) fail(409, 'state_conflict');
         return {matchId: m.matchId, status: refresh(m).status};
       }
       const createdAt = now();
-      const m = {matchId: id(), format, status: 'invited', createdAt, expiresAt: createdAt + ttlMs, version: 1, score: null, decidedAt: null,
+      const m = {matchId: id(), format, status: 'invited', createdAt, initialTtlMs: ttlMs, expiresAt: createdAt + ttlMs, version: 1, score: null, decidedAt: null,
         participants: [{playerId: accountId, team: 'A', slot: 0}], submissions: new Map(), drafts: new Map(), contests: new Set()};
       db.matches.set(m.matchId, m); db.requests.set(key, m.matchId);
       return {matchId: m.matchId, status: m.status};

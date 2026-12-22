@@ -1,5 +1,5 @@
 import {useId} from 'preact/hooks';
-import type {Kit} from '../lib/theme-clubs';
+import type {Kit} from '../lib/theme-seed';
 
 /** Our symbol for the city themes: a table-football man on his rod, dressed in the theme's colours (ADR 0020). */
 export function TableMan({kit, size = 40}: {kit: Kit; size?: number}) {

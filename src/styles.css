@@ -220,6 +220,10 @@ button.wood svg { color: var(--wood-text); }
   background: var(--info-bg); border-bottom: 1px solid var(--line); }
 .update-banner p { margin: 0 0 0.4rem; max-width: 40rem; }
 .update-banner .row { max-width: 40rem; }
+/* An update that waits for the player: same weight as the notices of ADR 0019. */
+.update-banner.call { background: var(--notice-bg); border-bottom: 2px solid var(--wood); }
+.update-banner.call > p:first-child { font-size: 1.0625rem; }
+.update-banner.call svg { vertical-align: -0.35em; margin-right: 0.5rem; color: var(--wood-text); }
 .update-banner.mandatory { background: var(--notice-bg); }
 .update-banner.done { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 button.link { width: auto; min-height: 48px; border: 0; background: none; text-decoration: underline; color: inherit; margin: 0; padding-inline: 0.25rem; font-weight: 400; }
@@ -231,6 +235,8 @@ details summary { cursor: pointer; min-height: 48px; padding: 0.7rem 0; font-wei
 @media (min-width: 48rem) {
   main { max-width: 52rem; padding-bottom: 2rem; }
   .tabbar { position: sticky; top: 0; bottom: auto; justify-content: center; order: -1; }
+  .app:has(.art-frieze) .tabbar { top: 16px; }
+  .art-frieze { order: -2; }
   .tabbar a { flex: 0 1 9rem; flex-direction: row; min-height: 56px; border-top: 0; border-bottom: 3px solid transparent; }
   .tabbar a.active { border-bottom-color: var(--wood); }
   .row > * { flex: 0 1 auto; }
@@ -333,6 +339,7 @@ details summary { cursor: pointer; min-height: 48px; padding: 0.7rem 0; font-wei
   /* Anything outside the two columns (connection status, notices) spans the full width above them. */
   .live > :not(.table-side):not(.controls-side) { grid-column: 1 / -1; }
   .table-side { position: sticky; top: max(0.5rem, env(safe-area-inset-top)); }
+  .app:has(.art-frieze) .table-side { top: calc(24px + env(safe-area-inset-top, 0px)); }
   .board-goals { font-size: clamp(3.25rem, min(14vw, 18svh), 9rem); }
 }
 @media (orientation: landscape) and (max-height: 32rem) {
@@ -695,11 +702,14 @@ form > .choice + button.primary { margin-top: 1rem; }
 .screen-head .table-man, .screen-head .crest { margin-left: auto; }
 
 /* ---- Art themes (ADR 0021): a frieze above and the picture behind the page, faint ---------------------- */
-.art-frieze { height: 16px; margin-top: env(safe-area-inset-top); background-repeat: repeat-x; background-size: auto 16px; }
+.art-frieze { position: sticky; z-index: 3; top: env(safe-area-inset-top, 0px); flex: none; height: 16px; margin-top: env(safe-area-inset-top); background-repeat: repeat-x; background-size: auto 16px; }
 .art-backdrop { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .theme-art { display: block; width: 100%; height: 52px; object-fit: cover; border-radius: var(--r-chip); }
-body.in-duel .art-frieze, body.in-duel .art-backdrop { display: none; }
-@media (prefers-contrast: more) { .art-backdrop { display: none; } }
+html:has(.art-frieze) { scroll-padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
+.crest-backdrop { position: fixed; z-index: -1; inset: 0; display: grid; place-items: center; overflow: hidden; pointer-events: none; }
+.crest-backdrop img { width: min(104vw, 78svh); height: auto; }
+body.in-duel .art-frieze, body.in-duel .art-backdrop, body.in-duel .crest-backdrop { display: none; }
+@media (prefers-contrast: more) { .art-backdrop, .crest-backdrop { display: none; } }
 
 /* ---- Shop: themes, palettes and packs (ADR 0022) -------------------------------------------------------------------- */
 .shop-now { text-align: center; }
@@ -733,7 +743,15 @@ button.pack-auto { margin-bottom: 0.5rem; }
 .pack-row i { flex: 1 1 0; max-width: 14px; height: 22px; border-radius: 3px; }
 .pack-body { padding: 0 0.75rem 0.75rem; display: grid; gap: 0.6rem; }
 .pack.offer { padding: 0.75rem 0.9rem; }
+.pack-new { margin-left: 0.5rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--chalk); color: var(--ground); font-size: 0.75rem; vertical-align: 0.1em; white-space: nowrap; }
+.packs + .error, .packs + .hint, .packs + .secondary { margin-top: 0.75rem; }
 .offer-row { display: flex; align-items: center; gap: 0.75rem; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
 button.swatch { margin: 0; padding: 0; min-width: 0; width: auto; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 4px; }
 button.swatch[aria-pressed="true"] { outline: 3px solid var(--chalk); outline-offset: -1px; box-shadow: inset 0 0 0 3px var(--felt); }
+
+/* City themes (ADR 0023): the «Gol» of team A in the true colour of the team, with the crest behind the word. */
+.goal-pad .goal.team-A:not(:disabled), .dock-row .goal.team-A:not(:disabled), .duel button.goal.team-A:not(:disabled), .shop-table .team-A span {
+  position: relative; isolation: isolate; overflow: hidden; background: var(--goal-a, var(--team-a)); color: var(--goal-a-ink, var(--ground)); box-shadow: inset 0 0 0 2px var(--goal-a-edge, transparent); }
+.goal-pad .goal.team-A:not(:disabled)::before, .dock-row .goal.team-A:not(:disabled)::before, .duel button.goal.team-A:not(:disabled)::before, .shop-table .team-A span::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; background: var(--goal-a-art, none) center / auto 175% no-repeat; opacity: var(--goal-a-art-opacity, 0); }

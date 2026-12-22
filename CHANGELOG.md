@@ -12,15 +12,31 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 ### Novità
 - **Storico:** «Partite» ed «Elo» mostravano le stesse partite e diventano una scheda sola. In alto «Come stai andando», come nelle amichevoli, con l'Elo attuale e la variazione delle ultime dieci; ogni partita riporta esito, risultato dal tuo lato e variazione di Elo. Le partite scadute e annullate non compaiono più nell'app, nemmeno in Gioca e nello storico condiviso: restano solo nel database.
 
+## [0.5.3] - 2026-12-22
+
 ### Correzioni
+- **Aggiornamenti dell'app Android:** l'APK si scarica in silenzio e l'installazione è un passo separato. Parte con «Aggiorna ora», oppure da sola dopo un minuto senza tocchi su una schermata senza attività; mai durante partite, inviti, moduli, finestre aperte, scaricamento dei temi o con l'app in secondo piano ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)).
+- **Dopo un rifiuto di Android** la stessa versione non viene riproposta da sola, e l'APK già scaricato non si riscarica.
+- **Avviso più visibile:** barra con filetto di legno e segno sulla scheda Profilo, che resta anche dopo «Più tardi». Durante una partita non compare nulla. «Più tardi» ora vale anche per i controlli successivi e per gli avvisi di permesso ed errore.
 - **Amichevoli:** partita in corso e risultati da inviare restano legati all'account che li ha segnati. Prima, cambiando account sullo stesso telefono, finivano nello storico dell'altro.
 - **Amichevoli:** un risultato salvato durante un invio non viene più sovrascritto; con la memoria del telefono piena non compare più «salvato» se il servizio non l'ha ricevuto; un risultato rifiutato dal servizio lo dice, invece di restare «in attesa di rete».
 - **Uscita dall'account:** il gettone delle notifiche di questo telefono viene revocato anche sul servizio.
-- **Build:** nuovo tentativo quando Maven Central risponde 429 e un solo APK per ogni push di una PR interna. La ricerca di segreti riconosce anche i gettoni `notify.`.
+- **Temi delle città:** lo scudetto fa da sfondo tenue a tutta l'app; la squadra A prende il colore principale della città e il suo «Gol» ha lo scudetto dietro la parola ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)).
+- **Temi d'arte:** il fregio resta fisso in alto mentre si scorre. In Astratto i «Gol» sono più leggibili.
+- **Pacchetti:** nell'app restano solo Tavoli e Atmosfere. I Migliori di Italia e Italia si scaricano dallo Shop; Astratto passa in Arte moderna v3 ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)).
+- **Pacchetti nuovi:** l'app li cerca da sola all'accesso e quando torna in primo piano, al massimo ogni sei ore, e sempre a ogni ingresso nello Shop, e li segnala sulla scheda Shop. «Cerca nuovi pacchetti» controlla subito. I prossimi pacchetti non richiedono una release (ADR 0022).
+- **Pacchetto Coro sintetico v1:** dodici temi con disegni originali e verticali, nove nella tecnica e nei colori di altrettanti video musicali e tre dal mondo delle voci sintetiche ([ADR 0025](docs/adr/0025-coro-sintetico.md)). Si scarica anche dalle app 0.5.1 e 0.5.2. I quadri sono sviluppati con three.js e perfect-freehand, usati solo per generare i pacchetti ([ADR 0026](docs/adr/0026-strumenti-per-i-disegni.md)).
+- **Contratto e mock:** allineati contratto v1, tipi client e mock ai campi già restituiti per partite, inviti e notifiche; precisate la cache della bacheca e le regole del doppio. Il mock accetta la ripetizione della creazione con la durata iniziale anche dopo il cambio di scadenza del tavolo.
+- **Build:** nuovo tentativo quando Maven Central risponde 429 e un solo APK per ogni push di una PR interna. La ricerca di segreti riconosce anche i gettoni `notify.`. `packs/branch.mjs` prepara il ramo `packs` senza togliere i file usati dalle app precedenti.
 
 ### Limiti e verifica
+- Il passaggio da 0.5.2 a 0.5.3 usa ancora il vecchio comportamento degli aggiornamenti: le novità valgono dall'aggiornamento successivo.
+- Il controllo di Google Play Protect su un APK nuovo dipende da Android e non si può disattivare dall'app. Compare solo quando l'installazione parte.
+- Chi usava un tema uscito dall'app lo ritrova dopo il primo avvio con la rete; fino ad allora vede Tavolo.
+- Le amichevoli già sul telefono passano, una sola volta, al primo account che le apre: le versioni precedenti non registravano di chi fossero.
 - I gettoni delle notifiche creati fino alla 0.5.2 non si possono revocare dal telefono: lasciano il posto ai nuovi (massimo cinque per account).
-- Nessuna modifica al contratto. Da provare su telefoni fisici.
+- Un pacchetto appena pubblicato può comparire con cinque minuti di ritardo (cache di GitHub).
+- Nessuna modifica al servizio. Test unitari e flussi sul mock; da provare su telefoni fisici, in particolare installazione, Play Protect, cambio di account e uscita con le notifiche attive.
 
 ## [0.5.2] - 2026-12-22
 

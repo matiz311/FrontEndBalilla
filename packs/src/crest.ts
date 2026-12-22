@@ -35,7 +35,7 @@ export function crest({shape, layout, field, on, a, b, charge}: CrestSpec): stri
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 92" width="80" height="92"><clipPath id="c"><path d="${d}"/></clipPath><g clip-path="url(#c)">${body}</g>${s(d, '#ffffff', 5)}${s(d, k, 2.4)}</svg>`.replace(/(\.\d)00\b/g, '$1').replace(/(\.\d+?)0+(?=[^\d])/g, '$1');
 }
 
-// ---- Charges of the cities inside the app
+// ---- Charges of «I Migliori di Italia» and «Italia»; those of the Amarcord cities are in crests.ts
 const waves = (y: number, c: string, n = 2) => s(times(n, i => `M-20 ${y + i * 5}q5-4 10 0t10 0 10 0 10 0`), c, 2);
 const vesuvio: Charge = c => p('M-20 10L-9-8-5-10-2-7 2-9 5-12 20 10z', c) + s('M1-13q-4-3 0-6', c, 2) + waves(14, c);
 const mole: Charge = (c, d) => p('M-1.200-22h2.400L2-12H-2zM-4-12h8v4h-8zM-6-8h12L13 5H-13zM-15 6h30v3h-30zM-13 9h26v9h-26z', c) + s('M-3-7L-6 4M3-7L6 4M0-7V4', d, 1.2) + p(times(5, i => `M${-11 + i * 5} 18v-5a1.500 1.500 0 0 1 3 0v5z`), d);

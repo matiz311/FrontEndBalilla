@@ -4,6 +4,19 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.3 — 22 dicembre 2026
+
+**La tua città scende in campo e lo Shop si riempie di temi.**
+
+- Con un tema delle città lo scudetto riempie lo sfondo, la squadra A gioca con i suoi colori e il «Gol» porta lo scudetto.
+- Nuovo pacchetto Coro sintetico: dodici temi disegnati come video musicali.
+- Le città ora si scaricano dallo Shop e Astratto è in Arte moderna. Se ne usavi uno, torna da solo appena c'è rete.
+- Quando esce un pacchetto di temi vedi un numero sulla scheda Shop, senza aggiornare l'app.
+- Gli aggiornamenti non interrompono più: si installano quando tocchi «Aggiorna ora» o quando l'app è ferma, mai durante una partita.
+- Le amichevoli restano legate al tuo account, anche se sullo stesso telefono entra qualcun altro.
+
+**Distribuzione:** GitHub Release v0.5.3, aggiornamento facoltativo dall'app.
+
 ## 0.5.2 — 22 dicembre 2026
 
 **Ogni città ha il suo scudetto.**
