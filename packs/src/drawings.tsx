@@ -1,6 +1,5 @@
 import type {ComponentChildren, VNode} from 'preact';
-import {optimize} from 'svgo/browser';
-import {choirFriezes, choirScenes, TH, TW} from './choir';
+import {choirFriezes, choirPictures, type ChoirId} from './choir';
 import {Bg, chance, Clip, curve, f, H, Marks, n, on, pencil, poly, ring, slice, W, type P} from './draw';
 
 // Drawings of the art themes (ADR 0021), turned into text by packs/build.mjs. Abstract compositions: no figure and no face, only
@@ -265,11 +264,8 @@ function Pop() {
 
 const SCENES = {classico: Classico, bizantino: Bizantino, gotico: Gotico, rinascimento: Rinascimento, barocco: Barocco, neoclassico: Neoclassico,
   impressionismo: Impressionismo, liberty: Liberty, futurismo: Futurismo, astratto: Astratto, deco: Deco, bauhaus: Bauhaus, surrealismo: Surrealismo, pop: Pop,
-  africana: Africana, bozzetto: Bozzetto,
-  ...choirScenes};
-export type ArtId = keyof typeof SCENES;
-/** Drawn upright, TW x TH; the others are W x H. */
-const TALL: ReadonlySet<string> = new Set(Object.keys(choirScenes));
+  africana: Africana, bozzetto: Bozzetto};
+export type ArtId = keyof typeof SCENES | ChoirId;
 
 /** Repeated ornament under the status bar: [unit width, ground, drawing], 16 units tall. */
 const FRIEZES: Record<ArtId, [number, string, ComponentChildren]> = {
@@ -307,8 +303,5 @@ function markup(node: unknown): string {
 export function drawing(id: ArtId): {scene: string; frieze: string} {
   const [w, ground, unit] = FRIEZES[id];
   const svg = (width: number, height: number, body: unknown) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${markup(body)}</svg>`;
-  const [sw, sh] = TALL.has(id) ? [TW, TH] : [W, H];
-  // Colours stay written as #rrggbb: the app reads them to keep the text readable over the picture.
-  const light = (x: string) => TALL.has(id) ? optimize(x, {multipass: true, floatPrecision: 1, plugins: [{name: 'preset-default', params: {overrides: {convertColors: {names2hex: true, shorthex: false, shortname: false}, cleanupIds: false}}}]}).data : x;
-  return {scene: light(svg(sw, sh, SCENES[id]())), frieze: svg(w, 16, [<rect width={w} height="16" fill={ground} />, unit])};
+  return {scene: id in choirPictures ? choirPictures[id as ChoirId] : svg(W, H, SCENES[id as keyof typeof SCENES]()), frieze: svg(w, 16, [<rect width={w} height="16" fill={ground} />, unit])};
 }
