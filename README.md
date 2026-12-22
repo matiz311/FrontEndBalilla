@@ -1,6 +1,6 @@
 # FrontEndBalilla
 
-**Versione 0.5.2, non ancora pubblicata · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
+**Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
 
 **Release 0.5.1 · 22 dicembre 2026.** Shop dei temi con tavolozze per parte e pacchetti scaricabili separati dalla versione dell'app ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)); quindici temi per corrente artistica con disegni originali ([ADR 0021](docs/adr/0021-temi-d-arte.md)) e trenta nei colori delle altre città viste in prima divisione dal 2000 (ADR 0020). L'app Android scarica i pacchetti dal ramo `packs`, pubblicato il 22/12/2026. Vitest 303.
 
