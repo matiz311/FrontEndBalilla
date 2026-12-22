@@ -9,6 +9,9 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+### Novità
+- **Storico:** «Partite» ed «Elo» mostravano le stesse partite e diventano una scheda sola. In alto «Come stai andando», come nelle amichevoli, con l'Elo attuale e la variazione delle ultime dieci; ogni partita riporta esito, risultato dal tuo lato e variazione di Elo. I risultati annullati non contano.
+
 ### Correzioni
 - **Amichevoli:** partita in corso e risultati da inviare restano legati all'account che li ha segnati. Prima, cambiando account sullo stesso telefono, finivano nello storico dell'altro.
 - **Amichevoli:** un risultato salvato durante un invio non viene più sovrascritto; con la memoria del telefono piena non compare più «salvato» se il servizio non l'ha ricevuto; un risultato rifiutato dal servizio lo dice, invece di restare «in attesa di rete».

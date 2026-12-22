@@ -44,8 +44,13 @@ test('singolo: registrazione, invito QR, dichiarazioni firmate, Elo, condivision
   expect(Number((await rowA.getByRole('cell').nth(2).textContent())!.replace(/\D/g, ''))).toBeGreaterThan(1000);
 
   await a.getByRole('link', {name: 'Storico'}).click();
-  await a.getByRole('tab', {name: 'Elo', exact: true}).click();
-  await expect(a.getByText(/Elo 1000 → 10\d\d \(\+/)).toBeVisible();
+  // One list for matches and Elo, with the same summary as the friendly matches.
+  await expect(a.getByRole('tab')).toHaveText(['Partite', 'Amichevoli']);
+  await expect(a.getByRole('heading', {name: 'Come stai andando'})).toBeVisible();
+  await expect(a.getByRole('row', {name: /Singolo 1 100% 10–7/})).toBeVisible();
+  const played = a.getByRole('link', {name: /Vittoria Tu contro .*, 10 a 7/});
+  await expect(played).toContainText(/Elo 1000 → 10\d\d\+/);
+  if (process.env.SHOT) await a.screenshot({path: process.env.SHOT, fullPage: true});
 
   // Read-only share without an account, then revocation.
   const shared = a.waitForResponse(r => r.url().endsWith('/v1/shares') && r.request().method() === 'POST');
@@ -369,8 +374,8 @@ test('partita in corso annullata dal segnapunti: si ferma per tutti, senza Elo',
     await expect(p.locator('.rating-value')).toHaveText('1000');
     await expect(p.getByText('Il grafico compare dopo la prima partita confermata.')).toBeVisible();
     await p.getByRole('link', {name: 'Storico', exact: true}).click();
-    await p.getByRole('tab', {name: 'Elo', exact: true}).click();
-    await expect(p.getByText('Nessuna variazione Elo registrata.')).toBeVisible(SYNC);
+    await expect(p.getByText('Nessuna partita.')).toBeVisible(SYNC);
+    await expect(p.getByRole('heading', {name: 'Come stai andando'})).toHaveCount(0);
     await expect(p.getByText(/Elo \d+ → \d+/)).toHaveCount(0);
   }
 });

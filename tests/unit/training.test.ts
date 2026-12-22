@@ -1,8 +1,8 @@
 import {describe, expect, it} from 'vitest';
-import {friendlySide, percent, training} from '../../src/lib/training';
+import {friendlySide, percent, rated, ratedSide, training} from '../../src/lib/training';
 import {alertsOf} from '../../src/lib/alerts';
 import {LiveSession} from '../../src/lib/p2p/session';
-import type {FriendlyMatch} from '../../src/lib/types';
+import type {FriendlyMatch, HistoryItem, PublicParticipant} from '../../src/lib/types';
 
 const f = (score: [number, number], over: Partial<FriendlyMatch> = {}): FriendlyMatch =>
   ({id: 'x', format: '1v1', team: 'A', names: ['Luca'], score, startedAt: 1, endedAt: 2, ...over});
@@ -20,6 +20,30 @@ describe('andamento delle amichevoli', () => {
     expect(friendlySide(f([1, 0]), 'theirs')).toBe('Luca');
     const d = f([1, 0], {format: '2v2', names: ['Sara', 'Ugo', ''], teamNames: ['', 'Ospiti']});
     expect([friendlySide(d, 'mine'), friendlySide(d, 'theirs')]).toEqual(['Tu e Sara', 'Ospiti']);
+  });
+});
+
+describe('andamento delle partite con Elo', () => {
+  const p = (alias: string, team: 'A' | 'B', slot = 0, tag = 1): PublicParticipant => ({alias, tag, team, slot});
+  const single = [p('Ada', 'A'), p('Luca', 'B')], double = [p('Ada', 'A'), p('Sara', 'A', 1), p('Luca', 'B'), p('Ugo', 'B', 1)];
+  const h = (score: [number, number] | null, deltaMilli: number, over: Partial<HistoryItem> = {}): HistoryItem =>
+    ({eventSeq: 1, matchId: 'm', decidedAt: 1, team: 'A', score, voided: false, beforeMilli: 1_000_000, deltaMilli, afterMilli: 1_000_000 + deltaMilli, participants: single, ...over});
+  it('conta come le amichevoli, con Elo attuale e variazione, senza i risultati annullati', () => {
+    const r = rated([h([0, 10], -90_000, {voided: true}), h([10, 7], 15_000, {afterMilli: 1_005_000}), h([10, 6], -10_000, {team: 'B', participants: double})]);
+    expect(r).toMatchObject({played: 2, won: 1, scored: 16, conceded: 17, form: ['loss', 'win'], ratingMilli: 1_005_000, formDeltaMilli: 5_000});
+    expect(r.formats.map(([k, t]) => [k, t.played])).toEqual([['Singolo', 1], ['Doppio', 1]]);
+    expect(rated([h([1, 0], 5, {voided: true})])).toMatchObject({played: 0, ratingMilli: null});
+  });
+  it('la variazione riguarda le stesse dieci partite dell’andamento', () => {
+    const r = rated(Array.from({length: 12}, () => h([10, 1], 1_000)));
+    expect([r.played, r.form.length, r.formDeltaMilli]).toEqual([12, 10, 10_000]);
+  });
+  it('chiama «Tu» il giocatore, anche nel doppio e con un omonimo', () => {
+    expect([ratedSide({team: 'A', participants: single}, 'mine'), ratedSide({team: 'A', participants: single}, 'theirs')]).toEqual(['Tu', 'Luca']);
+    expect(ratedSide({team: 'A', participants: double}, 'mine', {alias: 'Ada', tag: 1})).toBe('Tu e Sara');
+    expect(ratedSide({team: 'A', participants: double}, 'mine')).toBe('Ada e Sara');
+    expect(ratedSide({team: 'A', participants: [p('Ada', 'A', 0, 2), p('Ada', 'A', 1, 1), p('Luca', 'B')]}, 'mine', {alias: 'Ada', tag: 1})).toBe('Tu e Ada');
+    expect(ratedSide({team: 'A', participants: [p('Ada', 'A')]}, 'theirs')).toBe('Avversari');
   });
 });
 

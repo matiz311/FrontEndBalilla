@@ -677,6 +677,10 @@ form > .choice + button.primary { margin-top: 1rem; }
 .form-title { margin: 1rem 0 0.4rem; color: var(--muted); font-size: 0.875rem; }
 .form { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; }
 .result-badge.draw { background: var(--muted); }
+.result-badge.none { background: none; border: 1px solid var(--line-strong); color: var(--muted); }
+.rating-now { margin: 0.25rem 0 0; }
+.rating-now strong { font: 800 1.5rem/1 var(--display); margin-inline: 0.15rem; }
+.group-row .line-main { display: block; overflow-wrap: anywhere; }
 .split { width: 100%; border-collapse: collapse; margin-top: 1rem; }
 .split caption { text-align: left; font-weight: 700; padding-bottom: 0.25rem; }
 .split th, .split td { padding: 0.45rem 0; text-align: right; font-weight: 400; }
