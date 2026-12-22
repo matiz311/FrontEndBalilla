@@ -1,0 +1,936 @@
+{
+  "contract": "balilla-api",
+  "api": "v1",
+  "version": "0.1.0",
+  "source": "Contratto pubblico di FrontEndBalilla, allineato al backend 0.1.0 (verificato dai test di integrazione privati).",
+  "conventions": {
+    "deviceProof": "Alternativa a WebAuthn in response o assertion. balilla-device-v1, id, purpose, user, challenge, signature. publicKey solo in signup, recover, candidate. Vedi docs/API.md.",
+    "postBody": "application/json, oggetto, massimo 32768 byte; {} per i body vuoti; chiavi non previste rifiutate con 400 invalid_body",
+    "auth": {
+      "session": "Authorization: Bearer session.<43 caratteri base64url>",
+      "share": "Authorization: Bearer share.<43 caratteri base64url>"
+    },
+    "errors": "{error: {code}} con 400, 401, 403, 404, 405, 409, 413, 415, 429, 503",
+    "time": "millisecondi Unix",
+    "pagination": "query cursor e limit solo sulle liste; risposta {items, nextCursor}",
+    "cache": "Cache-Control: no-store salvo GET /v1/public/board riuscita (public, max-age=30).",
+    "aliasTag": "ADR 0026 di BackendBalilla: tag 1-9999 unico per alias, mostrato a quattro cifre (alias#0193). Presente in profilo, partite, storico, classifica, contatti, inviti e pairing (creatorTag); assente nelle viste condivise e nella bacheca pubblica. Le rotte social accettano alias o alias#tag; 409 alias_ambiguous se servono le cifre, 409 alias_cooldown per un cambio alias prima di 30 giorni."
+  },
+  "routes": [
+    {
+      "id": "signupOptions",
+      "method": "POST",
+      "path": "/v1/auth/signup/options",
+      "auth": "none",
+      "body": {
+        "required": [
+          "alias"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "challenge",
+        "rp",
+        "user"
+      ]
+    },
+    {
+      "id": "signupVerify",
+      "method": "POST",
+      "path": "/v1/auth/signup/verify",
+      "auth": "none",
+      "body": {
+        "required": [
+          "response"
+        ],
+        "optional": [
+          "profile"
+        ]
+      },
+      "status": 201,
+      "response": [
+        "accountId",
+        "sessionToken",
+        "expiresAt",
+        "recoveryCode"
+      ]
+    },
+    {
+      "id": "loginOptions",
+      "method": "POST",
+      "path": "/v1/auth/login/options",
+      "auth": "none",
+      "body": {
+        "required": []
+      },
+      "status": 200,
+      "response": [
+        "challenge"
+      ]
+    },
+    {
+      "id": "loginVerify",
+      "method": "POST",
+      "path": "/v1/auth/login/verify",
+      "auth": "none",
+      "body": {
+        "required": [
+          "response"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "accountId",
+        "sessionToken",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "recoveryOptions",
+      "method": "POST",
+      "path": "/v1/auth/recovery/options",
+      "auth": "none",
+      "body": {
+        "required": [
+          "recoveryCode"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "challenge",
+        "rp",
+        "user"
+      ]
+    },
+    {
+      "id": "recoveryVerify",
+      "method": "POST",
+      "path": "/v1/auth/recovery/verify",
+      "auth": "none",
+      "body": {
+        "required": [
+          "recoveryCode",
+          "response"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "accountId",
+        "sessionToken",
+        "expiresAt",
+        "recoveryCode"
+      ]
+    },
+    {
+      "id": "logout",
+      "method": "POST",
+      "path": "/v1/auth/logout",
+      "auth": "session",
+      "body": {
+        "required": []
+      },
+      "status": 200,
+      "response": [
+        "status"
+      ]
+    },
+    {
+      "id": "transferStart",
+      "method": "POST",
+      "path": "/v1/auth/transfer/start",
+      "auth": "session",
+      "body": {
+        "required": []
+      },
+      "status": 201,
+      "response": [
+        "transferToken",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "transferStatus",
+      "method": "POST",
+      "path": "/v1/auth/transfer/status",
+      "auth": "none",
+      "body": {
+        "required": [
+          "transferToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "status",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "transferCandidateOptions",
+      "method": "POST",
+      "path": "/v1/auth/transfer/candidate/options",
+      "auth": "none",
+      "body": {
+        "required": [
+          "transferToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "challenge",
+        "rp",
+        "user"
+      ]
+    },
+    {
+      "id": "transferCandidateVerify",
+      "method": "POST",
+      "path": "/v1/auth/transfer/candidate/verify",
+      "auth": "none",
+      "body": {
+        "required": [
+          "transferToken",
+          "response"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "status",
+        "candidateKeySha256"
+      ]
+    },
+    {
+      "id": "transferApproveOptions",
+      "method": "POST",
+      "path": "/v1/auth/transfer/approve/options",
+      "auth": "session",
+      "body": {
+        "required": [
+          "transferToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "publicKey",
+        "candidateKeySha256"
+      ]
+    },
+    {
+      "id": "transferApproveVerify",
+      "method": "POST",
+      "path": "/v1/auth/transfer/approve/verify",
+      "auth": "session",
+      "body": {
+        "required": [
+          "transferToken",
+          "candidateKeySha256",
+          "response"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "status"
+      ]
+    },
+    {
+      "id": "transferProofOptions",
+      "method": "POST",
+      "path": "/v1/auth/transfer/proof/options",
+      "auth": "none",
+      "body": {
+        "required": [
+          "transferToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "challenge"
+      ]
+    },
+    {
+      "id": "transferProofVerify",
+      "method": "POST",
+      "path": "/v1/auth/transfer/proof/verify",
+      "auth": "none",
+      "body": {
+        "required": [
+          "transferToken",
+          "response"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "status"
+      ]
+    },
+    {
+      "id": "transferRevoke",
+      "method": "POST",
+      "path": "/v1/auth/transfer/revoke",
+      "auth": "session",
+      "body": {
+        "required": [
+          "transferToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "status"
+      ]
+    },
+    {
+      "id": "me",
+      "method": "GET",
+      "path": "/v1/me",
+      "auth": "session",
+      "status": 200,
+      "response": [
+        "playerId"
+      ]
+    },
+    {
+      "id": "profile",
+      "method": "GET",
+      "path": "/v1/me/profile",
+      "auth": "session",
+      "status": 200,
+      "response": [
+        "playerId",
+        "alias",
+        "tag",
+        "profile",
+        "nextAliasChangeAt"
+      ]
+    },
+    {
+      "id": "changeAlias",
+      "method": "POST",
+      "path": "/v1/me/alias",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "alias",
+        "tag",
+        "aliasChangedAt",
+        "nextAliasChangeAt"
+      ]
+    },
+    {
+      "id": "listMatches",
+      "method": "GET",
+      "path": "/v1/me/matches",
+      "auth": "session",
+      "paginated": {
+        "maxLimit": 50
+      },
+      "status": 200,
+      "response": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    {
+      "id": "listHistory",
+      "method": "GET",
+      "path": "/v1/me/history",
+      "auth": "session",
+      "paginated": {
+        "maxLimit": 50
+      },
+      "status": 200,
+      "response": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    {
+      "id": "createMatch",
+      "method": "POST",
+      "path": "/v1/matches",
+      "auth": "session",
+      "body": {
+        "required": [
+          "format",
+          "requestId"
+        ],
+        "optional": [
+          "ttlMs"
+        ]
+      },
+      "status": 201,
+      "response": [
+        "matchId",
+        "status"
+      ]
+    },
+    {
+      "id": "getMatch",
+      "method": "GET",
+      "path": "/v1/matches/{matchId}",
+      "auth": "session",
+      "status": 200,
+      "response": [
+        "matchId",
+        "format",
+        "status",
+        "createdAt",
+        "expiresAt",
+        "team",
+        "score",
+        "submittedByMe",
+        "participants",
+        "lineups",
+        "kind",
+        "proposal"
+      ]
+    },
+    {
+      "id": "submit",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/submissions",
+      "auth": "session",
+      "body": {
+        "required": [
+          "input"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "challenge",
+        "expiresAt",
+        "matchVersion",
+        "declarationSha256",
+        "summary"
+      ]
+    },
+    {
+      "id": "confirm",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/confirm",
+      "auth": "session",
+      "body": {
+        "required": [
+          "challenge",
+          "assertion"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "status",
+        "matchVersion",
+        "declarationSha256",
+        "finalizationStatus"
+      ]
+    },
+    {
+      "id": "contest",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/contest",
+      "auth": "session",
+      "body": {
+        "required": []
+      },
+      "status": 200,
+      "response": [
+        "kind",
+        "matchId",
+        "effect",
+        "status"
+      ]
+    },
+    {
+      "id": "matchSignal",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/signal",
+      "auth": "session",
+      "body": {
+        "required": [
+          "peerId",
+          "key",
+          "to",
+          "box"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "key",
+        "box"
+      ]
+    },
+    {
+      "id": "matchActivity",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/activity",
+      "auth": "session",
+      "body": {
+        "required": []
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "status",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "createPairing",
+      "method": "POST",
+      "path": "/v1/pairings",
+      "auth": "session",
+      "body": {
+        "required": [
+          "matchId",
+          "team",
+          "slot"
+        ],
+        "optional": [
+          "ttlMs"
+        ]
+      },
+      "status": 201,
+      "response": [
+        "pairingToken",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "getPairing",
+      "method": "POST",
+      "path": "/v1/pairings/inspect",
+      "auth": "session",
+      "body": {
+        "required": [
+          "pairingToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "format",
+        "team",
+        "slot",
+        "creatorAlias",
+        "expiresAt",
+        "state",
+        "creatorTag"
+      ]
+    },
+    {
+      "id": "acceptPairing",
+      "method": "POST",
+      "path": "/v1/pairings/accept",
+      "auth": "session",
+      "body": {
+        "required": [
+          "pairingToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "team",
+        "slot",
+        "status"
+      ]
+    },
+    {
+      "id": "revokePairing",
+      "method": "POST",
+      "path": "/v1/pairings/revoke",
+      "auth": "session",
+      "body": {
+        "required": [
+          "pairingToken"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revoked"
+      ]
+    },
+    {
+      "id": "leaderboard",
+      "method": "GET",
+      "path": "/v1/leaderboard",
+      "auth": "session",
+      "paginated": {
+        "maxLimit": 100
+      },
+      "status": 200,
+      "response": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    {
+      "id": "listShares",
+      "method": "GET",
+      "path": "/v1/shares",
+      "auth": "session",
+      "status": 200,
+      "response": "array"
+    },
+    {
+      "id": "createShare",
+      "method": "POST",
+      "path": "/v1/shares",
+      "auth": "session",
+      "body": {
+        "required": [
+          "scope"
+        ],
+        "optional": [
+          "subjectId",
+          "ttlMs"
+        ]
+      },
+      "status": 201,
+      "response": [
+        "id",
+        "scope",
+        "expiresAt",
+        "shareToken"
+      ]
+    },
+    {
+      "id": "revokeShare",
+      "method": "DELETE",
+      "path": "/v1/shares/{shareId}",
+      "auth": "session",
+      "status": 200,
+      "response": [
+        "revoked"
+      ]
+    },
+    {
+      "id": "readShare",
+      "method": "GET",
+      "path": "/v1/shared",
+      "auth": "share",
+      "paginated": {
+        "maxLimit": 100
+      },
+      "status": 200,
+      "response": [
+        "scope",
+        "ownerAlias",
+        "nextCursor"
+      ]
+    },
+    {
+      "id": "publicBoard",
+      "method": "GET",
+      "path": "/v1/public/board",
+      "auth": "none",
+      "status": 200,
+      "response": [
+        "generatedAt",
+        "day",
+        "timeZone",
+        "leaderboard",
+        "live",
+        "results"
+      ]
+    },
+    {
+      "id": "socialSync",
+      "method": "POST",
+      "path": "/v1/social/sync",
+      "auth": "session",
+      "body": {
+        "required": [],
+        "optional": [
+          "known"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revision",
+        "data"
+      ]
+    },
+    {
+      "id": "socialContact",
+      "method": "POST",
+      "path": "/v1/social/contact",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias",
+          "action"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revision",
+        "data"
+      ]
+    },
+    {
+      "id": "socialCard",
+      "method": "POST",
+      "path": "/v1/social/card",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias"
+        ],
+        "optional": [
+          "known"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "alias",
+        "tag",
+        "revision",
+        "visibility",
+        "card",
+        "ratingMilli",
+        "totals"
+      ]
+    },
+    {
+      "id": "socialSave",
+      "method": "POST",
+      "path": "/v1/social/save",
+      "auth": "session",
+      "body": {
+        "required": [
+          "card",
+          "visibility",
+          "previous"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revision"
+      ]
+    },
+    {
+      "id": "socialInvite",
+      "method": "POST",
+      "path": "/v1/social/invite",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias",
+          "matchId",
+          "team",
+          "slot"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "id",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "socialAnswer",
+      "method": "POST",
+      "path": "/v1/social/answer",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id",
+          "action"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "seat"
+      ]
+    },
+    {
+      "id": "socialSeat",
+      "method": "POST",
+      "path": "/v1/social/seat",
+      "auth": "session",
+      "body": {
+        "required": [
+          "alias",
+          "matchId",
+          "team",
+          "slot"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "team",
+        "slot",
+        "status"
+      ]
+    },
+    {
+      "id": "saveFriendly",
+      "method": "POST",
+      "path": "/v1/friendly",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id",
+          "format",
+          "team",
+          "score",
+          "startedAt",
+          "endedAt"
+        ],
+        "optional": [
+          "names",
+          "roles",
+          "teamNames",
+          "teamId",
+          "style"
+        ]
+      },
+      "status": 201,
+      "response": [
+        "id"
+      ]
+    },
+    {
+      "id": "listFriendly",
+      "method": "GET",
+      "path": "/v1/me/friendly",
+      "auth": "session",
+      "paginated": {
+        "maxLimit": 100
+      },
+      "status": 200,
+      "response": [
+        "items",
+        "nextCursor"
+      ]
+    },
+    {
+      "id": "deleteFriendly",
+      "method": "POST",
+      "path": "/v1/friendly/delete",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "deleted"
+      ]
+    },
+    {
+      "id": "listTeams",
+      "method": "GET",
+      "path": "/v1/me/teams",
+      "auth": "session",
+      "status": 200,
+      "response": [
+        "items"
+      ]
+    },
+    {
+      "id": "saveTeam",
+      "method": "POST",
+      "path": "/v1/teams",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id",
+          "name",
+          "members"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "id"
+      ]
+    },
+    {
+      "id": "removeTeam",
+      "method": "POST",
+      "path": "/v1/teams/remove",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "removed"
+      ]
+    },
+    {
+      "id": "setLineup",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/lineup",
+      "auth": "session",
+      "body": {
+        "required": [
+          "team"
+        ],
+        "optional": [
+          "attackerSlot",
+          "name",
+          "teamId"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "lineups"
+      ]
+    },
+    {
+      "id": "notifyCreate",
+      "method": "POST",
+      "path": "/v1/me/notify",
+      "auth": "session",
+      "body": {
+        "required": []
+      },
+      "status": 200,
+      "response": [
+        "token"
+      ]
+    },
+    {
+      "id": "notifyRevoke",
+      "method": "POST",
+      "path": "/v1/me/notify/revoke",
+      "auth": "session",
+      "body": {
+        "required": [],
+        "optional": [
+          "token"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "revoked"
+      ]
+    },
+    {
+      "id": "notifyPending",
+      "method": "POST",
+      "path": "/v1/notify/pending",
+      "auth": "none",
+      "body": {
+        "required": [
+          "token"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "items",
+        "requests",
+        "tables"
+      ]
+    }
+  ]
+}
