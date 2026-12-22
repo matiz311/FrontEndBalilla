@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {builtInPacks, themes as builtIn} from '../../src/lib/theme';
+import {distance} from '../../src/lib/compose';
 import {sources} from '../../packs/src';
 
 // The themes of the app and those of the packs published apart (ADR 0022) follow the same rules.
@@ -59,5 +60,13 @@ describe('pacchetti di temi (ADR 0020)', () => {
     }
     expect(new Set(cities.map(t => t.crest)).size).toBe(50);
     expect(themes.filter(t => !t.kit && t.crest)).toEqual([]);
+  });
+  it('VOCALOID: squadre ben distinte, nessun nome di personaggio, autore o brano (ADR 0024)', () => {
+    const pack = sources.find(p => p.id === 'vocaloid')!;
+    for (const t of pack.themes) {
+      expect(distance(t.tokens['--team-a']!, t.tokens['--team-b']!), t.id).toBeGreaterThan(0.1);
+      expect(t.art!.scene + t.art!.frieze, t.id).not.toMatch(/NaN|undefined|<text|<image|href/);
+    }
+    expect(pack.themes.map(t => t.label).join(' | ')).not.toMatch(/teto|miku|gumi|\brin\b|\blen\b|luka|kaito|meiko|utau|synthesizer|videomancer|seven dollars|paperwork|remember to breathe|mesmerizer/i);
   });
 });

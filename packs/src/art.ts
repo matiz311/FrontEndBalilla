@@ -6,7 +6,7 @@ import {drawing} from './drawings';
 
 
 /** The part of each picture framed behind the page of a tall phone; the middle when absent. */
-const focus: Partial<Record<Parameters<typeof drawing>[0], number>> = {classico: 18, bizantino: 22, rinascimento: 40, neoclassico: 33, impressionismo: 73, liberty: 35, futurismo: 72, deco: 26, pop: 20, barocco: 58};
+const focus: Partial<Record<Parameters<typeof drawing>[0], number>> = {classico: 18, bizantino: 22, rinascimento: 40, neoclassico: 33, impressionismo: 73, liberty: 35, futurismo: 72, deco: 26, pop: 20, barocco: 58, posta: 82, respiro: 38, scartoffie: 52, spartito: 36, palco: 50, interferenza: 46};
 const art = (id: Parameters<typeof drawing>[0], label: string, scheme: Theme['scheme'], s: Parameters<typeof tokensOf>[1]): Theme => ({id, label, scheme, art: {...drawing(id), ...(focus[id] !== undefined && {focus: focus[id]})}, tokens: tokensOf(scheme, s)});
 
 export const ancient: Theme[] = [
@@ -43,4 +43,21 @@ export const modern: Theme[] = [
   art('africana', 'Pittura africana', 'dark', {ground: '#17100e', felt: '#3a1c13', chalk: '#fdf6e6', wood: '#f7bf17', woodText: '#f9d25c', teamA: '#f9c838', teamB: '#ff8a62'}),
   // Concept artist's sheet: searching pencil, dry grey washes, cut planes of warm and navy paint (owner's request of 22/12/2026).
   art('bozzetto', 'Bozzetto', 'light', {ground: '#ebeae8', felt: '#ffffff', chalk: '#2a2523', wood: '#b8472a', woodText: '#983a20', teamA: '#2c4a66', teamB: '#a93d22'}),
+];
+
+/** The world of singing synthesizers and of who makes music with them (ADR 0024, owner's request of 22/12/2026). The first three take their mood
+ *  from the colours of videos by VIDEOMANCER: names and drawings are ours; no character, frame, title or logo. */
+export const vocaloid: Theme[] = [
+  // Mustard and magenta, envelopes.
+  art('posta', 'Posta in arrivo', 'light', {ground: '#f7dc9c', felt: '#fff8ea', chalk: '#3d1424', wood: '#b8325c', woodText: '#97234a', teamA: '#a3264f', teamB: '#3a5f7d'}),
+  // Violet against green.
+  art('respiro', 'Respiro', 'dark', {ground: '#1c0d30', felt: '#371a5c', chalk: '#f7efff', wood: '#8bd05c', woodText: '#b0e58a', teamA: '#9ade6e', teamB: '#d9a4fb'}),
+  // Cream paper, rust and slate.
+  art('scartoffie', 'Scartoffie', 'light', {ground: '#f8f0c4', felt: '#fffdf2', chalk: '#33211a', wood: '#a04a26', woodText: '#87391a', teamA: '#93401f', teamB: '#3d5478'}),
+  // The editor of a voice: deep teal, orange cursor.
+  art('spartito', 'Spartito digitale', 'dark', {ground: '#0b262c', felt: '#14424a', chalk: '#ecfaf8', wood: '#f2894e', woodText: '#ffb48a', teamA: '#5fd8cd', teamB: '#ffb27f'}),
+  // Glow sticks in the dark.
+  art('palco', 'Palco', 'dark', {ground: '#12123a', felt: '#262a72', chalk: '#f2f4ff', wood: '#f5d04a', woodText: '#f9df80', teamA: '#6be0da', teamB: '#ff9dbf'}),
+  // A signal out of register.
+  art('interferenza', 'Interferenza', 'dark', {ground: '#1a1420', felt: '#382a48', chalk: '#fbf4f8', wood: '#f2b441', woodText: '#f8cd7c', teamA: '#ff8ea6', teamB: '#7fdbe4'}),
 ];

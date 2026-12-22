@@ -9,6 +9,9 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+### Novità
+- **Pacchetto VOCALOID v1:** sei temi con disegni originali, tre dai colori dei video di VIDEOMANCER e tre dal mondo delle voci sintetiche ([ADR 0024](docs/adr/0024-pacchetto-vocaloid.md)). Non richiede una nuova versione dell'app.
+
 ## [0.5.2] - 2026-12-22
 
 ### Correzioni

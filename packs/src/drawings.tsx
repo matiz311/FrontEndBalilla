@@ -283,9 +283,93 @@ function Pop() {
     <path d={poly([[300, 0], [360, 0], [360, 46], [334, 30], [342, 50], [306, 24], [318, 22]])} fill={gr} stroke={k} stroke-width="3.5" stroke-linejoin="round" /><path d={n(6).map(i => `M${314 + i * 8} 3l${8 + i} ${12 + i * 2}`).join('')} stroke={k} stroke-width="2" /></>;
 }
 
+// ---- VOCALOID (ADR 0024): the world of singing synthesizers. Colours and cut facets only: never a character, a frame of a video or a logo.
+/** A sheet of flat triangles, the way low-poly models are painted; the thin stroke closes the seams. */
+const facets = (seed: number, step: number, color: (x: number, y: number, chance: number) => string) => {
+  const r = chance(seed), m = new Marks(), cols = Math.ceil(W / step) + 1, rows = Math.ceil(H / step) + 1;
+  const at = n(rows + 1).map(j => n(cols + 1).map(i => [(i - 0.5) * step + (r() - 0.5) * step * 0.7, (j - 0.5) * step + (r() - 0.5) * step * 0.7] as P));
+  for (const j of n(rows)) for (const i of n(cols)) { const a = at[j]![i]!, b = at[j]![i + 1]!, c = at[j + 1]![i + 1]!, d = at[j + 1]![i]!;
+    for (const t of r() < 0.5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) m.add(color((t[0]![0] + t[1]![0] + t[2]![0]) / 3, (t[0]![1] + t[1]![1] + t[2]![1]) / 3, r()), poly(t)); }
+  return [...m.by].map(([c, d]) => <path key={c} d={d.join('')} fill={c} stroke={c} stroke-width=".6" />);
+};
+const pickOf = <T,>(list: readonly T[], q: number): T => list[Math.min(list.length - 1, Math.max(0, Math.floor(q * list.length)))]!;
+
+function Posta() {
+  // Unanswered mail: folded envelopes tumbling over each other, among hard magenta splinters.
+  const shard = (x: number, y: number, s: number, a: number) => { const p = (q: number, b: number) => on(x, y, s * q, a + b), tip = p(1.6, 0), l = p(0.62, 2.1), rr = p(0.62, -2.1), c = p(0.2, 0.5), e = p(0.8, Math.PI);
+    return <g key={`${x}`}><path d={poly([tip, c, l])} fill="#d2496f" /><path d={poly([tip, rr, c])} fill="#a62a52" /><path d={poly([l, c, e])} fill="#b8325c" /><path d={poly([rr, e, c])} fill="#7d1c3e" /></g>; };
+  const paper = [['#fff6e6', '#f3e2cf', '#e2c8b6', '#fffaf0'], ['#f6c9d0', '#eab0bc', '#d98fa2', '#fbdde1'], ['#c23a64', '#a62a52', '#7d1c3e', '#d2496f'], ['#8fa9bd', '#7391a8', '#56758d', '#a9c0d0']];
+  const letter = (x: number, y: number, s: number, tilt: number, tone: number, open = false) => { const [front, left, low, flap] = paper[tone]!; return <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
+    <path d="M-24-13L25-16 27 18-22 20z" fill="#c98f35" />{open && <><path d="M-25-15L-1-36 24-17z" fill={low} /><path d="M-18-27L17-29 18-6-17-4z" fill="#fffaf0" /><path d="M-13-22l24-1.5M-13-17l19-1.2M-12-12l22-1.5" stroke="#7391a8" stroke-width="1.7" /></>}
+    <path d="M-25-15L24-17 25 16-24 17z" fill={front} /><path d="M-25-15L1 3-24 17z" fill={left} /><path d="M24-17L1 3 25 16z" fill={left} /><path d="M-24 17L1-1 25 16z" fill={low} /><path d="M1-1L25 16 3 16.5z" fill={left} />
+    {!open && <><path d="M-25-15L24-17 1 6z" fill={flap} /><path d="M24-17L1 6-1-16z" fill={front} /><path d={poly(n(6).map(i => on(1, 4, 4.6, i * Math.PI / 3)))} fill={tone === 2 ? '#fff6e6' : '#b8325c'} /></>}</g>; };
+  return <>{facets(5, 26, (x, y, q) => pickOf(['#e0aa48', '#e8b757', '#eec268', '#f2cd7c'], (x / W + 1 - y / H) / 2 + (q - 0.5) * 0.5))}
+    {shard(20, 22, 15, -2.2)}{shard(338, 20, 13, 0.9)}{shard(120, 16, 9, -1)}{shard(238, 66, 8, 2.4)}
+    {letter(64, 34, 0.9, -16, 3)}{letter(282, 32, 1, 14, 1)}{letter(196, 24, 0.8, 24, 2)}{letter(26, 104, 1.1, 19, 2)}{letter(330, 96, 1.2, -18, 0)}{letter(92, 92, 1.2, -8, 1)}{letter(250, 108, 1.15, 9, 3)}{letter(170, 84, 1.7, 5, 0, true)}{letter(128, 124, 0.9, -21, 2)}{letter(212, 126, 0.8, 16, 1)}</>;
+}
+
+function Respiro() {
+  // Breath held and let go: broken rings opening out, green on one side and violet on the other.
+  const x = 150, y = 64, r = chance(19), sides = 18, m = new Marks(), green = ['#0f2f1a', '#1a5a2c', '#2f8f3f', '#6cc04c', '#b4e36a'], violet = ['#25103f', '#43186e', '#6b2aa6', '#9a4fdc', '#d08cf5'];
+  const radii = [0, 9, 17, 29, 38, 54, 65, 86, 100, 126, 144, 176, 200, 240], at = radii.map((q, j) => n(sides).map(i => on(x, y, q * (0.94 + r() * 0.12), (i + (j % 2) * 0.5) * 2 * Math.PI / sides)));
+  for (const j of n(radii.length - 1)) for (const i of n(sides)) { const o = j % 2, a = at[j]![i]!, b = at[j]![(i + 1) % sides]!, c = at[j + 1]![(i + o) % sides]!, d = at[j + 1]![(i + o + sides - 1) % sides]!, e = at[j + 1]![(i + o) % sides]!;
+    for (const t of [[a, c, d], [a, b, e]] as P[][]) { const cx = (t[0]![0] + t[1]![0] + t[2]![0]) / 3, cy = (t[0]![1] + t[1]![1] + t[2]![1]) / 3, side = cx + (cy - y) * 0.45 < x ? green : violet; m.add(side[j % 2 ? Math.min(4, 2 + Math.floor(r() * 3 - j / 14)) : Math.floor(r() * 1.7)]!, poly(t)); } }
+  return <><Bg c="#1c0d30" />{[...m.by].map(([c, d]) => <path key={c} d={d.join('')} fill={c} stroke={c} stroke-width=".6" />)}
+    <path d={n(26).map(i => { const a = r() * 2 * Math.PI, q = 70 + r() * 140, [u, v] = on(x, y, q, a), s = 1.5 + r() * 3; return poly([on(u, v, s * 2, a), on(u, v, s, a + 2.2), on(u, v, s, a - 2.2)]); }).join('')} fill="#f3e9ff" />
+    <path d={poly(n(7).map(i => on(x, y, 6.5, i * 2 * Math.PI / 7)))} fill="#f3e9ff" /></>;
+}
+
+function Scartoffie() {
+  // An office after the storm: sheets in the air, stamps, stacks of files.
+  const r = chance(33), ink = '#5d6b76';
+  const sheet = (x: number, y: number, s: number, tilt: number, bend: number) => <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}><path d={`M-11-15L${2 + bend}-17 0 1-12 0z`} fill="#dfe5e8" /><path d={`M${2 + bend}-17L12-13 11 2 0 1z`} fill="#c3ccd2" /><path d={`M-12 0L0 1 ${1 - bend} 16-10 15z`} fill="#cfd7dc" /><path d={`M0 1L11 2 13 14 ${1 - bend} 16z`} fill="#a9b5bd" />
+    <path d="M-8-11l9-1M-8-7l8-1M-9-3l8 0M-9 4l8 1M-8 8l7 1M4-11l5 1M4-6l5 1M3 6l6 0" stroke={ink} stroke-width="1.1" /></g>;
+  const pile = (x: number, w: number, count: number) => n(count).map(i => { const o = (r() - 0.5) * 7, y = 130 - (i + 1) * 5.4, c = ['#8c3f22', '#c3ccd2', '#b5592f', '#dfe5e8', '#3d4f6b', '#c3ccd2'][(i + Math.floor(x)) % 6]!; return <g key={i}><path d={`M${f(x + o)} ${f(y)}h${w}v5h${-w}z`} fill={c} /><path d={`M${f(x + o + w * 0.62)} ${f(y)}h${f(w * 0.38)}v5h${f(-w * 0.38 - 4)}z`} fill="#4a2417" opacity=".25" /></g>; });
+  const stamp = (x: number, y: number, s: number, a: number) => <g transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} fill="none" stroke="#b5592f"><path d={poly(n(10).map(i => on(0, 0, 15, i * Math.PI / 5)))} stroke-width="2.4" /><path d={poly(n(10).map(i => on(0, 0, 11, i * Math.PI / 5)))} stroke-width="1" /><path d="M-8-3H8M-6 3H6" stroke-width="2.6" /></g>;
+  return <>{facets(34, 24, (x, y, q) => pickOf(['#e6d587', '#eedf9c', '#f4e9b2', '#faf3cd'], 1 - y / H + (q - 0.5) * 0.6))}{stamp(62, 30, 1.1, -14)}{stamp(292, 66, 1.3, 11)}
+    {([[24, 58, 1.1, -24, 3], [98, 62, 1.25, 16, -2], [140, 22, 0.95, -38, 4], [186, 54, 1.4, 9, 3], [232, 20, 1, 33, -3], [246, 88, 1.1, -19, 2], [322, 26, 1.25, 21, 4], [346, 86, 1, -30, -3], [8, 14, 0.8, 40, 2], [284, 14, 0.7, -52, 2]] as const).map(([x, y, s, a, b]) => sheet(x, y, s, a, b))}
+    {pile(20, 58, 6)}{pile(92, 52, 4)}{pile(150, 64, 7)}{pile(272, 60, 8)}
+    <path d={n(18).map(() => { const x = r() * W, y = r() * 90, a = r() * 6; return poly([on(x, y, 3.4, a), on(x, y, 2, a + 2), on(x, y, 2.4, a + 4)]); }).join('')} fill="#8c3f22" /></>;
+}
+
+function Spartito() {
+  // A song seen as its editor sees it: lanes, notes, and the bend of the voice drawn over them.
+  const r = chance(52), lane = 6.5, notes: [number, number, number][] = []; let x = 34, k = 9;
+  while (x < W) { const w = pickOf([9, 13, 18, 18, 27, 36], r()); notes.push([x, k, w - 1.2]); x += w + (r() < 0.2 ? 9 : 0); k = Math.max(3, Math.min(15, k + Math.round((r() - 0.5) * 7))); }
+  const black = (j: number) => [1, 3, 6, 8, 10].includes(j % 12), low = notes.filter((_, i) => i % 2 === 0).map(([a, b, c]): [number, number, number] => [a, Math.min(17, b + 4), c]);
+  const voice = curve(notes.flatMap(([a, b, w]): P[] => { const y = b * lane + lane / 2; return [[a + 1, y + 3 * (r() - 0.5)], [a + w * 0.45, y - 1.4], [a + w * 0.8, y + 1.6]]; }));
+  return <><Bg c="#0e2f36" /><path d={n(20).filter(black).map(j => `M28 ${f(j * lane)}h332v${lane}H28z`).join('')} fill="#0a252b" /><path d={n(38).map(i => `M${28 + i * 9} 0v130`).join('')} stroke="#1a454d" stroke-width=".6" /><path d={n(10).map(i => `M${28 + i * 36} 0v130`).join('')} stroke="#2f6a72" stroke-width="1.2" />
+    <path d="M0 0h26v130H0z" fill="#dcebea" /><path d={n(20).map(j => `M0 ${f(j * lane)}h26`).join('')} stroke="#7ea3a5" stroke-width=".7" /><path d={n(20).filter(black).map(j => `M0 ${f(j * lane)}h16v${lane}H0z`).join('')} fill="#12282c" />
+    <path d={low.map(([a, b, w]) => `M${f(a)} ${f(b * lane + 0.6)}h${f(w)}v5.3h${f(-w)}z`).join('')} fill="#1f6e74" />
+    <path d={notes.map(([a, b, w]) => `M${f(a)} ${f(b * lane + 0.4)}h${f(w)}v5.7h${f(-w)}z`).join('')} fill="#35b5ac" /><path d={notes.map(([a, b]) => `M${f(a)} ${f(b * lane + 0.4)}h2.4v5.7h-2.4z`).join('')} fill="#b9f0e6" /><path d={notes.filter((_, i) => i % 5 === 2).map(([a, b, w]) => `M${f(a)} ${f(b * lane + 0.4)}h${f(w)}v5.7h${f(-w)}z`).join('')} fill="#f2894e" />
+    <path d={voice} fill="none" stroke="#fff3d6" stroke-width="1.7" stroke-linecap="round" /><path d="M28 112h332v18H28z" fill="#081d22" /><path d={notes.map(([a, , w]) => `M${f(a + 1)} 130v${f(-5 - r() * 11)}h${f(Math.min(4, w))}V130z`).join('')} fill="#2f8f93" /><path d="M150 0v130" stroke="#f2894e" stroke-width="1.4" /></>;
+}
+
+function Palco() {
+  // The concert from the back rows: beams, and a sea of glow sticks. No one on stage.
+  const r = chance(71), m = new Marks(), tones = ['#4fd6d0', '#4fd6d0', '#f5d04a', '#f58a3c', '#f06a9b', '#eef4ff'], halo = new Marks();
+  for (const j of n(9)) { const y = 74 + j * 7.4, gap = 6.5 + j * 1.1, len = 5 + j * 1.5; for (let x = r() * gap; x < W; x += gap * (0.75 + r() * 0.5)) { const a = (r() - 0.5) * 0.7, c = pickOf(tones, r()), y0 = y + (r() - 0.5) * 4, d = `M${f(x)} ${f(y0)}l${f(Math.sin(a) * len)} ${f(-Math.cos(a) * len)}`; (j > 5 ? m : halo).add(c, d); } }
+  const beam = (x: number, to: number, w: number, c: string) => <path key={`${x}${to}`} d={poly([[x - 2, 8], [x + 2, 8], [to + w, 78], [to - w, 78]])} fill={c} opacity=".5" />;
+  return <><Bg c="#12123a" /><path d={poly([[70, 78], [104, 24], [256, 24], [290, 78]])} fill="#1f2163" /><path d={n(9).map(i => `M${108 + i * 16.4} 28h13v${10 + (i * 7) % 24}h-13z`).join('')} fill="#3a3f9e" /><path d={n(9).map(i => `M${108 + i * 16.4} 28h13v3h-13z`).join('')} fill="#8f98f0" />
+    {beam(60, 30, 15, '#2c6f9e')}{beam(110, 150, 14, '#7a3f8f')}{beam(150, 92, 13, '#2c8f92')}{beam(210, 268, 13, '#2c8f92')}{beam(250, 210, 14, '#9e4a63')}{beam(300, 330, 15, '#2c6f9e')}
+    <path d="M0 3h360M0 10h360" stroke="#5a62b8" stroke-width="1.4" /><path d={n(31).map(i => `M${i * 12} ${i % 2 ? 3 : 10}l12 ${i % 2 ? 7 : -7}`).join('')} stroke="#5a62b8" stroke-width="1" /><path d={[60, 110, 150, 210, 250, 300].map(x => `M${x - 4} 8h8l-1.5 6h-5z`).join('')} fill="#eef4ff" />
+    <path d="M52 66h256l10 9H42z" fill="#3a3f9e" /><path d="M42 75h276v5H42z" fill="#8f98f0" /><path d="M0 80h360v50H0z" fill="#0b0b28" />{halo.line(1.5)}{m.line(3)}</>;
+}
+
+function Interferenza() {
+  // A lost signal: a play sign cut in strips, colours out of register, blocks that slip.
+  const r = chance(88), cx = 170, cy = 65, R = 47, strips = n(26).map(j => ({y: 13 + j * 4, off: [5, 6, 13, 14, 15, 21].includes(j) ? (j % 2 ? 22 : -17) : (r() - 0.5) * 2}));
+  const disc = (dx: number) => strips.map(({y, off}) => { const h = Math.sqrt(Math.max(0, R * R - (y + 2 - cy) ** 2)); return h ? `M${f(cx - h + off + dx)} ${y}h${f(2 * h)}v4h${f(-2 * h)}z` : ''; }).join('');
+  const play = strips.map(({y, off}) => { const q = 1 - Math.abs(y + 2 - cy) / 28; return q > 0 ? `M${f(cx - 15 + off)} ${y}h${f(46 * q)}v4h${f(-46 * q)}z` : ''; }).join('');
+  const bar = (count: number) => n(count).map(() => { const w = 6 + Math.floor(r() * 9) * 6; return `M${Math.floor(r() * 60) * 6} ${Math.floor(r() * 32) * 4}h${w}v4h${-w}z`; }).join('');
+  return <><Bg c="#1a1420" /><path d={n(33).map(j => `M0 ${j * 4 + 0.5}h360`).join('')} stroke="#2b2236" stroke-width="1.4" /><path d={bar(60)} fill="#3b2d4c" /><path d={bar(18)} fill="#8d2242" /><path d={bar(16)} fill="#256a78" /><path d={bar(9)} fill="#e23d63" /><path d={bar(7)} fill="#f2b441" /><path d={bar(5)} fill="#f4eef2" />
+    <path d={disc(-7)} fill="#3fc3cf" /><path d={disc(7)} fill="#e23d63" /><path d={disc(0)} fill="#f4eef2" /><path d={play} fill="#1a1420" /></>;
+}
+
 const SCENES = {classico: Classico, bizantino: Bizantino, gotico: Gotico, rinascimento: Rinascimento, barocco: Barocco, neoclassico: Neoclassico,
   impressionismo: Impressionismo, liberty: Liberty, futurismo: Futurismo, astratto: Astratto, deco: Deco, bauhaus: Bauhaus, surrealismo: Surrealismo, pop: Pop,
-  africana: Africana, bozzetto: Bozzetto};
+  africana: Africana, bozzetto: Bozzetto,
+  posta: Posta, respiro: Respiro, scartoffie: Scartoffie, spartito: Spartito, palco: Palco, interferenza: Interferenza};
 export type ArtId = keyof typeof SCENES;
 
 /** Repeated ornament under the status bar: [unit width, ground, drawing], 16 units tall. */
@@ -306,6 +390,12 @@ const FRIEZES: Record<ArtId, [number, string, ComponentChildren]> = {
   africana: [72, '#16110f', <><path d="M0 0h36v5H0z" fill="#f04b2b" /><path d="M36 0h36v5H36z" fill="#f9bd17" /><path d="M2 0h4v5H2zM12 0h4v5h-4zM22 0h4v5h-4z" fill="#fbf6ea" /><path d="M40 0v5M46 0v5M52 0v5M58 0v5M64 0v5M70 0v5" stroke="#16110f" stroke-width="2" /><path d="M2 15l4-7 4 7zM13 15l4-7 4 7z" fill="none" stroke="#fbf6ea" stroke-width="1.8" /><path d="M25 7h15v9H25z" fill="#1f5a96" /><path d="M28 7v9M32 7v9M36 7v9" stroke="#16110f" stroke-width="1.6" /><circle cx="47" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><circle cx="56" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><path d="M62 7h9v9h-9z" fill="#1f8f6a" /><path d="M62 7l9 9M71 7l-9 9" stroke="#16110f" stroke-width="1.4" /></>],
   bozzetto: [90, '#fbfafa', <><path d={n(12).map(i => `M${2 + i * 1.8} ${i % 3}v${13 - (i * 5) % 6}`).join('')} stroke="#c4c1be" stroke-width="1.7" /><path d="M30 13Q38 1 62 5q12 2 18 7-20-5-32-3T30 13z" fill="#b63d1a" /><path d="M34 14Q42 7 58 9t22 3q-14 4-24 3t-22-1z" fill="#3a1d1c" /><path d="M0 10q12-9 24-2t22-1 20 1 24 2M0 9q10-6 24 0t24-2 18 2 24 0M28 14Q38 0 64 5" fill="none" stroke="#1d181b" stroke-width=".7" /></>],
   pop: [16, '#ffd400', <><circle cx="4" cy="4" r="3" fill="#d81e6a" /><circle cx="12" cy="12" r="3" fill="#d81e6a" /></>],
+  posta: [36, '#e8b757', <><path d="M2 2.500h20v11.500H2z" fill="#f2b8c6" stroke="#4a1a2c" stroke-width="1.600" /><path d="M2 2.500l10 7 10-7" fill="none" stroke="#4a1a2c" stroke-width="1.600" /><path d="M25 13l4-10 4 10z" fill="#b8325c" /><path d="M29 3l4 10h-4z" fill="#7d1c3e" /></>],
+  respiro: [32, '#25103f', <><path d="M0 8l8-8 8 8-8 8z" fill="#2f8f3f" /><path d="M8 0l8 8-8 8z" fill="#6cc04c" /><path d="M16 8l8-8 8 8-8 8z" fill="#6b2aa6" /><path d="M24 0l8 8-8 8z" fill="#9a4fdc" /></>],
+  scartoffie: [40, '#f3e6a4', <><path d="M3 3l11-2 2 13-11 1z" fill="#c3ccd2" /><path d="M6 5l6-1M6.500 8l6-1M7 11l6-1" stroke="#5d6b76" stroke-width="1.200" /><path d="M20 12h18v4H20z" fill="#8c3f22" /><path d="M22 8h15v4H22z" fill="#dfe5e8" /><path d="M21 4h16v4H21z" fill="#3d4f6b" /></>],
+  spartito: [48, '#0e2f36', <><path d="M0 5.500h48M0 10.500h48" stroke="#2f6a72" stroke-width=".8" /><path d="M1 11h13v4H1zM30 6h10v4H30z" fill="#35b5ac" /><path d="M16 1h12v4H16z" fill="#f2894e" /><path d="M42 11h5v4h-5z" fill="#b9f0e6" /></>],
+  palco: [40, '#12123a', <g stroke-width="2.600" stroke-linecap="round"><path d="M4 14l2-10M28 14l-1-9" stroke="#4fd6d0" /><path d="M12 14l-2-8" stroke="#f5d04a" /><path d="M20 14l2-11" stroke="#f06a9b" /><path d="M36 14l1-8" stroke="#f58a3c" /></g>],
+  interferenza: [42, '#1a1420', <><path d="M0 2h12v4H0zM24 10h16v4H24z" fill="#e23d63" /><path d="M10 6h14v4H10z" fill="#f4eef2" /><path d="M26 2h12v4H26zM2 10h10v4H2z" fill="#3fc3cf" /></>],
 };
 
 /** The markup of a drawing: packs carry it as text, and the app only ever shows it as an image. */

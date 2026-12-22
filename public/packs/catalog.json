@@ -168,6 +168,42 @@
      "#ffffff"
     ]
    ]
+  },
+  {
+   "id": "vocaloid",
+   "version": 1,
+   "label": "VOCALOID",
+   "access": "free",
+   "themes": 6,
+   "file": "vocaloid-c4b204d4dd74.json",
+   "bytes": 70187,
+   "sha256": "c4b204d4dd7444745fa2689ad2cf954f460e1b82473b1c554bc8cf49b161ed08",
+   "swatches": [
+    [
+     "#fff8ea",
+     "#b8325c"
+    ],
+    [
+     "#371a5c",
+     "#8bd05c"
+    ],
+    [
+     "#fffdf2",
+     "#a04a26"
+    ],
+    [
+     "#14424a",
+     "#f2894e"
+    ],
+    [
+     "#262a72",
+     "#f5d04a"
+    ],
+    [
+     "#382a48",
+     "#f2b441"
+    ]
+   ]
   }
  ]
 }
