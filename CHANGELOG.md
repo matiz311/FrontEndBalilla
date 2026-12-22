@@ -18,7 +18,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 - **Temi d'arte:** pacchetti Arte antica (Classico, Bizantino, Gotico, Rinascimento, Barocco, Neoclassico) e Arte moderna (Impressionismo, Liberty, Futurismo, Déco, Bauhaus, Surrealismo, Pop art, Pittura africana, Bozzetto), ognuno con fregio e quadro astratto disegnati per l'app ([ADR 0021](docs/adr/0021-temi-d-arte.md)).
 
 ### Limiti e verifica
-- L'app Android scarica i pacchetti dal ramo `packs` di questa repository: va pubblicato insieme alla release, altrimenti lo Shop non trova il catalogo.
+- L'app Android scarica i pacchetti dal ramo `packs` di questa repository: pubblicato il 22/12/2026; senza rete lo Shop non mostra i pacchetti da scaricare.
 - Tutti i pacchetti sono gratuiti; gli acquisti sono solo predisposti.
 - Nessuna modifica al servizio. Test unitari e flussi sul mock; da provare su telefoni fisici.
 

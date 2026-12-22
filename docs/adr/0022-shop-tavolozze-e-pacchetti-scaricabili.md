@@ -1,6 +1,6 @@
 # ADR 0022 · Shop, tavolozze e pacchetti scaricabili
 
-- Stato: **proposta**. Data: 22/12/2026. Origine: richiesta del proprietario (temi fuori dal profilo, in una scheda propria tipo «shop», gestiti come le tavolozze di Warframe, scaricabili a parte dall'app e forse acquistabili).
+- Stato: **accettata**. Data: 22/12/2026. Origine: richiesta del proprietario (temi fuori dal profilo, in una scheda propria tipo «shop», gestiti come le tavolozze di Warframe, scaricabili a parte dall'app e forse acquistabili).
 
 ## Shop
 
@@ -13,7 +13,7 @@
 
 - Nell'app: Tavoli, Atmosfere, I Migliori di Italia, Italia. Da scaricare: Arte antica, Arte moderna, Amarcord Nord, Amarcord Centro-Sud.
 - Sorgenti in `packs/src`. `npm run packs` genera `public/packs/catalog.json` e un file per pacchetto con l'impronta nel nome. Un pacchetto ha una **versione sua**, slegata da quella dell'app.
-- La PWA li legge da `/packs`. L'app Android li legge dal ramo `packs` di questa repository (`VITE_PACKS_URL`) e non li contiene. **Finché il ramo non è pubblicato, l'app Android non trova il catalogo**: lo Shop lo dice e il resto funziona.
+- La PWA li legge da `/packs`. L'app Android li legge dal ramo `packs` di questa repository (`VITE_PACKS_URL`) e non li contiene. Il ramo è pubblicato dal 22/12/2026. Se non è raggiungibile, lo Shop lo dice e il resto funziona.
 - Un pacchetto è solo dati. Prima di installarlo l'app controlla SHA-256, formato, token ammessi e limiti. I disegni SVG si mostrano solo come immagini, quindi non eseguono codice. Un file rovinato non si installa.
 - Rimosso il pacchetto in uso, l'app torna a un tema suo.
 
