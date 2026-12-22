@@ -8,6 +8,13 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-22
+
+### Sintesi
+Il telefono diventa il segnapunti del tavolo, con un «Gol» per lato. Un amico messo al tavolo riceve l'avviso e segna dal suo telefono, senza QR. Arrivano le squadre, i ruoli, l'andamento delle amichevoli e trentaquattro temi raccolti in pacchetti. Il numero 0.5.0 era di una release ritirata il 21/12/2026 e mai distribuita.
+
+### Funzionalità
 - **Temi a pacchetti:** Tavoli, Atmosfere, I Migliori di Italia e Italia, con venti temi nuovi nei colori delle città del calcio e l'omino con la maglia come simbolo ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)).
 - **Segnapunti a due lati** ([ADR 0019](docs/adr/0019-segnapunti-a-due-lati-squadre-allenamento.md)): nelle amichevoli e nelle partite tra amici ogni squadra ha il suo «Gol», con «Gira» per chi sta di fronte e schermo sempre acceso.
 - **Partita con un amico senza QR:** l'amico riceve l'avviso, apre la partita e segna dal suo telefono. Il punteggio del creatore resta dopo un riavvio.
@@ -15,9 +22,18 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 - **Squadre** con nome modificabile, giocatori, ruoli e bilancio; **ruoli** attacco e difesa nel doppio e nelle amichevoli.
 - **Amichevoli nello Storico** con andamento per stile e per ruolo; **stile da imparare** nel profilo.
 - **Scheda in armonia con il tema:** colori, copertine e cornici ricavati dal tema in uso e otto abbinamenti pronti.
-- **Alias con spazi:** ammessi; più spazi di fila valgono uno solo.
-- Richiede BackendBalilla con la migrazione 0020 (ADR 0030).
 - **Tema Astratto:** carta crema, linee nere, blu ardesia e arancio, con anelli e righe ai margini dello schermo; anche come copertina della scheda ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)).
+
+### Correzioni
+- **Richieste di amicizia:** con l'app aperta l'avviso arriva entro 20 secondi su qualunque schermata; prima compariva solo cambiando schermata.
+- **Avvisi persi:** con le notifiche del telefono spente l'avviso non viene più segnato come mostrato.
+- **Alias con spazi:** ammessi; più spazi di fila valgono uno solo.
+- **Colori della scheda:** non stonano più con i temi.
+
+### Limiti
+- Richiede il servizio con la migrazione 0020 (BackendBalilla ADR 0030), sul pilota dal 22/12/2026.
+- Senza un servizio di push Android può ritardare i controlli in background di 15 minuti o più.
+- Test unitari, flussi sul mock e sul servizio locale; da provare su telefoni fisici (prova 28).
 
 ## [0.4.2] - 2026-12-22
 

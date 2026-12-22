@@ -4,6 +4,19 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.0 — 22 dicembre 2026
+
+**Il tuo telefono è il segnapunti.**
+
+- Amichevoli e partite tra amici: un «Gol» grande per lato. «Gira» capovolge la metà di chi ti sta di fronte.
+- Metti al tavolo un amico senza QR: gli arriva l'avviso, apre la partita e segna dal suo telefono.
+- Con l'app aperta le richieste di amicizia compaiono subito, ovunque ti trovi.
+- Crea le tue squadre, dai loro un nome e scegli chi attacca e chi difende.
+- Nello Storico trovi le amichevoli e come stai andando, per stile e per ruolo. Scegli lo stile che vuoi imparare.
+- Trentaquattro temi in quattro pacchetti, e una scheda i cui colori seguono il tema.
+
+**Distribuzione:** GitHub Release v0.5.0, aggiornamento facoltativo dall'app.
+
 ## 0.4.2 — 22 dicembre 2026
 
 **Il tuo stile.**
