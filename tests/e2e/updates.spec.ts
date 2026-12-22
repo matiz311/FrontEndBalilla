@@ -142,7 +142,10 @@ test('aggiornamento differito durante una partita e nessun dato sensibile nelle 
   expect(s.cached.filter(c => /\/v1|version\.json/.test(c))).toEqual([]);
   const everything = JSON.stringify(s);
   expect(everything).not.toMatch(/session\.|pairing\.|share\.|recovery\.|transfer\./);
-  expect(s.local).toEqual({});
+  // Only the packs already shown (ADR 0022): public ids and version numbers, nothing about the player.
+  const {'balilla.packs.seen': seen = '{}', ...rest} = s.local as Record<string, string>;
+  expect(rest).toEqual({});
+  for (const [id, version] of Object.entries(JSON.parse(seen) as Record<string, unknown>)) { expect(id).toMatch(/^[a-z0-9-]{2,32}$/); expect(version).toEqual(expect.any(Number)); }
   expect(Object.keys(s.session)).toEqual([]);
   expect(s.dbs).toEqual([]);
 });
