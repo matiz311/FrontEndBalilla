@@ -66,7 +66,9 @@ describe('pacchetti di temi (ADR 0020)', () => {
     for (const t of pack.themes) {
       expect(distance(t.tokens['--team-a']!, t.tokens['--team-b']!), t.id).toBeGreaterThan(0.1);
       expect(t.art!.scene, `${t.id} in verticale`).toContain('viewBox="0 0 180 390"');
-      expect(t.art!.scene + t.art!.frieze, t.id).not.toMatch(/NaN|undefined|<text|<image|href/);
+      // One picture, carried inside: nothing is ever loaded from elsewhere. Its colours are declared, or the contrast could not be checked.
+      expect(t.art!.scene, t.id).toMatch(/^<svg [^>]+>(<path d="M0 0" fill="#[0-9a-f]{6}"\/>){3,}<image width="180" height="390" preserveAspectRatio="none" href="data:image\/webp;base64,[A-Za-z0-9+/=]+"\/><\/svg>$/);
+      expect(t.art!.frieze, t.id).not.toMatch(/NaN|undefined|<text|<image|href/);
     }
     expect([pack, ...pack.themes].map(t => t.label).join(' | ')).not.toMatch(/vocaloid|teto|miku|gumi|\brin\b|\blen\b|luka|kaito|meiko|utau|synthesizer|videomancer|seven dollars|paperwork|remember to breathe|mesmerizer|psycho mode|birdbrain|machine love|fukkireta|clout|thousand nights|mille notti|jamie paige|levia/i);
   });
