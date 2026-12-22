@@ -174,10 +174,10 @@
    "version": 1,
    "label": "Coro sintetico",
    "access": "free",
-   "themes": 6,
-   "file": "coro-51371d27fe32.json",
-   "bytes": 97889,
-   "sha256": "51371d27fe32b28fc0bbda1e12eb3adbac0d9829ed106a21f6f97b353a06542d",
+   "themes": 12,
+   "file": "coro-d524eb252549.json",
+   "bytes": 290922,
+   "sha256": "d524eb252549dc83536f27a93cefecd9dc4e6a02e166ff37a15f082ebe0937c7",
    "swatches": [
     [
      "#fffaf0",
@@ -202,6 +202,14 @@
     [
      "#382a48",
      "#f2b441"
+    ],
+    [
+     "#45209a",
+     "#ff7abc"
+    ],
+    [
+     "#fbfdff",
+     "#c03328"
     ]
    ]
   }

@@ -10,7 +10,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 ## [Unreleased]
 
 ### Novità
-- **Pacchetto Coro sintetico v1:** sei temi con disegni originali, tre dai colori dei video di VIDEOMANCER e tre dal mondo delle voci sintetiche ([ADR 0024](docs/adr/0024-coro-sintetico.md)). Non richiede una nuova versione dell'app.
+- **Pacchetto Coro sintetico v1:** dodici temi con disegni originali e verticali, nove dai colori di video musicali e tre dal mondo delle voci sintetiche ([ADR 0025](docs/adr/0025-coro-sintetico.md)). Non richiede una nuova versione dell'app.
 
 ## [0.5.3] - 2026-12-22
 
