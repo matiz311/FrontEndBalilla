@@ -38,6 +38,10 @@
     "@preact/preset-vite": "^2.10.6",
     "@types/node": "^22.20.7",
     "esbuild": "^0.28.2",
+    "perfect-freehand": "^1.2.3",
+    "points-on-path": "^0.2.1",
+    "roughjs": "^4.6.6",
+    "svgo": "^4.1.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vitest": "^5.1.2"

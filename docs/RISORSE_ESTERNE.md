@@ -35,6 +35,15 @@ Consultati come regole e anti-pattern per evitare un'interfaccia dall'aspetto «
   - Bianco e argento e Faggio: Bonzini B90 ([bianco e argento](https://bonzini.com/en/b90-models/167-b90-white-silver.html), [catalogo](https://www.bonzini.com/en/2-notre-catalogue)).
 - [Sito GitHub Pages del progetto](https://matiz311.github.io/FrontEndBalilla/): i colori di partenza del tema Tavolo.
 
+## Disegni dei temi
+
+Usate solo per generare i pacchetti, mai dentro l'app ([ADR 0026](adr/0026-strumenti-per-i-disegni.md)). Chi disegna un tema le usa attraverso `packs/src/ink.tsx`.
+
+- [MengTo/Skills](https://github.com/MengTo/Skills/tree/main/agent-skills/illustration) di Meng To (MIT): guide di illustrazione SVG, una per stile. Da leggere **prima** di disegnare: `illustration-outlined-cartoon`, `illustration-ink-sketch`, `illustration-bold-pop`, `illustration-halftone-line`. Se ne seguono le tecniche, non si copiano scene o codice.
+- [perfect-freehand](https://github.com/steveruizok/perfect-freehand) di Steve Ruiz (MIT): tratti di pennello a larghezza variabile.
+- [Rough.js](https://github.com/rough-stuff/rough) di Preet Shihn (MIT), con [points-on-path](https://github.com/pshihn/points-on-path): tratteggio a mano.
+- [SVGO](https://github.com/svg/svgo) (MIT): alleggerisce gli SVG.
+
 ## Librerie dell'app
 
 Le versioni sono in `package.json`.

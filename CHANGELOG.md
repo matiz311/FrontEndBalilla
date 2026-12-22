@@ -10,7 +10,8 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 ## [Unreleased]
 
 ### Novità
-- **Pacchetto Coro sintetico v1:** dodici temi con disegni originali e verticali, nove dai colori di video musicali e tre dal mondo delle voci sintetiche ([ADR 0025](docs/adr/0025-coro-sintetico.md)). Non richiede una nuova versione dell'app.
+- **Pacchetto Coro sintetico v1:** dodici temi con disegni originali e verticali, nove nella tecnica e nei colori di altrettanti video musicali e tre dal mondo delle voci sintetiche ([ADR 0025](docs/adr/0025-coro-sintetico.md)). Non richiede una nuova versione dell'app.
+- **Disegni:** pennello, tratteggio e SVG più leggeri con perfect-freehand, Rough.js e SVGO, usati solo per generare i pacchetti ([ADR 0026](docs/adr/0026-strumenti-per-i-disegni.md)).
 
 ## [0.5.2] - 2026-12-22
 
