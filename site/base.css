@@ -1,0 +1,65 @@
+/* Shared by every page of the showcase website: fonts (SIL OFL, licences in fonts/), colours, type and footer. */
+@font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-display: swap; src: url(fonts/display-800.woff2) format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-weight: 600; font-display: swap; src: url(fonts/display-600.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(fonts/text-400.woff2) format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(fonts/text-700.woff2) format("woff2"); }
+
+:root {
+  --felt: #0f5132;
+  --felt-light: #146240;
+  --chalk: #e9efe6;
+  --wood: #b07a45;
+  --team-a: #7db7f5;
+  --team-b: #f59a7b;
+  --paper: #f4f6f4;
+  --ink: #17201b;
+  --ink-soft: #46554c;
+  --rule: #cdd6d0;
+  --focus: #f0a500;
+  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --text: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --accent: #0f5132;     /* green text and links on paper */
+  --panel: #e8eee9;
+  --down: #9a4a2e;
+  --muted: #8a968f;
+  color-scheme: light dark;
+}
+/* Dark theme of the phone or computer: the paper turns dark, felt, wood and team colours stay. Declaring it also keeps
+   the browser from inverting the page on its own. */
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #0e1612; --ink: #e6ece7; --ink-soft: #a9b8ae; --rule: #26332c; --accent: #8fd3ad; --panel: #15211b; --down: #f0a080; --muted: #6f7d75; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 var(--text); }
+a { color: var(--accent); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
+.measure { max-width: 38rem; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 0.95; letter-spacing: 0.005em; margin: 0; }
+h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
+h3 { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+p { margin: 0.75rem 0 0; }
+
+footer { background: var(--felt); color: var(--chalk); padding-block: 2.5rem; font-size: 0.95rem; }
+footer a { color: var(--chalk); }
+footer p { margin: 0.35rem 0 0; }
+
+/* Header of the inner pages: the felt band with the brand back to the home. */
+.top { background: var(--felt); color: var(--chalk); padding-block: 1.5rem 2.25rem; }
+.top .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--display); font-weight: 600; font-size: 1.35rem; color: var(--chalk); text-decoration: none; }
+.top .brand img { width: 2.25rem; height: 2.25rem; border-radius: 0.55rem; }
+.top h1 { font-size: clamp(2.8rem, 8vw, 5rem); margin-top: 1.5rem; max-width: 14ch; }
+.top .lead { font-size: 1.2rem; line-height: 1.45; color: #ffffff; margin-top: 0.75rem; max-width: 34ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The score abacus: beads on a wire, used for steps that are a real sequence. */
+.abacus { list-style: none; margin: 2.25rem 0 0; padding: 0; position: relative; max-width: 44rem; }
+.abacus::before { content: ""; position: absolute; left: 1.05rem; top: 0.9rem; bottom: 0.9rem; width: 3px; background: var(--wood); border-radius: 2px; }
+.abacus li { position: relative; padding: 0 0 1.75rem 3.5rem; }
+.abacus li:last-child { padding-bottom: 0; }
+.bead { position: absolute; left: 0; top: 0.1rem; width: 2.35rem; height: 1.75rem; border-radius: 999px; background: var(--team-a); border: 3px solid var(--paper); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: #17201b; }
+.abacus li:nth-child(even) .bead { background: var(--team-b); }
+.abacus h3 { font-size: 1.45rem; }
+.abacus p { margin-top: 0.3rem; color: var(--ink-soft); }

@@ -1,5 +1,16 @@
 # FrontEndBalilla
 
+[Scarica Balilla](https://matiz311.github.io/FrontEndBalilla/) · [Release Android](https://github.com/matiz311/FrontEndBalilla/releases/latest) · [Avvio locale](docs/LOCAL_DEVELOPMENT.md) · [Contratto API](contract/v1.json)
+
+## Come orientarsi
+
+- `src/`, `android/` e `contract/` contengono l'app e il contratto pubblico. Il telefono del creatore distribuisce i gol ai partecipanti. Il servizio verifica le firme e calcola l'Elo. Nel doppio tutti e quattro dichiarano il risultato e almeno tre punteggi devono coincidere.
+- `site/` e `tools/site-build.mjs` generano la vetrina su GitHub Pages. Il download segue la release pubblicata.
+- `release/app` pubblica gli APK. Il ramo `packs` distribuisce il catalogo dei temi indipendentemente dall'APK.
+- Questa integrazione raccoglie i sorgenti della [0.5.2](https://github.com/matiz311/FrontEndBalilla/releases/tag/v0.5.2) e la vetrina. Le precisazioni sui campi di risposta sono descritte in [Unreleased](CHANGELOG.md#unreleased). La versione installabile resta quella di GitHub Releases. Il mock conserva la durata iniziale quando si ripete la creazione dopo un ingresso o una firma.
+
+## Cronologia tecnica
+
 **Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
 
 **Release 0.5.1 · 22 dicembre 2026.** Shop dei temi con tavolozze per parte e pacchetti scaricabili separati dalla versione dell'app ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)); quindici temi per corrente artistica con disegni originali ([ADR 0021](docs/adr/0021-temi-d-arte.md)) e trenta nei colori delle altre città viste in prima divisione dal 2000 (ADR 0020). L'app Android scarica i pacchetti dal ramo `packs`, pubblicato il 22/12/2026. Vitest 303.
@@ -125,7 +136,7 @@ I test contro il Worker reale fanno parte della CI privata di BackendBalilla. Cl
 
 ## Requisiti condivisi
 
-- Identità giocatore permanente, alias pubblico e profilo privato facoltativo. Accesso, recupero e aggiunta di dispositivi tramite passkey.
+- Identità giocatore permanente, alias pubblico e profilo privato facoltativo. Accesso tramite passkey o chiave del dispositivo su Android. Recupero con codice e associazione assistita dei dispositivi.
 - Partite 1v1 e 2v2 con inviti QR temporanei per squadra e posto. Ogni giocatore firma la propria dichiarazione. Il backend determina consenso, registrazione del risultato ed Elo globale.
 - Riconoscimento obbligatorio di una buona giocata dell'avversario, propri autogol e segnalazione facoltativa del campo. Le metriche accessorie restano distinte dal rating.
 - Storico, classifica e condivisioni revocabili in sola lettura. Chi riceve un link può consultarlo senza account.

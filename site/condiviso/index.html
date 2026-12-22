@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Condiviso da Balilla</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5132">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src https://bou5p2d.pages.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../board.css">
+<link rel="stylesheet" href="view.css">
+<script src="view.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../icon-192.png" alt="" width="36" height="36">Balilla</a>
+    <h1 id="title">Contenuto condiviso</h1>
+    <p class="lead" id="owner"></p>
+  </div>
+</header>
+
+<main class="wrap shared">
+  <p class="status" id="status" aria-live="polite">Carico…</p>
+  <ul class="matches" id="matches" hidden></ul>
+  <table class="ranking" id="ranking" hidden>
+    <caption class="sr">Classifica Elo condivisa, dal primo</caption>
+    <thead><tr><th scope="col"><span class="sr">Posizione</span></th><th scope="col">Giocatore</th><th scope="col">Elo</th></tr></thead>
+    <tbody id="ranking-rows"></tbody>
+  </table>
+  <p id="more-row" hidden><button type="button" class="more" id="more">Mostra altri</button></p>
+  <p class="note-soft">Sola lettura. Il link vale finché chi l'ha condiviso non lo revoca o non scade. Si vede solo l'alias di ciascun giocatore.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Balilla</b>, il calcio balilla tra amici. Progetto pilota.</p>
+    <p><a href="../">Scarica l'app per Android</a></p>
+  </div>
+</footer>
+</body>
+</html>

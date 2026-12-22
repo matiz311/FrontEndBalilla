@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collega un nuovo telefono — Balilla</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5132">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../link.css">
+<script src="../open-app.js" defer></script>
+</head>
+<body data-kind="transfer" data-host="dispositivo">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../icon-192.png" alt="" width="36" height="36">Balilla</a>
+    <div class="when-valid">
+      <h1>Collega questo telefono</h1>
+      <p class="lead">Hai chiesto di usare il tuo account Balilla anche su questo telefono. Apri il link con l'app per completare il collegamento.</p>
+      <div class="when-android">
+        <a class="open" data-open-app href="#">Apri in Balilla</a>
+        <p class="fine">Se non si apre niente, Balilla non è installata su questo telefono: la scarichi qui sotto.</p>
+      </div>
+      <p class="lead when-other">Apri questo link dal nuovo telefono Android. Su iPhone Balilla non è ancora disponibile.</p>
+    </div>
+    <div class="when-invalid">
+      <h1>Link non valido</h1>
+      <p class="lead">Il link è incompleto. Generane uno nuovo sul telefono che usi già, da <b>Profilo</b> › <b>Associa un dispositivo</b>.</p>
+    </div>
+    <noscript><p class="lead">Per aprire il link serve JavaScript.</p></noscript>
+  </div>
+</header>
+
+<main class="wrap install">
+  <p class="alert when-no-app">Balilla non è installata su questo telefono. Installala, poi torna a questa pagina.</p>
+  <h2>Non hai ancora l'app qui?</h2>
+  <p class="measure">Installala su questo telefono, poi torna qui. Non creare un nuovo account: il collegamento porta qui quello che hai già.</p>
+  <ol class="abacus">
+    <li><span class="bead" aria-hidden="true">1</span><h3>Scarica Balilla</h3><p>Su questo telefono.</p>
+      <a class="download" data-apk href="{{APK_URL}}">Scarica per Android<small data-apk-meta>Versione {{VERSION}}, gratis</small></a></li>
+    <li><span class="bead" aria-hidden="true">2</span><h3>Consenti l'installazione</h3><p>Android chiede di consentire al browser di installare app: tocca <b>Impostazioni</b> e attiva <b>Consenti da questa fonte</b>.</p></li>
+    <li><span class="bead" aria-hidden="true">3</span><h3>Apri il link</h3><p>Torna a questa pagina e tocca <b>Apri in Balilla</b>. L'app ti chiede di creare una passkey per questo telefono.</p></li>
+    <li><span class="bead" aria-hidden="true">4</span><h3>Approva sul telefono che usi già</h3><p>Approva il collegamento solo se l'impronta mostrata sui due telefoni coincide, poi conferma qui con la nuova passkey.</p></li>
+  </ol>
+  <p class="note">Il link scade dopo pochi minuti e vale una volta sola. Se è scaduto, generane uno nuovo da <b>Profilo</b> › <b>Associa un dispositivo</b>.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Balilla</b>, il calcio balilla tra amici. Progetto pilota.</p>
+    <p><a href="../">Cos'è Balilla</a></p>
+  </div>
+</footer>
+</body>
+</html>
