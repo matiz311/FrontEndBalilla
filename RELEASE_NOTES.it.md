@@ -4,6 +4,16 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.1 — 22 dicembre 2026
+
+**I temi hanno il loro Shop.**
+
+- Trovi i temi nella nuova scheda Shop, in basso. Scegli un tema intero o cambia un colore alla volta: sfondo, accento, squadra A e squadra B.
+- Quattro pacchetti gratuiti da scaricare: Arte antica, Arte moderna, Amarcord Nord e Amarcord Centro-Sud.
+- Quindici temi d'arte, dal Classico al Bozzetto, e trenta nei colori delle città che hanno fatto la storia del campionato.
+
+**Distribuzione:** GitHub Release v0.5.1, aggiornamento facoltativo dall'app.
+
 ## 0.5.0 — 22 dicembre 2026
 
 **Il tuo telefono è il segnapunti.**

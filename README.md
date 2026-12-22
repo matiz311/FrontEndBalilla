@@ -1,6 +1,6 @@
 # FrontEndBalilla
 
-**Ramo feat/temi-arte · 22 dicembre 2026.** Shop dei temi con tavolozze per parte e pacchetti scaricabili separati dalla versione dell'app ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)); quindici temi per corrente artistica con disegni originali ([ADR 0021](docs/adr/0021-temi-d-arte.md)) e trenta nei colori delle altre città viste in prima divisione dal 2000 (ADR 0020). Il ramo `packs`, da cui l'app Android scarica, non è ancora pubblicato. Vitest 303.
+**Versione 0.5.1, non ancora pubblicata · 22 dicembre 2026** (ramo feat/temi-arte). Shop dei temi con tavolozze per parte e pacchetti scaricabili separati dalla versione dell'app ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)); quindici temi per corrente artistica con disegni originali ([ADR 0021](docs/adr/0021-temi-d-arte.md)) e trenta nei colori delle altre città viste in prima divisione dal 2000 (ADR 0020). Il ramo `packs`, da cui l'app Android scarica, non è ancora pubblicato. Vitest 303.
 
 **Release 0.5.0 · 22 dicembre 2026.** Riunisce i rami delle PR #48, #49, #50 e #51. Servizio del pilota aggiornato lo stesso giorno (migrazione 0020).
 

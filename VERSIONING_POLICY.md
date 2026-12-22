@@ -32,7 +32,7 @@ L'identificativo di una build è distinto dalla versione: `X.Y.Z+ci.<run>.<attem
 | PATCH | **Scelta predefinita:** correzioni, rifiniture, ritocchi e aggiunte a funzionalità che esistono già | Correzioni, Limiti e verifica |
 | BUILD | Ogni esecuzione dei workflow: artefatto senza nuova versione | Nessuna |
 
-Decisione del proprietario del 22 dicembre 2026: di base si incrementa la PATCH. Nel dubbio tra PATCH e MINOR si sceglie PATCH.
+Decisione del proprietario del 22 dicembre 2026: di base si incrementa la PATCH. Nel dubbio tra PATCH e MINOR si sceglie PATCH. Chi estende una funzionalità resta nella MINOR pubblicata: lo Shop, che estende i temi, esce come 0.5.1 e non come 0.6.0.
 
 FrontEndBalilla e BackendBalilla hanno versioni SemVer indipendenti. Il namespace `/v1` identifica il contratto pubblico ([docs/API.md](docs/API.md), [`contract/v1.json`](contract/v1.json)), versionato insieme al frontend. Nella serie `0.x` una MINOR può includere incompatibilità documentate. Le release dell'app **non** sono marcate come prerelease, perché le app installate leggono l'ultima release pubblicata (`releases/latest`).
 
