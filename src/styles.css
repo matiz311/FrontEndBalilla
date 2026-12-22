@@ -14,7 +14,7 @@
   --chalk: #e9efe6;
   --muted: #b9cbbf;
   --wood: #b07a45;
-  --wood-text: #d9a670;
+  --wood-text: #deae7b;
   --team-a: #7db7f5;
   --team-b: #f59a7b;
   /* Team colours as small text on felt need more light to keep 4.5:1. */
@@ -688,15 +688,47 @@ form > .choice + button.primary { margin-top: 1rem; }
 .theme-pick { text-align: left; overflow-wrap: anywhere; hyphens: auto; }
 .theme-man { display: grid; place-items: center; width: 100%; padding: 4px; border-radius: var(--r-chip); }
 .table-man { flex: none; display: block; }
-.pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
-button.pack-pick { margin: 0; min-width: 0; min-height: 64px; padding: 0.6rem; display: grid; gap: 0.4rem; justify-items: start; text-align: left; background: var(--felt-deep); color: var(--chalk); border: 1px solid var(--line-strong); }
-button.pack-pick[aria-pressed="true"] { background: var(--chalk); color: var(--ground); }
-.pack-row { display: flex; gap: 3px; width: 100%; }
-.pack-row i { flex: 1 1 0; max-width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--line-strong); }
 .screen-head .table-man { margin-left: auto; }
 
 /* ---- Art themes (ADR 0021): a frieze above and a picture below the page, never behind the text ---------------------- */
-.art-frieze { display: block; width: 100%; height: calc(16px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); }
-.art-scene { display: block; width: 100%; height: auto; aspect-ratio: 360 / 130; margin-top: 1rem; border-radius: var(--r-group); border: 2px solid var(--line-strong); }
-.theme-art { display: block; width: 100%; height: 52px; border-radius: var(--r-chip); }
+.art-frieze { height: 16px; margin-top: env(safe-area-inset-top); background-repeat: repeat-x; background-size: auto 16px; }
+.art-scene { display: block; width: 100%; height: auto; aspect-ratio: 360 / 130; object-fit: cover; margin-top: 1rem; border-radius: var(--r-group); border: 2px solid var(--line-strong); }
+.theme-art { display: block; width: 100%; height: 52px; object-fit: cover; border-radius: var(--r-chip); }
 body.in-duel .art-frieze, body.in-duel .art-scene, body.in-game .art-scene { display: none; }
+
+/* ---- Shop: themes, palettes and packs (ADR 0022) -------------------------------------------------------------------- */
+.shop-now { text-align: center; }
+.shop-now ~ h2 { margin: 1.5rem 0 0.6rem; }
+@media (max-width: 359px) { .tabbar a { font-size: 0.6875rem; letter-spacing: -0.02em; padding-inline: 0; } }
+.shop-table { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.shop-table div { display: grid; gap: 0.5rem; }
+.shop-table i { height: 4px; margin: 0.6rem 0; background: var(--wood); display: flex; align-items: center; justify-content: space-evenly; }
+.shop-table b { width: 18px; height: 14px; border-radius: 6px; }
+.shop-table .team-A b, .shop-table .team-A span { background: var(--team-a); }
+.shop-table .team-B b, .shop-table .team-B span { background: var(--team-b); }
+.shop-table span { padding: 0.5rem; border-radius: var(--r-chip); color: var(--ground); font: 800 1.25rem/1 var(--display); }
+.shop-name { margin: 0.75rem 0 0; }
+.shop-now button.link { margin: 0 auto; }
+.slots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+button.slot { margin: 0; min-width: 0; min-height: 52px; padding: 0.5rem 0.75rem; display: flex; align-items: center; gap: 0.6rem; text-align: left; background: var(--felt); color: var(--chalk); border: 1px solid var(--line-strong); }
+button.slot.whole { grid-column: 1 / -1; justify-content: center; }
+button.slot i { flex: none; width: 26px; height: 26px; border-radius: 6px; border: 2px solid var(--chalk); }
+button.slot[aria-pressed="true"], button.pack-auto[aria-pressed="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
+.packs { display: grid; gap: 0.5rem; }
+.pack, button.pack-auto { background: var(--felt); border: 1px solid var(--line); border-radius: var(--r-group); }
+.pack h3 { margin: 0; font-size: 1.0625rem; }
+.pack h3 button, button.pack-auto { margin: 0; width: 100%; min-width: 0; min-height: 60px; padding: 0.6rem 0.9rem; display: flex; align-items: center; gap: 0.75rem; text-align: left; color: var(--chalk); font-size: 1.0625rem; }
+.pack h3 button { background: transparent; border: 0; }
+button.pack-auto { margin-bottom: 0.5rem; }
+.pack .grow, .pack-auto .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pack .sub, .pack-auto .sub { display: block; color: var(--muted); font-weight: 400; font-size: 0.875rem; }
+.pack h3 svg { flex: none; }
+.pack h3 button[aria-expanded="true"] svg { transform: rotate(90deg); }
+.pack-row { display: flex; flex: 0 1 7rem; gap: 2px; justify-content: flex-end; }
+.pack-row i { flex: 1 1 0; max-width: 14px; height: 22px; border-radius: 3px; }
+.pack-body { padding: 0 0.75rem 0.75rem; display: grid; gap: 0.6rem; }
+.pack.offer { padding: 0.75rem 0.9rem; }
+.offer-row { display: flex; align-items: center; gap: 0.75rem; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
+button.swatch { margin: 0; padding: 0; min-width: 0; width: auto; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 4px; }
+button.swatch[aria-pressed="true"] { outline: 3px solid var(--chalk); outline-offset: -1px; box-shadow: inset 0 0 0 3px var(--felt); }

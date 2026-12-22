@@ -1,0 +1,63 @@
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync, readdirSync} from 'node:fs';
+import {describe, expect, it} from 'vitest';
+import {compose, distance, palette, readColors, CHANNELS} from '../../src/lib/compose';
+import {readCatalog, readPack} from '../../src/lib/packs';
+import {contrast} from '../../src/lib/palette';
+import {builtInIds, builtInPacks, themes} from '../../src/lib/theme';
+import {astratto} from '../../src/lib/theme-astratto';
+import {drawing, sources} from '../../packs/src';
+
+const file = (f: string) => readFileSync(`public/packs/${f}`, 'utf8');
+const catalog = readCatalog(JSON.parse(file('catalog.json')));
+
+describe('pacchetti scaricabili (ADR 0022)', () => {
+  it('i file pubblicati corrispondono ai sorgenti', () => { execFileSync('node', ['packs/build.mjs', '--check']); expect(drawing('astratto')).toEqual(astratto); });
+  it('ogni pacchetto è integro, leggibile e senza doppioni con l’app', () => {
+    expect(catalog).toHaveLength(sources.length);
+    expect(readdirSync('public/packs').sort()).toEqual([...catalog.map(p => p.file), 'catalog.json'].sort());
+    const ids = new Set(builtInIds);
+    for (const p of catalog) {
+      const text = file(p.file), pack = readPack(JSON.parse(text))!;
+      expect(createHash('sha256').update(text).digest('hex')).toBe(p.sha256);
+      expect([pack.id, pack.version, pack.themes.length]).toEqual([p.id, p.version, p.themes]);
+      for (const t of pack.themes) { expect(ids.has(t.id), t.id).toBe(false); ids.add(t.id); }
+    }
+  });
+  it('un pacchetto sbagliato è rifiutato per intero', () => {
+    const good = JSON.parse(file(catalog.find(p => p.id === 'antica')!.file)), bad = (fn: (x: any) => void) => { const x = structuredClone(good); fn(x); return readPack(x); };
+    expect(readPack(good)).not.toBeNull();
+    for (const fn of [(x: any) => { x.format = 2; }, (x: any) => { x.themes = []; }, (x: any) => { x.themes[0].tokens['--ground'] = 'url(https://x.example)'; }, (x: any) => { delete x.themes[1].tokens['--felt']; },
+      (x: any) => { x.themes[0].label = '<b>x</b>'; }, (x: any) => { x.themes[0].art.scene = '<img src=x>'; }, (x: any) => { x.themes[1].id = x.themes[0].id; }, (x: any) => { x.themes[0].id = '../x'; }]) expect(bad(fn)).toBeNull();
+    // Unknown fields never reach the app.
+    const extra = structuredClone(good); extra.themes[0].script = 'x'; extra.themes[0].tokens['--evil'] = '#000000';
+    expect(Object.keys(readPack(extra)!.themes[0]!)).not.toContain('script');
+    expect(readPack(extra)!.themes[0]!.tokens['--evil']).toBeUndefined();
+    expect(readCatalog({format: 1, packs: [{...catalog[0], file: '../../altro.json'}, {...catalog[0], access: 'boh'}]})).toEqual([]);
+  });
+});
+
+describe('tavolozze: ogni colore su ogni parte resta leggibile', () => {
+  const colors = [...new Set([...builtInPacks, ...sources].flatMap(p => palette(p.themes)))], bases = ['tavolo', 'gesso', 'torino-bn', 'milano-na'].map(id => themes.find(t => t.id === id)!);
+  const check = (k: Record<string, string>, name: string) => {
+    if (!/^team/.test(name) && contrast(k['--wood']!, k['--felt']!) < 3) expect.fail(`${name}: aste`);
+    for (const [fg, bg, min] of [['--chalk', '--ground', 4.5], ['--chalk', '--felt', 4.5], ['--chalk', '--felt-deep', 4.5], ['--muted', '--felt', 4.5], ['--muted', '--ground', 4.5], ['--wood-text', '--ground', 4.5], ['--wood-text', '--felt', 4.5],
+      ['--team-a-text', '--felt', 4.5], ['--team-b-text', '--felt', 4.5], ['--ground', '--team-a', 4.5], ['--ground', '--team-b', 4.5], ['--team-a', '--felt', 3], ['--team-b', '--felt', 3],
+      ['--up', '--felt', 4.5], ['--down', '--felt', 4.5], ['--chalk', '--info-bg', 4.5], ['--chalk', '--notice-bg', 4.5]] as const)
+      if (contrast(k[fg]!, k[bg]!) < min) expect.fail(`${name}: ${fg} ${k[fg]} su ${bg} ${k[bg]} = ${contrast(k[fg]!, k[bg]!).toFixed(2)}`);
+  };
+  for (const base of bases) it(base.label, () => {
+    for (const part of CHANNELS) for (const c of colors) check(compose(base, {[part]: c}).tokens, `${part} ${c}`);
+    for (const [i, c] of colors.entries()) check(compose(base, {ground: c, accent: colors[(i * 7 + 3) % colors.length], teamA: colors[(i * 11 + 5) % colors.length], teamB: colors[(i * 13 + 1) % colors.length]}).tokens, `misto ${i}`);
+  });
+  it('una parte cambiata non tocca le altre', () => {
+    const base = bases[0]!, k = compose(base, {teamA: '#1767c7'}).tokens;
+    expect(Object.keys(k).filter(x => k[x] !== base.tokens[x])).toEqual(['--team-a', '--team-a-text']);
+  });
+  it('senza colori propri il tema non cambia; valori non validi ignorati', () => {
+    expect(compose(bases[0]!, {})).toBe(bases[0]);
+    expect(readColors({ground: 'red', accent: '#12345g', teamA: '#ABCDEF', teamB: '#a1b2c3', altro: '#000000'})).toEqual({teamB: '#a1b2c3'});
+    expect(distance('#ff0000', '#ff0000')).toBe(0);
+  });
+});

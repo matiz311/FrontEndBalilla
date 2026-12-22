@@ -14,6 +14,7 @@ import {Play} from './screens/Play';
 import {Profile} from './screens/Profile';
 import {Friends} from './screens/Friends';
 import {Friendly} from './screens/Friendly';
+import {Shop} from './screens/Shop';
 import {Teams} from './screens/Teams';
 import {ArtFrieze, ArtScene} from './components/ThemeArt';
 import {shown} from './lib/theme';
@@ -29,6 +30,7 @@ const tabs: Array<{to: Route; label: string; icon: IconName; match: Route['name'
   {to: {name: 'friends'}, label: 'Amici', icon: 'friends', match: ['friends', 'teams']},
   {to: {name: 'history'}, label: 'Storico', icon: 'history', match: ['history']},
   {to: {name: 'leaderboard'}, label: 'Classifica', icon: 'ranking', match: ['leaderboard']},
+  {to: {name: 'shop'}, label: 'Shop', icon: 'shop', match: ['shop']},
   {to: {name: 'profile'}, label: 'Profilo', icon: 'profile', match: ['profile']},
 ];
 
@@ -58,6 +60,7 @@ export function App() {
     case 'friends': content = <Friends />; break;
     case 'teams': content = <Teams />; break;
     case 'friendly': content = <Friendly />; break;
+    case 'shop': content = <Shop />; break;
     case 'profile': content = <Profile />; break;
     default: content = <section class="screen"><h1>Pagina non trovata</h1><Link to={{name: 'play'}}>Torna a Gioca</Link></section>;
   }
@@ -69,8 +72,8 @@ export function App() {
       {import.meta.env.VITE_BALILLA_PREVIEW === '1' && <p class="preview-banner" role="note">Anteprima con dati sintetici: nessun collegamento al servizio reale, tutto si azzera ricaricando.</p>}
       <UpdateBanner />
       {s && !publicView && <Alerts key={s.accountId} account={s.accountId} />}
-      {art && <ArtFrieze id={art} />}
-      <main id="main">{content}{art && <ArtScene id={art} />}</main>
+      {art && <ArtFrieze art={art} />}
+      <main id="main">{content}{art && <ArtScene art={art} />}</main>
       {s && <TutorialHost auto={!publicView} />}
       {s && !publicView && (
         <nav class="tabbar" aria-label="Navigazione principale">

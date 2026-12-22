@@ -53,6 +53,10 @@ test('layout e bersagli tattili sulle schermate con accesso', async ({browser, b
   await page.getByRole('button', {name: 'Modifica profilo'}).click();
   found.push(...await layoutProblems(page, 'modifica profilo'));
   await page.getByRole('button', {name: 'Annulla', exact: true}).click();
+  await page.getByRole('link', {name: 'Shop', exact: true}).click();
+  found.push(...await layoutProblems(page, 'shop'));
+  await page.getByRole('button', {name: 'Accento'}).click();
+  found.push(...await layoutProblems(page, 'shop, tavolozze'));
   await page.getByRole('link', {name: 'Gioca'}).click();
   await page.getByRole('link', {name: /^Amichevole/}).click();
   await page.getByRole('button', {name: 'Doppio'}).click();

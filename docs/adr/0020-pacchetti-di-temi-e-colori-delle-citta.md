@@ -18,3 +18,7 @@ I temi diventano 34, troppi per un elenco solo. In «Tema dell'app» si apre un 
 - Con questi temi cambiano anche i colori delle due squadre, dei «Gol» e delle aste. Il test chiede 4,5:1 per i testi e per «Gol», 3:1 per squadre e aste sul campo.
 
 La scelta resta sul telefono. Nessuna modifica al servizio.
+
+## Aggiornamento
+
+Con l'[ADR 0022](0022-shop-tavolozze-e-pacchetti-scaricabili.md) i temi passano dal profilo allo Shop e i due pacchetti Amarcord diventano scaricabili.

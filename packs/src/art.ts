@@ -1,14 +1,13 @@
 // Themes after art movements (ADR 0021): palettes and drawings are our own, made from the traits of each movement. No
-// existing work is reproduced. The drawings are in components/ThemeArt.tsx.
-import {tokensOf} from './theme-clubs';
-import type {Theme} from './theme';
+// existing work is reproduced. The drawings are in drawings.tsx.
+import {tokensOf} from '../../src/lib/theme-clubs';
+import type {Theme} from '../../src/lib/theme';
+import {drawing} from './drawings';
 
-export type ArtId = 'classico' | 'bizantino' | 'gotico' | 'rinascimento' | 'barocco' | 'neoclassico'
-  | 'impressionismo' | 'liberty' | 'futurismo' | 'astratto' | 'deco' | 'bauhaus' | 'surrealismo' | 'pop';
 
-const art = (id: Exclude<ArtId, 'astratto'>, label: string, scheme: Theme['scheme'], s: Parameters<typeof tokensOf>[1]): Theme => ({id, label, scheme, art: id, tokens: tokensOf(scheme, s)});
+const art = (id: Parameters<typeof drawing>[0], label: string, scheme: Theme['scheme'], s: Parameters<typeof tokensOf>[1]): Theme => ({id, label, scheme, art: drawing(id), tokens: tokensOf(scheme, s)});
 
-export const artThemes: Theme[] = [
+export const ancient: Theme[] = [
   // Black figures on terracotta, meander.
   art('classico', 'Classico', 'dark', {ground: '#1b120d', felt: '#33201a', chalk: '#fbeadb', wood: '#d9733f', woodText: '#f0a37a', teamA: '#ef9a6c', teamB: '#e9dcc0'}),
   // Gold tesserae and deep teal.
@@ -21,6 +20,9 @@ export const artThemes: Theme[] = [
   art('barocco', 'Barocco', 'dark', {ground: '#1a0b0d', felt: '#351419', chalk: '#fbeede', wood: '#d6a545', woodText: '#ecc67a', teamA: '#edc163', teamB: '#eb9a9a'}),
   // White marble, pale blue, a thread of gold.
   art('neoclassico', 'Neoclassico', 'light', {ground: '#e6ebf0', felt: '#fafbfc', chalk: '#1f2b38', wood: '#8a6d2f', woodText: '#6f5620', teamA: '#3a648c', teamB: '#7c5f22'}),
+];
+
+export const modern: Theme[] = [
   // Broken touches of light on water.
   art('impressionismo', 'Impressionismo', 'light', {ground: '#e4ecf3', felt: '#fafcfd', chalk: '#22304a', wood: '#5b6fae', woodText: '#485a96', teamA: '#4a62a8', teamB: '#a34a6e'}),
   // Whiplash lines, sage and old rose.
@@ -35,4 +37,8 @@ export const artThemes: Theme[] = [
   art('surrealismo', 'Surrealismo', 'dark', {ground: '#152a3d', felt: '#20415a', chalk: '#fdf0dd', wood: '#e8a95f', woodText: '#f4c68d', teamA: '#f3bb78', teamB: '#a8dbe0'}),
   // Dots, panels, loud colour.
   art('pop', 'Pop art', 'light', {ground: '#fff0a8', felt: '#ffffff', chalk: '#161616', wood: '#d81e6a', woodText: '#b51457', teamA: '#0a62b0', teamB: '#c8185f'}),
+  // Contemporary African painting: red against yellow, thick black, tight bands of signs (owner's request of 22/12/2026).
+  art('africana', 'Pittura africana', 'dark', {ground: '#17100e', felt: '#3a1c13', chalk: '#fdf6e6', wood: '#f7bf17', woodText: '#f9d25c', teamA: '#f9c838', teamB: '#ff8a62'}),
+  // Concept artist's sheet: searching pencil, dry grey washes, cut planes of warm and navy paint (owner's request of 22/12/2026).
+  art('bozzetto', 'Bozzetto', 'light', {ground: '#ebeae8', felt: '#ffffff', chalk: '#2a2523', wood: '#b8472a', woodText: '#983a20', teamA: '#2c4a66', teamB: '#a93d22'}),
 ];

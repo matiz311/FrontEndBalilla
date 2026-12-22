@@ -4,26 +4,28 @@
 
 import {store} from './store';
 import {clubThemes, type Kit} from './theme-clubs';
-import {artThemes, type ArtId} from './theme-art';
+import {installed} from './packs';
+import {astratto} from './theme-astratto';
+import {compose, readColors, type Colors} from './compose';
 
-export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso'
-  | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio' | 'astratto'
-  | 'napoli' | 'torino-bn' | 'milano-na' | 'milano-rn' | 'bologna' | 'roma-gr' | 'roma-bc' | 'firenze' | 'bergamo' | 'torino-gr' | 'genova' | 'cagliari'
-  | 'como' | 'frosinone' | 'lecce' | 'monza' | 'parma' | 'sassuolo' | 'udine' | 'venezia' | ArtId
-  | 'modena' | 'verona' | 'chievo' | 'brescia' | 'cremona' | 'vicenza' | 'piacenza' | 'carpi' | 'novara' | 'treviso' | 'cesena' | 'ferrara' | 'genova-blu' | 'spezia'
-  | 'ancona' | 'ascoli' | 'bari' | 'benevento' | 'catania' | 'crotone' | 'empoli' | 'livorno' | 'messina' | 'palermo' | 'perugia' | 'pescara' | 'pisa' | 'reggio' | 'salerno' | 'siena';
+/** 'auto', a theme of the app or one of an installed pack (src/lib/packs.ts). */
+export type ThemeId = string;
+export type {Kit} from './theme-clubs';
+/** Drawings as SVG text: the picture of the page and the unit of the frieze. */
+export interface ThemeArt {scene: string; frieze: string}
 type Tokens = Record<string, string>;
-export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: the shirt of their symbol. */ kit?: Kit; /** Art themes only: their drawing. */ art?: ArtId}
+export interface Theme {id: string; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: the shirt of their symbol. */ kit?: Kit; /** Art themes only. */ art?: ThemeArt}
 
 const dark = (t: Partial<Tokens>): Tokens => ({
   '--team-a': '#7db7f5', '--team-b': '#f59a7b', '--team-a-text': '#a9d0f9', '--team-b-text': '#f9bba3',
   '--up': '#a6e3bd', '--down': '#f5b39a', '--error': '#ffc2b3', '--focus': '#f0a500', ...t,
 } as Tokens);
 
+/** Themes inside the app. */
 export const themes: Theme[] = [
   {id: 'tavolo', label: 'Tavolo', scheme: 'dark', tokens: dark({
     '--ground': '#0c3324', '--felt': '#0f5132', '--felt-alt': '#0e4a2e', '--felt-deep': '#0a2b1e', '--line': '#1d6a47', '--line-strong': '#2c7a55',
-    '--chalk': '#e9efe6', '--muted': '#b9cbbf', '--wood': '#b07a45', '--wood-text': '#d9a670',
+    '--chalk': '#e9efe6', '--muted': '#b9cbbf', '--wood': '#b07a45', '--wood-text': '#deae7b',
     '--error-bg': '#4a2219', '--info-bg': '#13432d', '--notice-bg': '#3d3416'})},
   {id: 'notte', label: 'Notte', scheme: 'dark', tokens: dark({
     '--ground': '#07090c', '--felt': '#14171c', '--felt-alt': '#111419', '--felt-deep': '#0b0d11', '--line': '#262b33', '--line-strong': '#3a414c',
@@ -82,7 +84,7 @@ export const themes: Theme[] = [
     '--focus': '#a35f00'}},
   // Abstract (owner's request of 22/12/2026, from a cubist-style poster): cream paper, black lines, slate blue and
   // burnt orange. Its picture is in components/ThemeArt.tsx.
-  {id: 'astratto', label: 'Astratto', scheme: 'light', art: 'astratto', tokens: {
+  {id: 'astratto', label: 'Astratto', scheme: 'light', art: astratto, tokens: {
     '--ground': '#efe3c8', '--felt': '#f8f0de', '--felt-alt': '#f4ead3', '--felt-deep': '#e7d8b8', '--line': '#cbb892', '--line-strong': '#1d1d1b',
     '--chalk': '#1d1d1b', '--muted': '#4a463e', '--wood': '#c4561a', '--wood-text': '#9a4212',
     '--team-a': '#56728a', '--team-b': '#d0711f', '--team-a-text': '#3b5468', '--team-b-text': '#8f4510',
@@ -91,35 +93,32 @@ export const themes: Theme[] = [
   {id: 'gesso', label: 'Gesso', scheme: 'light', tokens: {
     '--ground': '#f3f0e8', '--felt': '#ffffff', '--felt-alt': '#f8f6f0', '--felt-deep': '#e9e4d8', '--line': '#d8d1c1', '--line-strong': '#9c927c',
     '--chalk': '#1b2a21', '--muted': '#4c5a50', '--wood': '#8a5a2b', '--wood-text': '#7a4c20',
-    '--team-a': '#2a6fc2', '--team-b': '#c4502f', '--team-a-text': '#1d5aa3', '--team-b-text': '#a63f22',
+    '--team-a': '#286bbd', '--team-b': '#b94726', '--team-a-text': '#1d5aa3', '--team-b-text': '#a63f22',
     '--up': '#1c6a3b', '--down': '#a63f22', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e2efe6', '--notice-bg': '#fbf0cc',
     '--focus': '#b36b00'}},
   ...clubThemes,
-  ...artThemes,
 ];
 
-/** Themes come in packs (ADR 0020): one is opened at a time, so the list stays short. Every theme is in exactly one. */
-export interface ThemePack {id: string; label: string; themes: Theme['id'][]}
-export const packs: ThemePack[] = [
-  {id: 'tavoli', label: 'Tavoli', themes: ['tavolo', 'legno', 'rovere', 'cremisi', 'torneo', 'estate', 'argento', 'faggio']},
-  {id: 'atmosfere', label: 'Atmosfere', themes: ['notte', 'oceano', 'neon', 'bordeaux', 'gesso']},
-  {id: 'antica', label: 'Arte antica', themes: ['classico', 'bizantino', 'gotico', 'rinascimento', 'barocco', 'neoclassico']},
-  {id: 'moderna', label: 'Arte moderna', themes: ['impressionismo', 'liberty', 'futurismo', 'astratto', 'deco', 'bauhaus', 'surrealismo', 'pop']},
-  {id: 'grandi', label: 'I Migliori di Italia', themes: ['napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr']},
-  {id: 'citta', label: 'Italia', themes: ['roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari',
-    'udine', 'parma', 'lecce', 'sassuolo', 'como', 'monza', 'venezia', 'frosinone']},
-  {id: 'nord', label: 'Amarcord Nord', themes: ['modena', 'verona', 'chievo', 'brescia', 'cremona', 'vicenza', 'piacenza', 'carpi', 'novara', 'treviso', 'cesena', 'ferrara', 'genova-blu', 'spezia']},
-  {id: 'sud', label: 'Amarcord Centro-Sud', themes: ['ancona', 'ascoli', 'bari', 'benevento', 'catania', 'crotone', 'empoli', 'livorno', 'messina', 'palermo', 'perugia', 'pescara', 'pisa', 'reggio', 'salerno', 'siena']},
+/** Themes come in packs (ADR 0020): these are part of the app, the others are downloaded from the Shop (ADR 0022). */
+export interface ThemePack {id: string; label: string; themes: Theme[]; version?: number}
+const pick = (...ids: string[]) => ids.map(id => themes.find(t => t.id === id)!);
+export const builtInPacks: ThemePack[] = [
+  {id: 'tavoli', label: 'Tavoli', themes: pick('tavolo', 'legno', 'rovere', 'cremisi', 'torneo', 'estate', 'argento', 'faggio')},
+  {id: 'atmosfere', label: 'Atmosfere', themes: pick('notte', 'oceano', 'neon', 'bordeaux', 'gesso', 'astratto')},
+  {id: 'grandi', label: 'I Migliori di Italia', themes: pick('napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr')},
+  {id: 'citta', label: 'Italia', themes: pick('roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari',
+    'udine', 'parma', 'lecce', 'sassuolo', 'como', 'monza', 'venezia', 'frosinone')},
 ];
-export const packOf = (id: ThemeId) => packs.find(p => (p.themes as ThemeId[]).includes(id)) ?? packs[0]!;
+export const builtInIds: ReadonlySet<string> = new Set(themes.map(t => t.id));
+export const allPacks = (): ThemePack[] => [...builtInPacks, ...installed.get()];
+const find = (id: ThemeId) => themes.find(t => t.id === id) ?? installed.get().flatMap(p => p.themes).find(t => t.id === id);
 
-export const themeChoices: {id: ThemeId; label: string}[] = [{id: 'auto', label: 'Automatico'}, ...themes.map(t => ({id: t.id, label: t.label}))];
 const KEY = 'balilla.theme';
 
 export function savedTheme(): ThemeId {
   try {
     const v = localStorage.getItem(KEY) as ThemeId | null;
-    return v && themeChoices.some(c => c.id === v) ? v : 'tavolo';
+    return v && (v === 'auto' || find(v)) ? v : 'tavolo';
   } catch { return 'tavolo'; }
 }
 
@@ -129,7 +128,7 @@ export function resolve(id: ThemeId): Theme {
     const light = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches;
     return themes.find(t => t.id === (light ? 'gesso' : 'tavolo'))!;
   }
-  return themes.find(t => t.id === id) ?? themes[0]!;
+  return find(id) ?? themes[0]!;
 }
 
 /** The theme on screen, for what is computed from it (card colours, src/lib/palette.ts). */
@@ -139,7 +138,7 @@ const listeners = new Set<(id: ThemeId) => void>();
 export const onTheme = (fn: (id: ThemeId) => void) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 export function applyTheme(id: ThemeId = savedTheme()): void {
-  const t = resolve(id);
+  const t = compose(resolve(id), savedColors());
   const root = document.documentElement;
   for (const [k, v] of Object.entries(t.tokens)) root.style.setProperty(k, v);
   root.style.colorScheme = t.scheme;
@@ -148,8 +147,18 @@ export function applyTheme(id: ThemeId = savedTheme()): void {
   shown.set(t);
 }
 
+// ---- Own colours on top of a theme (ADR 0022)
+const COLORS = 'balilla.theme.colors';
+export function savedColors(): Colors { try { return readColors(JSON.parse(localStorage.getItem(COLORS) ?? '{}')); } catch { return {}; } }
+export function setColors(c: Colors): void {
+  try { localStorage.setItem(COLORS, JSON.stringify(c)); } catch { /* storage off */ }
+  applyTheme();
+  listeners.forEach(fn => fn(savedTheme()));
+}
+
+/** A whole theme replaces the own colours. */
 export function setTheme(id: ThemeId): void {
-  try { localStorage.setItem(KEY, id); } catch { /* storage off: the theme lasts until the app closes */ }
+  try { localStorage.setItem(KEY, id); localStorage.removeItem(COLORS); } catch { /* storage off: the theme lasts until the app closes */ }
   applyTheme(id);
   listeners.forEach(fn => fn(id));
 }

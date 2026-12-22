@@ -4,7 +4,7 @@ import {takeFragmentToken, type TokenKind} from './fragment';
 export type Route =
   | {name: 'home'} | {name: 'access'} | {name: 'play'} | {name: 'match'; matchId: string} | {name: 'invite'}
   | {name: 'history'; tab?: 'training'} | {name: 'leaderboard'} | {name: 'friends'} | {name: 'profile'} | {name: 'device'} | {name: 'shared'}
-  | {name: 'friendly'} | {name: 'teams'} | {name: 'info'} | {name: 'privacy'} | {name: 'terms'}
+  | {name: 'friendly'} | {name: 'teams'} | {name: 'shop'} | {name: 'info'} | {name: 'privacy'} | {name: 'terms'}
   | {name: 'notFound'};
 
 export function parse(pathname: string): Route {
@@ -25,6 +25,7 @@ export function parse(pathname: string): Route {
     case '/condiviso': return {name: 'shared'};
     case '/amichevole': return {name: 'friendly'};
     case '/squadre': return {name: 'teams'};
+    case '/shop': return {name: 'shop'};
     case '/info': return {name: 'info'};
     case '/privacy': return {name: 'privacy'};
     case '/condizioni': return {name: 'terms'};
@@ -47,6 +48,7 @@ export function href(route: Route): string {
     case 'shared': return '/condiviso';
     case 'friendly': return '/amichevole';
     case 'teams': return '/squadre';
+    case 'shop': return '/shop';
     case 'info': return '/info';
     case 'privacy': return '/privacy';
     case 'terms': return '/condizioni';

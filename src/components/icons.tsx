@@ -8,6 +8,7 @@ const paths = {
   play: 'M3 5h18v14H3zM12 5v14M3 10h3v4H3M21 10h-3v4h3',
   history: 'M12 7v5l3 2M12 4a8 8 0 1 1-8 8',
   ranking: 'M5 20v-8M12 20V5M19 20v-5',
+  shop: 'M5 8h14l1 13H4zM8.5 11V7a3.5 3.5 0 0 1 7 0v4',
   profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
   back: 'M15 6l-6 6 6 6',
   scan: 'M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 12h10',

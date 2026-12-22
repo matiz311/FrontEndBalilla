@@ -38,7 +38,7 @@ Il punto forte è uno solo: il **pallottoliere** del segnapunti. Il resto resta 
 | `--line` / `--line-strong` | `#1d6a47` / `#2c7a55` | filetti, bordi dei pulsanti secondari, palline libere |
 | `--chalk` | `#e9efe6` | testo, pulsanti principali, riga «tu» in classifica |
 | `--muted` | `#b9cbbf` | testo secondario (5,4:1 sul panno) |
-| `--wood` / `--wood-text` | `#b07a45` / `#d9a670` | asta del pallottoliere, scheda attiva, pulsante QR |
+| `--wood` / `--wood-text` | `#b07a45` / `#deae7b` | asta del pallottoliere, scheda attiva, pulsante QR |
 | `--team-a` / `--team-b` | `#7db7f5` / `#f59a7b` | numeri grandi, palline, pulsante «Gol», avatar |
 | `--team-a-text` / `--team-b-text` | `#a9d0f9` / `#f9bba3` | colori di squadra come testo piccolo (≥ 4,5:1) |
 | `--up` / `--down` | `#a6e3bd` / `#f5b39a` | variazioni di Elo, vittoria e sconfitta |
@@ -62,7 +62,7 @@ Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, 
 
 - **Pulsante principale**: gesso pieno con testo color panno. Uno per schermata, oppure due affiancati quando sono alternative (Singolo e Doppio).
 - **Pulsante secondario**: bordo `--line-strong`, fondo trasparente. **Legno** (bordo 2 px `--wood`) solo per entrare con un QR.
-- **Barra di navigazione**: 4 destinazioni con icona e testo; la scheda attiva ha il filetto di legno. Su schermi larghi passa in alto.
+- **Barra di navigazione**: 6 destinazioni con icona e testo; la scheda attiva ha il filetto di legno. Su schermi larghi passa in alto.
 - **Icone**: solo quelle di `src/components/icons.tsx` (griglia 24, tratto 2 px). Niente emoji.
 - **Barra giocatore**: avatar quadrato con l'iniziale nel colore della squadra, alias, squadra.
 - **Orologio**: chip da 4 px con testo tabellare.
@@ -82,6 +82,8 @@ Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti
 ## Scheda e temi
 
 I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte, in uno spazio loro, mai dietro il testo e mai durante una partita.
+
+I temi si scelgono nello Shop ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)): elenco verticale, un pacchetto aperto alla volta, niente file orizzontali da scorrere. Un colore scelto per una parte passa sempre da `src/lib/compose.ts`, che ne garantisce il contrasto.
 
 I temi stanno in pacchetti ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Quelli delle città usano solo colori e luoghi della città: mai stemmi, nomi di club o mascotte. Il loro simbolo è l'omino di `TableMan.tsx`.
 

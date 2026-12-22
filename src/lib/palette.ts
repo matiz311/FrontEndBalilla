@@ -20,14 +20,14 @@ export function contrast(a: string, b: string): number {
 export const mix = (a: string, b: string, share: number) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v * share + y[i]! * (1 - share)) as RGB); };
 
 // OKLCH, where equal lightness looks equally light whatever the hue (Björn Ottosson's OKLab).
-function lch(h: string): [number, number, number] {
+export function lch(h: string): [number, number, number] {
   const [r, g, b] = rgb(h).map(lin) as RGB;
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b),
     s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), Math.atan2(B, A)];
 }
-function fromLch(L: number, C: number, H: number): string {
+export function fromLch(L: number, C: number, H: number): string {
   // Out of the screen's gamut the colour loses strength, never its hue.
   for (let c = C; ; c -= 0.01) {
     const A = Math.max(0, c) * Math.cos(H), B = Math.max(0, c) * Math.sin(H);

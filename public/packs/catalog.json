@@ -1,0 +1,173 @@
+{
+ "format": 1,
+ "packs": [
+  {
+   "id": "antica",
+   "version": 1,
+   "label": "Arte antica",
+   "access": "free",
+   "themes": 6,
+   "file": "antica-b7278bf9a2df.json",
+   "bytes": 146578,
+   "sha256": "b7278bf9a2df8cdf9fe854ac6a6d821cd5229c462ce975ea98d309aa4cd1a9b8",
+   "swatches": [
+    [
+     "#33201a",
+     "#d9733f"
+    ],
+    [
+     "#123a4a",
+     "#d9ab3c"
+    ],
+    [
+     "#22263c",
+     "#a9aec4"
+    ],
+    [
+     "#fbf6ea",
+     "#a5542f"
+    ],
+    [
+     "#351419",
+     "#d6a545"
+    ],
+    [
+     "#fafbfc",
+     "#8a6d2f"
+    ]
+   ]
+  },
+  {
+   "id": "moderna",
+   "version": 1,
+   "label": "Arte moderna",
+   "access": "free",
+   "themes": 9,
+   "file": "moderna-d5750a3de1d9.json",
+   "bytes": 207958,
+   "sha256": "d5750a3de1d9790ccd4b999510ef99f594636b7ffddae0e3b7ee75e59726e59c",
+   "swatches": [
+    [
+     "#fafcfd",
+     "#5b6fae"
+    ],
+    [
+     "#f9f8ec",
+     "#5d7a43"
+    ],
+    [
+     "#262a3b",
+     "#f0692e"
+    ],
+    [
+     "#17302e",
+     "#cfa957"
+    ],
+    [
+     "#fbf9f3",
+     "#c8321f"
+    ],
+    [
+     "#20415a",
+     "#e8a95f"
+    ],
+    [
+     "#ffffff",
+     "#d81e6a"
+    ],
+    [
+     "#3a1c13",
+     "#f7bf17"
+    ]
+   ]
+  },
+  {
+   "id": "nord",
+   "version": 1,
+   "label": "Amarcord Nord",
+   "access": "free",
+   "themes": 14,
+   "file": "nord-d31669487abe.json",
+   "bytes": 8183,
+   "sha256": "d31669487abe3d1ecb9dcc25257926eba27ad52f7af70c331b546c731733fa11",
+   "swatches": [
+    [
+     "#f7cf1d",
+     "#1c4a9c"
+    ],
+    [
+     "#1d3f8f",
+     "#f5cf2a"
+    ],
+    [
+     "#f3d23a",
+     "#2456b0"
+    ],
+    [
+     "#1f5fc4",
+     "#ffffff"
+    ],
+    [
+     "#c4202c",
+     "#a3a8ae"
+    ],
+    [
+     "#cf1f2b",
+     "#ffffff"
+    ],
+    [
+     "#c8202d",
+     "#ffffff"
+    ],
+    [
+     "#ffffff",
+     "#c8202d"
+    ]
+   ]
+  },
+  {
+   "id": "sud",
+   "version": 1,
+   "label": "Amarcord Centro-Sud",
+   "access": "free",
+   "themes": 16,
+   "file": "sud-c4f38a0247d0.json",
+   "bytes": 9325,
+   "sha256": "c4f38a0247d0614b552942ed702b3a1b2e94ba3210b30244ba2bf01717cc60d0",
+   "swatches": [
+    [
+     "#c4202c",
+     "#ffffff"
+    ],
+    [
+     "#111111",
+     "#ffffff"
+    ],
+    [
+     "#ffffff",
+     "#cf1f2b"
+    ],
+    [
+     "#f2c12e",
+     "#b51f2a"
+    ],
+    [
+     "#d0222e",
+     "#3c9be0"
+    ],
+    [
+     "#c4202e",
+     "#1d3f8c"
+    ],
+    [
+     "#1f78c8",
+     "#ffffff"
+    ],
+    [
+     "#8a1838",
+     "#ffffff"
+    ]
+   ]
+  }
+ ]
+}

@@ -11,6 +11,9 @@ if [ -z "${BALILLA_BUILD_ID:-}" ]; then
   version="$(node -p "require('./package.json').version")"
   export BALILLA_BUILD_ID="${version}+app.${GITHUB_RUN_NUMBER:-0}.${GITHUB_RUN_ATTEMPT:-0}.$(git rev-parse --short=12 HEAD)"
 fi
+# Packs are published on their own (ADR 0022), not inside the APK.
+export VITE_PACKS_URL="${BALILLA_PACKS_URL:-https://raw.githubusercontent.com/matiz311/FrontEndBalilla/packs}"
 npm run build
+rm -rf dist/packs
 if grep -rl 'balilla-synthetic-mock' dist; then echo 'Mock nel build'; exit 1; fi
 npx cap sync android

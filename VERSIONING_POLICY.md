@@ -28,9 +28,11 @@ L'identificativo di una build è distinto dalla versione: `X.Y.Z+ci.<run>.<attem
 | Categoria | Quando | Sezioni obbligatorie nel CHANGELOG |
 | --- | --- | --- |
 | MAJOR | Cambi incompatibili, per esempio una nuova versione dell'API o la rotazione della chiave di firma | Sintesi, Funzionalità, Correzioni, Limiti |
-| MINOR | Funzionalità significative compatibili | Sintesi, Funzionalità, Correzioni, Limiti |
-| PATCH | Correzioni e rifiniture | Correzioni, Limiti e verifica |
+| MINOR | Solo grandi cambi architetturali o funzionalità nuove | Sintesi, Funzionalità, Correzioni, Limiti |
+| PATCH | **Scelta predefinita:** correzioni, rifiniture, ritocchi e aggiunte a funzionalità che esistono già | Correzioni, Limiti e verifica |
 | BUILD | Ogni esecuzione dei workflow: artefatto senza nuova versione | Nessuna |
+
+Decisione del proprietario del 22 dicembre 2026: di base si incrementa la PATCH. Nel dubbio tra PATCH e MINOR si sceglie PATCH.
 
 FrontEndBalilla e BackendBalilla hanno versioni SemVer indipendenti. Il namespace `/v1` identifica il contratto pubblico ([docs/API.md](docs/API.md), [`contract/v1.json`](contract/v1.json)), versionato insieme al frontend. Nella serie `0.x` una MINOR può includere incompatibilità documentate. Le release dell'app **non** sono marcate come prerelease, perché le app installate leggono l'ultima release pubblicata (`releases/latest`).
 
@@ -72,3 +74,7 @@ Il proprietario ha autorizzato la pubblicazione senza approvazione per singola v
 - L'APK non è distribuito tramite Google Play e non è verificato da Google Play Protect come app dello store.
 
 - [Release](https://github.com/matiz311/FrontEndBalilla/releases) · [Changelog tecnico](CHANGELOG.md) · [Note per i giocatori](RELEASE_NOTES.it.md)
+
+## Pacchetti di temi
+
+Ogni pacchetto ha un numero di versione intero suo, in `packs/src/index.ts`, che cresce a ogni modifica pubblicata. Non cambia la versione dell'app e non richiede una release. Pubblicare il ramo `packs` richiede l'autorizzazione del proprietario, come una release ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)).

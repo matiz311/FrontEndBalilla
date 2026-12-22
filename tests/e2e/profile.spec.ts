@@ -97,34 +97,61 @@ test('stesso alias con numeri diversi, scheda personalizzata, amicizia e cambio 
   expect(contractViolations).toEqual([]);
 });
 
-test('temi a pacchetti: si apre un pacchetto, si sceglie un tema, resta dopo il riavvio', async ({browser}) => {
+const openPack = async (p: Page, name: string | RegExp) => { const b = p.getByRole('heading', {name}).getByRole('button'); if (await b.getAttribute('aria-expanded') === 'false') await b.click(); };
+const token = (p: Page, name: string) => p.evaluate(n => document.documentElement.style.getPropertyValue(n), name);
+
+test('shop: temi dei pacchetti dell’app, scelta che resta dopo il riavvio', async ({browser}) => {
   const a = await device(browser, {viewport: {width: 360, height: 780}});
   await signup(a, alias('Tifoso'));
-  await a.getByRole('link', {name: 'Profilo'}).click();
-  await btn(a, 'Modifica profilo').click();
-  const packs = a.getByRole('group', {name: 'Pacchetti di temi'});
-  await expect(packs.getByRole('button', {name: 'Tavoli'})).toHaveAttribute('aria-pressed', 'true');
+  await a.getByRole('link', {name: 'Shop', exact: true}).click();
+  await expect(a.getByRole('heading', {name: /^Tavoli/}).getByRole('button')).toHaveAttribute('aria-expanded', 'true');
   await expect(btn(a, 'Vesuvio azzurro')).toHaveCount(0);
-  for (const [pack, themes] of [['Italia', ['Ponte Vecchio viola', 'Laguna arancioverde']], ['I Migliori di Italia', ['Mole bianconera', 'Vesuvio azzurro']]] as const) {
-    await packs.getByRole('button', {name: pack, exact: true}).click();
+  for (const [pack, themes] of [[/^Italia/, ['Ponte Vecchio viola', 'Laguna arancioverde']], ['I Migliori di Italia', ['Mole bianconera', 'Vesuvio azzurro']]] as const) {
+    await openPack(a, pack);
     for (const t of themes) { await btn(a, t).click(); await expect(btn(a, t)).toHaveAttribute('aria-pressed', 'true'); }
   }
-  await expect(a.locator('html')).toHaveAttribute('data-theme', 'napoli');
   await a.goto('/');
   await expect(a.locator('html')).toHaveAttribute('data-theme', 'napoli');
 });
 
-test('temi d’arte: fregio e quadro sulle pagine, mai durante una partita; nessuna etichetta esce dal riquadro', async ({browser}) => {
+test('shop: tavolozze, un colore di un pacchetto su una parte dell’app', async ({browser}) => {
+  const a = await device(browser, {viewport: {width: 360, height: 780}});
+  await signup(a, alias('Colori'));
+  await a.getByRole('link', {name: 'Shop', exact: true}).click();
+  const [ground, teamA, wood] = [await token(a, '--ground'), await token(a, '--team-a'), await token(a, '--wood')];
+  await btn(a, 'Squadra A').click();
+  await openPack(a, 'I Migliori di Italia');
+  const swatch = a.getByRole('button', {name: 'Squadra A: colore 5 di I Migliori di Italia'});
+  await swatch.click();
+  await expect(swatch).toHaveAttribute('aria-pressed', 'true');
+  expect(await token(a, '--team-a')).not.toBe(teamA);
+  expect([await token(a, '--ground'), await token(a, '--wood')]).toEqual([ground, wood]);
+  await a.goto('/shop');
+  await btn(a, 'Accedi con passkey').click();
+  await expect(a.getByText('con i tuoi colori')).toBeVisible();
+  expect(await token(a, '--team-a')).not.toBe(teamA);
+  await btn(a, 'Torna ai colori del tema').click();
+  expect(await token(a, '--team-a')).toBe(teamA);
+});
+
+test('shop: un pacchetto si scarica, si usa e si rimuove; se arriva rovinato non si installa', async ({browser}) => {
   const a = await device(browser, {viewport: {width: 320, height: 700}});
   await signup(a, alias('Pittore'));
-  await a.getByRole('link', {name: 'Profilo'}).click();
-  await btn(a, 'Modifica profilo').click();
-  for (const pack of ['Italia', 'Amarcord Nord', 'Amarcord Centro-Sud', 'Arte antica', 'Arte moderna']) {
-    await a.getByRole('group', {name: 'Pacchetti di temi'}).getByRole('button', {name: pack, exact: true}).click();
-    expect(await a.evaluate(() => [...document.querySelectorAll('.theme-pick, .pack-pick')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).toEqual([]);
-  }
+  await a.route('**/packs/moderna-*.json', async r => { const res = await r.fetch(); await r.fulfill({response: res, body: (await res.text()).replace('Surrealismo', 'Surrealista')}); });
+  await a.getByRole('link', {name: 'Shop', exact: true}).click();
+  await btn(a, 'Scarica Arte moderna').click();
+  await expect(a.getByRole('alert')).toContainText('non è arrivato integro');
+  await expect(btn(a, 'Scarica Arte moderna')).toBeVisible();
+  await a.unroute('**/packs/moderna-*.json');
+  await btn(a, 'Scarica Arte moderna').click();
   await btn(a, 'Surrealismo').click();
-  await btn(a, 'Annulla').click();
+  for (const pack of ['Amarcord Nord', 'Amarcord Centro-Sud', 'Arte antica']) {
+    await btn(a, `Scarica ${pack}`).click();
+    await expect(a.getByRole('group', {name: `Temi di ${pack}`})).toBeVisible();
+    expect(await a.evaluate(() => [...document.querySelectorAll('.theme-pick, .pack, .slot, .tabbar a')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).toEqual([]);
+  }
+  await expect(a.getByText('Hai già tutti i pacchetti.')).toBeVisible();
+  // The drawings stay out of a match.
   await a.getByRole('link', {name: 'Gioca'}).click();
   await expect(a.locator('.art-frieze')).toBeVisible();
   await expect(a.locator('.art-scene')).toBeVisible();
@@ -133,4 +160,13 @@ test('temi d’arte: fregio e quadro sulle pagine, mai durante una partita; ness
   await expect(btn(a, 'Gol per la tua squadra')).toBeVisible();
   await expect(a.locator('.art-frieze')).toBeHidden();
   await expect(a.locator('.art-scene')).toBeHidden();
+  await btn(a, 'Annulla l’amichevole').click();
+  // Installed packs work offline after a restart; removing the one in use goes back to Tavolo.
+  await a.goto('/shop');
+  await expect(a.locator('html')).toHaveAttribute('data-theme', 'surrealismo');
+  await btn(a, 'Accedi con passkey').click();
+  a.once('dialog', d => void d.accept());
+  await btn(a, 'Rimuovi Arte moderna').click();
+  await expect(a.locator('html')).toHaveAttribute('data-theme', 'tavolo');
+  await expect(btn(a, 'Scarica Arte moderna')).toBeVisible();
 });

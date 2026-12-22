@@ -38,6 +38,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByRole('link', {name: 'Profilo'}).click(); await audit(page, 'profilo', found);
     await page.getByRole('button', {name: 'Modifica profilo'}).click(); await audit(page, 'modifica profilo', found);
     await page.getByRole('button', {name: 'Annulla', exact: true}).click();
+    await page.getByRole('link', {name: 'Shop', exact: true}).click(); await page.getByText('Da scaricare').waitFor(); await audit(page, 'shop', found);
+    await page.getByRole('button', {name: 'Accento'}).click(); await audit(page, 'shop, tavolozze', found);
     await page.getByRole('link', {name: 'Amici', exact: true}).click();
     await page.getByRole('link', {name: 'Squadre'}).click(); await audit(page, 'squadre', found);
     await page.getByRole('button', {name: 'Crea una squadra'}).click(); await audit(page, 'nuova squadra', found);

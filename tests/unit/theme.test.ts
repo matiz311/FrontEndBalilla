@@ -1,5 +1,10 @@
 import {describe, expect, it} from 'vitest';
-import {packs, themes} from '../../src/lib/theme';
+import {builtInPacks, themes as builtIn} from '../../src/lib/theme';
+import {sources} from '../../packs/src';
+
+// The themes of the app and those of the packs published apart (ADR 0022) follow the same rules.
+const themes = [...builtIn, ...sources.flatMap(p => p.themes)];
+const packs = [...builtInPacks, ...sources];
 
 // WCAG 2.x contrast ratio between two #rrggbb colours.
 const lum = (hex: string) => {
@@ -25,7 +30,7 @@ describe('temi dell’app (ADR 0018): contrasto del testo 4.5:1', () => {
 
 describe('pacchetti di temi (ADR 0020)', () => {
   it('ogni tema sta in un solo pacchetto', () => {
-    expect(packs.flatMap(p => p.themes).sort()).toEqual(themes.map(t => t.id).sort());
+    expect(packs.flatMap(p => p.themes.map(t => t.id)).sort()).toEqual(themes.map(t => t.id).sort());
   });
   for (const t of themes.filter(x => x.kit || (x.art && x.id !== 'astratto'))) it(`${t.label}: squadre, «Gol» e aste si distinguono`, () => {
     const k = t.tokens;

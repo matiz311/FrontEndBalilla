@@ -3,13 +3,15 @@
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [Semantic Versioning](https://semver.org/lang/it/). Regole in [VERSIONING_POLICY.md](VERSIONING_POLICY.md):
 
 - **MINOR**: richiede le sezioni **Sintesi**, **Funzionalità**, **Correzioni** e **Limiti**.
-- **PATCH**: richiede **Correzioni** e **Limiti e verifica**.
+- **PATCH** (scelta predefinita): richiede **Correzioni** e **Limiti e verifica**.
 
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+- **Shop:** i temi hanno una scheda propria. Si sceglie un tema intero oppure un colore per sfondo, accento e squadre, da qualunque pacchetto. Arte e Amarcord si scaricano a parte, con una versione loro ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)).
+- **Contrasto:** ritoccati l'accento di Tavolo e le due squadre di Gesso, appena sotto soglia su alcuni fondi.
 - **Amarcord Nord e Amarcord Centro-Sud:** trenta temi nei colori delle altre città viste in prima divisione dal 2000 ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)).
-- **Temi d'arte:** pacchetti Arte antica (Classico, Bizantino, Gotico, Rinascimento, Barocco, Neoclassico) e Arte moderna (Impressionismo, Liberty, Futurismo, Astratto, Déco, Bauhaus, Surrealismo, Pop art), ognuno con fregio e quadro disegnati per l'app ([ADR 0021](docs/adr/0021-temi-d-arte.md)).
+- **Temi d'arte:** pacchetti Arte antica (Classico, Bizantino, Gotico, Rinascimento, Barocco, Neoclassico) e Arte moderna (Impressionismo, Liberty, Futurismo, Déco, Bauhaus, Surrealismo, Pop art, Pittura africana, Bozzetto), ognuno con fregio e quadro astratto disegnati per l'app ([ADR 0021](docs/adr/0021-temi-d-arte.md)).
 
 ## [0.5.0] - 2026-12-22
 

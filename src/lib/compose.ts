@@ -1,0 +1,66 @@
+// Own colours on a theme (ADR 0022), the way colour palettes work in games: the player picks a colour of any palette for
+// one part of the app. A pick is respected as a hue; its lightness moves only as far as the text needs to stay readable.
+import {contrast, fromLch, lch} from './palette';
+import {tokensOf} from './theme-clubs';
+import type {Theme} from './theme';
+
+export const CHANNELS = ['ground', 'accent', 'teamA', 'teamB'] as const;
+export type Channel = typeof CHANNELS[number];
+export type Colors = Partial<Record<Channel, string>>;
+export const channelNames: Record<Channel, string> = {ground: 'Sfondo', accent: 'Accento', teamA: 'Squadra A', teamB: 'Squadra B'};
+
+export function readColors(x: unknown): Colors {
+  const out: Colors = {};
+  if (x && typeof x === 'object') for (const c of CHANNELS) { const v = (x as Record<string, unknown>)[c]; if (typeof v === 'string' && /^#[0-9a-f]{6}$/.test(v)) out[c] = v; }
+  return out;
+}
+
+/** The nearest lightness of `color` that reaches every contrast asked, going away from the background. */
+export function fit(color: string, dark: boolean, needs: [string, number][]): string {
+  const ok = (c: string) => needs.every(([bg, min]) => contrast(c, bg) >= min);
+  if (ok(color)) return color;
+  const [L0, C, H] = lch(color);
+  for (let L = L0; L > 0 && L < 1; L += dark ? 0.01 : -0.01) { const c = fromLch(L, C, H); if (ok(c)) return c; }
+  return dark ? '#ffffff' : '#000000';
+}
+
+export function compose(t: Theme, colors: Colors): Theme {
+  if (!CHANNELS.some(c => colors[c])) return t;
+  let scheme = t.scheme, k = {...t.tokens};
+  if (colors.ground) {
+    const [L, C, H] = lch(colors.ground);
+    scheme = L < 0.62 ? 'dark' : 'light';
+    const seed = scheme === 'dark'
+      ? {ground: fromLch(Math.min(0.24, Math.max(0.14, L * 0.6)), Math.min(C, 0.1), H), felt: fromLch(Math.min(0.37, Math.max(0.24, L)), Math.min(C, 0.13), H), chalk: fromLch(0.965, Math.min(C, 0.012), H)}
+      : {ground: fromLch(Math.max(0.93, L), Math.min(C, 0.06), H), felt: fromLch(0.99, Math.min(C, 0.006), H), chalk: fromLch(0.2, Math.min(C, 0.035), H)};
+    k = tokensOf(scheme, {...seed, wood: k['--wood']!, woodText: k['--wood-text']!, teamA: k['--team-a']!, teamB: k['--team-b']!});
+  }
+  const dark = scheme === 'dark', ground = k['--ground']!, felt = k['--felt']!, deep = k['--felt-deep']!;
+  const wood = colors.accent ?? k['--wood']!, a = colors.teamA ?? k['--team-a']!, b = colors.teamB ?? k['--team-b']!;
+  // A part the player did not touch keeps the theme's exact colour, unless the ground under it changed.
+  if (colors.accent || colors.ground) {
+    k['--wood'] = fit(wood, dark, [[felt, 3], [ground, 3]]);
+    k['--wood-text'] = fit(colors.accent ?? k['--wood-text']!, dark, [[felt, 4.5], [ground, 4.5], [deep, 4.5]]);
+  }
+  for (const [name, c, own] of [['--team-a', a, colors.teamA], ['--team-b', b, colors.teamB]] as const) {
+    if (!own && !colors.ground) continue;
+    k[name] = fit(c, dark, [[ground, 4.5], [felt, 3]]);
+    k[`${name}-text`] = fit(k[name]!, dark, [[felt, 4.5], [ground, 4.5]]);
+  }
+  return {...t, scheme, tokens: k};
+}
+
+/** How far two colours look from each other (OKLab distance); under 0.1 two teams are easily mixed up. */
+export function distance(x: string, y: string): number {
+  const p = ([L, C, H]: [number, number, number]) => [L, C * Math.cos(H), C * Math.sin(H)] as const, a = p(lch(x)), b = p(lch(y));
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+/** The colours of a pack as a palette: greys first, then around the wheel, each from light to dark; near-twins once. */
+export function palette(themes: Theme[]): string[] {
+  const all = themes.flatMap(({tokens: k, kit}) => [kit?.a, kit?.b, kit?.c, k['--felt'], k['--wood'], k['--team-a'], k['--team-b'], k['--ground']]).filter((c): c is string => !!c);
+  const kept: string[] = [];
+  for (const c of all) if (kept.every(x => distance(x, c) > 0.05)) kept.push(c);
+  const key = (c: string) => { const [L, C, H] = lch(c); return [C < 0.03 ? -1 : Math.floor(((H + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 6)), -L] as const; };
+  return kept.map(c => [key(c), c] as const).sort(([x], [y]) => x[0] - y[0] || x[1] - y[1]).map(([, c]) => c);
+}

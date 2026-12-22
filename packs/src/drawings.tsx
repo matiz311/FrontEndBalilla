@@ -1,0 +1,323 @@
+import type {ComponentChildren, VNode} from 'preact';
+
+// Drawings of the art themes (ADR 0021), turned into text by packs/build.mjs. Abstract compositions: no figure and no face, only
+// the colours, the marks and the density of detail of each movement. Flat colours. Original drawings, never after an existing work.
+const W = 360, H = 130;
+const n = (count: number) => Array.from({length: count}, (_, i) => i);
+const f = (x: number) => String(Math.round(x * 10) / 10);
+type P = readonly [number, number];
+/** Repeatable chance: the same drawing at every build. */
+const chance = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const poly = (pts: readonly P[]) => `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}z`;
+const on = (x: number, y: number, r: number, a: number): P => [x + r * Math.cos(a), y + r * Math.sin(a)];
+const ring = (x: number, y: number, r: number) => `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0`;
+/** A slice of ring between two radii and two angles. */
+const slice = (x: number, y: number, r1: number, r2: number, a: number, b: number) => { const big = b - a > Math.PI ? 1 : 0, [p, q, r, s] = [on(x, y, r2, a), on(x, y, r2, b), on(x, y, r1, b), on(x, y, r1, a)];
+  return `M${p.map(f).join(' ')}A${f(r2)} ${f(r2)} 0 ${big} 1 ${q.map(f).join(' ')}L${r.map(f).join(' ')}A${f(r1)} ${f(r1)} 0 ${big} 0 ${s.map(f).join(' ')}z`; };
+/** A smooth line through points. */
+const curve = (pts: readonly P[]) => pts.slice(0, -1).reduce((d, p1, i) => { const p0 = pts[i - 1] ?? p1, p2 = pts[i + 1]!, p3 = pts[i + 2] ?? p2;
+  return `${d}C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }, `M${f(pts[0]![0])} ${f(pts[0]![1])}`);
+const Bg = ({c}: {c: string}) => <rect width={W} height={H} fill={c} />;
+const Clip = ({id, d, children}: {id: string; d: string; children: ComponentChildren}) => <><clipPath id={id}><path d={d} /></clipPath><g clip-path={`url(#${id})`}>{children}</g></>;
+/** One path per colour: thousands of marks stay light. */
+class Marks { by = new Map<string, string[]>(); add(c: string, d: string) { const l = this.by.get(c); if (l) l.push(d); else this.by.set(c, [d]); }
+  fill = () => [...this.by].map(([c, d]) => <path key={c} d={d.join('')} fill={c} />);
+  line = (w: number, cap: 'round' | 'butt' = 'round') => [...this.by].map(([c, d]) => <path key={c} d={d.join('')} fill="none" stroke={c} stroke-width={w} stroke-linecap={cap} />); }
+
+function Classico() {
+  // Vase painting without the scene: rays, tongues, waves and meander, cut large, with incised lines and crackle.
+  const k = '#17100c', t = '#c8693c', hi = '#e39a68', r = chance(4), crack = n(46).map(() => { const x = r() * W, y = r() * H; return `M${f(x)} ${f(y)}l${f(r() * 14 - 7)} ${f(r() * 9)}l${f(r() * 12 - 6)} ${f(r() * 9)}`; }).join('');
+  const x = 84, y = 74, key = (s: number) => `M0 ${8 * s}V0H${8 * s}V${7 * s}H${2 * s}V${2 * s}H${6 * s}V${5 * s}H${4 * s}V${4 * s}`;
+  return <><Bg c={t} />
+    <path d={ring(x, y, 104)} fill={k} /><path d={n(40).map(i => { const a = i * Math.PI / 20; return poly([on(x, y, 101, a - 0.06), on(x, y, 80, a), on(x, y, 101, a + 0.06)]); }).join('')} fill={t} />
+    <path d={ring(x, y, 77)} fill={t} /><path d={ring(x, y, 74)} fill={k} /><path d={n(28).map(i => { const a = i * Math.PI / 14; return slice(x, y, 55, 70, a - 0.085, a + 0.085); }).join('')} fill={hi} /><path d={n(28).map(i => { const a = i * Math.PI / 14; return slice(x, y, 58, 67, a - 0.04, a + 0.04); }).join('')} fill="#8d2f1d" />
+    <path d={ring(x, y, 52)} fill={t} /><path d={n(12).map(i => { const a = i * Math.PI / 6, [p, q] = on(x, y, 41, a), [u, v] = on(x, y, 30, a + 0.42); return `M${f(p)} ${f(q)}Q${on(x, y, 52, a + 0.3).map(f).join(' ')} ${f(u)} ${f(v)}`; }).join('')} fill="none" stroke={k} stroke-width="7" stroke-linecap="round" />
+    <path d={ring(x, y, 26)} fill={k} /><path d={n(8).map(i => { const a = i * Math.PI / 4; return `M${x} ${y}Q${on(x, y, 16, a - 0.4).map(f).join(' ')} ${on(x, y, 24, a).map(f).join(' ')}Q${on(x, y, 16, a + 0.4).map(f).join(' ')} ${x} ${y}`; }).join('')} fill={t} /><circle cx={x} cy={y} r="5" fill={hi} />
+    <path d="M196 0h164v130H204Q176 66 196 0z" fill={k} /><path d="M203 0Q184 66 211 130" fill="none" stroke={hi} stroke-width="1.6" /><path d="M208 0Q190 66 216 130" fill="none" stroke={t} stroke-width="3" />
+    <g transform="translate(228 34)" fill="none" stroke={t} stroke-width="7">{n(3).map(i => <path key={i} transform={`translate(${i * 58} 0)`} d={`${key(6)}M48 0v48h10`} />)}</g>
+    <path d={n(14).map(i => `M${210 + i * 12} 23c0-10 11-12 11-4 0 4-6 4-6 1`).join('')} fill="none" stroke={hi} stroke-width="2.4" stroke-linecap="round" /><path d="M206 27h154M200 8h160" stroke={t} stroke-width="2" /><path d={n(22).map(i => `M${204 + i * 8} 3v3`).join('')} stroke={hi} stroke-width="3" />
+    <path d="M208 92h152" stroke={hi} stroke-width="2" /><path d={n(13).map(i => poly([[214 + i * 12, 122], [220 + i * 12, 98], [226 + i * 12, 122]])).join('')} fill={t} /><path d={n(13).map(i => `M${220 + i * 12} 104v15`).join('')} stroke={k} stroke-width="1.4" /><path d="M214 126h146" stroke="#8d2f1d" stroke-width="4" />
+    <path d={crack} fill="none" stroke="#5c2413" stroke-width=".6" opacity=".55" /></>;
+}
+
+function Bizantino() {
+  // Tesserae laid along the curves, as mosaic makers do: gold ground, and discs of glass that cross it.
+  const m = new Marks(), r = chance(11), gold = ['#d9ab3c', '#c4932a', '#e8c464', '#b9851f', '#f0d486'];
+  const discs = [{x: 78, y: 70, R: 58, rows: ['#f8f1dc', '#1c6e86', '#124a63', '#1c6e86', '#a8322d', '#d9ab3c', '#a8322d', '#f8f1dc']}, {x: 214, y: 26, R: 46, rows: ['#a8322d', '#7a1f22', '#f8f1dc', '#2c8a78', '#124a63', '#e8c464']}, {x: 306, y: 104, R: 52, rows: ['#124a63', '#2f8fa8', '#f8f1dc', '#a8322d', '#e8c464', '#1c6e86', '#124a63']}];
+  const c0 = discs[0]!, step = 6.6;
+  const piece = (x: number, y: number, rad: number, a: number, da: number, c: string) => { const j = () => (r() - 0.5) * 0.9; m.add(c, poly([[rad + 0.4, a], [rad + step - 0.9, a], [rad + step - 0.9, a + da], [rad + 0.4, a + da]].map(([q, b]) => { const [u, v] = on(x, y, q!, b!); return [u + j(), v + j()] as P; }))); };
+  for (let k = 0; k < 52; k++) { const rad = 8 + k * step, count = Math.round(2 * Math.PI * rad / step); for (let i = 0; i < count; i++) { const a = i * 2 * Math.PI / count, [u, v] = on(c0.x, c0.y, rad + 3, a);
+    if (u < -4 || u > W + 4 || v < -4 || v > H + 4 || discs.some(d => Math.hypot(u - d.x, v - d.y) < d.R + 2)) continue; piece(c0.x, c0.y, rad, a, 2 * Math.PI / count * 0.86, k % 9 === 7 ? '#8a5c1a' : gold[Math.floor(r() * 5)]!); } }
+  for (const d of discs) for (let k = 0; k * step < d.R; k++) { const rad = d.R - (k + 1) * step, c = d.rows[k % d.rows.length]!, count = Math.max(4, Math.round(2 * Math.PI * (rad + 3) / step)); if (rad < 0) break; for (let i = 0; i < count; i++) piece(d.x, d.y, rad, i * 2 * Math.PI / count, 2 * Math.PI / count * 0.86, r() < 0.14 ? '#d9ab3c' : k % 3 === 2 && i % 2 ? '#e8c464' : c); }
+  return <><Bg c="#4a3210" />{m.fill()}</>;
+}
+
+function Gotico() {
+  // A rose window seen too close: lead, tracery and splinters of glass.
+  const lead = '#0e1018', stone = '#9096ae', glass = ['#2f5fc4', '#b8322f', '#d99a26', '#2c8a6a', '#6a3fa8', '#4f86e0', '#7d1f3a', '#f0c65a'], r = chance(21), x = 180, y = 138, m = new Marks();
+  for (const [r1, r2, count] of [[14, 30, 10], [30, 47, 20], [56, 74, 24], [74, 92, 48], [101, 119, 40], [119, 138, 60], [146, 168, 48], [168, 200, 64]] as const) for (let i = 0; i < count; i++) { const a = i * 2 * Math.PI / count, b = a + 2 * Math.PI / count, mid = (a + b) / 2; if (Math.sin(mid) > 0.12) continue;
+    const c = glass[(i * 3 + Math.floor(r1 / 9) + Math.floor(r() * 2)) % 8]!, d = glass[(i * 5 + 2 + Math.floor(r1 / 13)) % 8]!; m.add(c, slice(x, y, r1, r2, a, b)); if (r1 > 40) m.add(d, poly([on(x, y, r1, a), on(x, y, r2, mid), on(x, y, r1, b)])); }
+  const spokes = (r1: number, r2: number, count: number, off = 0) => n(count).map(i => `M${on(x, y, r1, (i + off) * 2 * Math.PI / count).map(f).join(' ')}L${on(x, y, r2, (i + off) * 2 * Math.PI / count).map(f).join(' ')}`).join('');
+  const petals = (r1: number, r2: number, count: number) => n(count).map(i => { const a = i * 2 * Math.PI / count, b = a + 2 * Math.PI / count, mid = (a + b) / 2; return `M${on(x, y, r1, a).map(f).join(' ')}Q${on(x, y, r2 * 0.97, a).map(f).join(' ')} ${on(x, y, r2, mid).map(f).join(' ')}Q${on(x, y, r2 * 0.97, b).map(f).join(' ')} ${on(x, y, r1, b).map(f).join(' ')}`; }).join('');
+  return <><Bg c="#3a3e52" /><g stroke={lead} stroke-width="1.6" stroke-linejoin="round">{m.fill()}</g>
+    <path d={petals(30, 50, 10) + petals(56, 95, 12) + petals(101, 141, 20) + petals(146, 204, 16)} fill="none" stroke={lead} stroke-width="6" /><path d={petals(30, 50, 10) + petals(56, 95, 12) + petals(101, 141, 20) + petals(146, 204, 16)} fill="none" stroke={stone} stroke-width="3" />
+    {[51.5, 96.5, 142].map(q => <g key={q} fill="none"><path d={ring(x, y, q)} stroke={lead} stroke-width="10" /><path d={ring(x, y, q)} stroke={stone} stroke-width="6.5" /><path d={ring(x, y, q)} stroke="#c9cde0" stroke-width="1.2" /></g>)}
+    <path d={n(40).map(i => ring(...on(x, y, 96.5, i * Math.PI / 20), 1.7)).join('')} fill={lead} /><path d={spokes(146, 210, 16)} stroke={stone} stroke-width="3" />
+    {/* Light through the glass. */}
+    <path d="M40 0h26L10 130h-40zM96 0h12L62 130H42zM250 0h34l-46 130h-46z" fill="#fff" opacity=".1" /></>;
+}
+
+function Rinascimento() {
+  // The drawing under the picture: vanishing lines, solids, compass arcs and sepia hatching.
+  const sep = '#6d3f22', red = '#a5542f', sky = '#a9cbdc', vx = 226, vy = 50, u = chance(8), m = new Marks();
+  const at = (col: number, z: number): P => [vx + (col * 36) / z, vy + 90 / z], zs = [1, 1.22, 1.5, 1.9, 2.5, 3.5, 5.4, 10];
+  for (let k = 0; k < 7; k++) for (let c = -44; c < 44; c++) if ((c + k) % 2 === 0) { const q = [at(c, zs[k]!), at(c + 1, zs[k]!), at(c + 1, zs[k + 1]!), at(c, zs[k + 1]!)]; if (q.every(p => p[0] < -30) || q.every(p => p[0] > W + 30)) continue; m.add(k % 2 ? '#b9683e' : red, poly(q)); }
+  const solid = (x: number, y: number, R: number) => { const v = n(6).map(i => on(x, y, R, i * Math.PI / 3 - 0.35)), w = n(3).map(i => on(x, y, R * 0.52, i * 2 * Math.PI / 3 + 0.15)), shade = ['#f3e4c4', '#d9b98a', '#b98a58', '#e6cfa0', '#94623a', '#cda370', '#7d4f2c'];
+    const faces: P[][] = [[w[0]!, w[1]!, w[2]!], [w[0]!, v[0]!, v[1]!], [w[0]!, v[1]!, w[1]!], [w[1]!, v[2]!, v[1]!], [w[1]!, v[2]!, v[3]!], [w[1]!, v[3]!, w[2]!], [w[2]!, v[4]!, v[3]!], [w[2]!, v[4]!, v[5]!], [w[2]!, v[5]!, w[0]!], [w[0]!, v[5]!, v[0]!]];
+    return <g stroke={sep} stroke-width="1.3" stroke-linejoin="round">{faces.map((p, i) => <path key={i} d={poly(p)} fill={shade[(i * 3) % 7]} />)}</g>; };
+  const hatch = (x: number, y: number, w: number, h: number, c: number) => n(c).map(i => `M${f(x + i * w / c + u())} ${f(y + u() * 5)}l${f(-h * 0.45)} ${f(h - u() * 6)}`).join('');
+  return <><Bg c="#efe0c0" /><path d="M0 0h360v50H0z" fill={sky} /><path d="M0 50q50-22 96-10t92-6q60 2 90 8t82-6v14z" fill="#8aa37a" /><path d="M0 50q70-10 130-3t230 0v3z" fill="#5f8078" />{m.fill()}
+    <path d={n(17).map(i => `M${vx} ${vy}L${f(-160 + i * 48)} ${i % 2 ? 0 : 130}`).join('')} stroke={sep} stroke-width=".6" />
+    <path d="M0 0h64v130H0z" fill="#d9b98a" /><path d="M64 0l34 14v84L64 130z" fill="#b98a58" /><path d="M72 130V50q9-24 18-18v72z" fill={sky} /><path d="M10 130V58a22 26 0 0 1 44 0v72z" fill="#94623a" /><path d="M16 130V60a16 20 0 0 1 32 0v70z" fill="#2f6285" /><path d="M0 18h64l34 8M0 24h64l34 7" fill="none" stroke={red} stroke-width="2.6" />
+    {solid(150, 66, 38)}{solid(312, 88, 24)}
+    <path d={hatch(140, 100, 56, 18, 20) + hatch(306, 110, 40, 12, 14) + hatch(40, 30, 24, 28, 12) + hatch(96, 40, 10, 44, 6)} stroke={sep} stroke-width=".8" fill="none" />
+    <g fill="none" stroke={sep} stroke-width=".9"><path d={ring(150, 66, 38) + ring(150, 66, 62) + ring(248, 66, 62)} /><path d="M88 66h222M199 4v124M150 28v76M248 4v124" stroke-dasharray="4 3" /><path d="M248 4a62 62 0 0 1 62 62M199 27l49-23M199 105l49 23" /></g>
+    <path d={ring(268, 22, 11)} fill={red} /><path d={ring(268, 22, 11) + ring(268, 22, 15)} fill="none" stroke={sep} /></>;
+}
+
+function Barocco() {
+  // Light against dark: folds of heavy cloth torn open by gold scrolls, engraved line by line.
+  const g = '#d6a545', hi = '#f7dc9a', lo = '#7c5314', reds = ['#2a0f13', '#4b121b', '#751b26', '#9c2a33', '#c14a4a', '#58151f', '#34101a'];
+  const spiral = (x: number, y: number, R: number, dir: number, a0: number, turns = 1.7) => curve(n(26).map(i => { const t = i / 25; return on(x, y, R * (1 - t) ** 1.15 + 2.5, a0 + dir * t * turns * 2 * Math.PI); }));
+  const leaf = (x: number, y: number, a: number, L: number) => `M0 0C${f(L * 0.2)} ${f(-L * 0.42)} ${f(L * 0.7)} ${f(-L * 0.4)} ${f(L)} 0C${f(L * 0.72)} ${f(-L * 0.08)} ${f(L * 0.4)} ${f(L * 0.16)} 0 0z|translate(${f(x)} ${f(y)}) rotate(${a})`;
+  const scrolls = [spiral(66, 52, 46, 1, 2.4), spiral(150, 92, 42, -1, -2.6), spiral(232, 44, 48, 1, 2.2), spiral(318, 88, 44, -1, -2.4), spiral(18, 112, 24, -1, -1), spiral(196, 8, 22, -1, 1), spiral(284, 6, 20, 1, 2), spiral(108, 14, 18, 1, 0.4)];
+  const leaves = [[104, 44, 40, 34], [96, 66, 100, 28], [112, 108, 190, 30], [178, 58, -50, 34], [190, 84, 10, 36], [204, 100, 60, 26], [262, 82, 80, 30], [278, 58, -20, 40], [300, 40, -70, 28], [30, 74, 150, 30], [40, 14, 200, 34], [346, 48, -60, 30], [140, 46, -120, 30], [246, 98, 130, 26]].map(([x, y, a, L]) => leaf(x!, y!, a!, L!).split('|'));
+  return <><Bg c="#1a0b0d" />
+    {n(15).map(i => { const x = -60 + i * 31; return <path key={i} d={`M${x} 0C${x + 60} 34 ${x - 28} 78 ${x + 44} 130h${26 + (i * 7) % 14}C${x + 6} 84 ${x + 92} 40 ${x + 26} 0z`} fill={reds[(i * 3) % 7]} />; })}
+    {n(15).map(i => { const x = -44 + i * 31; return <path key={i} d={n(4).map(k => `M${x + k * 3} 0C${x + 60 + k * 3} 34 ${x - 28 + k * 3} 78 ${x + 44 + k * 3} 130`).join('')} fill="none" stroke={i % 2 ? '#1a0b0d' : '#e07a6c'} stroke-width=".6" opacity=".5" />; })}
+    <path d="M0 130L130 0h52L30 130z" fill="#f7dc9a" opacity=".1" />
+    <g fill="none" stroke-linecap="round">{([[lo, 11, 1.5], [g, 8, 0], [hi, 1.8, -1.6]] as const).map(([c, w, o]) => <path key={c} d={scrolls.join('')} stroke={c} stroke-width={w} transform={`translate(${o} ${o})`} />)}</g>
+    {leaves.map(([d, t], i) => <g key={i} transform={t}><path d={d} fill={i % 3 ? g : '#b98527'} stroke={lo} stroke-width="1.2" /><path d="M3-1Q12-9 24-5M8-2Q14-5 20-2" fill="none" stroke={hi} stroke-width="1.1" /></g>)}
+    <path d={n(34).map(i => ring(6 + i * 10.8, 65 + 40 * Math.sin(i * 0.52 + 0.6), 2.3)).join('')} fill="#fbeede" stroke={lo} stroke-width=".7" /></>;
+}
+
+function Neoclassico() {
+  // Measure and white relief on pale blue: fluting, a patera, laurel and beads.
+  const m = '#ffffff', sh = '#c3ced9', dk = '#8ba3ba', gold = '#b08a3a', x = 128, y = 65;
+  const garland = (x0: number, w: number, y0: number, sag: number) => n(13).map(i => { const t = i / 12, px = x0 + w * t, py = y0 + sag * 4 * t * (1 - t), a = Math.atan2(sag * 4 * (1 - 2 * t), w) * 180 / Math.PI; return [35, -35].map(o => <path key={`${i}${o}`} d="M0 0q5-5 12 0-7 5-12 0z" transform={`translate(${f(px)} ${f(py)}) rotate(${f(a + o)})`} />); });
+  return <><Bg c="#a9bfd2" />
+    <path d="M196 0h164v130H196z" fill="#8fabc3" />
+    {n(9).map(i => <g key={i}><path d={`M${200 + i * 18} 26a7 7 0 0 1 14 0v80a7 7 0 0 1-14 0z`} fill={m} /><path d={`M${207 + i * 18} 19a7 7 0 0 1 7 7v80a7 7 0 0 1-7 7z`} fill={sh} /><path d={`M${212 + i * 18} 24v84`} stroke={dk} /></g>)}
+    <path d="M196 0h164v13H196zM196 118h164v12H196z" fill={m} /><path d="M196 13h164M196 118h164" stroke={gold} stroke-width="1.6" /><path d={n(28).map(i => ring(199 + i * 6, 6.5, 1.8)).join('')} fill={dk} /><path d={n(14).map(i => `M${199 + i * 12} 130v-8h6v5h-3`).join('')} fill="none" stroke={dk} stroke-width="1.4" />
+    <path d={ring(x, y, 60)} fill={m} /><path d={ring(x, y, 60)} fill="none" stroke={gold} stroke-width="1.6" /><path d={n(48).map(i => ring(...on(x, y, 55.5, i * Math.PI / 24), 1.9)).join('')} fill={dk} /><path d={ring(x, y, 51)} fill="#8fabc3" />
+    <path d={n(24).map(i => { const a = i * Math.PI / 12, w = 0.115; return `M${on(x, y, 20, a - w * 0.8).map(f).join(' ')}L${on(x, y, 43, a - w).map(f).join(' ')}Q${on(x, y, 52, a).map(f).join(' ')} ${on(x, y, 43, a + w).map(f).join(' ')}L${on(x, y, 20, a + w * 0.8).map(f).join(' ')}z`; }).join('')} fill={m} /><path d={n(24).map(i => { const a = i * Math.PI / 12; return `M${on(x, y, 21, a).map(f).join(' ')}L${on(x, y, 46, a).map(f).join(' ')}L${on(x, y, 43, a + 0.11).map(f).join(' ')}L${on(x, y, 20, a + 0.09).map(f).join(' ')}z`; }).join('')} fill={sh} />
+    <path d={ring(x, y, 18)} fill={m} stroke={gold} stroke-width="1.5" /><path d={n(8).map(i => { const a = i * Math.PI / 4; return `M${x} ${y}Q${on(x, y, 10, a - 0.5).map(f).join(' ')} ${on(x, y, 15, a).map(f).join(' ')}Q${on(x, y, 10, a + 0.5).map(f).join(' ')} ${x} ${y}`; }).join('')} fill={dk} /><circle cx={x} cy={y} r="3.4" fill={gold} />
+    <path d="M0 0h58v130H0z" fill={m} /><path d="M58 0v130M50 0v130" stroke={sh} stroke-width="2" /><path d="M54 0v130" stroke={gold} stroke-width="1.4" />
+    <g fill={dk}>{garland(-14, 62, 22, 14)}{garland(-14, 62, 58, 14)}{garland(-14, 62, 94, 14)}</g><path d={[22, 58, 94].map(q => ring(48, q, 3) + ring(-10, q, 3)).join('')} fill={gold} />
+</>;
+}
+
+function Impressionismo() {
+  // Only light: short loaded touches that turn with the water, four depths of colour and a warm break.
+  const r = chance(31), under = new Marks(), over = new Marks(), spark = new Marks();
+  const zone = (x: number, y: number) => { const warm = Math.hypot((x - 250) / 1.5, y - 34 - 0.1 * x + 25), shore = y + 10 * Math.sin(x / 46);
+    if (warm < 20) return ['#fbe3b4', '#f9c98a', '#f6a65b', '#fff4d8']; if (warm < 42) return ['#f3cfc0', '#e9b3b4', '#f7dcc0', '#c9b2d6'];
+    if (shore < 40) return ['#a9c4e4', '#c7d8ee', '#b7b4dd', '#8fb0da']; if (shore < 62) return ['#5f8f74', '#8fb07a', '#46708a', '#a9c08a'];
+    return x > 190 && x < 316 && r() < 0.42 ? ['#f6a65b', '#f9cfa0', '#e9a0a0', '#fbe3b4'] : ['#5f86b8', '#4d70a6', '#8a86c4', '#7fb0c8']; };
+  const touch = (m: Marks, x: number, y: number, len: number) => { const a = 0.5 * Math.sin(x / 38 + y / 21) + (y < 48 ? -0.35 : 0) + (r() - 0.5) * 0.4, c = zone(x, y), dx = Math.cos(a) * len, dy = Math.sin(a) * len; m.add(c[Math.floor(r() * 4)]!, `M${f(x - dx / 2)} ${f(y - dy / 2)}q${f(dx / 2 - dy * 0.2)} ${f(dy / 2 + dx * 0.2)} ${f(dx)} ${f(dy)}`); };
+  for (let i = 0; i < 520; i++) touch(under, r() * W, r() * H, 18); for (let i = 0; i < 640; i++) touch(over, r() * W, r() * H, 8 + r() * 6);
+  for (let i = 0; i < 90; i++) { const x = r() * W, y = 62 + r() * 66; spark.add(['#fff4d8', '#c4577e', '#e8edf8', '#34508c'][i % 4]!, `M${f(x)} ${f(y)}h${f(3 + r() * 5)}`); }
+  return <><Bg c="#8fb0da" />{under.line(7)}{over.line(3.6)}{spark.line(2.2)}</>;
+}
+
+function Liberty() {
+  // Whiplash lines in bundles, and the cells of enamel they leave between them.
+  const st = '#476031', dk = '#26331f', gold = '#b08a3a';
+  const curl = (x: number, y: number, R: number, a0: number, dir: number, turns: number): P[] => n(15).map(i => { const t = i / 14; return on(x, y, R * (1 - t * 0.86), a0 + dir * t * turns * 2 * Math.PI); });
+  const bundle = (o: number): P[] => [[-10, 118 - o * 1.3], [36, 106 - o], [78, 66 - o], ...curl(134, 62, 42 + o, -2.6, 1, 1.35)], second = (o: number): P[] => [[370, 8 + o * 1.3], [326, 20 + o], [286, 58 + o], ...curl(232, 66, 42 + o, 0.55, 1, 1.35)];
+  const eye = (x: number, y: number, s: number, a: number) => <g key={`${x}${y}`} transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} stroke={dk} stroke-width="1.4">
+    <path d="M0 30C-26 10-20-24 0-34 20-24 26 10 0 30z" fill="#7d9a55" /><path d={n(9).map(i => `M0 28Q${-22 + i * 5.5} 4 ${-15 + i * 3.8} ${f(-21 - 8 * Math.cos((i - 4) / 3))}`).join('')} fill="none" stroke={gold} stroke-width="1" /><path d="M0 16C-16 4-12-16 0-22 12-16 16 4 0 16z" fill="#e7a3b4" /><path d="M0 8C-10 0-8-12 0-15 8-12 10 0 0 8z" fill="#2f6d72" /><circle cy="-3" r="3.6" fill="#f3e6bd" /></g>;
+  return <><Bg c="#dfe2c4" /><path d={ring(134, 62, 56)} fill="#c7d2a0" /><path d={ring(232, 66, 56)} fill="#f0dcc0" />
+    <path d="M0 0h118Q70 14 52 52T0 92z" fill="#a9c3b0" stroke={dk} stroke-width="1.6" /><path d="M360 130H244q48-14 66-52t50-40z" fill="#cf7189" stroke={dk} stroke-width="1.6" /><path d="M360 130h-76q34-14 46-38t30-26z" fill="#a04561" stroke={dk} stroke-width="1.4" /><path d="M0 0h72Q40 10 30 34T0 58z" fill="#4f7d74" stroke={dk} stroke-width="1.4" />
+    <path d={n(8).map(i => curve(bundle(-8 + i * 2.6))).join('') + n(8).map(i => curve(second(-8 + i * 2.6))).join('')} fill="none" stroke={st} stroke-width="1.5" /><path d={curve(bundle(0)) + curve(second(0))} fill="none" stroke={dk} stroke-width="5" stroke-linecap="round" /><path d={curve(bundle(0)) + curve(second(0))} fill="none" stroke={gold} stroke-width="1.6" />
+    {eye(26, 100, 0.8, -28)}{eye(92, 98, 0.62, 24)}{eye(284, 26, 0.85, 200)}{eye(334, 40, 0.6, 150)}{eye(300, 92, 0.72, -40)}{eye(183, 22, 0.55, 10)}{eye(184, 108, 0.6, 180)}{eye(140, 66, 0.5, 40)}{eye(230, 64, 0.5, 210)}
+    <path d={n(26).map(i => ring(...on(134, 62, 53, 0.5 + i * 0.09), 1.6) + ring(...on(232, 66, 53, 3.6 + i * 0.09), 1.6)).join('')} fill="#a04561" /></>;
+}
+
+function Futurismo() {
+  // Speed alone: wedges, broken arcs and lines of force that cut one another.
+  const c = ['#f0692e', '#f7b03c', '#2f7fc0', '#c22f36', '#fdf4ea', '#134a7a', '#7cc6f0'], r = chance(17), x = 254, y = 74;
+  return <><Bg c="#262a3b" />
+    {n(34).map(i => { const a = 2.45 + i * 0.047 + r() * 0.03, L = 180 + r() * 160, w = 0.012 + r() * 0.03; return <path key={i} d={poly([on(x, y, 14, a), on(x, y, L, a - w), on(x, y, L, a + w)])} fill={c[(i * 3) % 7]} opacity={f(0.55 + r() * 0.45)} />; })}
+    {n(7).map(i => { const q = x - i * 25, R = 62 - i * 4; return <g key={i} opacity={f(1 - i * 0.1)}><path d={slice(q, y, R - 15, R, -1.5 + i * 0.12, 0.4)} fill={c[i % 4]} /><path d={slice(q, y, R - 26, R - 17, -0.2, 1.7 - i * 0.1)} fill={c[(i + 4) % 7]} /><path d={slice(q, y, R - 38, R - 30, -2.6, -0.8)} fill={c[(i + 2) % 7]} /></g>; })}
+    {n(12).map(i => <path key={i} d={`M${-40 + i * 38} 130L${20 + i * 38 + (i * 13) % 30} 0h${4 + (i * 5) % 11}L${-20 + i * 38} 130z`} fill={c[(i * 5 + 1) % 7]} opacity=".38" />)}
+    <path d={n(16).map(i => { const q = 6 + i * 8; return `M${f(r() * 90)} ${q}L${f(180 + r() * 180)} ${f(q - 10 + r() * 8)}`; }).join('')} stroke="#fdf4ea" stroke-width=".9" /><path d={n(5).map(i => poly([[300 + i * 13, 20 + i * 17], [360, 8 + i * 25], [322 + i * 9, 34 + i * 18]])).join('')} fill="#fdf4ea" /><path d={n(5).map(i => poly([[306 + i * 11, 30 + i * 18], [360, 20 + i * 25], [330 + i * 6, 42 + i * 17]])).join('')} fill="#c22f36" />
+    <circle cx={x} cy={y} r="11" fill="#fdf4ea" /><path d={n(6).map(i => slice(x - i * 25, y, 11, 13.5, -1.2, 1.2)).join('')} fill="#fdf4ea" /><circle cx={x} cy={y} r="5" fill="#14161f" /></>;
+}
+
+function Astratto() {
+  const r = chance(3), k = '#1d1d1b';
+  return <><Bg c="#efe3c8" />
+    <path d="M0 0h54v130H0zM300 48h60v82h-60z" fill="#56728a" /><path d="M54 0h26v130H54zM300 0h60v48h-60z" fill="#d0711f" /><path d="M210 70h90v60h-90z" fill="#cbb892" /><path d="M210 0h34v70h-34z" fill="#8fa3b0" /><path d="M0 96h54v34H0z" fill="#3d5568" /><path d="M80 96h50v34H80z" fill="#c9a25f" />
+    <g fill="none" stroke-width="13"><circle cx="146" cy="60" r="44" stroke="#c4561a" /><circle cx="146" cy="60" r="27" stroke={k} /></g><circle cx="146" cy="60" r="13" fill="#56728a" /><path d={slice(146, 60, 37.5, 50.5, -0.9, 0.7)} fill="#efb45c" /><path d={slice(146, 60, 20.5, 33.5, 2, 3.4)} fill="#c4561a" />
+    <path d={slice(300, 70, 0, 56, Math.PI, Math.PI * 1.5)} fill="#c4561a" /><path d={slice(300, 70, 0, 36, Math.PI, Math.PI * 1.5)} fill={k} /><path d={slice(300, 70, 0, 18, Math.PI, Math.PI * 1.5)} fill="#efe3c8" /><path d={slice(300, 48, 0, 34, 0, Math.PI / 2)} fill={k} /><path d={ring(336, 24, 14)} fill="#efe3c8" /><path d={ring(336, 24, 7)} fill={k} />
+    <path d={n(9).map(i => `M${216 + i * 9} 76v48`).join('')} stroke={k} stroke-width="1.6" /><path d={n(7).map(i => `M6 ${8 + i * 7}h42`).join('')} stroke="#efe3c8" stroke-width="1.6" /><path d={n(6).map(i => `M306 ${92 + i * 6}h48`).join('')} stroke="#efe3c8" stroke-width="1.6" /><path d={poly([[214, 126], [250, 86], [262, 126]])} fill="#c4561a" />
+    <path d="M80 0v130M210 0v130M300 0v130M210 70h150M0 96h210M54 0v130M300 48h60M244 0v14" stroke={k} stroke-width="3.5" />
+    <path d={n(150).map(() => `M${f(r() * W)} ${f(r() * H)}h${f(0.6 + r())}`).join('')} stroke={k} stroke-width=".8" opacity=".5" /></>;
+}
+
+/** Pencil that looks for the line: the same curve gone over, never quite in the same place. */
+const pencil = (r: () => number, pts: readonly P[], passes: number, off: number) => n(passes).map(() => curve(pts.map(([x, y]) => [x + (r() - 0.5) * off, y + (r() - 0.5) * off] as P))).join('');
+
+function Bozzetto() {
+  // A concept artist's sheet of the game: dry grey washes, searching pencil, planes of warm and navy paint, the ball with its rust-red trail.
+  const ink = '#1d181b', r = chance(77), wash = new Marks(), dry = (x: number, y: number, w: number, h: number, c: string) => { for (let i = 0; i < w / 1.7; i++) { const a = r() * 14, b = r() * 22; wash.add(c, `M${f(x + i * 1.7)} ${f(y + a)}l${f(r() * 3 - 1.5)} ${f(h - a - b)}`); } };
+  dry(0, 54, 34, 78, '#c4c1be'); dry(28, 70, 30, 60, '#dedbd8'); dry(132, 6, 40, 60, '#e2e0dd'); dry(318, 4, 44, 62, '#cfccc9'); dry(196, 84, 34, 50, '#d5d2cf'); dry(300, 58, 30, 26, '#e6e4e1');
+  const line = (pts: P[], passes = 3, off = 2.6) => pencil(r, pts, passes, off);
+  // A lock of paint: a sweep that swells and thins, rust above, almost black below, with strands along it.
+  const lock = (pts: P[], w: number, top: string, mid: string, low: string, strands: number) => { const L = pts.length - 1, at = (k: number): P[] => pts.map(([x, y], i) => [x + k * 0.25 * w * Math.sin(i * Math.PI / L), y + k * w * Math.sin(i * Math.PI / L) ** 0.8] as P), band = (p: number, q: number) => `${curve(at(p))}L${curve(at(q).reverse()).slice(1)}z`;
+    return <><path d={band(-0.5, 0.62)} fill={low} /><path d={band(-0.5, 0.2)} fill={mid} /><path d={band(-0.4, -0.12)} fill={top} /><path d={n(strands).map(i => curve(at(-0.55 + i * 1.22 / strands).map(([x, y]) => [x + (r() - 0.5) * 5, y + (r() - 0.5) * 2.4] as P))).join('')} fill="none" stroke={ink} stroke-width=".7" /></>; };
+  const facet = (pts: P[], c: string) => <path d={poly(pts)} fill={c} />, edge = (...ps: P[][]) => <path d={ps.map(q => line([...q, q[0]!].map(([x, y]) => [x, y] as P).flatMap((q0, i, l) => i ? [[(l[i - 1]![0] + q0[0]) / 2, (l[i - 1]![1] + q0[1]) / 2] as P, q0] : [q0]), 2, 2.4)).join('')} fill="none" stroke={ink} stroke-width="1" />;
+  return <><Bg c="#fbfafa" />{wash.line(1.9, 'butt')}
+    {/* First thoughts: a ball and a rod, only line. */}
+    <path d={line([[14, 26], [30, 10], [50, 18], [50, 38], [30, 46], [14, 34], [18, 18], [36, 10]], 4, 4) + line([[20, 22], [32, 30], [46, 24]], 2, 3) + line([[32, 30], [30, 44]], 2, 3) + line([[2, 76], [40, 66], [82, 58]], 4, 3) + line([[22, 60], [36, 56], [40, 78], [26, 82], [22, 60]], 3, 3) + line([[52, 52], [64, 49], [68, 70], [56, 74], [52, 52]], 3, 3)} fill="none" stroke={ink} stroke-width=".7" />
+    {/* The table, seen from a corner: navy pitch between warm planks. */}
+    {facet([[96, 134], [150, 52], [330, 30], [372, 80], [372, 134]], '#2a3a54')}{facet([[150, 52], [226, 43], [206, 134], [96, 134]], '#1b2638')}{facet([[262, 38], [330, 30], [372, 80], [372, 96]], '#4f7590')}
+    {facet([[74, 134], [138, 40], [150, 52], [98, 134]], '#dd9a7a')}{facet([[52, 134], [124, 40], [138, 40], [74, 134]], '#8a4a38')}{facet([[138, 40], [334, 16], [330, 30], [150, 52]], '#c0694f')}{facet([[138, 40], [232, 28], [236, 41], [150, 52]], '#e8b79c')}{facet([[334, 16], [364, 48], [364, 70], [330, 30]], '#9c7a6c')}
+    <path d={line([[108, 134], [158, 60], [328, 38], [366, 82]], 2, 2) + line([[236, 48], [262, 134]], 2, 3) + line([[226, 92], [240, 80], [262, 82], [268, 98], [250, 108], [230, 104], [226, 92]], 2, 3)} fill="none" stroke="#c9cfd8" stroke-width="1.1" />
+    <path d={n(16).map(i => `M${f(160 + i * 5)} ${f(58 - i * 0.6 + r() * 3)}l${f(-7 - r() * 4)} ${f(12 + r() * 12)}`).join('') + n(12).map(i => `M${f(70 + i * 4.4)} ${f(118 - i * 6.2)}l${f(7 + r() * 3)} ${f(3 + r() * 3)}`).join('')} stroke={ink} stroke-width=".6" opacity=".7" />
+    {edge([[74, 134], [138, 40], [150, 52], [98, 134]], [[138, 40], [334, 16], [330, 30], [150, 52]])}<path d={line([[52, 134], [90, 84], [124, 40], [138, 40]], 3, 3) + line([[334, 16], [350, 32], [366, 50]], 3, 3)} fill="none" stroke={ink} stroke-width="1.1" />
+    {/* Rods with their blocks of paint; black grips stick out towards us. */}
+    {([[[92, 72], [344, 40], '#e2583c', '#8a4a38'], [[66, 104], [372, 66], '#e4ddd6', '#a9a29d']] as [P, P, string, string][]).map(([p, q, c, d], z) => { const at = (t: number, v = 0): P => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t + v], g = 1 + z * 0.3; return <g key={z}>
+      <path d={line([p, at(0.5), q], 3, 1.6)} fill="none" stroke={ink} stroke-width="2.2" /><path d={line([at(0.1, -1.4), at(0.5, -1.4), at(1, -1.4)], 1, 1)} fill="none" stroke="#e6e4e1" stroke-width=".9" />
+      <path d={poly([at(-0.09, -4 * g), at(0.05, -5 * g), at(0.05, 4 * g), at(-0.09, 5 * g)])} fill={ink} /><path d={line([at(-0.07, -1), at(0.03, -2)], 2, 1.5)} fill="none" stroke="#8d8882" stroke-width="1" />
+      {[0.34, 0.6, 0.86].map(t => { const [x, y] = at(t), w = 8 * g, h = 13 * g; return <g key={t}>{facet([[x - w, y - h * 0.8], [x + w * 0.4, y - h], [x + w * 0.2, y + h], [x - w * 0.7, y + h * 0.9]], c)}{facet([[x + w * 0.4, y - h], [x + w, y - h * 0.7], [x + w * 0.7, y + h * 0.8], [x + w * 0.2, y + h]], d)}{edge([[x - w, y - h * 0.8], [x + w * 0.4, y - h], [x + w, y - h * 0.7], [x + w * 0.7, y + h * 0.8], [x - w * 0.7, y + h * 0.9]])}</g>; })}</g>; })}
+    {/* The shot: a rust-red trail, and the ball in front of everything. */}
+    {lock([[342, 12], [312, 40], [286, 74], [246, 100], [196, 108]], 15, '#de5f2c', '#b63d1a', '#3a1d1c', 9)}
+    <path d={ring(180, 106, 18)} fill="#fbfafa" /><path d={slice(180, 106, 0, 18, 0.2, 2.5)} fill="#c4c1be" /><path d={poly([[172, 98], [184, 95], [190, 104], [182, 112], [171, 108]])} fill="#dd9a7a" />
+    <path d={line([[162, 106], [167, 93], [180, 88], [193, 93], [198, 106], [193, 119], [180, 124], [167, 119], [162, 106], [167, 93]], 4, 3)} fill="none" stroke={ink} stroke-width="1.2" /><path d={line([[172, 98], [184, 95], [190, 104], [182, 112], [171, 108], [172, 98]], 2, 2) + line([[184, 95], [187, 89]], 2, 1.5) + line([[190, 104], [198, 104]], 2, 1.5) + line([[182, 112], [185, 122]], 2, 1.5) + line([[171, 108], [164, 113]], 2, 1.5)} fill="none" stroke={ink} stroke-width=".8" /><path d={n(9).map(i => `M${f(174 + i * 2.4)} ${f(121 - i * 0.7)}l${f(3 + r() * 2)} ${f(-6 - r() * 4)}`).join('')} stroke={ink} stroke-width=".6" />
+    <path d={line([[150, 94], [146, 106], [151, 120]], 2, 3) + line([[142, 98], [139, 108], [143, 117]], 2, 3)} fill="none" stroke="#e6e4e1" stroke-width="1.2" /></>;
+}
+
+function Africana() {
+  // Hand-painted signs, packed tight inside thick black forms, on a field split between red and yellow.
+  const k = '#16110f', w = '#fbf6ea', red = '#f04b2b', yel = '#f9bd17', blue = '#1f5a96', green = '#1f8f6a', pur = '#7a3f9a', r = chance(9), j = (a: number) => (r() - 0.5) * a;
+  // Every block is cut by hand: no two are equal.
+  const block = (x: number, y: number, a: number, b: number): string => poly([[x + j(1.4), y + j(1.4)], [x + a + j(1.4), y + j(1.4)], [x + a + j(1.4), y + b + j(1.4)], [x + j(1.4), y + b + j(1.4)]]);
+  const row = (y: number, h: number, step: number, gap: number, L = 150) => n(Math.ceil(L / step)).map(i => block(i * step, y, step - gap, h)).join('');
+  const ticks = (y: number, h: number, step: number, L = 150) => n(Math.ceil(L / step)).map(i => `M${f(i * step + j(0.8))} ${f(y)}l${f(j(1.2))} ${h}`).join('');
+  const zig = (y: number, h: number, step: number, L = 150) => `M0 ${y + h}${n(Math.ceil(L / step)).map(() => `l${step / 2} ${f(-h + j(1))}l${step / 2} ${f(h + j(1))}`).join('')}`;
+  const Cloth = ({v}: {v: number}) => <>{v === 0 ? <>
+      <path d={n(4).map(i => `M0 ${4 + i * 4.6}q40 ${f(j(5))} 75 0t75 0`).join('')} fill="none" stroke={w} stroke-width="1.9" /><path d={n(17).map(i => ring(5 + i * 9, 25, 3 + j(0.8))).join('')} fill="none" stroke={w} stroke-width="2" /><path d="M0 32h150v10H0z" fill={red} /><path d={row(32, 10, 11, 5.6)} fill={w} /><path d="M0 45h150v13H0z" fill={blue} /><path d={ticks(46, 11, 5)} stroke={k} stroke-width="1.8" /><path d="M40 45h18v13H40zM92 45h18v13H92z" fill={green} /><path d="M66 45h12v13H66z" fill={pur} /><path d="M41 46l16 11m0-11l-16 11M93 46l16 11m0-11l-16 11M67 46l10 11m0-11l-10 11" stroke={k} stroke-width="1.6" /><path d={row(61, 9, 10, 5)} fill={w} /><path d={row(61, 9, 10, 5.6)} fill={red} transform="translate(5 0)" /><path d="M0 73h150v13H0z" fill={blue} /><path d={ticks(74, 11, 3.6)} stroke={k} stroke-width="1.3" /><path d={zig(90, 10, 13)} fill="none" stroke={yel} stroke-width="3" /><path d={row(105, 6, 8, 3)} fill={w} /><path d="M0 116h150v14H0z" fill={red} /><path d={ticks(116, 14, 9)} stroke={k} stroke-width="3" /></>
+    : v === 1 ? <>
+      <path d="M0 0h150v15H0z" fill={yel} /><path d={ticks(0, 15, 6)} stroke={k} stroke-width="2.4" /><path d={n(11).map(i => poly([[2 + i * 14, 32 + j(2)], [8 + i * 14, 19 + j(2)], [14 + i * 14, 32 + j(2)]])).join('')} fill="none" stroke={w} stroke-width="2.6" stroke-linejoin="round" /><path d="M0 37h150v12H0z" fill={red} /><path d={zig(38, 9, 10)} fill="none" stroke={k} stroke-width="2.2" /><path d={row(53, 8, 7, 2.6)} fill={yel} /><path d="M0 65h150v14H0z" fill={green} /><path d={n(12).map(i => `M${i * 13} 66l11 12m0-12l-11 12`).join('')} stroke={w} stroke-width="1.8" /><path d={n(5).map(i => `M0 ${84 + i * 3.8}h150`).join('')} stroke={w} stroke-width="1.6" /><path d={n(13).map(i => ring(6 + i * 12, 109, 3.6)).join('')} fill={yel} /><path d="M0 117h150v13H0z" fill={blue} /><path d={ticks(118, 11, 4)} stroke={k} stroke-width="1.4" /></>
+    : <>
+      <path d={row(2, 10, 9, 4)} fill={w} /><path d="M0 16h150v14H0z" fill={blue} /><path d={zig(18, 9, 12)} fill="none" stroke={w} stroke-width="2.2" /><path d={n(14).map(i => ring(5 + i * 11, 37, 3)).join('')} fill="none" stroke={yel} stroke-width="2" /><path d="M0 44h150v11H0z" fill={red} /><path d={row(44, 11, 10, 6)} fill={w} /><path d={n(12).map(i => poly([[1 + i * 13, 73 + j(2)], [7 + i * 13, 60 + j(2)], [12 + i * 13, 73 + j(2)]])).join('')} fill={yel} /><path d="M0 78h150v12H0z" fill={pur} /><path d={ticks(79, 10, 5)} stroke={k} stroke-width="1.8" /><path d={n(4).map(i => `M0 ${95 + i * 4}q40 ${f(j(5))} 75 0t75 0`).join('')} fill="none" stroke={w} stroke-width="1.8" /><path d="M0 113h150v17H0z" fill={green} /><path d={row(114, 14, 12, 7)} fill={k} /></>}</>;
+  const form = (id: string, d: string, v: number, t: string) => <g key={id}><path d={d} fill={k} stroke={k} stroke-width="9" stroke-linejoin="round" /><Clip id={id} d={d}><g transform={t}><Cloth v={v} /></g></Clip><path d={d} fill="none" stroke={k} stroke-width="3.4" stroke-linejoin="round" /></g>;
+  // Leaves with a ladder of short strokes inside.
+  const Leaf = ({x, y, a, s = 1, c = yel}: {x: number; y: number; a: number; s?: number; c?: string}) => <g transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`}><path d="M0 0C-17-12-14-38 0-50 14-38 17-12 0 0z" fill={k} /><path d={n(9).map(i => `M${f(-4.5 + j(1))} ${-7 - i * 4}l${f(9 + j(1))} ${f(j(2))}`).join('')} stroke={c} stroke-width="2.3" /></g>;
+  const grain = (x0: number, x1: number, c: string) => <path d={n(60).map(() => { const x = x0 + r() * (x1 - x0), y = r() * H; return `M${f(x)} ${f(y)}q${f(8 + r() * 12)} ${f(j(12))} ${f(20 + r() * 26)} ${f(j(18))}`; }).join('')} fill="none" stroke={c} stroke-width="1" opacity=".55" />;
+  const dab = (c: string, count: number) => <path d={n(count).map(() => { const x = r() * W, y = r() * H, L = 6 + r() * 11, q = 1.6 + r() * 1.8; return `M${f(x)} ${f(y)}q${f(q)} ${f(L / 2)} ${f(j(4))} ${f(L)}q${f(-q * 1.6)} ${f(-L / 2)} ${f(-j(3))} ${f(-L)}z`; }).join('')} fill={c} />;
+  return <><Bg c={red} /><path d="M186 0h174v130H178l5-40-3-44z" fill={yel} />{grain(-10, 160, '#ff7a55')}{grain(-10, 160, '#c9341a')}{grain(190, 350, '#ffd95e')}{grain(190, 350, '#dc9a08')}
+    {dab(k, 30)}{dab('#3aa0c8', 14)}
+    {form('a', 'M-6 -6h96Q112 34 88 70 60 104-6 112z', 0, 'translate(-20 -4) rotate(-9)')}
+    {form('b', 'M128 136C150 108 126 84 146 54 166 22 214 34 240 -6H268C262 34 236 44 240 78 244 104 226 118 232 136z', 1, 'translate(112 6) rotate(-16) scale(1.15)')}
+    {form('c', 'M284 -6h82v142h-44Q276 108 288 62 294 26 284-6z', 2, 'translate(276 -8) rotate(7)')}
+    <path d="M96 136Q92 96 112 66T118 10" fill="none" stroke={k} stroke-width="5" stroke-linecap="round" /><Leaf x={106} y={84} a={-46} s={0.72} /><Leaf x={104} y={92} a={58} s={0.66} c={w} /><Leaf x={115} y={52} a={-40} s={0.62} c={w} /><Leaf x={114} y={58} a={52} s={0.7} /><Leaf x={118} y={18} a={12} s={0.6} />
+    <path d="M262 136Q270 104 258 78" fill="none" stroke={k} stroke-width="5" stroke-linecap="round" /><Leaf x={264} y={112} a={42} s={0.6} c={w} /><Leaf x={259} y={82} a={-8} s={0.82} />
+    <g stroke={k} stroke-width="2.6" stroke-linecap="round"><path d="M22 116l20 13M43 114l-20 15M66 112l14 14M82 108l-16 20M240 8l16 14M258 5l-16 19" /></g><path d="M30 113l8 16M246 5l6 18" stroke="#3aa0c8" stroke-width="1.6" /></>;
+}
+
+function Deco() {
+  // Fans, steps and rays, drawn with a gold ruling pen.
+  const g = '#cfa957', hi = '#f0d79a', d = '#0d1413', t = '#1f4a46', t2 = '#2f6f68', x = 104, y = 130;
+  const fan = (u: number, v: number, R: number) => <g key={`${u}-${v}`}>{[1, 0.84, 0.68, 0.52, 0.36, 0.2].map((q, i) => <path key={q} d={ring(u, v, R * q)} fill={[t, d, t2, d, t, g][i]} stroke={g} stroke-width="1.1" />)}</g>;
+  return <><Bg c="#17302e" />
+    {n(25).map(i => { const a = Math.PI + i * Math.PI / 24; return <path key={i} d={slice(x, y, 60, 330, a - 0.036, a + 0.036)} fill={i % 2 ? g : t2} />; })}<path d={n(48).map(i => { const a = Math.PI + (i + 0.5) * Math.PI / 48; return `M${on(x, y, 60, a).map(f).join(' ')}L${on(x, y, 330, a).map(f).join(' ')}`; }).join('')} stroke={d} stroke-width=".9" />
+    {[78, 70, 58, 50, 36, 28, 14].map((R, i) => <path key={R} d={ring(x, y, R)} fill={[d, g, d, t2, d, g, hi][i]} stroke={g} stroke-width="1" />)}<path d={n(24).map(i => { const a = Math.PI + (i + 0.5) * Math.PI / 24; return poly([on(x, y, 57, a - 0.05), on(x, y, 51, a), on(x, y, 57, a + 0.05)]); }).join('')} fill={hi} />
+    {/* Stepped tower of lines. */}
+    {[[0, 92], [12, 68], [24, 46], [36, 24], [47, 4]].map(([q, top], i) => <path key={i} d={`M${206 + q!} 130V${top}h${116 - 2 * q!}V130z`} fill={i % 2 ? t : d} stroke={g} stroke-width="1.6" />)}
+    <path d={n(5).map(i => `M${257 + i * 3.6} 8V130`).join('')} stroke={hi} stroke-width="1.1" /><path d={n(8).map(i => `M246 ${54 + i * 9}l7-6M282 ${54 + i * 9}l-7-6`).join('')} stroke={g} stroke-width="1.5" /><path d={n(4).map(i => `M${209 + i * 3} 98V130M${319 - i * 3} 98V130M${221 + i * 3} 74V130M${307 - i * 3} 74V130`).join('')} stroke={g} stroke-width=".8" />
+    {[340, 376].map(u => fan(u, 58, 22))}{[322, 358].map(u => fan(u, 76, 22))}{[340, 376].map(u => fan(u, 94, 22))}{[322, 358].map(u => fan(u, 112, 22))}{[340, 376].map(u => fan(u, 130, 22))}
+    <path d="M0 122h360v8H0z" fill={d} /><path d="M0 121h360M0 124.5h360" stroke={g} stroke-width="1.3" /><path d={n(60).map(i => poly([[i * 6, 130], [3 + i * 6, 126], [6 + i * 6, 130]])).join('')} fill={g} /></>;
+}
+
+function Bauhaus() {
+  // Primary shapes on a grid: quarter discs, bars, weaves, one thin diagonal to upset it.
+  const b = '#1f4f9c', r = '#c8321f', y = '#e8b71d', k = '#1a1a1a', c = '#efeade', gr = '#b9b3a4', S = 43.4;
+  const q = (x: number, v: number, t: number, a: string, z: string) => { const X = x * S, Y = v * S, o = [[0, 0, 0], [S, 0, 1], [S, S, 2], [0, S, 3]][t]!; return <g key={`${x}-${v}`}><path d={`M${f(X)} ${f(Y)}h${S}v${S}h${-S}z`} fill={z} /><path d={slice(X + o[0]!, Y + o[1]!, 0, S, o[2]! * Math.PI / 2, (o[2]! + 1) * Math.PI / 2)} fill={a} /><path d={slice(X + o[0]!, Y + o[1]!, 0, S / 2.3, o[2]! * Math.PI / 2, (o[2]! + 1) * Math.PI / 2)} fill={z} /></g>; };
+  return <><Bg c={c} />
+    {q(0, 0, 2, b, c)}{q(1, 0, 3, r, y)}{q(0, 1, 1, k, r)}{q(1, 1, 0, y, b)}{q(0, 2, 0, y, k)}{q(1, 2, 2, b, c)}{q(6, 0, 3, k, y)}{q(7, 0, 2, r, c)}{q(6, 2, 1, b, r)}{q(7, 2, 0, y, k)}{q(5, 2, 3, r, c)}{q(7, 1, 1, b, gr)}
+    <circle cx="152" cy="66" r="52" fill={r} /><path d={slice(152, 66, 0, 52, -Math.PI / 2, Math.PI / 2)} fill={k} /><circle cx="152" cy="66" r="31" fill={c} /><path d={slice(152, 66, 0, 31, Math.PI / 2, Math.PI * 1.5)} fill={b} /><circle cx="152" cy="66" r="12" fill={y} />
+    <path d="M214 0h40v64h-40z" fill={b} /><path d={n(8).map(i => `M214 ${4 + i * 8}h40`).join('')} stroke={c} stroke-width="3" /><path d={poly([[214, 130], [260, 48], [306, 130]])} fill={y} /><path d={poly([[260, 48], [306, 130], [260, 130]])} fill={k} /><path d={n(6).map(i => `M${264 + i * 7} 128v${-60 + i * 12}`).join('')} stroke={c} stroke-width="1.6" />
+    <path d={n(7).map(i => n(5).map(z => ring(266 + i * 5.6, 48 + z * 5.6, 1.5)).join('')).join('')} fill={k} /><path d="M92 126h116M92 121h90M92 116h60" stroke={k} stroke-width="2.4" /><path d="M76 134L330-6" stroke={k} stroke-width="2" /><path d="M84 134L338-6" stroke={r} stroke-width="4" /><path d="M200 0a66 66 0 0 1 0 130" fill="none" stroke={k} stroke-width="1.4" /></>;
+}
+
+function Surrealismo() {
+  // Soft bodies with no name on an endless plain, hung on threads, with shadows that agree with nothing.
+  const cream = '#f6ecd8', k = '#1b2436', ru = '#a8322d', sand = '#dcae6b', sh = '#8f6136', r = chance(5);
+  return <><Bg c="#2f6a80" /><path d="M0 0h360v22H0z" fill="#173b54" /><path d="M0 22h360v14H0z" fill="#235670" /><path d="M0 46h360v12H0z" fill="#8a8f93" /><path d="M0 56h360v14H0z" fill="#e79a72" /><path d="M0 68h360v62H0z" fill={sand} /><path d="M0 68q40-14 84-5t60 5zM238 68q50-16 122-9v9z" fill="#7d4d3c" /><path d="M0 100q90-14 190 4t170-6v32H0z" fill="#c99550" /><path d={n(60).map(() => { const y = 74 + r() * 54; return `M${f(r() * W)} ${f(y)}h${f((y - 60) * 0.35)}`; }).join('')} stroke={sh} stroke-width=".8" opacity=".6" />
+    {/* A drooping form, folded over a stick. */}
+    <path d="M70 116l110 9-96-1z" fill={sh} /><path d="M62 34v84" stroke="#5a3a28" stroke-width="4" /><path d="M18 42C30 14 86 12 104 32 122 52 96 54 98 78 99 100 80 98 82 76 83 58 66 54 52 62 38 72 44 96 32 98 18 100 28 74 20 64 12 56 14 50 18 42z" fill={cream} stroke={k} stroke-width="1.6" /><path d="M26 44C38 24 80 22 94 36 82 32 44 32 26 44z" fill="#fff" /><path d="M84 78c1-18-16-24-30-17M90 40c14 8 0 18 1 38" fill="none" stroke="#cbb48c" stroke-width="3" /><path d="M30 60q-6 8-2 22M46 58q-6 4-6 12" fill="none" stroke="#cbb48c" stroke-width="2.4" stroke-linecap="round" /><path d={ring(62, 38, 5)} fill={ru} stroke={k} stroke-width="1.4" /><path d="M62 38C96 4 128 22 126 60" fill="none" stroke={k} stroke-width="1" /><path d={ring(126, 62, 3)} fill={ru} />
+    {/* A warped board that turns into water. */}
+    <g>{n(5).map(v => n(9).map(u => { if ((u + v) % 2) return null; const at = (a: number, b: number): P => [136 + a * 11 + b * 7 + 4 * Math.sin(a + b), 76 + b * 9 + 7 * Math.sin(a * 0.75 + b * 0.5)]; return <path key={`${u}-${v}`} d={poly([at(u, v), at(u + 1, v), at(u + 1, v + 1), at(u, v + 1)])} fill={u % 4 === 0 ? ru : k} />; }))}</g>
+    {/* Moon, egg and threads. */}
+    <path d="M150 0v18M176 0v34M204 0v10M286 0v26" stroke={cream} stroke-width=".9" /><path d="M176 34C160 34 158 54 176 66 194 54 192 34 176 34z" fill={ru} stroke={k} stroke-width="1.4" /><path d="M170 40q-6 8 3 18" fill="none" stroke="#f0a08c" stroke-width="2.4" stroke-linecap="round" /><circle cx="150" cy="25" r="7" fill={cream} /><path d={slice(150, 25, 0, 7, -1.2, 1.9)} fill="#cbb48c" /><path d="M204 10l9 14h-18z" fill="#e8a95f" stroke={k} />
+    <circle cx="286" cy="44" r="21" fill={cream} /><path d={slice(286, 44, 0, 21, -0.6, 2.3)} fill="#cbb48c" /><path d={n(6).map(i => slice(286, 44, 5 + i * 3, 5.8 + i * 3, 2.4 + i * 0.25, 5 + i * 0.1)).join('')} fill={k} /><path d="M262 47q24 12 48-6" fill="none" stroke={ru} stroke-width="2.4" />
+    <path d="M286 104q-30 10-70 20 60 0 84-14z" fill={sh} /><path d="M270 106C262 84 282 78 288 92 292 76 316 74 314 96 330 92 336 112 316 114 300 118 276 118 270 106z" fill="#4f93a4" stroke={k} stroke-width="1.6" /><path d="M280 96q6-8 7 4M300 86q10 0 8 12M318 100q8 2 2 8" fill="none" stroke="#bfe3e6" stroke-width="2.4" stroke-linecap="round" /><path d={n(7).map(i => `M${336 + i * 3} ${112 + i * 2}V${60 + i * 7}`).join('')} stroke={k} stroke-width="1.4" /><path d={n(7).map(i => ring(336 + i * 3, 60 + i * 7, 2)).join('')} fill={ru} /></>;
+}
+
+function Pop() {
+  // The printed page enlarged until the subject is gone: dots, bursts, speed lines and fat outlines.
+  const k = '#161616', yel = '#ffd400', mag = '#d81e6a', cy = '#18a0e0', w = '#ffffff', gr = '#29b36a', dots = (x0: number, y0: number, x1: number, y1: number, s: number, size: (x: number, y: number) => number) => { let d = ''; for (let v = 0; y0 + v * s * 0.87 <= y1; v++) for (let u = 0; x0 + u * s <= x1; u++) { const x = x0 + u * s + (v % 2) * s / 2, y = y0 + v * s * 0.87, q = size(x, y); if (q > 0.35) d += ring(x, y, q); } return d; };
+  const burst = (x: number, y: number, a: number, b: number, count: number, o = 0) => poly(n(count * 2).map(i => { const q = i % 2 ? a : b * (1 + 0.18 * Math.sin(i * 2.3)), t = i * Math.PI / count + o; return [x + q * 1.25 * Math.cos(t), y + q * Math.sin(t)] as P; }));
+  return <><Bg c={yel} /><path d={dots(0, 0, 150, 130, 7, x => 3 - x / 52)} fill={mag} />
+    <path d="M214 0h146v130H168z" fill={cy} /><path d={dots(176, 2, 360, 130, 6.4, (x, y) => (x > 214 - y * 0.354 + 4 ? 0.5 + y / 55 : 0))} fill={w} /><path d="M214-4L166 134" stroke={k} stroke-width="5" />
+    <path d={n(22).map(i => { const a = i * Math.PI / 11 + 0.1; return poly([on(96, 66, 44, a - 0.05), on(96, 66, 160, a), on(96, 66, 44, a + 0.05)]); }).join('')} fill={k} />
+    <path d={burst(100, 70, 36, 56, 13)} fill={k} /><path d={burst(96, 65, 36, 56, 13)} fill={w} stroke={k} stroke-width="3.5" stroke-linejoin="round" /><path d={burst(96, 65, 25, 39, 13, 0.1)} fill={mag} stroke={k} stroke-width="3" stroke-linejoin="round" /><path d={burst(96, 65, 12, 22, 9)} fill={yel} stroke={k} stroke-width="2.6" stroke-linejoin="round" />
+    <path d="M226 140C200 92 238 86 232 56 228 26 268 14 284 38 302 64 268 74 290 94 306 108 322 84 344 92 372 104 360 140 360 140z" fill={k} transform="translate(5 5)" /><path d="M226 140C200 92 238 86 232 56 228 26 268 14 284 38 302 64 268 74 290 94 306 108 322 84 344 92 372 104 360 140 360 140z" fill={mag} stroke={k} stroke-width="4" /><path d="M244 58c-2-18 20-26 30-12M236 108c-2-14 8-20 10-30M322 102q12-6 20 2" fill="none" stroke={w} stroke-width="6" stroke-linecap="round" /><path d={dots(248, 84, 300, 130, 6, (x, y) => (y > 96 ? 1.9 : 0))} fill={k} opacity=".55" />
+    <path d={poly([[300, 0], [360, 0], [360, 46], [334, 30], [342, 50], [306, 24], [318, 22]])} fill={gr} stroke={k} stroke-width="3.5" stroke-linejoin="round" /><path d={n(6).map(i => `M${314 + i * 8} 3l${8 + i} ${12 + i * 2}`).join('')} stroke={k} stroke-width="2" /></>;
+}
+
+const SCENES = {classico: Classico, bizantino: Bizantino, gotico: Gotico, rinascimento: Rinascimento, barocco: Barocco, neoclassico: Neoclassico,
+  impressionismo: Impressionismo, liberty: Liberty, futurismo: Futurismo, astratto: Astratto, deco: Deco, bauhaus: Bauhaus, surrealismo: Surrealismo, pop: Pop,
+  africana: Africana, bozzetto: Bozzetto};
+export type ArtId = keyof typeof SCENES;
+
+/** Repeated ornament under the status bar: [unit width, ground, drawing], 16 units tall. */
+const FRIEZES: Record<ArtId, [number, string, ComponentChildren]> = {
+  classico: [20, '#c8693c', <path d="M0 14V3h16v9H7V7h4" fill="none" stroke="#17100c" stroke-width="2.4" />],
+  bizantino: [16, '#6b4a17', <><path d="M.7.7h6.6v6.6H.7zM8.7 8.7h6.6v6.6H8.7z" fill="#d9ab3c" /><path d="M8.7.7h6.6v6.6H8.7z" fill="#1c6e86" /><path d="M.7 8.7h6.6v6.6H.7z" fill="#a8322d" /></>],
+  gotico: [18, '#22263c', <><path d="M1 16V9Q1 3 9 0q8 3 8 9v7z" fill="#2f5fc4" stroke="#8b90a8" stroke-width="2" /><circle cx="9" cy="8" r="2.6" fill="#e8c25a" /></>],
+  rinascimento: [22, '#a5542f', <><path d="M1 16V9a10 8 0 0 1 20 0v7z" fill="#a9cbdc" /><path d="M0 0h22v1.5H0z" fill="#d9b98a" /></>],
+  barocco: [32, '#2a0f13', <path d="M0 8C6-2 16 0 16 8s10 10 16 0M10 8a2.5 2.5 0 1 1 3 2M22 8a2.5 2.5 0 1 0-3-2" fill="none" stroke="#d6a545" stroke-width="2.2" />],
+  neoclassico: [16, '#a9bfd2', <><path d="M0 0h16v3H0zM0 13h16v3H0z" fill="#fff" /><path d="M2 4h8v8H2z" fill="#fff" /><path d="M4 4v8M7 4v8" stroke="#a9bfd2" stroke-width="1.4" /></>],
+  impressionismo: [36, '#7fa6cc', <g stroke-width="4" stroke-linecap="round"><path d="M3 4h10M22 12h9" stroke="#f3d9c4" /><path d="M18 5h12M2 12h8" stroke="#8a86c4" /><path d="M14 10h6" stroke="#c4577e" /></g>],
+  liberty: [40, '#dfe2c4', <><path d="M0 8q10-12 20 0t20 0" fill="none" stroke="#476031" stroke-width="2.4" /><path d="M10 9q-5-5 0-9 5 4 0 9M30 7q-5 5 0 9 5-4 0-9" fill="#cf7189" /></>],
+  futurismo: [30, '#262a3b', <><path d="M0 16L10 0h7L7 16z" fill="#f0692e" /><path d="M10 16L20 0h4L14 16z" fill="#f7b03c" /><path d="M20 16L30 0h-3L17 16z" fill="#2f7fc0" /></>],
+  astratto: [44, '#efe3c8', <><path d="M0 0h14v16H0z" fill="#56728a" /><path d="M14 0h6v16h-6z" fill="#d0711f" /><circle cx="32" cy="8" r="6" fill="#c4561a" /><circle cx="32" cy="8" r="2.5" fill="#1d1d1b" /><path d="M20 0v16M44 0v16" stroke="#1d1d1b" stroke-width="2" /></>],
+  deco: [24, '#0d1413', <g fill="none" stroke="#cfa957" stroke-width="1.6"><path d="M1 16a11 12 0 0 1 22 0M5 16a7 8 0 0 1 14 0M9 16a3 4 0 0 1 6 0M12 0v4" /></g>],
+  bauhaus: [48, '#efeade', <><path d="M0 0h16v16H0z" fill="#1f4f9c" /><circle cx="24" cy="8" r="8" fill="#e8b71d" /><path d="M32 16L40 0l8 16z" fill="#c8321f" /></>],
+  surrealismo: [60, '#2f6a80', <><path d="M0 11h60v5H0z" fill="#dcae6b" /><path d="M14 0v3M44 0v2" stroke="#f6ecd8" /><circle cx="14" cy="6" r="3.6" fill="#f6ecd8" /><path d="M36 5q8-5 16 0 1 9-4 7-2-5-7 0-6 1-5-7z" fill="#a8322d" /></>],
+  africana: [72, '#16110f', <><path d="M0 0h36v5H0z" fill="#f04b2b" /><path d="M36 0h36v5H36z" fill="#f9bd17" /><path d="M2 0h4v5H2zM12 0h4v5h-4zM22 0h4v5h-4z" fill="#fbf6ea" /><path d="M40 0v5M46 0v5M52 0v5M58 0v5M64 0v5M70 0v5" stroke="#16110f" stroke-width="2" /><path d="M2 15l4-7 4 7zM13 15l4-7 4 7z" fill="none" stroke="#fbf6ea" stroke-width="1.8" /><path d="M25 7h15v9H25z" fill="#1f5a96" /><path d="M28 7v9M32 7v9M36 7v9" stroke="#16110f" stroke-width="1.6" /><circle cx="47" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><circle cx="56" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><path d="M62 7h9v9h-9z" fill="#1f8f6a" /><path d="M62 7l9 9M71 7l-9 9" stroke="#16110f" stroke-width="1.4" /></>],
+  bozzetto: [90, '#fbfafa', <><path d={n(12).map(i => `M${2 + i * 1.8} ${i % 3}v${13 - (i * 5) % 6}`).join('')} stroke="#c4c1be" stroke-width="1.7" /><path d="M30 13Q38 1 62 5q12 2 18 7-20-5-32-3T30 13z" fill="#b63d1a" /><path d="M34 14Q42 7 58 9t22 3q-14 4-24 3t-22-1z" fill="#3a1d1c" /><path d="M0 10q12-9 24-2t22-1 20 1 24 2M0 9q10-6 24 0t24-2 18 2 24 0M28 14Q38 0 64 5" fill="none" stroke="#1d181b" stroke-width=".7" /></>],
+  pop: [16, '#ffd400', <><circle cx="4" cy="4" r="3" fill="#d81e6a" /><circle cx="12" cy="12" r="3" fill="#d81e6a" /></>],
+};
+
+/** The markup of a drawing: packs carry it as text, and the app only ever shows it as an image. */
+function markup(node: unknown): string {
+  if (node === null || node === undefined || typeof node === 'boolean') return '';
+  if (Array.isArray(node)) return node.map(markup).join('');
+  if (typeof node !== 'object') return String(node).replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`);
+  const {type, props} = node as VNode<Record<string, unknown>>;
+  if (typeof type === 'function') return markup((type as (p: unknown) => unknown)(props));
+  const attrs = Object.entries(props).filter(([k, v]) => k !== 'children' && v !== undefined && v !== null && v !== false)
+    .map(([k, v]) => ` ${k}="${String(v).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}"`).join('');
+  const inner = markup(props.children);
+  return inner ? `<${type}${attrs}>${inner}</${type}>` : `<${type}${attrs}/>`;
+}
+export function drawing(id: ArtId): {scene: string; frieze: string} {
+  const [w, ground, unit] = FRIEZES[id];
+  const svg = (width: number, height: number, body: unknown) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${markup(body)}</svg>`;
+  return {scene: svg(W, H, SCENES[id]()), frieze: svg(w, 16, [<rect width={w} height="16" fill={ground} />, unit])};
+}
