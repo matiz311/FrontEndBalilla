@@ -8,6 +8,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+- **Amarcord Nord e Amarcord Centro-Sud:** trenta temi nei colori delle altre città viste in prima divisione dal 2000 ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)).
 - **Temi d'arte:** pacchetti Arte antica (Classico, Bizantino, Gotico, Rinascimento, Barocco, Neoclassico) e Arte moderna (Impressionismo, Liberty, Futurismo, Astratto, Déco, Bauhaus, Surrealismo, Pop art), ognuno con fregio e quadro disegnati per l'app ([ADR 0021](docs/adr/0021-temi-d-arte.md)).
 
 ## [0.5.0] - 2026-12-22

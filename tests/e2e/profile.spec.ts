@@ -119,9 +119,9 @@ test('temi d’arte: fregio e quadro sulle pagine, mai durante una partita; ness
   await signup(a, alias('Pittore'));
   await a.getByRole('link', {name: 'Profilo'}).click();
   await btn(a, 'Modifica profilo').click();
-  for (const pack of ['Arte antica', 'Arte moderna']) {
-    await btn(a, pack).click();
-    expect(await a.evaluate(() => [...document.querySelectorAll('.theme-pick')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).toEqual([]);
+  for (const pack of ['Italia', 'Amarcord Nord', 'Amarcord Centro-Sud', 'Arte antica', 'Arte moderna']) {
+    await a.getByRole('group', {name: 'Pacchetti di temi'}).getByRole('button', {name: pack, exact: true}).click();
+    expect(await a.evaluate(() => [...document.querySelectorAll('.theme-pick, .pack-pick')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).toEqual([]);
   }
   await btn(a, 'Surrealismo').click();
   await btn(a, 'Annulla').click();

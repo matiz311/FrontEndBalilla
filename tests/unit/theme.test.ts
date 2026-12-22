@@ -36,8 +36,14 @@ describe('pacchetti di temi (ADR 0020)', () => {
     expect(ratio(k['--wood']!, k['--felt']!), 'aste').toBeGreaterThanOrEqual(3);
     expect(k['--team-a']).not.toBe(k['--team-b']);
   });
+  it('una città per ognuna delle cinquanta squadre in prima divisione dal 2000-01', () => {
+    const cities = themes.filter(t => t.kit);
+    expect(cities).toHaveLength(50);
+    expect(new Set(cities.map(t => t.label)).size).toBe(50);
+    expect(new Set(cities.map(t => t.tokens['--ground']! + t.tokens['--felt']!)).size, 'nessun tema doppio').toBe(50);
+  });
   it('nessun nome di club o di campionato', () => {
     const text = [...themes, ...packs].map(x => x.label).join(' ');
-    expect(text).not.toMatch(/juve|napoli|bologna|cagliari|\bcomo\b|frosinone|lecce|monza|parma|sassuolo|udinese|venezia|\broma\b|\btorino\b|inter\b|milan\b|lazio|fiorentina|atalanta|genoa|serie a|\bfc\b|\bac\b/i);
+    expect(text).not.toMatch(/juve|napoli|bologna|cagliari|\bcomo\b|frosinone|lecce|monza|parma|sassuolo|udinese|venezia|modena|verona|chievo|brescia|cremon|vicenza|piacenza|carpi|novara|treviso|cesena|\bspal\b|samp|spezia|ancona|ascoli|\bbari\b|benevento|catania|crotone|empoli|livorno|messina|palermo|perugia|pescara|\bpisa\b|reggi|salern|siena|\broma\b|\btorino\b|inter\b|milan\b|lazio|fiorentina|atalanta|genoa|serie a|\bfc\b|\bac\b/i);
   });
 });

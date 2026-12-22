@@ -9,7 +9,9 @@ import {artThemes, type ArtId} from './theme-art';
 export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso'
   | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio' | 'astratto'
   | 'napoli' | 'torino-bn' | 'milano-na' | 'milano-rn' | 'bologna' | 'roma-gr' | 'roma-bc' | 'firenze' | 'bergamo' | 'torino-gr' | 'genova' | 'cagliari'
-  | 'como' | 'frosinone' | 'lecce' | 'monza' | 'parma' | 'sassuolo' | 'udine' | 'venezia' | ArtId;
+  | 'como' | 'frosinone' | 'lecce' | 'monza' | 'parma' | 'sassuolo' | 'udine' | 'venezia' | ArtId
+  | 'modena' | 'verona' | 'chievo' | 'brescia' | 'cremona' | 'vicenza' | 'piacenza' | 'carpi' | 'novara' | 'treviso' | 'cesena' | 'ferrara' | 'genova-blu' | 'spezia'
+  | 'ancona' | 'ascoli' | 'bari' | 'benevento' | 'catania' | 'crotone' | 'empoli' | 'livorno' | 'messina' | 'palermo' | 'perugia' | 'pescara' | 'pisa' | 'reggio' | 'salerno' | 'siena';
 type Tokens = Record<string, string>;
 export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: the shirt of their symbol. */ kit?: Kit; /** Art themes only: their drawing. */ art?: ArtId}
 
@@ -106,6 +108,8 @@ export const packs: ThemePack[] = [
   {id: 'grandi', label: 'I Migliori di Italia', themes: ['napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr']},
   {id: 'citta', label: 'Italia', themes: ['roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari',
     'udine', 'parma', 'lecce', 'sassuolo', 'como', 'monza', 'venezia', 'frosinone']},
+  {id: 'nord', label: 'Amarcord Nord', themes: ['modena', 'verona', 'chievo', 'brescia', 'cremona', 'vicenza', 'piacenza', 'carpi', 'novara', 'treviso', 'cesena', 'ferrara', 'genova-blu', 'spezia']},
+  {id: 'sud', label: 'Amarcord Centro-Sud', themes: ['ancona', 'ascoli', 'bari', 'benevento', 'catania', 'crotone', 'empoli', 'livorno', 'messina', 'palermo', 'perugia', 'pescara', 'pisa', 'reggio', 'salerno', 'siena']},
 ];
 export const packOf = (id: ThemeId) => packs.find(p => (p.themes as ThemeId[]).includes(id)) ?? packs[0]!;
 
