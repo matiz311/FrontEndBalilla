@@ -1,5 +1,5 @@
 // Theme packs published apart from the app (ADR 0022). Raise `version` whenever a pack changes; an id is never reused.
-import {ancient, modern, vocaloid} from './art';
+import {ancient, modern, choir} from './art';
 import {north, south} from './cities';
 import type {Theme} from '../../src/lib/theme';
 
@@ -9,6 +9,6 @@ export const sources: PackSource[] = [
   {id: 'moderna', label: 'Arte moderna', version: 2, access: 'free', themes: modern},
   {id: 'nord', label: 'Amarcord Nord', version: 2, access: 'free', themes: north},
   {id: 'sud', label: 'Amarcord Centro-Sud', version: 2, access: 'free', themes: south},
-  {id: 'vocaloid', label: 'VOCALOID', version: 1, access: 'free', themes: vocaloid},
+  {id: 'coro', label: 'Coro sintetico', version: 1, access: 'free', themes: choir},
 ];
 export {drawing} from './drawings';

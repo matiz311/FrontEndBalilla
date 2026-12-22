@@ -6,7 +6,7 @@ import {drawing} from './drawings';
 
 
 /** The part of each picture framed behind the page of a tall phone; the middle when absent. */
-const focus: Partial<Record<Parameters<typeof drawing>[0], number>> = {classico: 18, bizantino: 22, rinascimento: 40, neoclassico: 33, impressionismo: 73, liberty: 35, futurismo: 72, deco: 26, pop: 20, barocco: 58, straordinari: 11, pista: 47, celeste: 70, spartito: 36, palco: 50, interferenza: 46};
+const focus: Partial<Record<Parameters<typeof drawing>[0], number>> = {classico: 18, bizantino: 22, rinascimento: 40, neoclassico: 33, impressionismo: 73, liberty: 35, futurismo: 72, deco: 26, pop: 20, barocco: 58};
 const art = (id: Parameters<typeof drawing>[0], label: string, scheme: Theme['scheme'], s: Parameters<typeof tokensOf>[1]): Theme => ({id, label, scheme, art: {...drawing(id), ...(focus[id] !== undefined && {focus: focus[id]})}, tokens: tokensOf(scheme, s)});
 
 export const ancient: Theme[] = [
@@ -47,7 +47,7 @@ export const modern: Theme[] = [
 
 /** The world of singing synthesizers and of who makes music with them (ADR 0024, owner's request of 22/12/2026). The first three take their mood
  *  from the colours of videos by VIDEOMANCER: names and drawings are ours; no character, frame, title or logo. */
-export const vocaloid: Theme[] = [
+export const choir: Theme[] = [
   // Mustard day, navy night, magenta; stickers.
   art('straordinari', 'Straordinari', 'light', {ground: '#f5d590', felt: '#fffaf0', chalk: '#16233f', wood: '#b8325c', woodText: '#97234a', teamA: '#a3264f', teamB: '#2b4a80'}),
   // A dark club under acid lights.

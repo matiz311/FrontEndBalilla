@@ -283,98 +283,110 @@ function Pop() {
     <path d={poly([[300, 0], [360, 0], [360, 46], [334, 30], [342, 50], [306, 24], [318, 22]])} fill={gr} stroke={k} stroke-width="3.5" stroke-linejoin="round" /><path d={n(6).map(i => `M${314 + i * 8} 3l${8 + i} ${12 + i * 2}`).join('')} stroke={k} stroke-width="2" /></>;
 }
 
-// ---- VOCALOID (ADR 0024): the world of singing synthesizers. Colours and cut facets only: never a character, a frame of a video or a logo.
+// ---- Coro sintetico (ADR 0024): the world of singing synthesizers. Colours and cut facets only: never a character, a frame of a video or a logo.
+// Drawn upright, in the shape of a phone, to be seen whole behind the page. The Shop shows their middle band: the subject passes there too.
+const TW = 180, TH = 390;
+const pickOf = <T,>(list: readonly T[], q: number): T => list[Math.min(list.length - 1, Math.max(0, Math.floor(q * list.length)))]!;
 /** A sheet of flat triangles, the way low-poly models are painted; the thin stroke closes the seams. */
-const facets = (seed: number, step: number, color: (x: number, y: number, chance: number) => string) => {
-  const r = chance(seed), m = new Marks(), cols = Math.ceil(W / step) + 1, rows = Math.ceil(H / step) + 1;
-  const at = n(rows + 1).map(j => n(cols + 1).map(i => [(i - 0.5) * step + (r() - 0.5) * step * 0.7, (j - 0.5) * step + (r() - 0.5) * step * 0.7] as P));
+const facets = (seed: number, step: number, color: (x: number, y: number, chance: number) => string, y0 = 0, y1 = TH) => {
+  const r = chance(seed), m = new Marks(), cols = Math.ceil(TW / step) + 1, rows = Math.ceil((y1 - y0) / step) + 1;
+  const at = n(rows + 1).map(j => n(cols + 1).map(i => [(i - 0.5) * step + (r() - 0.5) * step * 0.7, y0 + (j - 0.5) * step + (r() - 0.5) * step * 0.7] as P));
   for (const j of n(rows)) for (const i of n(cols)) { const a = at[j]![i]!, b = at[j]![i + 1]!, c = at[j + 1]![i + 1]!, d = at[j + 1]![i]!;
     for (const t of r() < 0.5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) m.add(color((t[0]![0] + t[1]![0] + t[2]![0]) / 3, (t[0]![1] + t[1]![1] + t[2]![1]) / 3, r()), poly(t)); }
   return [...m.by].map(([c, d]) => <path key={c} d={d.join('')} fill={c} stroke={c} stroke-width=".6" />);
 };
-const pickOf = <T,>(list: readonly T[], q: number): T => list[Math.min(list.length - 1, Math.max(0, Math.floor(q * list.length)))]!;
+const spark = (x: number, y: number, s: number) => poly([[x, y - s * 1.8], [x + s, y], [x, y + s * 1.8], [x - s, y]]);
+/** Half a globe seen from the front, cut in facets: corners by column and row. */
+const globe = (x: number, y: number, R: number, lon: number, lat: number) => (u: number, v: number): P => { const t = (v / lat - 0.5) * Math.PI, s = (u / lon - 0.5) * Math.PI; return [x + R * Math.cos(t) * Math.sin(s), y + R * Math.sin(t)]; };
 
 function Straordinari() {
-  // Working late: mustard day against navy night, and the things on the desk cut out like stickers with a white edge.
-  const night = (x: number, y: number) => x > 196 + (65 - y) * 0.7;
+  // Working late: night in the window, the desk by day, and the things on it cut out like stickers with a white edge.
   const sticker = (x: number, y: number, s: number, tilt: number, edge: string, body: ComponentChildren) => <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}><path d={edge} fill="#fffaf0" stroke="#fffaf0" stroke-width="6" stroke-linejoin="round" />{body}</g>;
   const coin = (x: number, y: number, s: number, tilt: number) => { const edge = poly(n(10).map(i => on(0, 0, 12, i * Math.PI / 5))); return sticker(x, y, s, tilt, edge, <><path d={edge} fill="#c98a2b" /><path d={poly(n(10).map(i => on(-1, -1, 10, i * Math.PI / 5)))} fill="#f2c65c" /><path d={poly(n(6).map(i => on(-1, -1, 10, Math.PI + i * Math.PI / 5)))} fill="#fbe09a" /><path d={poly(n(10).map(i => on(-1, -1, 5.5, i * Math.PI / 5)))} fill="#dba53f" /></>); };
   const letter = (x: number, y: number, s: number, tilt: number) => sticker(x, y, s, tilt, 'M-22-14H22V14H-22z', <><path d="M-22-14H22V14H-22z" fill="#b8325c" /><path d="M-22-14L0 4-22 14zM22-14L0 4 22 14z" fill="#a32a50" /><path d="M-22 14L0-2 22 14z" fill="#8c2144" /><path d="M-22-14H22L0 6z" fill="#d2496f" /></>);
-  const mug = 'M-13-14H11V14H-11zM11-8L20-6 19 6 11 8z';
-  const clock = poly(n(12).map(i => on(0, 0, 21, i * Math.PI / 6))) + 'M-19-16L-10-25-5-20-15-11zM19-16L10-25 5-20 15-11zM-14 15L-18 25-11 21zM14 15L18 25 11 21z';
-  const moon = 'M4-28L-14-24-26-8-25 10-13 24 6 28 20 20 5 15-5 3-6-11 1-22z', pointer = 'M0 0L0 27 7 21 12 32 18 29 13 19 22 18z';
-  return <>{facets(5, 22, (x, y, q) => night(x, y) ? pickOf(['#16233f', '#1b2c4e', '#21365e', '#294170'], (1 - y / H) * 0.7 + q * 0.4) : pickOf(['#e3b155', '#e9bb62', '#eec570', '#f3d083'], (1 - y / H) * 0.6 + q * 0.4))}
-    <path d={n(26).map(i => { const x = 226 + (i * 53) % 134, y = 4 + (i * 37) % 122, s = 1 + (i % 3) * 0.5; return poly([[x, y - s * 2], [x + s, y], [x, y + s * 2], [x - s, y]]); }).join('')} fill="#f3d083" />
-    {sticker(298, 46, 1.15, 12, moon, <><path d={moon} fill="#f6e6bd" /><path d="M-26-8L-25 10-13 24-5 3-6-11zM-14-24L1-22-6-11z" fill="#e3c988" /><path d="M-13 24L6 28 20 20 5 15-5 3z" fill="#cfb06c" /></>)}
-    {sticker(62, 44, 1.2, -9, clock, <><path d={clock} fill="#8c2144" /><path d={poly(n(12).map(i => on(0, 0, 21, i * Math.PI / 6)))} fill="#b8325c" /><path d={poly(n(7).map(i => on(0, 0, 21, Math.PI + i * Math.PI / 6)))} fill="#d2496f" /><path d={poly(n(12).map(i => on(0, 0, 15.5, i * Math.PI / 6)))} fill="#fffaf0" /><path d={n(12).map(i => `M${on(0, 0, 13.5, i * Math.PI / 6).map(f).join(' ')}L${on(0, 0, i % 3 ? 12 : 10, i * Math.PI / 6).map(f).join(' ')}`).join('')} stroke="#1b2c4e" stroke-width="1.6" /><path d="M0 0L-7-6M0 0L4-10" stroke="#1b2c4e" stroke-width="3" stroke-linecap="round" /></>)}
-    {sticker(186, 82, 1.45, 5, mug, <><path d="M11-8L20-6 19 6 11 8 11 4 15 3 15.5-3 11-4z" fill="#56758d" /><path d="M-13-14H11V14H-11z" fill="#8fa9bd" /><path d="M-13-14H-2L-3 14H-11z" fill="#b4c8d6" /><path d="M-13-14H11L9-9H-11z" fill="#4a1f1a" /></>)}
-    {sticker(118, 62, 1, -6, pointer, <><path d={pointer} fill="#1b2c4e" /><path d="M0 0L0 27 7 21 9 15z" fill="#294170" /></>)}
-    {letter(112, 24, 0.95, 14)}{letter(262, 102, 1.15, -12)}{letter(20, 102, 0.9, 18)}{letter(222, 20, 0.7, -20)}
-    {coin(70, 104, 1, 10)}{coin(94, 112, 1.1, 40)}{coin(136, 116, 0.8, 0)}{coin(226, 58, 0.8, 20)}{coin(316, 112, 1.1, 0)}{coin(342, 96, 0.9, 50)}{coin(16, 16, 0.9, 30)}</>;
+  const mug = 'M-13-14H11V14H-11zM11-8L20-6 19 6 11 8z', pointer = 'M0 0L0 27 7 21 12 32 18 29 13 19 22 18z', dial = (R: number) => poly(n(12).map(i => on(0, 0, R, i * Math.PI / 6)));
+  const clock = dial(21) + 'M-19-16L-10-25-5-20-15-11zM19-16L10-25 5-20 15-11zM-14 15L-18 25-11 21zM14 15L18 25 11 21z';
+  const pane = 'M22 22H86V80H22zM94 22H158V80H94zM22 88H86V146H22zM94 88H158V146H94z';
+  return <>{facets(5, 24, (_, y, q) => pickOf(['#e3b155', '#e9bb62', '#eec570', '#f3d083'], (1 - y / TH) * 0.6 + q * 0.4))}
+    <path d="M12 12H168V156H12z" fill="#fffaf0" /><path d="M168 12V156H12l5-5H163V17z" fill="#e3c988" /><path d="M6 156H174V166H6z" fill="#fffaf0" /><path d="M10 166H170L166 171H14z" fill="#c98f35" />
+    <Clip id="w" d={pane}>{facets(9, 20, (_, y, q) => pickOf(['#294170', '#21365e', '#1b2c4e', '#16233f'], (1 - y / 156) * 0.6 + q * 0.45), 8, 156)}
+      <path d={n(34).map(i => spark(16 + (i * 53) % 148, 20 + (i * 37) % 124, 0.8 + (i % 4) * 0.5)).join('')} fill="#f3d083" />
+      <g transform="translate(127 51) rotate(14) scale(0.92)"><path d="M4-28L-14-24-26-8-25 10-13 24 6 28 20 20 5 15-5 3-6-11 1-22z" fill="#f6e6bd" /><path d="M-26-8L-25 10-13 24-5 3-6-11zM-14-24L1-22-6-11z" fill="#e3c988" /><path d="M-13 24L6 28 20 20 5 15-5 3z" fill="#cfb06c" /></g></Clip>
+    {letter(34, 178, 0.9, -13)}{letter(152, 224, 1.05, 16)}
+    {sticker(72, 206, 1.55, -8, clock, <><path d={clock} fill="#8c2144" /><path d={dial(21)} fill="#b8325c" /><path d={poly(n(7).map(i => on(0, 0, 21, Math.PI + i * Math.PI / 6)))} fill="#d2496f" /><path d={dial(15.5)} fill="#fffaf0" /><path d={n(12).map(i => `M${on(0, 0, 13.5, i * Math.PI / 6).map(f).join(' ')}L${on(0, 0, i % 3 ? 12 : 10, i * Math.PI / 6).map(f).join(' ')}`).join('')} stroke="#1b2c4e" stroke-width="1.6" /><path d="M0 0L-7-6M0 0L4-10" stroke="#1b2c4e" stroke-width="3" stroke-linecap="round" /></>)}
+    {sticker(136, 184, 1.35, 6, mug, <><path d="M11-8L20-6 19 6 11 8 11 4 15 3 15.5-3 11-4z" fill="#56758d" /><path d="M-13-14H11V14H-11z" fill="#8fa9bd" /><path d="M-13-14H-2L-3 14H-11z" fill="#b4c8d6" /><path d="M-13-14H11L9-9H-11z" fill="#4a1f1a" /></>)}
+    {letter(38, 268, 1.2, 12)}{letter(116, 292, 1.5, -9)}{letter(28, 336, 1, -20)}{letter(154, 350, 1.15, 14)}{letter(84, 366, 1.2, 4)}
+    {sticker(92, 252, 1.1, -8, pointer, <><path d={pointer} fill="#1b2c4e" /><path d="M0 0L0 27 7 21 9 15z" fill="#294170" /></>)}
+    {coin(18, 232, 0.9, 30)}{coin(164, 268, 1, 12)}{coin(64, 308, 1.05, 40)}{coin(46, 300, 0.8, 0)}{coin(160, 316, 0.8, 20)}{coin(116, 336, 0.95, 50)}{coin(58, 344, 0.85, 10)}{coin(12, 298, 0.75, 0)}{coin(126, 376, 0.8, 30)}{coin(8, 372, 1, 15)}</>;
 }
 
 function Pista() {
-  // A dance floor with nobody left on it: a mirror ball throwing one loud colour after another.
-  const x = 172, y = 40, R = 27, r = chance(23), m = new Marks(), rays = [['#f2e02c', '#c9b41a'], ['#f28a22', '#c4661a'], ['#e82bc4', '#a81b92'], ['#62d13a', '#3a9426']] as const;
-  for (const i of n(20)) { const a = i * Math.PI / 10 + 0.08, b = a + Math.PI / 10 * 0.62, [light, deep] = rays[i % 4]!, mid = a + (b - a) * (0.4 + r() * 0.3); m.add(light, poly([[x, y], on(x, y, 260, a), on(x, y, 260, mid)])); m.add(deep, poly([[x, y], on(x, y, 260, mid), on(x, y, 260, b)])); }
-  const floor = new Marks(), top = 88, rows = [88, 93, 100, 110, 124, 140], at = (i: number, yy: number): P => [x + (i - 9) * (10 + (yy - top) * 0.75), yy];
-  for (const j of n(rows.length - 1)) for (const i of n(18)) { const [light, deep] = rays[(i * 3 + j * 5 + Math.floor(r() * 2)) % 4]!, a = at(i, rows[j]!), b = at(i + 1, rows[j]!), c = at(i + 1, rows[j + 1]!), d = at(i, rows[j + 1]!); if ((i + j) % 2) { floor.add('#2a222b', poly([a, b, c, d])); } else { floor.add(light, poly([a, b, d])); floor.add(deep, poly([b, c, d])); } }
-  const ball = new Marks(), greys = ['#f7f2f6', '#cfc6d0', '#9d92a1', '#6a5f70', '#453c4a'], lat = 7, lon = 9;
-  for (const j of n(lat)) for (const i of n(lon)) { const p = (u: number, v: number): P => { const t = (v / lat - 0.5) * Math.PI, s = (u / lon - 0.5) * Math.PI; return [x + R * Math.cos(t) * Math.sin(s), y + R * Math.sin(t)]; }; const q = (i / lon) * 0.55 + (j / lat) * 0.45 + (r() - 0.5) * 0.35, c = r() < 0.24 ? rays[Math.floor(r() * 4)]![0] : pickOf(greys, q); ball.add(c, poly([p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)])); }
-  return <><Bg c="#1c161c" />{m.fill()}<path d="M0 88h360v42H0z" fill="#1c161c" />{floor.fill()}<path d="M0 87h360" stroke="#1c161c" stroke-width="3" />
-    <path d={`M${x} 0V${y - R}`} stroke="#1c161c" stroke-width="3" /><path d={ring(x, y, R + 2.5)} fill="#1c161c" /><g stroke="#1c161c" stroke-width=".9">{ball.fill()}</g>
-    <path d={n(40).map(() => { const u = r() * W, v = r() * 84, s = 1.4 + r() * 2.4, k = (r() - 0.5) * s; return Math.hypot(u - x, v - y) < R + 8 ? '' : poly([[u - s, v - s + k], [u + s, v - s], [u + s, v + s - k], [u - s, v + s]]); }).join('')} fill="#fbf6fa" /></>;
+  // A dance floor with nobody left on it: a mirror ball throwing one loud colour after another, down to the tiles.
+  const x = 90, y = 176, R = 44, r = chance(23), m = new Marks(), rays = [['#f2e02c', '#c9b41a'], ['#f28a22', '#c4661a'], ['#e82bc4', '#a81b92'], ['#62d13a', '#3a9426']] as const;
+  for (const i of n(20)) { const a = i * Math.PI / 10 + 0.08, b = a + Math.PI / 10 * 0.62, [light, deep] = rays[i % 4]!, mid = a + (b - a) * (0.4 + r() * 0.3); m.add(light, poly([[x, y], on(x, y, 300, a), on(x, y, 300, mid)])); m.add(deep, poly([[x, y], on(x, y, 300, mid), on(x, y, 300, b)])); }
+  const floor = new Marks(), rows = [280, 286, 294, 305, 320, 340, 366, 400], at = (i: number, yy: number): P => [x + (i - 8) * (9 + (yy - 280) * 0.32), yy];
+  for (const j of n(rows.length - 1)) for (const i of n(16)) { const [light, deep] = rays[(i * 3 + j * 5 + Math.floor(r() * 2)) % 4]!, a = at(i, rows[j]!), b = at(i + 1, rows[j]!), c = at(i + 1, rows[j + 1]!), d = at(i, rows[j + 1]!); if ((i + j) % 2) floor.add('#2a222b', poly([a, b, c, d])); else { floor.add(light, poly([a, b, d])); floor.add(deep, poly([b, c, d])); } }
+  const ball = new Marks(), greys = ['#f7f2f6', '#cfc6d0', '#9d92a1', '#6a5f70', '#453c4a'], lat = 10, lon = 12, p = globe(x, y, R, lon, lat);
+  for (const j of n(lat)) for (const i of n(lon)) { const q = (i / lon) * 0.55 + (j / lat) * 0.45 + (r() - 0.5) * 0.35, c = r() < 0.24 ? rays[Math.floor(r() * 4)]![0] : pickOf(greys, q); ball.add(c, poly([p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)])); }
+  return <><path d="M0 0h180v390H0z" fill="#1c161c" />{m.fill()}<path d="M0 278h180v112H0z" fill="#1c161c" />{floor.fill()}
+    <path d={`M${x} 0V${y - R}`} stroke="#1c161c" stroke-width="5" /><path d={`M${x} 0V${y - R}`} stroke="#9d92a1" stroke-width="1.6" stroke-dasharray="5 3" /><path d={`M${x - 8} ${y - R - 8}h16v9h-16z`} fill="#6a5f70" stroke="#1c161c" stroke-width="2" /><path d={ring(x, y, R + 3)} fill="#1c161c" /><g stroke="#1c161c" stroke-width="1">{ball.fill()}</g>
+    <path d={n(64).map(() => { const u = r() * TW, v = r() * 274, s = 1.4 + r() * 3, k = (r() - 0.5) * s; return Math.hypot(u - x, v - y) < R + 9 ? '' : poly([[u - s, v - s + k], [u + s, v - s], [u + s, v + s - k], [u - s, v + s]]); }).join('')} fill="#fbf6fa" /></>;
 }
 
 function Celeste() {
-  // The paperwork of the heavens: a torn parchment under black space, quills, seals, and forms in orbit.
-  const r = chance(41), ink = '#5a3322', edge = n(25).map((i): P => [i * 15, 66 + Math.sin(i * 0.8) * 7 + (r() - 0.5) * 9]), px = 246, py = 40;
-  const planet = new Marks(), tones = ['#e8c878', '#cf9a4c', '#a86a34', '#74432a', '#472a22'];
-  for (const j of n(6)) for (const i of n(8)) { const p = (u: number, v: number): P => { const t = (v / 6 - 0.5) * Math.PI, s = (u / 8 - 0.5) * Math.PI; return [px + 25 * Math.cos(t) * Math.sin(s), py + 25 * Math.sin(t)]; }, q = (i / 8) * 0.6 + (j / 6) * 0.4; planet.add(pickOf(tones, q + (r() - 0.5) * 0.22), poly([p(i, j), p(i + 1, j), p(i, j + 1)])); planet.add(pickOf(tones, q + 0.08 + (r() - 0.5) * 0.22), poly([p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)])); }
-  const form = (a: number, i: number) => { const u = px + Math.cos(a) * 62, v = py + Math.sin(a) * 15 - Math.cos(a) * 12, s = 0.62 + Math.sin(a) * 0.2; return <g key={i} transform={`translate(${f(u)} ${f(v)}) rotate(${f(a * 40 + i * 23)}) scale(${f(s)})`}><path d="M-8-11L7-12 9 0-7 1z" fill="#fbf3cf" /><path d="M-7 1L9 0 7 12-9 11z" fill="#dccb8c" /><path d="M-5-7l9-1M-5-3l10-1M-5 5l9 0" stroke={ink} stroke-width="1.6" /></g>; };
-  const orbit = n(14).map(i => i * Math.PI / 7 + 0.15), quill = (x: number, y: number, s: number, tilt: number, light: string, deep: string) => <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}><path d="M0 34L-3 20-11 8-12-10-6-28 2-42 3-8z" fill={light} /><path d="M0 34L4 18 11 4 12-14 8-30 2-42 1-8z" fill={deep} /><path d="M-11 8l8-2M-12-4l9-2M11 4l-8-2M12-8l-8-1" stroke="#0f0d14" stroke-width="1.6" /><path d="M2-40L0 34-2 48" fill="none" stroke="#fbf3cf" stroke-width="1.6" /></g>;
-  const seal = (x: number, y: number, s: number) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-5 6L-9 22-3 18 1 23 3 6z" fill="#8a2436" /><path d={poly(n(18).map(i => on(0, 0, i % 2 ? 11 : 13.5, i * Math.PI / 9)))} fill="#b8324a" /><path d={poly(n(8).map(i => on(0, 0, 8, i * Math.PI / 4)))} fill="#d9566a" /><path d={poly(n(8).map(i => on(0, 0, i % 2 ? 2.4 : 6, i * Math.PI / 4)))} fill="#8a2436" /></g>;
-  const script = (x: number, y: number, w: number) => { let d = `M${x} ${y}`; for (let u = 0; u < w;) { const k = 3 + r() * 4; d += r() < 0.18 ? `m${f(k)} 0` : `q${f(k / 2)} ${f(-3 - r() * 4)} ${f(k)} 0`; u += k; } return d; };
-  return <><Bg c="#0f0d14" /><path d={n(90).map(() => { const u = r() * W, v = r() * 72, s = 0.5 + r() * r() * 1.8; return poly([[u, v - s * 1.8], [u + s, v], [u, v + s * 1.8], [u - s, v]]); }).join('')} fill="#fbf3cf" />
-    {orbit.map((a, i) => Math.sin(a) < 0 ? form(a, i) : null)}{planet.fill()}{orbit.map((a, i) => Math.sin(a) < 0 ? null : form(a, i))}
-    <Clip id="p" d={`M0 130L${edge.map(p => p.map(f).join(' ')).join('L')}L360 130z`}>{facets(42, 24, (x, y, q) => pickOf(['#e9d78a', '#f0e09a', '#f5e9ae', '#faf1c6'], q * 0.75 + (1 - y / H) * 0.4))}</Clip><path d={curve(edge)} fill="none" stroke="#c9ae5c" stroke-width="2.4" />
-    <path d={[[96, 86, 92], [92, 97, 112], [98, 108, 84], [92, 119, 104], [262, 90, 66], [256, 101, 84], [262, 112, 58]].map(([x, y, w]) => script(x!, y!, w!)).join('')} fill="none" stroke={ink} stroke-width="1.7" stroke-linecap="round" />
-    {quill(56, 56, 1.15, 24, '#8d97a8', '#5d6679')}{quill(196, 78, 0.95, -28, '#e8c878', '#b98238')}
-    <path d="M14 98L36 98 42 108 42 128 8 128 8 108z" fill="#2c3f63" /><path d="M14 98L22 98 18 128 8 128 8 108z" fill="#47608c" /><path d="M17 91h16v8H17z" fill="#b98238" />{seal(232, 104, 0.95)}{seal(336, 100, 1.1)}</>;
+  // The paperwork of the heavens: forms spiralling down out of black space onto a torn parchment, a quill, a seal.
+  const r = chance(41), ink = '#5a3322', edge = n(16).map((i): P => [i * 12, 232 + Math.sin(i * 0.9) * 8 + (r() - 0.5) * 10]), px = 104, py = 158, R = 36;
+  const planet = new Marks(), tones = ['#e8c878', '#cf9a4c', '#a86a34', '#74432a', '#472a22'], p = globe(px, py, R, 9, 7);
+  for (const j of n(7)) for (const i of n(9)) { const q = (i / 9) * 0.6 + (j / 7) * 0.4; planet.add(pickOf(tones, q + (r() - 0.5) * 0.22), poly([p(i, j), p(i + 1, j), p(i, j + 1)])); planet.add(pickOf(tones, q + 0.08 + (r() - 0.5) * 0.22), poly([p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)])); }
+  const form = (u: number, v: number, s: number, tilt: number) => <g key={`${f(u)}-${f(v)}`} transform={`translate(${f(u)} ${f(v)}) rotate(${f(tilt)}) scale(${f(s)})`}><path d="M-8-11L7-12 9 0-7 1z" fill="#fbf3cf" /><path d="M-7 1L9 0 7 12-9 11z" fill="#dccb8c" /><path d="M-5-7l9-1M-5-3l10-1M-5 5l9 0" stroke={ink} stroke-width="1.6" /></g>;
+  // One long spiral: wide and small far above, tight around the planet, and out over the sheet.
+  const path = n(34).map(i => { const t = i / 33, a = -1.2 + t * 4.6 * Math.PI, wide = 72 - 14 * Math.sin(t * Math.PI); return {u: 90 + (px - 90) * Math.sin(t * Math.PI) + Math.cos(a) * wide, v: 14 + t * 206 + Math.sin(a) * 12, s: 0.55 + t * 0.5 + Math.sin(a) * 0.18, tilt: a * 40 + i * 23, front: Math.sin(a) > 0}; });
+  const quill = (x: number, y: number, s: number, tilt: number, light: string, deep: string) => <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}><path d="M0 34L-3 20-11 8-12-10-6-28 2-42 3-8z" fill={light} /><path d="M0 34L4 18 11 4 12-14 8-30 2-42 1-8z" fill={deep} /><path d="M-11 8l8-2M-12-4l9-2M11 4l-8-2M12-8l-8-1" stroke="#0f0d14" stroke-width="1.4" /><path d="M2-40L0 34-2 48" fill="none" stroke="#fbf3cf" stroke-width="1.6" /></g>;
+  const script = (x: number, y: number, w: number) => { let d = `M${x} ${y}`; for (let u = 0; u < w;) { const k = 3 + r() * 5; d += r() < 0.18 ? `m${f(k)} 0` : `q${f(k / 2)} ${f(-3 - r() * 5)} ${f(k)} 0`; u += k; } return d; };
+  return <><path d="M0 0h180v390H0z" fill="#0f0d14" /><path d={n(130).map(() => spark(r() * TW, r() * 236, 0.5 + r() * r() * 2.4)).join('')} fill="#fbf3cf" />
+    {path.filter(o => !o.front).map(o => form(o.u, o.v, o.s, o.tilt))}{planet.fill()}{path.filter(o => o.front).map(o => form(o.u, o.v, o.s, o.tilt))}
+    <Clip id="p" d={`M0 390L${edge.map(q => q.map(f).join(' ')).join('L')}L180 390z`}>{facets(42, 26, (_, y, q) => pickOf(['#e9d78a', '#f0e09a', '#f5e9ae', '#faf1c6'], q * 0.75 + (1 - (y - 230) / 160) * 0.3), 215, 390)}</Clip><path d={curve(edge)} fill="none" stroke="#c9ae5c" stroke-width="2.6" />
+    <path d={[[74, 262, 88], [66, 276, 98], [72, 290, 74], [66, 304, 96], [14, 330, 76], [14, 344, 88], [14, 358, 64], [14, 372, 80]].map(([x, y, w]) => script(x!, y!, w!)).join('')} fill="none" stroke={ink} stroke-width="1.8" stroke-linecap="round" />
+    {quill(48, 236, 1.5, 22, '#8d97a8', '#5d6679')}<path d="M14 282L46 282 54 294 54 318 6 318 6 294z" fill="#2c3f63" /><path d="M14 282L25 282 20 318 6 318 6 294z" fill="#47608c" /><path d="M18 273h24v10H18z" fill="#b98238" />
+    <g transform="translate(140 338) scale(1.9)"><path d="M-5 6L-9 22-3 18 1 23 3 6z" fill="#8a2436" /><path d={poly(n(18).map(i => on(0, 0, i % 2 ? 11 : 13.5, i * Math.PI / 9)))} fill="#b8324a" /><path d={poly(n(8).map(i => on(0, 0, 8, i * Math.PI / 4)))} fill="#d9566a" /><path d={poly(n(8).map(i => on(0, 0, i % 2 ? 2.4 : 6, i * Math.PI / 4)))} fill="#8a2436" /></g></>;
 }
 
 function Spartito() {
-  // A song seen as its editor sees it: lanes, notes, and the bend of the voice drawn over them.
-  const r = chance(52), lane = 6.5, notes: [number, number, number][] = []; let x = 34, k = 9;
-  while (x < W) { const w = pickOf([9, 13, 18, 18, 27, 36], r()); notes.push([x, k, w - 1.2]); x += w + (r() < 0.2 ? 9 : 0); k = Math.max(3, Math.min(15, k + Math.round((r() - 0.5) * 7))); }
-  const black = (j: number) => [1, 3, 6, 8, 10].includes(j % 12), low = notes.filter((_, i) => i % 2 === 0).map(([a, b, c]): [number, number, number] => [a, Math.min(17, b + 4), c]);
-  const voice = curve(notes.flatMap(([a, b, w]): P[] => { const y = b * lane + lane / 2; return [[a + 1, y + 3 * (r() - 0.5)], [a + w * 0.45, y - 1.4], [a + w * 0.8, y + 1.6]]; }));
-  return <><Bg c="#0e2f36" /><path d={n(20).filter(black).map(j => `M28 ${f(j * lane)}h332v${lane}H28z`).join('')} fill="#0a252b" /><path d={n(38).map(i => `M${28 + i * 9} 0v130`).join('')} stroke="#1a454d" stroke-width=".6" /><path d={n(10).map(i => `M${28 + i * 36} 0v130`).join('')} stroke="#2f6a72" stroke-width="1.2" />
-    <path d="M0 0h26v130H0z" fill="#dcebea" /><path d={n(20).map(j => `M0 ${f(j * lane)}h26`).join('')} stroke="#7ea3a5" stroke-width=".7" /><path d={n(20).filter(black).map(j => `M0 ${f(j * lane)}h16v${lane}H0z`).join('')} fill="#12282c" />
-    <path d={low.map(([a, b, w]) => `M${f(a)} ${f(b * lane + 0.6)}h${f(w)}v5.3h${f(-w)}z`).join('')} fill="#1f6e74" />
-    <path d={notes.map(([a, b, w]) => `M${f(a)} ${f(b * lane + 0.4)}h${f(w)}v5.7h${f(-w)}z`).join('')} fill="#35b5ac" /><path d={notes.map(([a, b]) => `M${f(a)} ${f(b * lane + 0.4)}h2.4v5.7h-2.4z`).join('')} fill="#b9f0e6" /><path d={notes.filter((_, i) => i % 5 === 2).map(([a, b, w]) => `M${f(a)} ${f(b * lane + 0.4)}h${f(w)}v5.7h${f(-w)}z`).join('')} fill="#f2894e" />
-    <path d={voice} fill="none" stroke="#fff3d6" stroke-width="1.7" stroke-linecap="round" /><path d="M28 112h332v18H28z" fill="#081d22" /><path d={notes.map(([a, , w]) => `M${f(a + 1)} 130v${f(-5 - r() * 11)}h${f(Math.min(4, w))}V130z`).join('')} fill="#2f8f93" /><path d="M150 0v130" stroke="#f2894e" stroke-width="1.4" /></>;
+  // A song falling towards the keys: lanes, notes, and the bend of the voice drawn down through them.
+  const r = chance(52), lane = 10, keys = 306, notes: [number, number, number][] = []; let y = -8, k = 9;
+  while (y < keys) { const h = pickOf([10, 14, 20, 20, 30, 40], r()); notes.push([k, y, Math.min(h, keys - y) - 1.6]); y += h + (r() < 0.2 ? 9 : 0); k = Math.max(2, Math.min(15, k + Math.round((r() - 0.5) * 13))); }
+  const black = (i: number) => [1, 3, 6, 8, 10].includes(i % 12), low = notes.filter((_, i) => i % 2 === 0).map(([a, b, c]): [number, number, number] => [a > 8 ? a - 6 : a + 5, b, c]);
+  const box = (list: typeof notes, h?: number) => list.map(([a, b, c]) => `M${a * lane + 0.8} ${f(h ? b + c - h : b)}h8.4v${f(h ?? c)}h-8.4z`).join('');
+  const voice = curve(notes.flatMap(([a, b, h]): P[] => { const x = a * lane + lane / 2; return [[x + 5 * (r() - 0.5), b + 1], [x - 2.4, b + h * 0.45], [x + 2.6, b + h * 0.8]]; }));
+  return <><path d="M0 0h180v390H0z" fill="#0e2f36" /><path d={n(18).filter(black).map(i => `M${i * lane} 0h${lane}v${keys}h${-lane}z`).join('')} fill="#0a252b" /><path d={n(35).map(i => `M0 ${i * 9}h180`).join('')} stroke="#1a454d" stroke-width=".7" /><path d={n(9).map(i => `M0 ${i * 36 + 9}h180`).join('')} stroke="#2f6a72" stroke-width="1.3" />
+    <path d={box(low)} fill="#1f6e74" /><path d={box(notes)} fill="#35b5ac" /><path d={box(notes.filter((_, i) => i % 5 === 2))} fill="#f2894e" /><path d={box(notes, 2.6)} fill="#b9f0e6" />
+    <path d={voice} fill="none" stroke="#fff3d6" stroke-width="2.4" stroke-linecap="round" /><path d={`M0 ${keys - 3}h180v4H0z`} fill="#f2894e" />
+    <path d={`M0 ${keys + 1}h180v50H0z`} fill="#dcebea" /><path d={n(12).map(i => `M${i * 15 + 15} ${keys + 1}v50`).join('')} stroke="#7ea3a5" stroke-width="1" /><path d={n(12).filter(i => ![2, 6, 9].includes(i)).map(i => `M${i * 15 + 10.5} ${keys + 1}h9v30h-9z`).join('')} fill="#12282c" /><path d={`M${notes.at(-1)![0] > 8 ? 120 : 45} ${keys + 1}h15v50h-15z`} fill="#35b5ac" opacity=".75" />
+    <path d={`M0 ${keys + 51}h180v40H0z`} fill="#081d22" /><path d={n(30).map(i => `M${i * 6 + 1} 390v${f(-6 - r() * 22)}h4V390z`).join('')} fill="#2f8f93" /></>;
 }
 
 function Palco() {
-  // The concert from the back rows: beams, and a sea of glow sticks. No one on stage.
-  const r = chance(71), m = new Marks(), tones = ['#4fd6d0', '#4fd6d0', '#f5d04a', '#f58a3c', '#f06a9b', '#eef4ff'], halo = new Marks();
-  for (const j of n(9)) { const y = 74 + j * 7.4, gap = 6.5 + j * 1.1, len = 5 + j * 1.5; for (let x = r() * gap; x < W; x += gap * (0.75 + r() * 0.5)) { const a = (r() - 0.5) * 0.7, c = pickOf(tones, r()), y0 = y + (r() - 0.5) * 4, d = `M${f(x)} ${f(y0)}l${f(Math.sin(a) * len)} ${f(-Math.cos(a) * len)}`; (j > 5 ? m : halo).add(c, d); } }
-  const beam = (x: number, to: number, w: number, c: string) => <path key={`${x}${to}`} d={poly([[x - 2, 8], [x + 2, 8], [to + w, 78], [to - w, 78]])} fill={c} opacity=".5" />;
-  return <><Bg c="#12123a" /><path d={poly([[70, 78], [104, 24], [256, 24], [290, 78]])} fill="#1f2163" /><path d={n(9).map(i => `M${108 + i * 16.4} 28h13v${10 + (i * 7) % 24}h-13z`).join('')} fill="#3a3f9e" /><path d={n(9).map(i => `M${108 + i * 16.4} 28h13v3h-13z`).join('')} fill="#8f98f0" />
-    {beam(60, 30, 15, '#2c6f9e')}{beam(110, 150, 14, '#7a3f8f')}{beam(150, 92, 13, '#2c8f92')}{beam(210, 268, 13, '#2c8f92')}{beam(250, 210, 14, '#9e4a63')}{beam(300, 330, 15, '#2c6f9e')}
-    <path d="M0 3h360M0 10h360" stroke="#5a62b8" stroke-width="1.4" /><path d={n(31).map(i => `M${i * 12} ${i % 2 ? 3 : 10}l12 ${i % 2 ? 7 : -7}`).join('')} stroke="#5a62b8" stroke-width="1" /><path d={[60, 110, 150, 210, 250, 300].map(x => `M${x - 4} 8h8l-1.5 6h-5z`).join('')} fill="#eef4ff" />
-    <path d="M52 66h256l10 9H42z" fill="#3a3f9e" /><path d="M42 75h276v5H42z" fill="#8f98f0" /><path d="M0 80h360v50H0z" fill="#0b0b28" />{halo.line(1.5)}{m.line(3)}</>;
+  // The concert from the back rows: tall beams, and a sea of glow sticks coming up to us. No one on stage.
+  const r = chance(71), far = new Marks(), near = new Marks(), close = new Marks(), tones = ['#4fd6d0', '#4fd6d0', '#f5d04a', '#f58a3c', '#f06a9b', '#eef4ff'];
+  for (const j of n(15)) { const y = 236 + j * 7 + j * j * 0.42, gap = 5.5 + j * 1.25, len = 6 + j * 2.1; for (let x = r() * gap - 4; x < TW + 4; x += gap * (0.75 + r() * 0.5)) { const a = (r() - 0.5) * 0.7, y0 = y + (r() - 0.5) * 6; (j < 5 ? far : j < 10 ? near : close).add(pickOf(tones, r()), `M${f(x)} ${f(y0)}l${f(Math.sin(a) * len)} ${f(-Math.cos(a) * len)}`); } }
+  const lamps = [18, 47, 76, 104, 133, 162], beam = (x: number, to: number, w: number, c: string) => <path key={`${x}${to}`} d={poly([[x - 2, 38], [x + 2, 38], [to + w, 226], [to - w, 226]])} fill={c} opacity=".5" />;
+  return <><path d="M0 0h180v390H0z" fill="#12123a" /><path d={poly([[14, 222], [30, 70], [150, 70], [166, 222]])} fill="#1f2163" /><path d={n(9).map(i => `M${34 + i * 12.6} ${210 - [40, 74, 96, 60, 118, 82, 100, 54, 34][i]!}h10v${[40, 74, 96, 60, 118, 82, 100, 54, 34][i]!}h-10z`).join('')} fill="#3a3f9e" /><path d={n(9).map(i => `M${34 + i * 12.6} ${210 - [40, 74, 96, 60, 118, 82, 100, 54, 34][i]!}h10v4h-10z`).join('')} fill="#8f98f0" />
+    {beam(18, 44, 20, '#2c6f9e')}{beam(47, 8, 17, '#7a3f8f')}{beam(76, 104, 18, '#2c8f92')}{beam(104, 70, 18, '#9e4a63')}{beam(133, 172, 17, '#2c8f92')}{beam(162, 134, 20, '#2c6f9e')}
+    <path d="M0 14h180M0 28h180" stroke="#5a62b8" stroke-width="2" /><path d={n(16).map(i => `M${i * 12} ${i % 2 ? 14 : 28}l12 ${i % 2 ? 14 : -14}`).join('')} stroke="#5a62b8" stroke-width="1.4" /><path d={lamps.map(x => `M${x - 6} 28h12l-2.5 11h-7z`).join('')} fill="#eef4ff" />
+    <path d="M10 210h160l8 12H2z" fill="#3a3f9e" /><path d="M0 222h180v7H0z" fill="#8f98f0" /><path d="M0 229h180v161H0z" fill="#0b0b28" />{far.line(1.6)}{near.line(3)}{close.line(5)}</>;
 }
 
 function Interferenza() {
-  // A lost signal: a play sign cut in strips, colours out of register, blocks that slip.
-  const r = chance(88), cx = 170, cy = 65, R = 47, strips = n(26).map(j => ({y: 13 + j * 4, off: [5, 6, 13, 14, 15, 21].includes(j) ? (j % 2 ? 22 : -17) : (r() - 0.5) * 2}));
-  const disc = (dx: number) => strips.map(({y, off}) => { const h = Math.sqrt(Math.max(0, R * R - (y + 2 - cy) ** 2)); return h ? `M${f(cx - h + off + dx)} ${y}h${f(2 * h)}v4h${f(-2 * h)}z` : ''; }).join('');
-  const play = strips.map(({y, off}) => { const q = 1 - Math.abs(y + 2 - cy) / 28; return q > 0 ? `M${f(cx - 15 + off)} ${y}h${f(46 * q)}v4h${f(-46 * q)}z` : ''; }).join('');
-  const bar = (count: number) => n(count).map(() => { const w = 6 + Math.floor(r() * 9) * 6; return `M${Math.floor(r() * 60) * 6} ${Math.floor(r() * 32) * 4}h${w}v4h${-w}z`; }).join('');
-  return <><Bg c="#1a1420" /><path d={n(33).map(j => `M0 ${j * 4 + 0.5}h360`).join('')} stroke="#2b2236" stroke-width="1.4" /><path d={bar(60)} fill="#3b2d4c" /><path d={bar(18)} fill="#8d2242" /><path d={bar(16)} fill="#256a78" /><path d={bar(9)} fill="#e23d63" /><path d={bar(7)} fill="#f2b441" /><path d={bar(5)} fill="#f4eef2" />
-    <path d={disc(-7)} fill="#3fc3cf" /><path d={disc(7)} fill="#e23d63" /><path d={disc(0)} fill="#f4eef2" /><path d={play} fill="#1a1420" /></>;
+  // A lost signal: a play sign cut in strips, its echoes sliding up and down the screen, colours out of register.
+  const r = chance(88), slip = [6, 7, 15, 16, 17, 25, 26], sign = (cx: number, cy: number, R: number) => { const strips = n(Math.ceil(R / 2.5)).map(j => ({y: cy - R + j * 5, off: slip.includes(j) ? (j % 2 ? 24 : -20) : (r() - 0.5) * 2}));
+    return {disc: (dx: number) => strips.map(({y, off}) => { const h = Math.sqrt(Math.max(0, R * R - (y + 2.5 - cy) ** 2)); return h ? `M${f(cx - h + off + dx)} ${f(y)}h${f(2 * h)}v5h${f(-2 * h)}z` : ''; }).join(''),
+      play: strips.map(({y, off}) => { const q = 1 - Math.abs(y + 2.5 - cy) / (R * 0.6); return q > 0 ? `M${f(cx - R * 0.32 + off)} ${f(y)}h${f(R * q)}v5h${f(-R * q)}z` : ''; }).join('')}; };
+  const bar = (count: number, wide = 8) => n(count).map(() => { const w = 6 + Math.floor(r() * wide) * 6; return `M${Math.floor(r() * 32) * 6 - 12} ${Math.floor(r() * 78) * 5}h${w}v5h${-w}z`; }).join('');
+  const main = sign(90, 195, 62), up = sign(66, 58, 44), down = sign(118, 330, 44);
+  return <><path d="M0 0h180v390H0z" fill="#1a1420" /><path d={n(78).map(j => `M0 ${j * 5 + 0.5}h180`).join('')} stroke="#2b2236" stroke-width="1.6" /><path d={bar(70)} fill="#3b2d4c" />
+    <path d={up.disc(0)} fill="#256a78" /><path d={up.play} fill="#1a1420" /><path d={down.disc(0)} fill="#8d2242" /><path d={down.play} fill="#1a1420" />
+    <path d={bar(16)} fill="#8d2242" /><path d={bar(16)} fill="#256a78" /><path d={bar(9)} fill="#e23d63" /><path d={bar(7)} fill="#f2b441" /><path d={bar(6)} fill="#f4eef2" />
+    <path d={main.disc(-8)} fill="#3fc3cf" /><path d={main.disc(8)} fill="#e23d63" /><path d={main.disc(0)} fill="#f4eef2" /><path d={main.play} fill="#1a1420" /></>;
 }
 
 const SCENES = {classico: Classico, bizantino: Bizantino, gotico: Gotico, rinascimento: Rinascimento, barocco: Barocco, neoclassico: Neoclassico,
@@ -382,6 +394,8 @@ const SCENES = {classico: Classico, bizantino: Bizantino, gotico: Gotico, rinasc
   africana: Africana, bozzetto: Bozzetto,
   straordinari: Straordinari, pista: Pista, celeste: Celeste, spartito: Spartito, palco: Palco, interferenza: Interferenza};
 export type ArtId = keyof typeof SCENES;
+/** Drawn upright, TW x TH; the others are W x H. */
+const TALL: ReadonlySet<ArtId> = new Set<ArtId>(['straordinari', 'pista', 'celeste', 'spartito', 'palco', 'interferenza']);
 
 /** Repeated ornament under the status bar: [unit width, ground, drawing], 16 units tall. */
 const FRIEZES: Record<ArtId, [number, string, ComponentChildren]> = {
@@ -424,5 +438,6 @@ function markup(node: unknown): string {
 export function drawing(id: ArtId): {scene: string; frieze: string} {
   const [w, ground, unit] = FRIEZES[id];
   const svg = (width: number, height: number, body: unknown) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${markup(body)}</svg>`;
-  return {scene: svg(W, H, SCENES[id]()), frieze: svg(w, 16, [<rect width={w} height="16" fill={ground} />, unit])};
+  const [sw, sh] = TALL.has(id) ? [TW, TH] : [W, H];
+  return {scene: svg(sw, sh, SCENES[id]()), frieze: svg(w, 16, [<rect width={w} height="16" fill={ground} />, unit])};
 }

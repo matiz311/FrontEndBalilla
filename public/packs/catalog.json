@@ -170,14 +170,14 @@
    ]
   },
   {
-   "id": "vocaloid",
+   "id": "coro",
    "version": 1,
-   "label": "VOCALOID",
+   "label": "Coro sintetico",
    "access": "free",
    "themes": 6,
-   "file": "vocaloid-93f1ebaecd1f.json",
-   "bytes": 75665,
-   "sha256": "93f1ebaecd1f29f3b1f88d3e91da4c9e3957cfa7f95810888608cffe8875384e",
+   "file": "coro-51371d27fe32.json",
+   "bytes": 97889,
+   "sha256": "51371d27fe32b28fc0bbda1e12eb3adbac0d9829ed106a21f6f97b353a06542d",
    "swatches": [
     [
      "#fffaf0",

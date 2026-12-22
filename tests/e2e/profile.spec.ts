@@ -145,7 +145,7 @@ test('shop: un pacchetto si scarica, si usa e si rimuove; se arriva rovinato non
   await a.unroute('**/packs/moderna-*.json');
   await btn(a, 'Scarica Arte moderna').click();
   await btn(a, 'Surrealismo').click();
-  for (const pack of ['Amarcord Nord', 'Amarcord Centro-Sud', 'Arte antica', 'VOCALOID']) {
+  for (const pack of ['Amarcord Nord', 'Amarcord Centro-Sud', 'Arte antica', 'Coro sintetico']) {
     await btn(a, `Scarica ${pack}`).click();
     await expect(a.getByRole('group', {name: `Temi di ${pack}`})).toBeVisible();
     expect(await a.evaluate(() => [...document.querySelectorAll('.theme-pick, .pack, .slot, .tabbar a')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).toEqual([]);

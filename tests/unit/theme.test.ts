@@ -61,12 +61,13 @@ describe('pacchetti di temi (ADR 0020)', () => {
     expect(new Set(cities.map(t => t.crest)).size).toBe(50);
     expect(themes.filter(t => !t.kit && t.crest)).toEqual([]);
   });
-  it('VOCALOID: squadre ben distinte, nessun nome di personaggio, autore o brano (ADR 0024)', () => {
-    const pack = sources.find(p => p.id === 'vocaloid')!;
+  it('Coro sintetico: quadri verticali, squadre ben distinte, nessun marchio, personaggio, autore o brano nei nomi (ADR 0024)', () => {
+    const pack = sources.find(p => p.id === 'coro')!;
     for (const t of pack.themes) {
       expect(distance(t.tokens['--team-a']!, t.tokens['--team-b']!), t.id).toBeGreaterThan(0.1);
+      expect(t.art!.scene, `${t.id} in verticale`).toContain('viewBox="0 0 180 390"');
       expect(t.art!.scene + t.art!.frieze, t.id).not.toMatch(/NaN|undefined|<text|<image|href/);
     }
-    expect(pack.themes.map(t => t.label).join(' | ')).not.toMatch(/teto|miku|gumi|\brin\b|\blen\b|luka|kaito|meiko|utau|synthesizer|videomancer|seven dollars|paperwork|remember to breathe|mesmerizer/i);
+    expect([pack, ...pack.themes].map(t => t.label).join(' | ')).not.toMatch(/vocaloid|teto|miku|gumi|\brin\b|\blen\b|luka|kaito|meiko|utau|synthesizer|videomancer|seven dollars|paperwork|remember to breathe|mesmerizer/i);
   });
 });

@@ -64,7 +64,7 @@ describe('tavolozze: ogni colore su ogni parte resta leggibile', () => {
 
 describe('disegno dietro la pagina (ADR 0021)', () => {
   const art = [...themes, ...sources.flatMap(p => p.themes)].filter(t => t.art);
-  it('sedici temi d’arte e sei del mondo VOCALOID', () => expect(art).toHaveLength(22));
+  it('sedici temi d’arte e sei del Coro sintetico', () => expect(art).toHaveLength(22));
   for (const t of art) it(`${t.label}: le scritte si leggono sul colore peggiore del disegno`, () => {
     const k = overBackdrop(t).tokens;
     for (const g of backdropGrounds(t)) for (const x of ['--chalk', '--muted', '--wood-text', '--team-a-text', '--team-b-text', '--up', '--down']) expect(contrast(k[x]!, g), `${x} ${k[x]} su ${g}`).toBeGreaterThanOrEqual(4.5);
