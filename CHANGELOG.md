@@ -9,6 +9,18 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-22
+
+### Correzioni
+- **Aggiornamenti dell'app Android:** l'APK si scarica in silenzio e l'installazione è un passo separato. Parte con «Aggiorna ora», oppure da sola dopo un minuto senza tocchi su una schermata senza attività; mai durante partite, inviti, moduli, finestre aperte, scaricamento dei temi o con l'app in secondo piano ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)).
+- **Dopo un rifiuto di Android** la stessa versione non viene riproposta da sola, e l'APK già scaricato non si riscarica.
+- **Avviso più visibile:** barra con filetto di legno e segno sulla scheda Profilo, che resta anche dopo «Più tardi». Durante una partita non compare nulla. «Più tardi» ora vale anche per i controlli successivi e per gli avvisi di permesso ed errore.
+
+### Limiti e verifica
+- Il controllo di Google Play Protect su un APK nuovo dipende da Android e non si può disattivare dall'app. Compare solo quando l'installazione parte.
+- Il passaggio da 0.5.2 a 0.5.3 usa ancora il vecchio comportamento: le novità valgono dall'aggiornamento successivo.
+- Nessuna modifica al servizio. Test unitari con un installatore simulato; installazione e Play Protect da provare su telefoni fisici.
+
 ## [0.5.2] - 2026-12-22
 
 ### Correzioni

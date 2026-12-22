@@ -65,6 +65,7 @@ Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, 
 - **Barra di navigazione**: 6 destinazioni con icona e testo; la scheda attiva ha il filetto di legno. Su schermi larghi passa in alto.
 - **Icone**: solo quelle di `src/components/icons.tsx` (griglia 24, tratto 2 px). Niente emoji.
 - **Barra giocatore**: avatar quadrato con l'iniziale nel colore della squadra, alias, squadra.
+- **Avviso di aggiornamento** ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)): fondo `--notice-bg`, filetto di legno, una sola azione principale. Dopo «Più tardi» resta il segno sulla scheda Profilo. Mai sopra una partita.
 - **Orologio**: chip da 4 px con testo tabellare.
 
 ## Pallottoliere
