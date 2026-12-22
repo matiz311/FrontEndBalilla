@@ -8,8 +8,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+
+## [0.4.2] - 2026-12-22
+
+### Correzioni
 - **Temi dell'app:** Tavolo, Notte, Oceano, Legno, Neon, Bordeaux, Gesso (chiaro) e Automatico, più sei ispirati ai calcio balilla in vendita (Rovere grigio, Cremisi, Torneo, Azzurro estate, Bianco e argento, Faggio), scelti dal profilo e applicati subito ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)).
 - **Scheda più personale:** motto, titolo, cornice dell'avatar, copertina disegnata ed emblemi, scambiati al tavolo con la scheda.
+
+### Limiti e verifica
+- Solo app: nessuna modifica al servizio. La scelta del tema resta sul telefono; motto, titolo, cornice, copertina disegnata ed emblemi viaggiano con la scheda al tavolo e le app precedenti li ignorano.
+- Contrasto del testo 4,5:1 verificato per ogni tema; test unitari, accessibilità e flussi sul mock. Da provare su telefoni fisici.
 
 ## [0.4.1] - 2026-12-22
 

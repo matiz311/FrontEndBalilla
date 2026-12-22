@@ -4,6 +4,15 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.4.2 — 22 dicembre 2026
+
+**Il tuo stile.**
+
+- Scegli il tema dell'app: tredici colori, sei ispirati ai calcio balilla veri, più Automatico che segue il telefono.
+- La tua scheda ha un motto, un titolo, una cornice, una copertina disegnata e fino a tre emblemi.
+
+**Distribuzione:** GitHub Release v0.4.2, aggiornamento facoltativo dall'app.
+
 ## 0.4.1 — 22 dicembre 2026
 
 **Richieste di amicizia.**
