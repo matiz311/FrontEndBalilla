@@ -2,6 +2,36 @@
 
 Repository, font, librerie e strumenti esterni usati per l'app Balilla: per il design «Tavolo» ([DESIGN.md](../DESIGN.md)), per lavorare con agenti AI e per sviluppo e verifica. Solo risorse pubbliche. Aggiornato al 22 dicembre 2026.
 
+## Regole
+
+1. Prima di iniziare usa le risorse di riferimento e, per richieste simili, quelle già registrate.
+2. Per ogni richiesta che modifica la repository aggiungi una riga in fondo al registro, nella stessa PR o nello stesso commit. Per attività ripetute con le stesse risorse basta la prima riga: aggiungine un'altra quando le risorse cambiano.
+3. Dichiara anche ciò che arriva dalla tua configurazione: istruzioni personali, memoria, skill, plugin, connettori, server MCP. Gli altri agenti non possono vederlo.
+4. Se usi una risorsa diversa da quelle di riferimento, scrivi il motivo. Diventa di riferimento solo con l'approvazione del proprietario.
+5. Se non puoi scrivere nella repository, o la richiesta non la modifica, riporta la stessa riga nella risposta in chat.
+6. Non inserire credenziali, dati personali o dati di clienti. Nelle repository pubbliche non citare repository private.
+
+## Risorse di riferimento per lo sviluppo
+
+Si aggiungono a quelle di design elencate sotto, obbligatorie per ogni modifica all'interfaccia.
+
+| Risorsa | Quando usarla | Versione verificata | Origine |
+|---|---|---|---|
+| [everything-claude-code](https://github.com/worldflowai/everything-claude-code) | Sviluppo dell'app: agenti, skill, hook e regole | `432485b`, 2026-12-22 | Indicazione del proprietario |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | Codice minimo, riuso prima di scrivere | `c018488`, 2026-12-22 | Approvazione del proprietario del 2026-12-20, riportata nella PR #42 |
+| [Graphify](https://github.com/Graphify-Labs/graphify) | Orientarsi nella repository, solo in locale; `graphify-out/` non si committa | `2229fd5`, 2026-12-22 | Approvazione del proprietario del 2026-12-20, riportata nella PR #42 |
+| [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Verifica dell'interfaccia, in locale | `e6d269a`, 2026-12-22 | Approvazione del proprietario del 2026-12-20, riportata nella PR #42 |
+
+## Registro delle richieste
+
+In caso di conflitto Git tra due PR si tengono tutte le righe.
+
+| Data | Agente | Richiesta | Strumenti esterni | Repository pubbliche | Uso e scostamenti |
+|---|---|---|---|---|---|
+| 2026-12-22 | Claude Code (cloud) | Introdurre questo registro, su richiesta del proprietario | API di GitHub tramite `gh` | Nessuna usata. everything-claude-code, Ponytail, Graphify, Playwright MCP: solo verifica della versione | Lettura di file e PR aperte, apertura della PR |
+
+Git, editor e shell non contano come strumenti esterni. Le librerie del progetto restano nei file delle dipendenze.
+
 ## Design per agenti AI
 
 Consultati come regole e anti-pattern per evitare un'interfaccia dall'aspetto «generato». Nessun loro codice è nell'app.
