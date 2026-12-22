@@ -234,7 +234,7 @@ export function ThemePicker() {
       <div class="pack-grid" role="group" aria-label="Pacchetti di temi">
         {packs.map(p => (
           <button key={p.id} type="button" class="pack-pick" aria-pressed={open === p.id} onClick={() => setOpen(p.id)}>
-            <span class="pack-row" aria-hidden="true">{p.themes.map(id => { const t = themes.find(x => x.id === id)!;
+            <span class="pack-row" aria-hidden="true">{p.themes.slice(0, 8).map(id => { const t = themes.find(x => x.id === id)!;
               return <i key={id} style={{background: `linear-gradient(90deg, ${t.kit?.a ?? t.tokens['--felt']} 50%, ${t.kit?.b ?? t.tokens['--wood']} 50%)`}} />; })}</span>
             {p.label}
           </button>

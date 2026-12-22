@@ -4,7 +4,7 @@ import {mix} from './palette';
 import type {Theme} from './theme';
 
 /** The little man's shirt: vertical stripes, or one colour with its trim. */
-export interface Kit {cut: 'stripes' | 'plain'; a: string; b: string}
+export interface Kit {cut: 'stripes' | 'plain'; a: string; b: string; /** Third colour, for the hem. */ c?: string}
 
 interface Seed {ground: string; felt: string; chalk: string; wood: string; woodText: string; teamA: string; teamB: string; aText?: string; bText?: string; focus?: string}
 const build = (id: Theme['id'], label: string, scheme: Theme['scheme'], kit: Kit, s: Seed): Theme => {
@@ -44,4 +44,20 @@ export const clubThemes: Theme[] = [
     {ground: '#0a1430', felt: '#4a101c', chalk: '#fdf1f1', wood: '#7ea4e8', woodText: '#b3caf6', teamA: '#a3c1f6', teamB: '#ffd08a'}),
   build('cagliari', 'Isola rossoblù', 'light', {cut: 'stripes', a: '#b3202e', b: '#1f3f7d'},
     {ground: '#f3ece6', felt: '#ffffff', chalk: '#14213f', wood: '#b3202e', woodText: '#9c1c28', teamA: '#1f3f7d', teamB: '#b3202e'}),
+  build('como', 'Lario azzurro', 'dark', {cut: 'plain', a: '#1f4fd0', b: '#ffffff'},
+    {ground: '#0a1c5c', felt: '#1637a0', chalk: '#f3f6ff', wood: '#dfe8ff', woodText: '#dfe8ff', teamA: '#b9cdff', teamB: '#ffc48f'}),
+  build('frosinone', 'Ciociaria giallazzurra', 'light', {cut: 'plain', a: '#f7d21e', b: '#1f5fae'},
+    {ground: '#fff5c4', felt: '#ffffff', chalk: '#0f2c5c', wood: '#1f5fae', woodText: '#1a5296', teamA: '#1f5fae', teamB: '#806000'}),
+  build('lecce', 'Salento giallorosso', 'light', {cut: 'stripes', a: '#f5c518', b: '#c8281e'},
+    {ground: '#fdeed6', felt: '#ffffff', chalk: '#3a0d08', wood: '#c8281e', woodText: '#a82117', teamA: '#b3231a', teamB: '#7a5a00'}),
+  build('monza', 'Villa Reale biancorossa', 'light', {cut: 'plain', a: '#c4122f', b: '#ffffff'},
+    {ground: '#f8e6e8', felt: '#ffffff', chalk: '#2a0a0e', wood: '#c4122f', woodText: '#a80f28', teamA: '#b81029', teamB: '#4a4a4a'}),
+  build('parma', 'Ducato gialloblù', 'dark', {cut: 'stripes', a: '#f5d033', b: '#1b3f94'},
+    {ground: '#0a1f4a', felt: '#15357a', chalk: '#f5f8ff', wood: '#f5d033', woodText: '#f9df74', teamA: '#f7d94f', teamB: '#c3d3f7', focus: '#ffffff'}),
+  build('sassuolo', 'Ceramica neroverde', 'dark', {cut: 'stripes', a: '#18a558', b: '#0a0a0a'},
+    {ground: '#070b09', felt: '#0c4527', chalk: '#effaf3', wood: '#45cf85', woodText: '#86e3b0', teamA: '#7fe0ab', teamB: '#ffc48f'}),
+  build('udine', 'Friuli bianconero', 'dark', {cut: 'stripes', a: '#ffffff', b: '#111111'},
+    {ground: '#0d0d0d', felt: '#262626', chalk: '#f7f7f7', wood: '#e8e8e8', woodText: '#e8e8e8', teamA: '#e6e6e6', teamB: '#f0b95a'}),
+  build('venezia', 'Laguna arancioverde', 'dark', {cut: 'plain', a: '#111111', b: '#f58233', c: '#1f8a55'},
+    {ground: '#0a120e', felt: '#1e2622', chalk: '#f8f4ef', wood: '#f58233', woodText: '#ffb27d', teamA: '#ff9d5c', teamB: '#6fd6a0'}),
 ];

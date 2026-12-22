@@ -105,7 +105,7 @@ test('temi a pacchetti: si apre un pacchetto, si sceglie un tema, resta dopo il 
   const packs = a.getByRole('group', {name: 'Pacchetti di temi'});
   await expect(packs.getByRole('button', {name: 'Tavoli'})).toHaveAttribute('aria-pressed', 'true');
   await expect(btn(a, 'Vesuvio azzurro')).toHaveCount(0);
-  for (const [pack, themes] of [['Italia', ['Ponte Vecchio viola', 'Isola rossoblù']], ['I Migliori di Italia', ['Mole bianconera', 'Vesuvio azzurro']]] as const) {
+  for (const [pack, themes] of [['Italia', ['Ponte Vecchio viola', 'Laguna arancioverde']], ['I Migliori di Italia', ['Mole bianconera', 'Vesuvio azzurro']]] as const) {
     await packs.getByRole('button', {name: pack, exact: true}).click();
     for (const t of themes) { await btn(a, t).click(); await expect(btn(a, t)).toHaveAttribute('aria-pressed', 'true'); }
   }

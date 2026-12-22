@@ -8,7 +8,7 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
-- **Temi a pacchetti:** Tavoli, Atmosfere, I Migliori di Italia e Italia, con dodici temi nuovi nei colori delle città del calcio e l'omino con la maglia come simbolo ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)).
+- **Temi a pacchetti:** Tavoli, Atmosfere, I Migliori di Italia e Italia, con venti temi nuovi nei colori delle città del calcio e l'omino con la maglia come simbolo ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)).
 - **Segnapunti a due lati** ([ADR 0019](docs/adr/0019-segnapunti-a-due-lati-squadre-allenamento.md)): nelle amichevoli e nelle partite tra amici ogni squadra ha il suo «Gol», con «Gira» per chi sta di fronte e schermo sempre acceso.
 - **Partita con un amico senza QR:** l'amico riceve l'avviso, apre la partita e segna dal suo telefono. Il punteggio del creatore resta dopo un riavvio.
 - **Avvisi nell'app** per richieste di amicizia, partite e inviti, senza cambiare schermata; controlli più fitti appena si chiude l'app; un avviso non va più perso se le notifiche erano spente.
