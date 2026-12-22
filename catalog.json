@@ -3,13 +3,13 @@
  "packs": [
   {
    "id": "antica",
-   "version": 1,
+   "version": 2,
    "label": "Arte antica",
    "access": "free",
    "themes": 6,
-   "file": "antica-b7278bf9a2df.json",
-   "bytes": 146578,
-   "sha256": "b7278bf9a2df8cdf9fe854ac6a6d821cd5229c462ce975ea98d309aa4cd1a9b8",
+   "file": "antica-90e9df8a21d3.json",
+   "bytes": 146633,
+   "sha256": "90e9df8a21d3720456bfccd2af41026486eebde225c976401456500a18af4735",
    "swatches": [
     [
      "#33201a",
@@ -39,13 +39,13 @@
   },
   {
    "id": "moderna",
-   "version": 1,
+   "version": 2,
    "label": "Arte moderna",
    "access": "free",
    "themes": 9,
-   "file": "moderna-d5750a3de1d9.json",
-   "bytes": 207958,
-   "sha256": "d5750a3de1d9790ccd4b999510ef99f594636b7ffddae0e3b7ee75e59726e59c",
+   "file": "moderna-5e9d3286a500.json",
+   "bytes": 225972,
+   "sha256": "5e9d3286a500bdcf8b8b963dfac4083841383911971feb058260219569bf66cc",
    "swatches": [
     [
      "#fafcfd",
@@ -64,8 +64,8 @@
      "#cfa957"
     ],
     [
-     "#fbf9f3",
-     "#c8321f"
+     "#262729",
+     "#ee5a42"
     ],
     [
      "#20415a",
@@ -83,13 +83,13 @@
   },
   {
    "id": "nord",
-   "version": 1,
+   "version": 2,
    "label": "Amarcord Nord",
    "access": "free",
    "themes": 14,
-   "file": "nord-d31669487abe.json",
-   "bytes": 8183,
-   "sha256": "d31669487abe3d1ecb9dcc25257926eba27ad52f7af70c331b546c731733fa11",
+   "file": "nord-e19163197893.json",
+   "bytes": 29431,
+   "sha256": "e1916319789340dcd21bfa8cab7cf8a872eb7c1ccaf5c4420f6376632232d1ee",
    "swatches": [
     [
      "#f7cf1d",
@@ -127,13 +127,13 @@
   },
   {
    "id": "sud",
-   "version": 1,
+   "version": 2,
    "label": "Amarcord Centro-Sud",
    "access": "free",
    "themes": 16,
-   "file": "sud-c4f38a0247d0.json",
-   "bytes": 9325,
-   "sha256": "c4f38a0247d0614b552942ed702b3a1b2e94ba3210b30244ba2bf01717cc60d0",
+   "file": "sud-801a2b0f55ad.json",
+   "bytes": 34516,
+   "sha256": "801a2b0f55adcf961789f42a150c150b5aacbc0eac99a514cc2183455b594ce2",
    "swatches": [
     [
      "#c4202c",
