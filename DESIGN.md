@@ -2,6 +2,25 @@
 
 Sistema di design dell'app (PWA e Android). Vale per persone e agenti: chi cambia l'interfaccia segue questo file, come `AGENTS.md` per il codice. Il formato segue la convenzione DESIGN.md di Google Labs. I valori sono in `src/styles.css`. Le fonti consultate (skill di design, font, icone) sono in [docs/RISORSE_ESTERNE.md](docs/RISORSE_ESTERNE.md).
 
+## Standard
+
+Decisione del proprietario del 22/12/2026: questo file e [docs/RISORSE_ESTERNE.md](docs/RISORSE_ESTERNE.md) sono lo standard obbligatorio per **ogni** lavoro sul frontend, di persone e di agenti AI, in qualunque sessione. Lo scopo è un'interfaccia che non abbia l'aspetto tipico di quelle generate. Una regola si cambia solo qui, con un ADR, non in una singola schermata.
+
+### Da evitare
+
+- Sfumature, vetro smerigliato, bagliori e ombre decorative; il viola-blu «da startup».
+- Più di un colore d'accento: il legno è l'unico, azzurro e corallo sono solo delle squadre.
+- Griglie di schede tutte uguali con icona, titolo e frase; titoloni che spiegano l'app.
+- Emoji, icone di pacchetti esterni, illustrazioni generiche: solo `src/components/icons.tsx`.
+- Testi che spiegano, etichette in maiuscolo spaziato, punti elenco decorativi.
+- Animazioni che non rispondono a un'azione; colori o misure scritti fuori dai token di `src/styles.css` e `src/lib/theme.ts`.
+
+### Da fare
+
+- Partire dall'oggetto vero: il tavolo, il pallottoliere, i colori dei calcio balilla in vendita.
+- Un solo elemento di carattere per schermata, il resto sobrio.
+- Contrasto 4,5:1 e aree di tocco da 48 px verificati dai test; prova sul telefono con testo grande.
+
 ## Idea
 
 L'app è il tavolo di calcio balilla. Il panno verde è il fondo, il gesso è l'inchiostro e l'azione principale, il legno è l'unico accento. Azzurro e corallo appartengono alle due squadre e a nient'altro. Il riferimento di struttura è un'app di scacchi come Chess.com o Lichess: giocatori sopra e sotto il tavolo, Elo sempre visibile, pulsanti grandi, navigazione in basso.
