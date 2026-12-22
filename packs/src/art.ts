@@ -1,6 +1,6 @@
 // Themes after art movements (ADR 0021): palettes and drawings are our own, made from the traits of each movement. No
 // existing work is reproduced. The drawings are in drawings.tsx.
-import {tokensOf} from '../../src/lib/theme-clubs';
+import {tokensOf} from '../../src/lib/theme-seed';
 import type {Theme} from '../../src/lib/theme';
 import {drawing} from './drawings';
 
@@ -43,4 +43,11 @@ export const modern: Theme[] = [
   art('africana', 'Pittura africana', 'dark', {ground: '#17100e', felt: '#3a1c13', chalk: '#fdf6e6', wood: '#f7bf17', woodText: '#f9d25c', teamA: '#f9c838', teamB: '#ff8a62'}),
   // Concept artist's sheet: searching pencil, dry grey washes, cut planes of warm and navy paint (owner's request of 22/12/2026).
   art('bozzetto', 'Bozzetto', 'light', {ground: '#ebeae8', felt: '#ffffff', chalk: '#2a2523', wood: '#b8472a', woodText: '#983a20', teamA: '#2c4a66', teamB: '#a93d22'}),
+  // From the owner's cubist poster: cream paper, black lines, slate and burnt orange (in the app until 0.5.2).
+  {id: 'astratto', label: 'Astratto', scheme: 'light', art: {...drawing('astratto'), focus: 39}, tokens: {
+    '--ground': '#efe3c8', '--felt': '#f8f0de', '--felt-alt': '#f4ead3', '--felt-deep': '#e7d8b8', '--line': '#cbb892', '--line-strong': '#1d1d1b',
+    '--chalk': '#1d1d1b', '--muted': '#4a463e', '--wood': '#c4561a', '--wood-text': '#9a4212',
+    '--team-a': '#4b667d', '--team-b': '#9f4e0e', '--team-a-text': '#3b5468', '--team-b-text': '#8f4510',
+    '--up': '#2f5d3a', '--down': '#8f4510', '--error': '#8a1f0f', '--error-bg': '#f9ddd2', '--info-bg': '#e3e6e3', '--notice-bg': '#f6e6b8',
+    '--focus': '#3b5468'}},
 ];

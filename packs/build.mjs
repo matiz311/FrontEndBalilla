@@ -1,4 +1,4 @@
-// Builds the theme packs (ADR 0022): public/packs/catalog.json and one file per pack, named after its content hash.
+// Builds the theme packs (ADR 0022): public/packs/catalog-2.json and one file per pack, named after its content hash.
 //   node packs/build.mjs           writes the files
 //   node packs/build.mjs --check   fails when the files do not match packs/src (CI, through the unit tests)
 import {createHash} from 'node:crypto';
@@ -22,7 +22,8 @@ const catalog = {format: 1, packs: sources.map(p => {
   return {id: p.id, version: p.version, label: p.label, access: p.access, themes: p.themes.length, file, bytes: Buffer.byteLength(body), sha256,
     swatches: p.themes.slice(0, 8).map(t => [t.kit?.a ?? t.tokens['--felt'], t.kit?.b ?? t.tokens['--wood']])};
 })};
-files.set('catalog.json', JSON.stringify(catalog, null, 1) + '\n');
+// The catalogue changes name when apps already out could not install what it offers: catalog.json stays as it was for 0.5.1 and 0.5.2.
+files.set('catalog-2.json', JSON.stringify(catalog, null, 1) + '\n');
 
 if (check) {
   const bad = [...files].filter(([f, body]) => { try { return readFileSync(join(out, f), 'utf8') !== body; } catch { return true; } }).map(([f]) => f);

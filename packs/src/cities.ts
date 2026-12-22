@@ -1,9 +1,57 @@
+// The cities of Italian football (ADR 0020, ADR 0023): colours and places of the city, no club name, emblem or mascot.
 // «Amarcord»: the other cities seen in the Italian top division since 2000-01 (checked on 22/12/2026, ADR 0020).
-import {build} from '../../src/lib/theme-clubs';
+import {build} from '../../src/lib/theme-seed';
 import type {Theme} from '../../src/lib/theme';
+import {cityCrests} from './crest';
 import {crests} from './crests';
 
-const withCrest = (t: Theme): Theme => ({...t, crest: crests[t.id]!});
+const withCrest = (t: Theme): Theme => ({...t, crest: (cityCrests[t.id] ?? crests[t.id])!});
+
+export const best: Theme[] = [
+  build('napoli', 'Napoli', 'dark', {cut: 'plain', a: '#2d9fe0', b: '#ffffff'},
+    {ground: '#062a4a', felt: '#0b4877', chalk: '#f2f9ff', wood: '#7fd0f5', woodText: '#a8dff8', teamA: '#8ed3f7', teamB: '#ffb199'}),
+  build('torino-bn', 'Torino bianconera', 'light', {cut: 'stripes', a: '#111111', b: '#ffffff'},
+    {ground: '#eeeeee', felt: '#ffffff', chalk: '#111111', wood: '#111111', woodText: '#2b2b2b', teamA: '#1a1a1a', teamB: '#8a5f00', bText: '#7d5600'}),
+  build('milano-na', 'Milano nerazzurra', 'dark', {cut: 'stripes', a: '#1767c7', b: '#0a0a0a'},
+    {ground: '#05070d', felt: '#0b2856', chalk: '#eef4ff', wood: '#4b93f0', woodText: '#93bff8', teamA: '#7db7f5', teamB: '#f2c25b'}),
+  build('milano-rn', 'Milano rossonera', 'dark', {cut: 'stripes', a: '#d3202b', b: '#0a0a0a'},
+    {ground: '#150506', felt: '#211a1a', chalk: '#fbf1f1', wood: '#e8464c', woodText: '#ff9a9a', teamA: '#ff8a85', teamB: '#d9dde3'}),
+  build('bologna', 'Bologna', 'dark', {cut: 'stripes', a: '#b3202e', b: '#1b2f5e'},
+    {ground: '#0c1730', felt: '#18294f', chalk: '#f1f4fb', wood: '#e0525d', woodText: '#f7a3a9', teamA: '#93b8f5', teamB: '#f58f95'}),
+  build('roma-gr', 'Roma giallorossa', 'dark', {cut: 'plain', a: '#8e1b2a', b: '#f2b233'},
+    {ground: '#36090f', felt: '#58101b', chalk: '#fff3ea', wood: '#f2b233', woodText: '#f9cd73', teamA: '#f7bd4a', teamB: '#f0e4dc', focus: '#ffd98a'}),
+].map(withCrest);
+
+export const italy: Theme[] = [
+  build('roma-bc', 'Roma biancoceleste', 'light', {cut: 'plain', a: '#8fcdf0', b: '#ffffff'},
+    {ground: '#dff0fa', felt: '#ffffff', chalk: '#0d2a40', wood: '#2f86b8', woodText: '#1b5f88', teamA: '#1f6a9c', teamB: '#a8422a'}),
+  build('firenze', 'Firenze', 'dark', {cut: 'plain', a: '#5f2da0', b: '#ffffff'},
+    {ground: '#1f1038', felt: '#371c60', chalk: '#f6f0ff', wood: '#c7b3ea', woodText: '#ddd0f5', teamA: '#cdb0f8', teamB: '#ffc98f'}),
+  build('bergamo', 'Bergamo', 'light', {cut: 'stripes', a: '#1d5fa8', b: '#111111'},
+    {ground: '#e3ecf6', felt: '#ffffff', chalk: '#0c1a2b', wood: '#1d5fa8', woodText: '#184f8c', teamA: '#1d5fa8', teamB: '#3a3a3a'}),
+  build('torino-gr', 'Torino granata', 'dark', {cut: 'plain', a: '#7a1f33', b: '#ffffff'},
+    {ground: '#260a11', felt: '#4a1522', chalk: '#fcf0ee', wood: '#e0cdb2', woodText: '#efe2cf', teamA: '#f3a6b0', teamB: '#e3dccf'}),
+  build('genova', 'Genova rossoblù', 'dark', {cut: 'stripes', a: '#a81e2d', b: '#14264f'},
+    {ground: '#0a1430', felt: '#4a101c', chalk: '#fdf1f1', wood: '#7ea4e8', woodText: '#b3caf6', teamA: '#a3c1f6', teamB: '#ffd08a'}),
+  build('cagliari', 'Cagliari', 'light', {cut: 'stripes', a: '#b3202e', b: '#1f3f7d'},
+    {ground: '#f3ece6', felt: '#ffffff', chalk: '#14213f', wood: '#b3202e', woodText: '#9c1c28', teamA: '#1f3f7d', teamB: '#b3202e'}),
+  build('udine', 'Udine', 'dark', {cut: 'stripes', a: '#ffffff', b: '#111111'},
+    {ground: '#0d0d0d', felt: '#262626', chalk: '#f7f7f7', wood: '#e8e8e8', woodText: '#e8e8e8', teamA: '#e6e6e6', teamB: '#f0b95a'}),
+  build('parma', 'Parma', 'dark', {cut: 'stripes', a: '#f5d033', b: '#1b3f94'},
+    {ground: '#0a1f4a', felt: '#15357a', chalk: '#f5f8ff', wood: '#f5d033', woodText: '#f9df74', teamA: '#f7d94f', teamB: '#c3d3f7', focus: '#ffffff'}),
+  build('lecce', 'Lecce', 'light', {cut: 'stripes', a: '#f5c518', b: '#c8281e'},
+    {ground: '#fdeed6', felt: '#ffffff', chalk: '#3a0d08', wood: '#c8281e', woodText: '#a82117', teamA: '#b3231a', teamB: '#7a5a00'}),
+  build('sassuolo', 'Sassuolo', 'dark', {cut: 'stripes', a: '#18a558', b: '#0a0a0a'},
+    {ground: '#070b09', felt: '#0c4527', chalk: '#effaf3', wood: '#45cf85', woodText: '#86e3b0', teamA: '#7fe0ab', teamB: '#ffc48f'}),
+  build('como', 'Como', 'dark', {cut: 'plain', a: '#1f4fd0', b: '#ffffff'},
+    {ground: '#0a1c5c', felt: '#1637a0', chalk: '#f3f6ff', wood: '#dfe8ff', woodText: '#dfe8ff', teamA: '#b9cdff', teamB: '#ffc48f'}),
+  build('monza', 'Monza', 'light', {cut: 'plain', a: '#c4122f', b: '#ffffff'},
+    {ground: '#f8e6e8', felt: '#ffffff', chalk: '#2a0a0e', wood: '#c4122f', woodText: '#a80f28', teamA: '#b81029', teamB: '#4a4a4a'}),
+  build('venezia', 'Venezia', 'dark', {cut: 'plain', a: '#111111', b: '#f58233', c: '#1f8a55'},
+    {ground: '#0a120e', felt: '#1e2622', chalk: '#f8f4ef', wood: '#f58233', woodText: '#ffb27d', teamA: '#ff9d5c', teamB: '#6fd6a0'}),
+  build('frosinone', 'Frosinone', 'light', {cut: 'plain', a: '#f7d21e', b: '#1f5fae'},
+    {ground: '#fff5c4', felt: '#ffffff', chalk: '#0f2c5c', wood: '#1f5fae', woodText: '#1a5296', teamA: '#1f5fae', teamB: '#806000'}),
+].map(withCrest);
 
 export const north: Theme[] = [
   build('modena', 'Modena', 'light', {cut: 'plain', a: '#f7cf1d', b: '#1c4a9c'},

@@ -11,11 +11,14 @@
 
 ## Pacchetti scaricabili
 
-- Nell'app: Tavoli, Atmosfere, I Migliori di Italia, Italia. Da scaricare: Arte antica, Arte moderna, Amarcord Nord, Amarcord Centro-Sud.
-- Sorgenti in `packs/src`. `npm run packs` genera `public/packs/catalog.json` e un file per pacchetto con l'impronta nel nome. Un pacchetto ha una **versione sua**, slegata da quella dell'app.
+- Nell'app: **solo Tavoli e Atmosfere** (dalla 0.5.3, richiesta del proprietario). Da scaricare: I Migliori di Italia, Italia, Arte antica, Arte moderna, Amarcord Nord, Amarcord Centro-Sud.
+- Sorgenti in `packs/src`. `npm run packs` genera `public/packs/catalog-2.json` e un file per pacchetto con l'impronta nel nome. Un pacchetto ha una **versione sua**, slegata da quella dell'app.
 - La PWA li legge da `/packs`. L'app Android li legge dal ramo `packs` di questa repository (`VITE_PACKS_URL`) e non li contiene. Il ramo è pubblicato dal 22/12/2026. Se non è raggiungibile, lo Shop lo dice e il resto funziona.
 - Un pacchetto è solo dati. Prima di installarlo l'app controlla SHA-256, formato, token ammessi e limiti. I disegni SVG si mostrano solo come immagini, quindi non eseguono codice. Un file rovinato non si installa.
 - Rimosso il pacchetto in uso, l'app torna a un tema suo.
+
+- Chi usava un tema uscito dall'app (le venti città e Astratto, ora in Arte moderna) lo riceve da solo: al primo avvio con la rete l'app ne scarica il pacchetto (`restoreMoved`). Fino ad allora vede Tavolo.
+- **`catalog-2.json`:** le app 0.5.1 e 0.5.2 hanno già quei temi e rifiuterebbero i pacchetti nuovi. Continuano a leggere `catalog.json`, che resta fermo: sul ramo `packs` quel file e i suoi pacchetti non si cancellano.
 
 ## Acquisti
 

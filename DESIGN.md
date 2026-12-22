@@ -81,11 +81,11 @@ Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti
 
 ## Scheda e temi
 
-I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte. Solo in questi temi il quadro fa da sfondo a tutta la pagina, tenue al 20%, e le scritte si adattano per restare a 4,5:1. Riquadri e barra restano pieni. Sul segnapunti a due lati non c'è.
+I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte. Il fregio resta fisso in alto mentre si scorre. In questi temi il quadro, e nei temi delle città lo scudetto, fa da sfondo a tutta la pagina, tenue al 20%, e le scritte si adattano per restare a 4,5:1. Riquadri e barra restano pieni. Sul segnapunti a due lati non c'è.
 
 I temi si scelgono nello Shop ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)): elenco verticale, un pacchetto aperto alla volta, niente file orizzontali da scorrere. Un colore scelto per una parte passa sempre da `src/lib/compose.ts`, che ne garantisce il contrasto.
 
-I temi stanno in pacchetti ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Quelli delle città hanno il nome della città e uno scudetto nostro (`src/lib/crest.ts`, [ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)): mai stemmi, animali, nomi o monogrammi dei club, mai stemmi comunali.
+I temi stanno in pacchetti ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Quelli delle città hanno il nome della città e uno scudetto nostro (`packs/src/crest.ts`, [ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)): mai stemmi, animali, nomi o monogrammi dei club, mai stemmi comunali.
 
 Una scelta del giocatore è una tinta, mai un colore fisso: le tonalità si calcolano dal tema in `src/lib/palette.ts`. Copertine e cornici usano solo `--card`, `--card-soft`, `--card-mid` e i token del tema. Prima gli abbinamenti pronti, poi le singole scelte.
 
