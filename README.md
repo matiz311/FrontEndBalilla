@@ -1,6 +1,6 @@
 # FrontEndBalilla
 
-**Ramo feat/temi-profilo · 22 dicembre 2026.** Sette temi dell'app più Automatico e scheda con motto, titolo, cornice, copertina disegnata ed emblemi ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)). Solo app, nessuna modifica al servizio. Vitest 115, Playwright 21 + 1 saltato sul mock.
+**Ramo feat/temi-profilo · 22 dicembre 2026.** Tredici temi dell'app più Automatico, sei ispirati ai calcio balilla in vendita, e scheda con motto, titolo, cornice, copertina disegnata ed emblemi ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)). Solo app, nessuna modifica al servizio. Vitest 115, Playwright 21 + 1 saltato sul mock.
 
 **Ramo feat/redesign · 21 dicembre 2026.** Sopra `feat/amici-amichevole`: interfaccia essenziale senza testi esplicativi, Gioca a riquadri con icone, inviti prima della formazione, tutorial di sei schede al primo avvio dell'app ([ADR 0017](docs/adr/0017-redesign-essenziale.md)). Nessuna modifica al contratto API. Verificato su mock (Playwright e Vitest); da provare su telefono.
 

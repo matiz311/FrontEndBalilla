@@ -5,7 +5,10 @@
 
 ## Temi
 
-- Sette temi più «Automatico»: Tavolo (predefinito), Notte, Oceano, Legno, Neon, Bordeaux e Gesso (chiaro). «Automatico» segue il telefono: Gesso se è chiaro, Tavolo se è scuro.
+- Tredici temi più «Automatico». «Automatico» segue il telefono: Gesso se è chiaro, Tavolo se è scuro.
+  - Tavolo (predefinito), Notte, Oceano, Legno, Neon, Bordeaux e Gesso (chiaro).
+  - Ispirati ai calcio balilla in vendita (richiesta del proprietario del 22/12/2026), con nomi descrittivi e senza marchi: **Rovere grigio** (mobile in rovere grigio dei tavoli da casa), **Cremisi** (mobile rosso cremisi dei tavoli da torneo, aste cromate), **Torneo** (mobile nero opaco, omini gialli e neri, palline rosa), **Azzurro estate** (mobile azzurro da esterno su vetro verde), **Bianco e argento** (chiaro, mobile bianco e accessori argento), **Faggio** (chiaro, faggio naturale con campo verde e omini rossi e blu).
+  - Un tema può cambiare anche i colori delle due squadre, come gli omini dei tavoli (gialli e neri in Torneo), sempre con il contrasto richiesto.
 - Un tema sostituisce gli stessi token di `styles.css` (`src/lib/theme.ts`): nessuna schermata ha colori propri da adattare. Si applica prima del primo disegno, anche alla barra di stato (`theme-color`).
 - Ogni tema rispetta il contrasto 4,5:1 del testo su sfondi e pannelli: `tests/unit/theme.test.ts` lo verifica per ogni coppia di token usata dal testo.
 - La scelta resta sul telefono, non va al servizio.

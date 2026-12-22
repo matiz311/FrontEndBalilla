@@ -2,7 +2,8 @@
 // screen follows it; the choice stays on this phone. «Automatico» follows the light or dark setting of the phone.
 // Every theme keeps the contrast of DESIGN.md (4.5:1 for text): tests/unit/theme.test.ts checks it.
 
-export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso';
+export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso'
+  | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio';
 type Tokens = Record<string, string>;
 export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens}
 
@@ -37,6 +38,40 @@ export const themes: Theme[] = [
     '--ground': '#230a12', '--felt': '#3d1220', '--felt-alt': '#36101c', '--felt-deep': '#18060c', '--line': '#5e2235', '--line-strong': '#7a3248',
     '--chalk': '#fbecef', '--muted': '#dcbcc4', '--wood': '#d9a24c', '--wood-text': '#efc57e',
     '--error-bg': '#521c18', '--info-bg': '#2f1a22', '--notice-bg': '#43321a'})},
+  // Inspired by the tables on sale (22/12/2026): grey oak home tables, crimson and matte-black tournament cabinets with
+  // yellow and black players and pink balls, light-blue outdoor tables on green glass, white-and-silver and natural
+  // beech café tables with red and blue players.
+  {id: 'rovere', label: 'Rovere grigio', scheme: 'dark', tokens: dark({
+    '--ground': '#1c1d1b', '--felt': '#2d2f2b', '--felt-alt': '#292b27', '--felt-deep': '#161715', '--line': '#464943', '--line-strong': '#5d615a',
+    '--chalk': '#eeefe9', '--muted': '#c0c3b9', '--wood': '#b9a27e', '--wood-text': '#d8c6a4',
+    '--error-bg': '#45231c', '--info-bg': '#263027', '--notice-bg': '#3a3420'})},
+  {id: 'cremisi', label: 'Cremisi', scheme: 'dark', tokens: dark({
+    '--ground': '#1c0708', '--felt': '#3a0d10', '--felt-alt': '#330b0e', '--felt-deep': '#140405', '--line': '#5c1a1e', '--line-strong': '#7a272c',
+    '--chalk': '#fdeeee', '--muted': '#e3bfc0', '--wood': '#c9c9cf', '--wood-text': '#e1e1e6',
+    '--team-a': '#8fc1f7', '--team-a-text': '#b9d8fa', '--team-b': '#ffcf5a', '--team-b-text': '#ffe08f', '--down': '#ffd0b8', '--error': '#ffd2c6',
+    '--error-bg': '#4f1414', '--info-bg': '#2d1416', '--notice-bg': '#3e2c12'})},
+  {id: 'torneo', label: 'Torneo', scheme: 'dark', tokens: dark({
+    '--ground': '#0b0b0b', '--felt': '#1a1a1a', '--felt-alt': '#161616', '--felt-deep': '#070707', '--line': '#2e2e2e', '--line-strong': '#474747',
+    '--chalk': '#f4f4f4', '--muted': '#b8b8b8', '--wood': '#ff5fa2', '--wood-text': '#ff9cc6',
+    '--team-a': '#ffd23f', '--team-a-text': '#ffe27a', '--team-b': '#bfc7d1', '--team-b-text': '#dde3ea',
+    '--error-bg': '#3d1a17', '--info-bg': '#14241a', '--notice-bg': '#332b10'})},
+  {id: 'estate', label: 'Azzurro estate', scheme: 'dark', tokens: dark({
+    '--ground': '#05283a', '--felt': '#0a4761', '--felt-alt': '#093f57', '--felt-deep': '#031d2a', '--line': '#16688a', '--line-strong': '#2482a6',
+    '--chalk': '#eef9fd', '--muted': '#bfe0ec', '--wood': '#7ed957', '--wood-text': '#a6e88a',
+    '--team-a': '#cfe6fb', '--team-a-text': '#dcedfc', '--team-b': '#ffb199', '--team-b-text': '#ffc9b8', '--up': '#b6efc9', '--down': '#ffc9b8', '--error': '#ffd2c6',
+    '--error-bg': '#4a2420', '--info-bg': '#0d3a4f', '--notice-bg': '#3b3818'})},
+  {id: 'argento', label: 'Bianco e argento', scheme: 'light', tokens: {
+    '--ground': '#eef0f2', '--felt': '#ffffff', '--felt-alt': '#f6f7f9', '--felt-deep': '#e3e6ea', '--line': '#d3d8de', '--line-strong': '#8a939e',
+    '--chalk': '#1c2229', '--muted': '#4d5761', '--wood': '#6b7580', '--wood-text': '#4a535d',
+    '--team-a': '#1f5fae', '--team-b': '#c0392b', '--team-a-text': '#1d56a0', '--team-b-text': '#a8321f',
+    '--up': '#1c6a3b', '--down': '#a8321f', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e4ecf4', '--notice-bg': '#fbf0cc',
+    '--focus': '#b36b00'}},
+  {id: 'faggio', label: 'Faggio', scheme: 'light', tokens: {
+    '--ground': '#f1e4cf', '--felt': '#fbf4e8', '--felt-alt': '#f6ecdc', '--felt-deep': '#e8d6b8', '--line': '#dcc7a4', '--line-strong': '#937c5b',
+    '--chalk': '#2b1d0e', '--muted': '#5a4831', '--wood': '#2f6b3a', '--wood-text': '#285c31',
+    '--team-a': '#1f5fae', '--team-b': '#c0392b', '--team-a-text': '#1b529a', '--team-b-text': '#9e3520',
+    '--up': '#285c31', '--down': '#9e3520', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e5efdc', '--notice-bg': '#f8ebc4',
+    '--focus': '#a35f00'}},
   {id: 'gesso', label: 'Gesso', scheme: 'light', tokens: {
     '--ground': '#f3f0e8', '--felt': '#ffffff', '--felt-alt': '#f8f6f0', '--felt-deep': '#e9e4d8', '--line': '#d8d1c1', '--line-strong': '#9c927c',
     '--chalk': '#1b2a21', '--muted': '#4c5a50', '--wood': '#8a5a2b', '--wood-text': '#7a4c20',
