@@ -8,7 +8,7 @@ Decisione del proprietario del 22/12/2026: questo file e [docs/RISORSE_ESTERNE.m
 
 ### Da evitare
 
-- Sfumature, vetro smerigliato, bagliori e ombre decorative; il viola-blu «da startup».
+- Sfumature, vetro smerigliato, bagliori e ombre decorative; il viola-blu «da startup». Vale per l'interfaccia, non per i [quadri nello stile dei video](#quadri-nello-stile-dei-video).
 - Più di un colore d'accento: il legno è l'unico, azzurro e corallo sono solo delle squadre.
 - Griglie di schede tutte uguali con icona, titolo e frase; titoloni che spiegano l'app.
 - Emoji, icone di pacchetti esterni, illustrazioni generiche: solo `src/components/icons.tsx`.
@@ -83,13 +83,40 @@ Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti
 
 I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte. Solo in questi temi il quadro fa da sfondo a tutta la pagina, tenue al 20%, e le scritte si adattano per restare a 4,5:1. Riquadri e barra restano pieni. Sul segnapunti a due lati non c'è.
 
-I quadri nuovi sono verticali, 180 × 390. Quelli del Coro sintetico fanno eccezione alle tinte piatte: sono immagini sviluppate con luce, materia e grana dei video di partenza, attraverso `packs/render/` ([ADR 0026](docs/adr/0026-strumenti-per-i-disegni.md)). Restano pochi oggetti grandi, spazio vuoto e il soggetto nella fascia centrale, quella che si vede nello Shop.
+I quadri nuovi sono verticali, 180 × 390. Quelli del Coro sintetico seguono uno stile a parte: [Quadri nello stile dei video](#quadri-nello-stile-dei-video).
 
 I temi si scelgono nello Shop ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)): elenco verticale, un pacchetto aperto alla volta, niente file orizzontali da scorrere. Un colore scelto per una parte passa sempre da `src/lib/compose.ts`, che ne garantisce il contrasto.
 
 I temi stanno in pacchetti ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Quelli delle città hanno il nome della città e uno scudetto nostro (`src/lib/crest.ts`, [ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)): mai stemmi, animali, nomi o monogrammi dei club, mai stemmi comunali.
 
 Una scelta del giocatore è una tinta, mai un colore fisso: le tonalità si calcolano dal tema in `src/lib/palette.ts`. Copertine e cornici usano solo `--card`, `--card-soft`, `--card-mid` e i token del tema. Prima gli abbinamenti pronti, poi le singole scelte.
+
+## Quadri nello stile dei video
+
+Stile approvato dal proprietario il 22/12/2026, dopo una versione a pennello («troppo sporca») e una a forme nette («troppo nitida»). È il riferimento per ogni tema nato da un video ([ADR 0025](docs/adr/0025-coro-sintetico.md), [ADR 0026](docs/adr/0026-strumenti-per-i-disegni.md)). Gli altri temi d'arte restano a tinte piatte.
+
+**L'obiettivo è la resa del video, non il suo soggetto:** come è illuminato, dipinto, stampato o filmato. Prima di disegnare si guardano i fotogrammi e si annotano luce, materia, grana, profondità, bordi e colori.
+
+| Tema | Tecnica |
+|---|---|
+| Straordinari | Modelli low-poly dipinti a mano su tinta piena, bordi dipinti con frange di colore |
+| Pista da ballo | Una luce acida per zona che muore nel nero, fasci morbidi, sagome sfocate |
+| Burocrazia celeste | Tempera low-poly su pergamena macchiata, strappo sul cielo stellato |
+| Spartito digitale | Schermo ripreso da vicino: pixel visibili, poca profondità di campo |
+| Palco | Fasci di luce nel fumo, luci del pubblico sfocate in primo piano |
+| Interferenza | Tubo catodico: righe, canali sfasati, strisce di disturbo |
+| In diretta | Stampa pop satura, pois, contorni blu, righe da schermo |
+| Piccioni | Sfondo realistico leggermente sfocato, personaggi piatti a contorno spesso |
+| Cuore di silicio | Foto al buio: lampade arancio e verde sul muro ruvido, schermo acceso, primo piano sfocato |
+| Panetteria | Cartone a linea sottile, ombre morbide, scarabocchi chiari sul fondo |
+| Quindici minuti | Rosso puro, inchiostro nero, grigio acquerellato |
+| Bosco di mezzanotte | Sagome a strati nella nebbia, luna calda, braci, bordi scuri |
+
+- **Una tecnica per quadro**, riconoscibile a colpo d'occhio. Mai lo stesso filtro su tutti.
+- Grana, sfocatura e frange di colore stanno dove le avrebbe il video. Se sporcano il soggetto, sono troppe.
+- Pochi oggetti grandi e spazio vuoto. Il soggetto sta nella fascia centrale, l'unica visibile nello Shop.
+- Solo scene nostre: mai personaggi, fotogrammi, titoli, testi o loghi. I nomi dei temi non citano brani, autori o marchi.
+- Si lavora con `packs/render/` e gli strumenti elencati in [Risorse esterne](docs/RISORSE_ESTERNE.md#disegni-dei-temi). Prima di consegnare si guarda ogni quadro intero, nel riquadro dello Shop e come sfondo.
 
 ## Testi
 

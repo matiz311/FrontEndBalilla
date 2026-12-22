@@ -14,7 +14,7 @@
 - **Dal mondo in generale:** Spartito digitale (l'editor di una voce), Palco (le luci del pubblico), Interferenza (un segnale disturbato).
 - **Mai** personaggi, anche solo accennati (capelli, costumi, accessori), fotogrammi, copertine, loghi, testi delle canzoni. **Mai** nomi di personaggi, autori o brani nelle etichette dei temi (test).
 - **Nome:** «Coro sintetico», ispirato alle voci create al computer. Il proprietario ha scartato «VOCALOID», che è un marchio di Yamaha.
-- **Ogni quadro usa la tecnica del suo video** (richiesta del proprietario del 22/12/2026), non uno stile unico: low-poly e adesivi; pergamena e penna; pop con contorno blu; cartoni ritagliati su un parco; pixel a un bit, linea rossa e rose piene; cartone rosa con scarabocchi bianchi; nero, bianco e grigio su rosso; sagome di carta. Sempre in versione pulita (ADR 0026). Si riprende il modo di disegnare, mai un'inquadratura o un personaggio.
-- I quadri sono in `packs/src/choir.tsx`, disegnati con gli strumenti dell'[ADR 0026](0026-strumenti-per-i-disegni.md).
+- **Ogni quadro usa la tecnica del suo video** (richiesta del proprietario del 22/12/2026), non uno stile unico: luce, materia, grana, profondità e stampa. Lo stile, approvato lo stesso giorno, è descritto in [DESIGN.md](../../DESIGN.md#quadri-nello-stile-dei-video). Si riprende il modo di disegnare, mai un'inquadratura o un personaggio.
+- Le scene sono in `packs/render/scenes.js`, le immagini in `packs/art/`, i fregi in `packs/src/choir.tsx` ([ADR 0026](0026-strumenti-per-i-disegni.md)).
 - **Quadri verticali**, 180 × 390 come lo schermo di un telefono: dietro la pagina si vedono interi, non una fetta (richiesta del proprietario del 22/12/2026). Lo Shop ne mostra la fascia centrale, quindi il soggetto passa anche da lì.
 - Solo dati: nessuna modifica all'app o al servizio. Funziona dall'app 0.5.1; dalla 0.5.2 il quadro fa da sfondo.
