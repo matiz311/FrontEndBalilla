@@ -81,6 +81,8 @@ Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti
 
 ## Scheda e temi
 
+I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte, in uno spazio loro, mai dietro il testo e mai durante una partita.
+
 I temi stanno in pacchetti ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Quelli delle città usano solo colori e luoghi della città: mai stemmi, nomi di club o mascotte. Il loro simbolo è l'omino di `TableMan.tsx`.
 
 Una scelta del giocatore è una tinta, mai un colore fisso: le tonalità si calcolano dal tema in `src/lib/palette.ts`. Copertine e cornici usano solo `--card`, `--card-soft`, `--card-mid` e i token del tema. Prima gli abbinamenti pronti, poi le singole scelte.

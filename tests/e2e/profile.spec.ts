@@ -113,3 +113,24 @@ test('temi a pacchetti: si apre un pacchetto, si sceglie un tema, resta dopo il 
   await a.goto('/');
   await expect(a.locator('html')).toHaveAttribute('data-theme', 'napoli');
 });
+
+test('temi d’arte: fregio e quadro sulle pagine, mai durante una partita; nessuna etichetta esce dal riquadro', async ({browser}) => {
+  const a = await device(browser, {viewport: {width: 320, height: 700}});
+  await signup(a, alias('Pittore'));
+  await a.getByRole('link', {name: 'Profilo'}).click();
+  await btn(a, 'Modifica profilo').click();
+  for (const pack of ['Arte antica', 'Arte moderna']) {
+    await btn(a, pack).click();
+    expect(await a.evaluate(() => [...document.querySelectorAll('.theme-pick')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).toEqual([]);
+  }
+  await btn(a, 'Surrealismo').click();
+  await btn(a, 'Annulla').click();
+  await a.getByRole('link', {name: 'Gioca'}).click();
+  await expect(a.locator('.art-frieze')).toBeVisible();
+  await expect(a.locator('.art-scene')).toBeVisible();
+  await a.getByRole('link', {name: /^Amichevole/}).click();
+  await btn(a, 'Inizia l’amichevole').click();
+  await expect(btn(a, 'Gol per la tua squadra')).toBeVisible();
+  await expect(a.locator('.art-frieze')).toBeHidden();
+  await expect(a.locator('.art-scene')).toBeHidden();
+});

@@ -20,6 +20,7 @@ import {Icon} from './icons';
 import {Badge, CardFace, type CardStats} from './PlayerCard';
 import {Link} from './ui';
 import {TableMan} from './TableMan';
+import {ArtScene} from './ThemeArt';
 import {StyleChoice} from './StyleChoice';
 import {systemNotices} from '../lib/alerts';
 import {Busy, Copy, Message, useAction, useNow, useRefreshOnResume} from './ui';
@@ -217,7 +218,7 @@ export function ThemePicker() {
     return (
       <button key={id} type="button" class="theme-pick" aria-pressed={current === id} onClick={() => setTheme(id)}
         style={{background: k['--ground'], color: k['--chalk'], borderColor: k['--line-strong'], '--man-edge': k['--chalk'], '--man-rod': k['--wood']}}>
-        {t.kit ? <span class="theme-man" style={{background: k['--felt']}}><TableMan kit={t.kit} size={44} /></span>
+        {t.art ? <ArtScene id={t.art} class="theme-art" /> : t.kit ? <span class="theme-man" style={{background: k['--felt']}}><TableMan kit={t.kit} size={44} /></span>
           /* A small table in the theme's own colours: felt, wood and the two teams. */
           : <span class="theme-table" aria-hidden="true" style={{background: k['--felt']}}>
             {(['--team-b', '--team-a'] as const).map(team => <i key={team} style={{background: k['--wood']}}>{[0, 1, 2].map(n => <b key={n} style={{background: k[team]}} />)}</i>)}

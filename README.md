@@ -1,5 +1,7 @@
 # FrontEndBalilla
 
+**Ramo feat/temi-arte · 22 dicembre 2026.** Tredici temi nuovi per corrente artistica, con disegni originali ([ADR 0021](docs/adr/0021-temi-d-arte.md)). Vitest 242.
+
 **Release 0.5.0 · 22 dicembre 2026.** Riunisce i rami delle PR #48, #49, #50 e #51. Servizio del pilota aggiornato lo stesso giorno (migrazione 0020).
 
 **Ramo feat/pacchetti-temi · 22 dicembre 2026.** Temi raccolti in quattro pacchetti, venti nuovi nei colori delle città del calcio, senza marchi ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Vitest 203.

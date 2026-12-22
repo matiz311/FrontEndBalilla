@@ -4,13 +4,14 @@
 
 import {store} from './store';
 import {clubThemes, type Kit} from './theme-clubs';
+import {artThemes, type ArtId} from './theme-art';
 
 export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso'
   | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio' | 'astratto'
   | 'napoli' | 'torino-bn' | 'milano-na' | 'milano-rn' | 'bologna' | 'roma-gr' | 'roma-bc' | 'firenze' | 'bergamo' | 'torino-gr' | 'genova' | 'cagliari'
-  | 'como' | 'frosinone' | 'lecce' | 'monza' | 'parma' | 'sassuolo' | 'udine' | 'venezia';
+  | 'como' | 'frosinone' | 'lecce' | 'monza' | 'parma' | 'sassuolo' | 'udine' | 'venezia' | ArtId;
 type Tokens = Record<string, string>;
-export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: the shirt of their symbol. */ kit?: Kit}
+export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: the shirt of their symbol. */ kit?: Kit; /** Art themes only: their drawing. */ art?: ArtId}
 
 const dark = (t: Partial<Tokens>): Tokens => ({
   '--team-a': '#7db7f5', '--team-b': '#f59a7b', '--team-a-text': '#a9d0f9', '--team-b-text': '#f9bba3',
@@ -78,8 +79,8 @@ export const themes: Theme[] = [
     '--up': '#285c31', '--down': '#9e3520', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e5efdc', '--notice-bg': '#f8ebc4',
     '--focus': '#a35f00'}},
   // Abstract (owner's request of 22/12/2026, from a cubist-style poster): cream paper, black lines, slate blue and
-  // burnt orange. The art behind the screens is drawn in styles.css (html[data-theme="astratto"]).
-  {id: 'astratto', label: 'Astratto', scheme: 'light', tokens: {
+  // burnt orange. Its picture is in components/ThemeArt.tsx.
+  {id: 'astratto', label: 'Astratto', scheme: 'light', art: 'astratto', tokens: {
     '--ground': '#efe3c8', '--felt': '#f8f0de', '--felt-alt': '#f4ead3', '--felt-deep': '#e7d8b8', '--line': '#cbb892', '--line-strong': '#1d1d1b',
     '--chalk': '#1d1d1b', '--muted': '#4a463e', '--wood': '#c4561a', '--wood-text': '#9a4212',
     '--team-a': '#56728a', '--team-b': '#d0711f', '--team-a-text': '#3b5468', '--team-b-text': '#8f4510',
@@ -92,13 +93,16 @@ export const themes: Theme[] = [
     '--up': '#1c6a3b', '--down': '#a63f22', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e2efe6', '--notice-bg': '#fbf0cc',
     '--focus': '#b36b00'}},
   ...clubThemes,
+  ...artThemes,
 ];
 
 /** Themes come in packs (ADR 0020): one is opened at a time, so the list stays short. Every theme is in exactly one. */
 export interface ThemePack {id: string; label: string; themes: Theme['id'][]}
 export const packs: ThemePack[] = [
   {id: 'tavoli', label: 'Tavoli', themes: ['tavolo', 'legno', 'rovere', 'cremisi', 'torneo', 'estate', 'argento', 'faggio']},
-  {id: 'atmosfere', label: 'Atmosfere', themes: ['notte', 'oceano', 'neon', 'bordeaux', 'gesso', 'astratto']},
+  {id: 'atmosfere', label: 'Atmosfere', themes: ['notte', 'oceano', 'neon', 'bordeaux', 'gesso']},
+  {id: 'antica', label: 'Arte antica', themes: ['classico', 'bizantino', 'gotico', 'rinascimento', 'barocco', 'neoclassico']},
+  {id: 'moderna', label: 'Arte moderna', themes: ['impressionismo', 'liberty', 'futurismo', 'astratto', 'deco', 'bauhaus', 'surrealismo', 'pop']},
   {id: 'grandi', label: 'I Migliori di Italia', themes: ['napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr']},
   {id: 'citta', label: 'Italia', themes: ['roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari',
     'udine', 'parma', 'lecce', 'sassuolo', 'como', 'monza', 'venezia', 'frosinone']},
