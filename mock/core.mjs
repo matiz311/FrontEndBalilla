@@ -540,11 +540,11 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       const existing = db.requests.get(key);
       if (existing) {
         const m = db.matches.get(existing);
-        if (m.format !== format || m.expiresAt - m.createdAt !== ttlMs) fail(409, 'state_conflict');
+        if (m.format !== format || m.initialTtlMs !== ttlMs) fail(409, 'state_conflict');
         return {matchId: m.matchId, status: refresh(m).status};
       }
       const createdAt = now();
-      const m = {matchId: id(), format, status: 'invited', createdAt, expiresAt: createdAt + ttlMs, version: 1, score: null, decidedAt: null,
+      const m = {matchId: id(), format, status: 'invited', createdAt, initialTtlMs: ttlMs, expiresAt: createdAt + ttlMs, version: 1, score: null, decidedAt: null,
         participants: [{playerId: accountId, team: 'A', slot: 0}], submissions: new Map(), drafts: new Map(), contests: new Set()};
       db.matches.set(m.matchId, m); db.requests.set(key, m.matchId);
       return {matchId: m.matchId, status: m.status};

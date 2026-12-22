@@ -7,7 +7,7 @@
 - `src/`, `android/` e `contract/` contengono l'app e il contratto pubblico. Il telefono del creatore distribuisce i gol ai partecipanti. Il servizio verifica le firme e calcola l'Elo. Nel doppio tutti e quattro dichiarano il risultato e almeno tre punteggi devono coincidere.
 - `site/` e `tools/site-build.mjs` generano la vetrina su GitHub Pages. Il download segue la release pubblicata.
 - `release/app` pubblica gli APK. Il ramo `packs` distribuisce il catalogo dei temi indipendentemente dall'APK.
-- Questa integrazione raccoglie i sorgenti della [0.5.2](https://github.com/matiz311/FrontEndBalilla/releases/tag/v0.5.2) e la vetrina. Le precisazioni sui campi di risposta sono descritte in [Unreleased](CHANGELOG.md#unreleased). La versione installabile resta quella di GitHub Releases.
+- Questa integrazione raccoglie i sorgenti della [0.5.2](https://github.com/matiz311/FrontEndBalilla/releases/tag/v0.5.2) e la vetrina. Le precisazioni sui campi di risposta sono descritte in [Unreleased](CHANGELOG.md#unreleased). La versione installabile resta quella di GitHub Releases. Il mock conserva la durata iniziale quando si ripete la creazione dopo un ingresso o una firma.
 
 ## Cronologia tecnica
 

@@ -9,6 +9,8 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+- Il mock accetta la ripetizione della creazione con la durata iniziale anche dopo il cambio di scadenza del tavolo.
+
 - Allineati il contratto v1, i tipi client e il mock ai campi già restituiti per partite, inviti e notifiche. Precisate la cache della bacheca e le regole del doppio.
 
 ## [0.5.2] - 2026-12-22
