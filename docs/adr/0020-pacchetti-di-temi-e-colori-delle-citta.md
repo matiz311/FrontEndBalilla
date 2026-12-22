@@ -22,3 +22,5 @@ La scelta resta sul telefono. Nessuna modifica al servizio.
 ## Aggiornamento
 
 Con l'[ADR 0022](0022-shop-tavolozze-e-pacchetti-scaricabili.md) i temi passano dal profilo allo Shop e i due pacchetti Amarcord diventano scaricabili.
+
+Con l'[ADR 0023](0023-nomi-e-scudetti-delle-citta.md) i temi prendono il nome della città e uno scudetto originale al posto dell'omino.

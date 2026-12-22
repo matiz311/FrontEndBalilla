@@ -85,7 +85,7 @@ I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un qu
 
 I temi si scelgono nello Shop ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)): elenco verticale, un pacchetto aperto alla volta, niente file orizzontali da scorrere. Un colore scelto per una parte passa sempre da `src/lib/compose.ts`, che ne garantisce il contrasto.
 
-I temi stanno in pacchetti ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Quelli delle città usano solo colori e luoghi della città: mai stemmi, nomi di club o mascotte. Il loro simbolo è l'omino di `TableMan.tsx`.
+I temi stanno in pacchetti ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Quelli delle città hanno il nome della città e uno scudetto nostro (`src/lib/crest.ts`, [ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)): mai stemmi, animali, nomi o monogrammi dei club, mai stemmi comunali.
 
 Una scelta del giocatore è una tinta, mai un colore fisso: le tonalità si calcolano dal tema in `src/lib/palette.ts`. Copertine e cornici usano solo `--card`, `--card-soft`, `--card-mid` e i token del tema. Prima gli abbinamenti pronti, poi le singole scelte.
 

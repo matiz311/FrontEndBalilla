@@ -688,7 +688,8 @@ form > .choice + button.primary { margin-top: 1rem; }
 .theme-pick { text-align: left; overflow-wrap: anywhere; hyphens: auto; }
 .theme-man { display: grid; place-items: center; width: 100%; padding: 4px; border-radius: var(--r-chip); }
 .table-man { flex: none; display: block; }
-.screen-head .table-man { margin-left: auto; }
+.crest { flex: none; display: block; }
+.screen-head .table-man, .screen-head .crest { margin-left: auto; }
 
 /* ---- Art themes (ADR 0021): a frieze above and a picture below the page, never behind the text ---------------------- */
 .art-frieze { height: 16px; margin-top: env(safe-area-inset-top); background-repeat: repeat-x; background-size: auto 16px; }

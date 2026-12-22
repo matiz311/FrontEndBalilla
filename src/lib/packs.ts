@@ -26,7 +26,8 @@ function readTheme(x: unknown): Theme | null {
   }
   if (x.art !== undefined && !(obj(x.art) && svg(x.art.scene) && svg(x.art.frieze))) return null;
   const art = x.art as Theme['art'];
-  return {id: x.id, label: x.label, scheme: x.scheme, tokens, ...(kit && {kit}), ...(art && {art: {scene: art.scene, frieze: art.frieze}})};
+  if (x.crest !== undefined && !svg(x.crest)) return null;
+  return {id: x.id, label: x.label, scheme: x.scheme, tokens, ...(kit && {kit}), ...(x.crest !== undefined && {crest: x.crest}), ...(art && {art: {scene: art.scene, frieze: art.frieze}})};
 }
 /** One wrong theme refuses the whole pack: half a pack is never installed. */
 export function readPack(x: unknown): InstalledPack | null {

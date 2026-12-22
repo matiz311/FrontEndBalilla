@@ -8,7 +8,16 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. Le note per i giocatori, mostrate anche nell'app, sono in [RELEASE_NOTES.it.md](RELEASE_NOTES.it.md).
 
 ## [Unreleased]
+
+## [0.5.2] - 2026-12-22
+
+### Correzioni
+- **Temi delle città:** si chiamano come la città e hanno ognuno uno scudetto originale, al posto dell'omino uguale per tutti ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)). Pacchetti Amarcord v2.
 - **Pacchetto Arte moderna v2:** Bauhaus ridisegnato come tessuto al telaio su fondo nero, perché somigliava ad Astratto. Non richiede una nuova versione dell'app.
+
+### Limiti e verifica
+- Gli scudetti Amarcord arrivano aggiornando i pacchetti dallo Shop. Le città con gli stessi colori restano simili nell'interfaccia.
+- Nessuna modifica al servizio. Test unitari e flussi sul mock; da provare su telefoni fisici.
 
 ## [0.5.1] - 2026-12-22
 

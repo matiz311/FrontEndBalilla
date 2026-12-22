@@ -14,7 +14,7 @@ export type {Kit} from './theme-clubs';
 /** Drawings as SVG text: the picture of the page and the unit of the frieze. */
 export interface ThemeArt {scene: string; frieze: string}
 type Tokens = Record<string, string>;
-export interface Theme {id: string; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: the shirt of their symbol. */ kit?: Kit; /** Art themes only. */ art?: ThemeArt}
+export interface Theme {id: string; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: colours of the shirt, and the crest (packs older than ADR 0023 have none). */ kit?: Kit; crest?: string; /** Art themes only. */ art?: ThemeArt}
 
 const dark = (t: Partial<Tokens>): Tokens => ({
   '--team-a': '#7db7f5', '--team-b': '#f59a7b', '--team-a-text': '#a9d0f9', '--team-b-text': '#f9bba3',

@@ -47,8 +47,17 @@ describe('pacchetti di temi (ADR 0020)', () => {
     expect(new Set(cities.map(t => t.label)).size).toBe(50);
     expect(new Set(cities.map(t => t.tokens['--ground']! + t.tokens['--felt']!)).size, 'nessun tema doppio').toBe(50);
   });
-  it('nessun nome di club o di campionato', () => {
-    const text = [...themes, ...packs].map(x => x.label).join(' ');
-    expect(text).not.toMatch(/juve|napoli|bologna|cagliari|\bcomo\b|frosinone|lecce|monza|parma|sassuolo|udinese|venezia|modena|verona|chievo|brescia|cremon|vicenza|piacenza|carpi|novara|treviso|cesena|\bspal\b|samp|spezia|ancona|ascoli|\bbari\b|benevento|catania|crotone|empoli|livorno|messina|palermo|perugia|pescara|\bpisa\b|reggi|salern|siena|\broma\b|\btorino\b|inter\b|milan\b|lazio|fiorentina|atalanta|genoa|serie a|\bfc\b|\bac\b/i);
+  it('nomi di città, mai di club o di campionato', () => {
+    const text = [...themes, ...packs].map(x => x.label).join(' | ');
+    expect(text).not.toMatch(/juve|inter\b|milan\b|lazio|fiorentina|atalanta|genoa|samp|udinese|cremonese|\bspal\b|chievo|hellas|reggina|salernitana|serie a|calcio|\bfc\b|\bac\b|\bus\b/i);
+  });
+  it('uno scudetto nostro per ogni città, tutti diversi (ADR 0023)', () => {
+    const cities = themes.filter(t => t.kit);
+    for (const t of cities) {
+      expect(t.crest, t.id).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg".*<\/svg>$/);
+      expect(t.crest, t.id).not.toMatch(/NaN|undefined|<text|href/);
+    }
+    expect(new Set(cities.map(t => t.crest)).size).toBe(50);
+    expect(themes.filter(t => !t.kit && t.crest)).toEqual([]);
   });
 });

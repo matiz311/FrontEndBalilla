@@ -4,6 +4,16 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.2 — 22 dicembre 2026
+
+**Ogni città ha il suo scudetto.**
+
+- I temi del calcio si chiamano come la città e hanno cinquanta scudetti disegnati per Balilla, dal Vesuvio alla Lanterna.
+- Bauhaus ha un aspetto nuovo, ispirato ai tessuti al telaio.
+- Apri lo Shop e aggiorna i pacchetti già scaricati per vedere le novità.
+
+**Distribuzione:** GitHub Release v0.5.2, aggiornamento facoltativo dall'app.
+
 ## 0.5.1 — 22 dicembre 2026
 
 **I temi hanno il loro Shop.**

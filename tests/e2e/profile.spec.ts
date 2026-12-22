@@ -105,8 +105,8 @@ test('shop: temi dei pacchetti dell’app, scelta che resta dopo il riavvio', as
   await signup(a, alias('Tifoso'));
   await a.getByRole('link', {name: 'Shop', exact: true}).click();
   await expect(a.getByRole('heading', {name: /^Tavoli/}).getByRole('button')).toHaveAttribute('aria-expanded', 'true');
-  await expect(btn(a, 'Vesuvio azzurro')).toHaveCount(0);
-  for (const [pack, themes] of [[/^Italia/, ['Ponte Vecchio viola', 'Laguna arancioverde']], ['I Migliori di Italia', ['Mole bianconera', 'Vesuvio azzurro']]] as const) {
+  await expect(btn(a, 'Napoli')).toHaveCount(0);
+  for (const [pack, themes] of [[/^Italia/, ['Firenze', 'Venezia']], ['I Migliori di Italia', ['Torino bianconera', 'Napoli']]] as const) {
     await openPack(a, pack);
     for (const t of themes) { await btn(a, t).click(); await expect(btn(a, t)).toHaveAttribute('aria-pressed', 'true'); }
   }
