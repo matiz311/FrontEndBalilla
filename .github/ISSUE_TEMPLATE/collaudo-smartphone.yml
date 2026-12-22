@@ -1,0 +1,62 @@
+name: Esito collaudo su smartphone
+description: Risultati della checklist docs/HUMAN_TESTING.md su un dispositivo
+title: "Collaudo: <dispositivo> — <versione>"
+labels: [collaudo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Non inserire codici di recupero, link con token (#pairing., #share., #transfer.), screenshot con QR validi, alias reali o dati personali.
+  - type: input
+    id: device
+    attributes:
+      label: Dispositivo e sistema
+      placeholder: "es. Pixel 8, Android 15 / iPhone 13, iOS 18.2"
+    validations: {required: true}
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Modalità
+      options: [Browser (Chrome), Browser (Safari), App dalla Home (Android), App dalla Home (iPhone)]
+    validations: {required: true}
+  - type: input
+    id: build
+    attributes:
+      label: Versione e buildId (Profilo → Versione e aggiornamenti)
+      placeholder: "0.1.0 (0.1.0+ci.12.1.abcdef123456)"
+    validations: {required: true}
+  - type: textarea
+    id: results
+    attributes:
+      label: Esiti delle prove
+      description: Una riga per prova della checklist, ✅ / ❌ / non eseguita, con note brevi.
+      value: |
+        | # | Prova | Esito | Note |
+        | --- | --- | --- | --- |
+        | 1 | Installazione | | |
+        | 2 | Registrazione | | |
+        | 3 | Annullamento passkey | | |
+        | 4 | Accesso | | |
+        | 5 | Singolo con QR | | |
+        | 6 | Fotocamera negata | | |
+        | 7 | Invito non valido | | |
+        | 8 | Doppio | | |
+        | 9 | Contestazione | | |
+        | 10 | Risposta persa | | |
+        | 11 | Rete instabile | | |
+        | 12 | Storico e classifica | | |
+        | 13 | Condivisione | | |
+        | 14 | Recupero | | |
+        | 15 | Secondo dispositivo | | |
+        | 16 | Aggiornamento | | |
+        | 17 | Aggiornamento differito | | |
+        | 18 | Rollback | | |
+        | 19 | Accessibilità | | |
+        | 20 | Link diretti e indietro | | |
+        | 21 | Dati sul dispositivo | | |
+    validations: {required: true}
+  - type: textarea
+    id: problems
+    attributes:
+      label: Problemi da riaprire
+      description: Per ogni ❌ i passi per riprodurlo. Verranno aperte issue separate.
