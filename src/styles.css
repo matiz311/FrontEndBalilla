@@ -429,8 +429,8 @@ body.in-game main { padding-bottom: calc(clamp(96px, 16svh, 168px) + 52px + 2rem
 
 /* ---- Profile and player card (BackendBalilla ADR 0025, 0026) ------------------------------------------------------ */
 .tag { color: var(--muted); font-weight: 400; margin-left: 0.15rem; font-variant-numeric: tabular-nums; }
-.player-card { --card: var(--team-a); background: var(--felt); border-radius: var(--r-group); overflow: hidden; margin: 0 0 0.75rem; padding: 0 1rem 1rem; }
-.pc-cover { margin: 0 -1rem; height: 84px; background: color-mix(in srgb, var(--card) 38%, var(--felt-deep)); }
+.player-card { --card: var(--wood); --card-soft: var(--felt-deep); --card-mid: var(--line-strong); background: var(--felt); border-radius: var(--r-group); overflow: hidden; margin: 0 0 0.75rem; padding: 0 1rem 1rem; }
+.pc-cover { margin: 0 -1rem; height: 84px; background: var(--card-soft); }
 .pc-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .player-card.compact .pc-cover { height: 56px; }
 .pc-head { display: flex; align-items: flex-end; gap: 0.85rem; margin-top: -36px; }
@@ -474,7 +474,7 @@ body.in-game main { padding-bottom: calc(clamp(96px, 16svh, 168px) + 52px + 2rem
 .choice { border: 0; padding: 0; margin: 0.75rem 0 0; min-width: 0; }
 .choice legend { font-weight: 700; padding: 0; margin-bottom: 0.4rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-button.chip { width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0.35rem 0.8rem; font-size: 0.9375rem; font-weight: 400;
+button.chip { width: auto; min-width: 48px; min-height: 44px; margin: 0; padding: 0.35rem 0.8rem; font-size: 0.9375rem; font-weight: 400;
   background: transparent; border-color: var(--line-strong); }
 button.chip[aria-pressed="true"], button.chip[aria-checked="true"] { background: var(--chalk); color: var(--ground); border-color: var(--chalk); font-weight: 700; }
 .avatar-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; }
@@ -536,10 +536,10 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 
 /* ---- One phone for the whole table (owner, 21/12/2026) ----------------------------------------------------------- */
 .solo-name { justify-content: center; margin: 0.25rem 0; }
-.dock-row button.goal-small { border: 2px solid currentColor; background: transparent; font-weight: 700; }
-.dock-row button.goal-small.team-A { color: var(--team-a-text); }
-.dock-row button.goal-small.team-B { color: var(--team-b-text); }
-.dock-row button.goal-small .goal-sub { color: var(--muted); max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+
+
+
+
 
 /* ---- Redesign essenziale (ADR 0017): tiles and first-launch tutorial ---------------------------------------------- */
 .big-actions button { justify-items: center; text-align: center; min-height: 104px; }
@@ -548,7 +548,7 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 .tiles > button, .tiles > a.button { margin: 0; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 0.35rem; text-align: center; font-weight: 700; }
 .tiles svg { width: 30px; height: 30px; }
-.tiles .button.secondary svg { color: var(--team-b-text); }
+.tiles .button.secondary svg { color: var(--wood-text); }
 .paste-row { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
 .paste-row input { flex: 1; margin: 0; }
 .paste-row button { flex: none; width: auto; margin: 0; }
@@ -573,29 +573,41 @@ button.fav.on svg, button[aria-pressed="true"] > svg { fill: currentColor; }
 .pc-emblems { list-style: none; display: flex; gap: 0.4rem; margin: 0.6rem 0 0; padding: 0; }
 .pc-emblems li { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--felt-deep); color: var(--wood-text); }
 .pc-bio { font-style: italic; color: var(--chalk); overflow-wrap: anywhere; }
-/* Frames: a second ring outside the felt one. */
-.pc-badge.frame-gold { box-shadow: 0 0 0 3px #e0b44a, 0 0 0 5px #8a6a1f; }
-.pc-badge.frame-silver { box-shadow: 0 0 0 3px #d5dbe2, 0 0 0 5px #7c8794; }
-.pc-badge.frame-bronze { box-shadow: 0 0 0 3px #c98a4f, 0 0 0 5px #6e4520; }
-.pc-badge.frame-wood { box-shadow: 0 0 0 3px var(--wood), 0 0 0 5px color-mix(in srgb, var(--wood) 55%, black); }
-.pc-badge.frame-neon { box-shadow: 0 0 0 3px #ff4fb3, 0 0 12px 4px #33e1ff; }
-.pc-badge.frame-team { box-shadow: 0 0 0 3px var(--card), 0 0 0 5px color-mix(in srgb, var(--card) 50%, black); }
-/* Drawn covers, from the card colour: no image to download or exchange. */
-.pc-cover.pattern-stripes { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--card) 55%, var(--felt-deep)) 0 14px, color-mix(in srgb, var(--card) 30%, var(--felt-deep)) 14px 28px); }
-.pc-cover.pattern-dots { background: radial-gradient(color-mix(in srgb, var(--card) 70%, white) 2.5px, transparent 3px) 0 0 / 16px 16px, color-mix(in srgb, var(--card) 35%, var(--felt-deep)); }
-.pc-cover.pattern-pitch { background: linear-gradient(90deg, transparent calc(50% - 1px), rgba(255,255,255,.55) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
-  radial-gradient(circle at 50% 50%, transparent 22px, rgba(255,255,255,.55) 23px 24px, transparent 25px), repeating-linear-gradient(90deg, #1d6a47 0 24px, #237a52 24px 48px); }
-.pc-cover.pattern-gradient { background: linear-gradient(120deg, var(--card), color-mix(in srgb, var(--card) 25%, var(--felt-deep)) 70%); }
-.pc-cover.pattern-carbon { background: linear-gradient(45deg, #1b1d22 25%, transparent 25% 75%, #1b1d22 75%) 0 0 / 10px 10px,
-  linear-gradient(45deg, #1b1d22 25%, transparent 25% 75%, #1b1d22 75%) 5px 5px / 10px 10px, #2a2d34; }
-.pc-cover.pattern-waves { background: radial-gradient(circle at 50% 100%, transparent 11px, color-mix(in srgb, var(--card) 60%, var(--felt-deep)) 12px 15px, transparent 16px) 0 0 / 30px 18px,
-  color-mix(in srgb, var(--card) 30%, var(--felt-deep)); }
+/* Frames: one flat ring outside the felt one. Metals keep their colour; the rest follows theme and card (ADR 0019). */
+.pc-badge.frame-gold { box-shadow: 0 0 0 3px #d9ab3c; }
+.pc-badge.frame-silver { box-shadow: 0 0 0 3px #a9b2bd; }
+.pc-badge.frame-bronze { box-shadow: 0 0 0 3px #b97a42; }
+.pc-badge.frame-wood { box-shadow: 0 0 0 3px var(--wood); }
+.pc-badge.frame-neon { box-shadow: 0 0 0 3px var(--wood-text); }
+.pc-badge.frame-team { box-shadow: 0 0 0 3px var(--card); }
+/* Drawn covers: always two tones of the card colour on the current theme, so no cover fights the screen around it. */
+.pc-cover.pattern-stripes { background: repeating-linear-gradient(135deg, var(--card-mid) 0 12px, var(--card-soft) 12px 28px); }
+.pc-cover.pattern-dots { background: radial-gradient(var(--card-mid) 3px, transparent 3.5px) 0 0 / 18px 18px, var(--card-soft); }
+.pc-cover.pattern-pitch { background: linear-gradient(90deg, transparent calc(50% - 1px), var(--card) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+  radial-gradient(circle at 50% 50%, transparent 21px, var(--card) 22px 24px, transparent 25px), repeating-linear-gradient(90deg, var(--card-soft) 0 32px, color-mix(in srgb, var(--card-mid) 35%, var(--card-soft)) 32px 64px); }
+.pc-cover.pattern-gradient { background: linear-gradient(115deg, var(--card-mid) 0 42%, var(--card) 42% 45%, var(--card-soft) 45%); }
+.pc-cover.pattern-carbon { background: linear-gradient(45deg, var(--card-mid) 25%, transparent 25% 75%, var(--card-mid) 75%) 0 0 / 12px 12px,
+  linear-gradient(45deg, var(--card-mid) 25%, transparent 25% 75%, var(--card-mid) 75%) 6px 6px / 12px 12px, var(--card-soft); }
+.pc-cover.pattern-waves { background: radial-gradient(circle at 50% 100%, transparent 11px, var(--card-mid) 12px 15px, transparent 16px) 0 0 / 30px 18px, var(--card-soft); }
+.pc-cover.pattern-abstract { background:
+  radial-gradient(circle at 78% 50%, var(--card-soft) 0 8px, var(--card) 9px 18px, var(--card-soft) 19px 24px, var(--card-mid) 25px 28px, transparent 29px),
+  linear-gradient(90deg, var(--card-mid) 0 16%, var(--card-soft) 16% 22%, var(--card) 22% 30%, var(--card-soft) 30% 60%, var(--card-mid) 60% 62%, var(--card-soft) 62%); }
+.pc-learning { margin: 0.75rem 0 0; color: var(--muted); }
+.pc-learning strong { color: var(--chalk); }
+.look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+button.look-pick { margin: 0; padding: 0 0 0.5rem; min-width: 0; min-height: 96px; overflow: hidden; display: grid; justify-items: center; background: var(--felt); border: 1px solid var(--line-strong); }
+.look-pick .pc-cover { width: 100%; height: 44px; margin: 0; }
+.look-pick .pc-badge { width: 36px; height: 36px; margin-top: -18px; font-size: 1.1rem; }
+.look-pick .look-name { margin-top: 0.4rem; font-size: 0.9375rem; }
+button.look-pick[aria-pressed="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.5rem; }
 .theme-pick { margin: 0; min-height: 64px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0.35rem;
   border: 2px solid; border-radius: var(--r-control); padding: 0.5rem 0.65rem; font-weight: 700; text-align: left; }
 .theme-pick[aria-pressed="true"] { outline: 3px solid var(--focus); outline-offset: 2px; }
-.theme-dots { display: flex; gap: 0.25rem; }
-.theme-dots i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(127,127,127,.5); }
+.theme-table { display: grid; gap: 6px; width: 100%; padding: 6px; border-radius: var(--r-chip); }
+.theme-table i { height: 3px; display: flex; align-items: center; justify-content: space-evenly; }
+.theme-table b { width: 9px; height: 9px; border-radius: 3px; }
+.panel h3 + .theme-grid { margin-bottom: 0.75rem; }
 @media (prefers-reduced-motion: no-preference) { .app { transition: background-color 0.2s; } }
 
 /* ---- Theme «Astratto» (22/12/2026): flat shapes of a cubist poster behind every screen, never behind text ---------- */
@@ -608,7 +620,74 @@ html[data-theme="astratto"] body {
   background-attachment: fixed;
 }
 html[data-theme="astratto"] .panel, html[data-theme="astratto"] .group { border: 2px solid var(--line-strong); }
-.pc-cover.pattern-abstract { background:
-  radial-gradient(circle at 78% 50%, #efe3c8 0 10px, #c4561a 11px 20px, #efe3c8 21px 26px, #1d1d1b 27px 29px, transparent 30px),
-  radial-gradient(circle at 24% 120%, #1d1d1b 0 34px, transparent 35px),
-  linear-gradient(90deg, #56728a 0 18%, #efe3c8 18% 22%, #d0711f 22% 34%, #1d1d1b 34% 35%, #e7d8b8 35% 62%, #1d1d1b 62% 63%, #56728a 63% 100%); }
+
+/* ---- The phone as the table's scoreboard (ADR 0019): two equal halves, one «Gol» each ----------------------------- */
+body.in-duel.in-game main { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
+body.in-duel .screen-head h1 { margin: 0; font-size: 1.125rem; }
+body.in-duel .live { display: block; }
+.duel { display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); gap: 0.4rem; min-height: max(26rem, calc(100svh - 5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))); margin: 0 0 1rem; }
+.duel-half { display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; min-width: 0; }
+.duel-half.far { flex-direction: column-reverse; }
+.duel-score { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(0.3rem, 1.2svh, 0.75rem); background: var(--felt); border-radius: 5px; padding: 0.6rem 0; }
+.duel-name { margin: 0; padding: 0 0.9rem; text-align: center; display: grid; line-height: 1.25; }
+.duel-name .sub { color: var(--muted); font-size: 0.875rem; }
+.duel .board-goals { font-size: clamp(3.5rem, min(34vw, 15svh), 9rem); }
+.duel button.goal { flex: none; margin: 0; width: 100%; min-width: 0; min-height: clamp(84px, 15svh, 150px); border: 0; border-radius: var(--r-group); color: var(--ground);
+  font: 800 clamp(2.2rem, 1.7rem + 3vw, 3.2rem)/1 var(--display); letter-spacing: 0.02em; }
+.duel button.goal.team-A { background: var(--team-a); }
+.duel button.goal.team-B { background: var(--team-b); }
+.duel button.goal:disabled { background: transparent; color: var(--muted); border: 2px dashed var(--line-strong); opacity: 1; }
+.duel-elsewhere { flex: none; margin: 0; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; border: 2px dashed var(--line-strong); border-radius: var(--r-group); color: var(--muted); }
+.duel-mid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; }
+.duel-mid button { margin: 0; width: auto; min-width: 0; min-height: 48px; padding: 0.2rem 0.6rem; border-color: transparent; font-size: 0.9375rem; line-height: 1.1; display: flex; align-items: center; gap: 0.4rem; text-align: left; }
+.duel-mid .turn { justify-self: end; }
+.duel-mid .turn[aria-pressed="true"] { border-color: var(--wood); }
+.duel-mid .turn[aria-pressed="true"] svg { fill: none; }
+.duel-mid .ball { width: 20px; height: 20px; border-radius: 50%; background: var(--chalk); }
+.chip-state { padding: 0.3rem 0.75rem; border-radius: var(--r-chip); background: var(--chalk); color: var(--ground); font-weight: 700; font-size: 0.875rem; white-space: nowrap; }
+@media (orientation: portrait) { .duel.flip .far { flex-direction: column; transform: rotate(180deg); } }
+@media (orientation: landscape) {
+  .duel { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); min-height: max(15rem, calc(100svh - 4.5rem)); }
+  .duel-half.far { flex-direction: column; }
+  .duel-mid { grid-template-columns: auto; align-content: center; justify-items: center; }
+  .duel-mid button { flex-direction: column; text-align: center; }
+  .duel-mid .turn { display: none; }
+  .duel .board-goals { font-size: clamp(3rem, min(16vw, 30svh), 11rem); }
+}
+
+/* Won: the two buttons leave their room to the one action left, and nothing hides the bead counters. */
+.live:has(.goal-dock.finished) .duel button.goal { display: none; }
+.live:has(.goal-dock.finished) .duel { min-height: min(26rem, calc(100svh - 17rem)); }
+body.in-duel.in-game main:has(.goal-dock.finished) { padding-bottom: calc(13rem + env(safe-area-inset-bottom)); }
+.choice + form > .panel:first-of-type, .choice + form > datalist + .panel { margin-top: 1rem; }
+form > .choice + button.primary { margin-top: 1rem; }
+
+/* ---- Notices, line-up, teams, training (ADR 0019) ------------------------------------------------------------------ */
+.alert-bar { position: sticky; top: 0; z-index: 5; background: var(--notice-bg); border-bottom: 2px solid var(--wood); padding: max(0.6rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.6rem max(1rem, env(safe-area-inset-left)); }
+.alert-in { max-width: 40rem; margin: 0 auto; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.35rem 0.6rem; }
+.alert-in p { margin: 0; overflow-wrap: anywhere; }
+.alert-actions { grid-column: 1 / -1; display: flex; gap: 0.5rem; }
+.alert-actions button { margin: 0; width: auto; min-width: 0; flex: 1 1 auto; }
+.alert-actions button.link { flex: none; padding-inline: 0.5rem; }
+.alert-in .error { grid-column: 1 / -1; }
+.lineup-side + .lineup-side { border-top: 1px solid var(--line); margin-top: 0.75rem; }
+.lineup-side .chips .chip { flex: 1 1 8rem; }
+.lineup-name { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; }
+.lineup-name .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sub-role { margin-left: 0.4rem; color: var(--muted); font-size: 0.875rem; }
+.side-names { color: var(--muted); }
+.team-card h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.team-card ul { list-style: none; margin: 0; padding: 0; }
+.team-card li { display: flex; align-items: center; gap: 0.5rem; min-height: 36px; }
+.team-card li .grow { flex: 1; min-width: 0; }
+.team-card .pc-actions { margin: 0.75rem 0 0; }
+.choice > input { margin-top: 0.5rem; }
+.form-title { margin: 1rem 0 0.4rem; color: var(--muted); font-size: 0.875rem; }
+.form { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; }
+.result-badge.draw { background: var(--muted); }
+.split { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.split caption { text-align: left; font-weight: 700; padding-bottom: 0.25rem; }
+.split th, .split td { padding: 0.45rem 0; text-align: right; font-weight: 400; }
+.split thead th { color: var(--muted); font-size: 0.8125rem; }
+.split th:first-child { text-align: left; overflow-wrap: anywhere; }
+.split tbody tr { border-top: 1px solid var(--line); }

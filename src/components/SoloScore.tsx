@@ -2,7 +2,7 @@ import {useEffect, useState} from 'preact/hooks';
 import {teamLabel} from '../lib/format';
 import {gameState, stateText} from '../lib/game';
 import type {Team} from '../lib/types';
-import {Goals, Rod, Tens} from './LiveScore';
+import {DuelBoard} from './Duel';
 
 // One phone keeps the score for the whole table (owner, 21/12/2026): the friendly match, and the friends' match where the
 // creator scores for everybody and signs first (BackendBalilla ADR 0027). The taps stay on this phone until the end, so a
@@ -25,8 +25,8 @@ export const soloScore = (taps: SoloTap[]): [number, number] =>
 
 const other = (t: Team): Team => t === 'A' ? 'B' : 'A';
 
-export function SoloScoreboard({id, mine, names, closeLabel, onTap, onClose}: {
-  id: string; mine: Team; names: Record<Team, string>; closeLabel: string;
+export function SoloScoreboard({id, mine, names, details, closeLabel, onTap, onClose}: {
+  id: string; mine: Team; names: Record<Team, string>; details?: Partial<Record<Team, string>>; closeLabel: string;
   onTap?: () => void; onClose: (score: [number, number], startedAt: number) => void;
 }) {
   const [state, set] = useState<SoloState>(() => readSolo(id) ?? {taps: [], startedAt: Date.now()});
@@ -60,23 +60,10 @@ export function SoloScoreboard({id, mine, names, closeLabel, onTap, onClose}: {
   return (
     <section class="live" aria-labelledby="solo-title">
       <h2 id="solo-title" class="sr-only">Segnapunti</h2>
-      <div class="table-side">
-        <p class="board-name solo-name">{names[theirs]}</p>
-        <div class="table-board" role="group" aria-label="Punteggio">
-          <div class="board-half">
-            <Goals team={theirs} value={value(theirs)} />
-            <Tens team={theirs} value={value(theirs)} />
-            <Rod team={theirs} value={value(theirs)} />
-          </div>
-          <div class="board-mid" aria-hidden="true">{chip ? <span class="chip">{chip}</span> : <span class="ball" />}</div>
-          <div class="board-half">
-            <Rod team={mine} value={value(mine)} />
-            <Tens team={mine} value={value(mine)} />
-            <Goals team={mine} value={value(mine)} />
-          </div>
-        </div>
-        <p class="board-name solo-name">{names[mine]}</p>
-      </div>
+      <DuelBoard chip={chip}
+        theirs={{team: theirs, name: names[theirs], detail: details?.[theirs], value: value(theirs), label: `Gol per ${names[theirs]}`, onGoal: finished ? null : () => tap(theirs)}}
+        mine={{team: mine, name: names[mine], detail: details?.[mine], value: value(mine), label: 'Gol per la tua squadra', onGoal: finished ? null : () => tap(mine)}}
+        undo={{label: last ? `Annulla l’ultimo gol (${names[last.team]})` : 'Annulla l’ultimo gol', sub: last ? `−1 ${last.team}` : '—', run: last ? undo : null}} />
       <div class="controls-side">
         <p class="sr-only" aria-live="polite">{names.A} {a}, {names.B} {b}</p>
         {said && <p class={`game-state${'leader' in game ? ` team-${game.leader}` : ''}`} role="status">{said}</p>}
@@ -90,29 +77,16 @@ export function SoloScoreboard({id, mine, names, closeLabel, onTap, onClose}: {
           </div>
         ) : <button type="button" class="link" onClick={() => setConfirming(true)}>Chiudi la partita ora</button>)}
       </div>
-      <div class={`goal-dock${finished ? ' finished' : ''}`} role="group" aria-label={finished ? 'Fine partita' : 'Segna'}>
-        {finished && 'leader' in game ? (
+      {finished && 'leader' in game && (
+        <div class="goal-dock finished" role="group" aria-label="Fine partita">
           <div class="end-card">
             <p class="end-title"><strong class={`team-${game.leader === 'A' ? 'a' : 'b'}-text`}>Vince {names[game.leader]}</strong>
               <span class="num end-score">{a} – {b}</span></p>
             <button type="button" class="primary" onClick={close}>{closeLabel}</button>
             <button type="button" class="link" onClick={undo}>Annulla l’ultimo gol</button>
           </div>
-        ) : (
-          <div class="dock-row">
-            <div class="dock-side">
-              <button type="button" class="undo" disabled={!last} onClick={undo}
-                aria-label={last ? `Annulla l’ultimo gol (${names[last.team]})` : 'Annulla l’ultimo gol'}>
-                Annulla<span class="goal-sub">{last ? `−1 ${last.team}` : '—'}</span>
-              </button>
-              <button type="button" class={`goal-small team-${theirs}`} onClick={() => tap(theirs)} aria-label={`Gol per ${names[theirs]}`}>
-                Gol {theirs}<span class="goal-sub">{names[theirs]}</span>
-              </button>
-            </div>
-            <button type="button" class={`goal team-${mine}`} onClick={() => tap(mine)} aria-label="Gol per la tua squadra">Gol</button>
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

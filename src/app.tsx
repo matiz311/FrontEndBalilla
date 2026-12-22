@@ -14,6 +14,8 @@ import {Play} from './screens/Play';
 import {Profile} from './screens/Profile';
 import {Friends} from './screens/Friends';
 import {Friendly} from './screens/Friendly';
+import {Teams} from './screens/Teams';
+import {Alerts} from './components/Alerts';
 import {Shared} from './screens/Shared';
 import {Info, Privacy, Terms} from './screens/Info';
 import {UpdateBanner} from './components/Updates';
@@ -22,7 +24,7 @@ import {Icon, type IconName} from './components/icons';
 
 const tabs: Array<{to: Route; label: string; icon: IconName; match: Route['name'][]}> = [
   {to: {name: 'play'}, label: 'Gioca', icon: 'play', match: ['play', 'home', 'match', 'invite']},
-  {to: {name: 'friends'}, label: 'Amici', icon: 'friends', match: ['friends']},
+  {to: {name: 'friends'}, label: 'Amici', icon: 'friends', match: ['friends', 'teams']},
   {to: {name: 'history'}, label: 'Storico', icon: 'history', match: ['history']},
   {to: {name: 'leaderboard'}, label: 'Classifica', icon: 'ranking', match: ['leaderboard']},
   {to: {name: 'profile'}, label: 'Profilo', icon: 'profile', match: ['profile']},
@@ -49,9 +51,10 @@ export function App() {
     case 'home': case 'play': case 'access': content = <Play />; break;
     case 'match': content = <Match key={r.matchId} matchId={r.matchId} />; break;
     case 'invite': content = <Invite key={visit} />; break;
-    case 'history': content = <History />; break;
+    case 'history': content = <History key={r.tab ?? 'all'} initial={r.tab} />; break;
     case 'leaderboard': content = <Leaderboard />; break;
     case 'friends': content = <Friends />; break;
+    case 'teams': content = <Teams />; break;
     case 'friendly': content = <Friendly />; break;
     case 'profile': content = <Profile />; break;
     default: content = <section class="screen"><h1>Pagina non trovata</h1><Link to={{name: 'play'}}>Torna a Gioca</Link></section>;
@@ -63,6 +66,7 @@ export function App() {
       {!online && <p class="offline" role="status">Sei offline.</p>}
       {import.meta.env.VITE_BALILLA_PREVIEW === '1' && <p class="preview-banner" role="note">Anteprima con dati sintetici: nessun collegamento al servizio reale, tutto si azzera ricaricando.</p>}
       <UpdateBanner />
+      {s && !publicView && <Alerts key={s.accountId} account={s.accountId} />}
       <main id="main">{content}</main>
       {s && <TutorialHost auto={!publicView} />}
       {s && !publicView && (

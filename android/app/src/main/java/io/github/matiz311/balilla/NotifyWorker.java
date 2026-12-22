@@ -37,6 +37,8 @@ public final class NotifyWorker extends Worker {
         SharedPreferences p = BalillaNotifyPlugin.prefs(c);
         String token = p.getString("token", null), base = p.getString("url", null);
         if (token == null || base == null) return Result.success();
+        // Notifications off: nothing is shown and nothing is marked as shown, so it rings once they are turned on.
+        if (!NotificationManagerCompat.from(c).areNotificationsEnabled()) return Result.success();
         HttpURLConnection http = null;
         try {
             http = (HttpURLConnection) new URL(base + "/notify/pending").openConnection();
@@ -73,6 +75,14 @@ public final class NotifyWorker extends Worker {
                 now.add(key);
                 if (!seen.contains(key)) showRequest(c, who);
             }
+            // Matches a friend has just started with this player (ADR 0019): the tap opens the scoreboard.
+            JSONArray tables = response.optJSONArray("tables");
+            if (tables != null) for (int i = 0; i < tables.length(); i++) {
+                JSONObject t = tables.getJSONObject(i);
+                String key = "tab:" + t.getString("matchId");
+                now.add(key);
+                if (!seen.contains(key)) showTable(c, t);
+            }
             p.edit().putStringSet("seen", now).apply(); // forget matches already signed or closed
             return Result.success();
         } catch (Exception e) {
@@ -88,6 +98,21 @@ public final class NotifyWorker extends Worker {
         int n, total = 0;
         while ((n = in.read(buf)) > 0 && (total += n) < 65536) out.write(buf, 0, n);
         return out.toString("UTF-8");
+    }
+
+    private static void showTable(Context c, JSONObject t) throws Exception {
+        channel(c);
+        String id = t.getString("matchId"), who = t.isNull("alias") ? "Un amico" : t.getString("alias");
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("balilla://partita?id=" + Uri.encode(id)), c, MainActivity.class);
+        PendingIntent tap = PendingIntent.getActivity(c, ("tab:" + id).hashCode(), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        NotificationCompat.Builder n = new NotificationCompat.Builder(c, CHANNEL)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(who + " ha iniziato una partita con te")
+            .setContentText("Tocca per segnare i tuoi gol")
+            .setContentIntent(tap)
+            .setAutoCancel(true);
+        // The same number as the later «Partita firmata: confermi?», which takes its place.
+        try { NotificationManagerCompat.from(c).notify(id.hashCode(), n.build()); } catch (SecurityException ignored) { /* permission off */ }
     }
 
     private static void showRequest(Context c, String who) {

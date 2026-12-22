@@ -15,17 +15,27 @@ export interface PublicParticipant {alias: string | null; tag?: number | null; t
 export type MatchKind = 'ranked' | 'friends';
 /** In a friends' match, the score signed by the creator, shown to the friends who still have to confirm it. */
 export interface Proposal {score: [number, number]; alias: string | null; tag?: number | null; signedAt: number}
+/** How one side plays (BackendBalilla ADR 0030): shown name, linked team and, in a 2v2, the seat that attacks. */
+export interface Lineup {team: Team; name: string; teamId: string | null; attackerSlot: 0 | 1 | null}
+export type PlayRole = 'attack' | 'defence';
+export interface TeamMember {playerId: string | null; alias: string | null; tag: number | null; label: string; role: PlayRole | null; me: boolean}
+export interface TeamRecord {played: number; won: number}
+/** A team as an entity of its own: its owner names it, edits it and deletes it; a linked friend sees it. */
+export interface SavedTeam {id: string; name: string; mine: boolean; updatedAt: number; members: TeamMember[]; matches: TeamRecord; friendly: TeamRecord}
+export interface TeamMemberInput {me?: true; alias?: string; label?: string; role?: PlayRole | null}
 export interface MatchDetail {
   matchId: string; format: Format; kind?: MatchKind; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
-  score: [number, number] | null; submittedByMe: boolean; participants: Participant[]; proposal?: Proposal | null;
+  score: [number, number] | null; submittedByMe: boolean; participants: Participant[]; proposal?: Proposal | null; lineups?: Lineup[];
 }
 export interface MatchSummary {
   matchId: string; format: Format; kind?: MatchKind; toConfirm?: boolean; status: MatchStatus; createdAt: number; expiresAt: number; team: Team;
-  score: [number, number] | null; decidedAt: number | null; participants: PublicParticipant[];
+  score: [number, number] | null; decidedAt: number | null; participants: PublicParticipant[]; lineups?: Lineup[];
 }
 /** Friendly match: no Elo, no other signature, the other places need no account (BackendBalilla ADR 0027). */
 export interface FriendlyMatch {
   id: string; format: Format; team: Team; names: string[]; score: [number, number]; startedAt: number; endedAt: number;
+  /** In seat order: the owner, then the places as in `names`. */
+  roles?: (PlayRole | null)[]; teamNames?: string[]; teamId?: string; style?: string;
 }
 export interface HistoryItem {
   eventSeq: number; matchId: string; decidedAt: number; team: Team; score: [number, number] | null; voided: boolean;
@@ -93,5 +103,7 @@ export interface SeatInvite {
   id: string; direction: 'sent'|'received'; alias: string; tag?: number; matchId: string; format: Format;
   team: Team; slot: number; expiresAt: number;
 }
-export interface SocialList {contacts: Contact[]; invites: SeatInvite[]}
+/** A match a friend has just started with me at the table (BackendBalilla ADR 0030); absent from older services. */
+export interface TableNotice {matchId: string; format: Format; alias: string | null; tag: number | null}
+export interface SocialList {contacts: Contact[]; invites: SeatInvite[]; tables?: TableNotice[]}
 export interface SocialReply {revision: string; data: SocialList|null}

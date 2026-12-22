@@ -12,7 +12,7 @@ async function layoutProblems(page: Page, name: string): Promise<string[]> {
     const out: string[] = [];
     const doc = document.documentElement;
     if (doc.scrollWidth > doc.clientWidth + 1) out.push(`${screen}: horizontal overflow ${doc.scrollWidth} > ${doc.clientWidth}`);
-    const targets = document.querySelectorAll<HTMLElement>('button, [role=tab], .tabbar a, a.back, a.item, summary, label.check, input:not([type=checkbox]):not([type=radio]), textarea, select');
+    const targets = document.querySelectorAll<HTMLElement>('button, [role=tab], .tabbar a, a.back, a.item, summary, label.check, input:not([type=checkbox]):not([type=radio]):not(.sr-only), textarea, select');
     for (const el of targets) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
@@ -50,6 +50,17 @@ test('layout e bersagli tattili sulle schermate con accesso', async ({browser, b
     await page.waitForLoadState('networkidle');
     found.push(...await layoutProblems(page, tab.toLowerCase()));
   }
+  await page.getByRole('button', {name: 'Modifica profilo'}).click();
+  found.push(...await layoutProblems(page, 'modifica profilo'));
+  await page.getByRole('button', {name: 'Annulla', exact: true}).click();
+  await page.getByRole('link', {name: 'Gioca'}).click();
+  await page.getByRole('link', {name: /^Amichevole/}).click();
+  await page.getByRole('button', {name: 'Doppio'}).click();
+  found.push(...await layoutProblems(page, 'amichevole'));
+  await page.getByRole('button', {name: 'Inizia l’amichevole'}).click();
+  found.push(...await layoutProblems(page, 'segnapunti a due lati'));
+  await page.getByRole('link', {name: 'Indietro'}).click();
+  await page.getByRole('link', {name: 'Profilo'}).click();
   // The bottom navigation must not cover the last control of a long page.
   const last = page.getByRole('button', {name: 'Esci'});
   await last.scrollIntoViewIfNeeded();

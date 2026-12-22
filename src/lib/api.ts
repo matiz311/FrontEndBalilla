@@ -1,4 +1,4 @@
-import type {AliasChanged,SocialReply,ContactAction,CardReply,PlayerCard,Visibility} from './types';
+import type {AliasChanged,SocialReply,ContactAction,CardReply,PlayerCard,Visibility, Lineup, SavedTeam, TeamMemberInput} from './types';
 import {beginCritical} from './critical';
 import {apiBase, native} from './platform';
 import {installed} from './release';
@@ -150,6 +150,14 @@ export function createApi(transport: Transport = defaultTransport()) {
       call<{id: string}>('POST', '/friendly', {bearer: s, body: {...f} as unknown as Json}),
     myFriendly: (s: string, cursor?: string | null, limit?: number) => call<Page<FriendlyMatch>>('GET', '/me/friendly', {bearer: s, query: page(cursor, limit)}),
     deleteFriendly: (s: string, id: string) => call<{deleted: boolean}>('POST', '/friendly/delete', {bearer: s, body: {id}}),
+
+    // Teams and line-ups (BackendBalilla ADR 0030)
+    myTeams: (s: string) => call<{items: SavedTeam[]}>('GET', '/me/teams', {bearer: s}),
+    saveTeam: (s: string, id: string, name: string, members: TeamMemberInput[]) =>
+      call<{id: string}>('POST', '/teams', {bearer: s, body: {id, name, members} as unknown as Json}),
+    removeTeam: (s: string, id: string) => call<{removed: boolean}>('POST', '/teams/remove', {bearer: s, body: {id}}),
+    setLineup: (s: string, matchId: string, l: Lineup) =>
+      call<{matchId: string; lineups: Lineup[]}>('POST', `/matches/${encodeURIComponent(matchId)}/lineup`, {bearer: s, body: {...l}}),
 
     // Shares
     createShare: (s: string, scope: ShareScope, subjectId?: string) =>

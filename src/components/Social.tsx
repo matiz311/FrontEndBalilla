@@ -7,7 +7,8 @@ import {session} from '../lib/session';
 import {useStore} from '../lib/store';
 import {avatars, colors, frames, handle, hands, patterns, roles, shots, tagText, titles, thumbnail, comparisons, changeContact, social, syncSocial, staleSocial} from '../lib/social';
 import {cardByHandle, emptyCard, myCard, onCards, saveMyCard, seenCards, MOTTO_MAX, type Emblem, type LocalCard} from '../lib/cards';
-import {onTheme, savedTheme, setTheme, resolve, themeChoices, themes, type ThemeId} from '../lib/theme';
+import {onTheme, savedTheme, setTheme, resolve, shown as shownTheme, themeChoices, themes, type ThemeId} from '../lib/theme';
+import {LOOKS, lookOf, tones} from '../lib/palette';
 import {liveSessions} from '../lib/p2p/session';
 import {forgetViews, invalidateMatches, myHistory} from '../lib/views';
 import {inviteTokens} from '../lib/drafts';
@@ -17,6 +18,9 @@ import type {Avatar, CardColor, Contact, ContactAction, HistoryItem, Profile, Se
 import type {Seat} from '../lib/roster';
 import {Icon} from './icons';
 import {Badge, CardFace, type CardStats} from './PlayerCard';
+import {Link} from './ui';
+import {StyleChoice} from './StyleChoice';
+import {systemNotices} from '../lib/alerts';
 import {Busy, Copy, Message, useAction, useNow, useRefreshOnResume} from './ui';
 
 const actions: Record<ContactAction, string> = {
@@ -77,12 +81,13 @@ export function MyCard({profile, onEdit}: {profile: Profile; onEdit: () => void}
 // ---- Editor -----------------------------------------------------------------------------------------------------------
 export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () => void}) {
   const [card, set] = useState(() => myCard(profile.playerId));
+  const theme = useStore(shownTheme), look = lookOf(card);
   const [changed, dirty] = useState(false);
   useCritical(changed, 'modifica profilo');
   const patch = (part: Partial<LocalCard>) => { set(p => ({...p, ...part})); dirty(true); };
   const image = useAction(async (file: File, key: 'photo' | 'cover') => { patch({[key]: await thumbnail(file, key === 'cover')}); });
   const save = () => {
-    const saved = saveMyCard(profile.playerId, {...card, nickname: card.nickname.trim(), motto: card.motto.replace(/\s+/g, ' ').trim()});
+    const saved = saveMyCard(profile.playerId, {...card, nickname: card.nickname.trim(), motto: card.motto.replace(/\s+/g, ' ').trim(), learning: card.learning.replace(/\s+/g, ' ').trim()});
     // A match in progress sends the new card to the table at once.
     for (const s of liveSessions.all()) s.setCard(saved);
     dirty(false);
@@ -121,24 +126,45 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
             ))}
           </div>
         </fieldset>
+      </section>
+
+      <section class="panel">
+        <h2>Aspetto della scheda</h2>
+        <p class="hint">I colori si adattano al tema dell’app.</p>
+        <div class="look-grid" role="group" aria-label="Abbinamenti pronti">
+          {LOOKS.map(l => {
+            const t = tones(l.color, theme);
+            return (
+              <button key={l.id} type="button" class="look-pick" aria-pressed={look?.id === l.id} style={{'--card': t.bg, '--card-soft': t.soft, '--card-mid': t.mid}}
+                onClick={() => patch({color: l.color, pattern: l.pattern, frame: l.frame})}>
+                <span class={`pc-cover${l.pattern ? ` pattern-${l.pattern}` : ''}`} aria-hidden="true" />
+                <span class={`pc-badge${l.frame ? ` frame-${l.frame}` : ''}`} aria-hidden="true" style={{background: t.bg, color: t.ink}}>{profile.alias.slice(0, 1)}</span>
+                <span class="look-name">{l.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <details class="fix" open={!look}>
+          <summary>Componi il tuo</summary>
         <fieldset class="choice">
           <legend>Colore</legend>
           <div class="swatches">
             {(Object.keys(colors) as CardColor[]).map(k => (
-              <button key={k || 'base'} type="button" class="swatch" style={{background: colors[k].bg}} aria-pressed={card.color === k}
-                aria-label={colors[k].label} title={colors[k].label} onClick={() => patch({color: k})} />
+              <button key={k || 'base'} type="button" class="swatch" style={{background: tones(k, theme).bg}} aria-pressed={card.color === k}
+                aria-label={colors[k]} title={colors[k]} onClick={() => patch({color: k})} />
             ))}
           </div>
         </fieldset>
+        <Choice label="Cornice" value={card.frame} options={frames} onPick={frame => patch({frame})} />
+        <Choice label={`Copertina disegnata${card.cover ? ' (si vede se togli la foto)' : ''}`} value={card.pattern} options={patterns} onPick={pattern => patch({pattern})} />
+        </details>
       </section>
 
       <section class="panel">
-        <h2>Stile</h2>
+        <h2>Dettagli</h2>
         <label for="motto">Motto</label>
         <input id="motto" value={card.motto} maxLength={MOTTO_MAX} placeholder="Una frase per gli avversari" onInput={e => patch({motto: e.currentTarget.value})} />
         <Choice label="Titolo" value={card.title} options={titles} onPick={title => patch({title})} />
-        <Choice label="Cornice" value={card.frame} options={frames} onPick={frame => patch({frame})} />
-        <Choice label={`Copertina disegnata${card.cover ? ' (si vede se togli la foto)' : ''}`} value={card.pattern} options={patterns} onPick={pattern => patch({pattern})} />
         <fieldset class="choice">
           <legend>Emblemi <span class="tag">{card.emblems.length}/3</span></legend>
           <div class="avatar-grid">
@@ -165,6 +191,7 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
         <Choice label="Attaccante o difensore?" value={card.role} options={roles} onPick={role => patch({role})} />
         <Choice label="Mano" value={card.hand} options={hands} onPick={hand => patch({hand})} />
         <Choice label="Colpo preferito" value={card.shot} options={shots} onPick={shot => patch({shot})} />
+        <StyleChoice id="learning" legend="Stile che vuoi imparare" value={card.learning} onPick={learning => patch({learning})} />
       </section>
 
 
@@ -178,6 +205,8 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
   );
 }
 
+const byScheme = (scheme: 'dark' | 'light') => themeChoices.filter(c => themes.find(t => t.id === c.id)?.scheme === scheme);
+
 /** App theme (ADR 0018): applied at once, kept on this phone, separate from the card. */
 export function ThemePicker() {
   const [current, set] = useState<ThemeId>(savedTheme);
@@ -185,20 +214,27 @@ export function ThemePicker() {
   return (
     <section class="panel">
       <h2>Tema dell’app</h2>
-      <div class="theme-grid" role="group" aria-label="Tema dell’app">
-        {themeChoices.map(c => {
-          const t = c.id === 'auto' ? null : themes.find(x => x.id === c.id)!;
-          const shown = t ?? resolve('auto');
-          return (
-            <button key={c.id} type="button" class="theme-pick" aria-pressed={current === c.id} onClick={() => setTheme(c.id)}
-              style={{background: shown.tokens['--ground'], color: shown.tokens['--chalk'], borderColor: shown.tokens['--line-strong']}}>
-              <span class="theme-dots" aria-hidden="true">
-                {(c.id === 'auto' ? ['#0f5132', '#ffffff', '#e9efe6'] : [t!.tokens['--felt']!, t!.tokens['--wood']!, t!.tokens['--chalk']!]).map((col, i) => <i key={i} style={{background: col}} />)}
-              </span>
-              {c.label}
-            </button>
-          );
-        })}
+      <div role="group" aria-label="Tema dell’app">
+        {([['Automatico', themeChoices.filter(c => c.id === 'auto')], ['Scuri', byScheme('dark')], ['Chiari', byScheme('light')]] as const).map(([name, list]) => (
+          <div key={name}>
+            {name !== 'Automatico' && <h3>{name}</h3>}
+            <div class="theme-grid">
+              {list.map(c => {
+                const t = c.id === 'auto' ? resolve('auto') : themes.find(x => x.id === c.id)!, k = t.tokens;
+                return (
+                  <button key={c.id} type="button" class="theme-pick" aria-pressed={current === c.id} onClick={() => setTheme(c.id)}
+                    style={{background: k['--ground'], color: k['--chalk'], borderColor: k['--line-strong']}}>
+                    {/* A small table in the theme's own colours: felt, wood and the two teams. */}
+                    <span class="theme-table" aria-hidden="true" style={{background: k['--felt']}}>
+                      {(['--team-b', '--team-a'] as const).map(team => <i key={team} style={{background: k['--wood']}}>{[0, 1, 2].map(n => <b key={n} style={{background: k[team]}} />)}</i>)}
+                    </span>
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
@@ -356,8 +392,13 @@ export function Friends({playerId, me, onOpen}: {playerId: string; me: string; o
     </ol>
   </section>
   );
+  const notices = useStore(systemNotices);
   return (
     <>
+      {notices && !notices.on && <div class="panel notice" role="status">
+        <p style="margin: 0 0 0.5rem">Le notifiche sono spente: richieste e partite si vedono solo ad app aperta.</p>
+        <button type="button" class="secondary" onClick={notices.turnOn}>Attiva le notifiche</button>
+      </div>}
       <form class="panel search" onSubmit={e => { e.preventDefault(); if (q.length >= 3) onOpen({kind: 'player', who: q}); }}>
         <label for="find">Cerca un giocatore</label>
         <div class="search-row">
@@ -409,6 +450,7 @@ export function Friends({playerId, me, onOpen}: {playerId: string; me: string; o
         </section>
       )}
       <div class="group">
+        <Link to={{name: 'teams'}} class="group-row"><Icon name="shield" /><span class="grow"><span class="title">Squadre</span></span><Icon name="chevron" size={20} /></Link>
         <button type="button" class="group-row" onClick={() => onOpen({kind: 'versus'})}>
           <Icon name="versus" /><span class="grow"><span class="title">Testa a testa</span><span class="sub">Con chi vinci e contro chi perdi</span></span>
           <Icon name="chevron" size={20} />

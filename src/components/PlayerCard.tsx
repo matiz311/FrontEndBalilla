@@ -1,6 +1,9 @@
 // The player card (ADR 0015): one face for the own profile, the editor preview, the table and the players met.
 import type {LocalCard} from '../lib/cards';
-import {colors, hands, shots, tagText, titles} from '../lib/social';
+import {hands, shots, tagText, titles} from '../lib/social';
+import {tones} from '../lib/palette';
+import {shown} from '../lib/theme';
+import {useStore} from '../lib/store';
 import {elo} from '../lib/format';
 import {Icon} from './icons';
 
@@ -9,11 +12,11 @@ export interface CardStats {played: number; wins: number; peakMilli: number; rat
 
 /** Photo, or the chosen drawing on the chosen colour, or the initial. */
 export function Badge({card, alias, size = 64}: {card: LocalCard; alias: string; size?: number}) {
-  const tone = colors[card.color] ?? colors[''];
+  const tone = tones(card.color, useStore(shown));
   const frame = card.frame ? ` frame-${card.frame}` : '';
-  if (card.photo) return <img class={`pc-badge${frame}`} width={size} height={size} alt={`Foto di ${card.nickname || alias}`} src={src(card.photo)} />;
+  if (card.photo) return <img class={`pc-badge${frame}`} width={size} height={size} alt={`Foto di ${card.nickname || alias}`} src={src(card.photo)} style={{'--card': tone.bg}} />;
   return (
-    <span class={`pc-badge${frame}`} style={{width: size, height: size, background: tone.bg, color: tone.ink, fontSize: size * 0.5}} aria-hidden="true">
+    <span class={`pc-badge${frame}`} style={{'--card': tone.bg, width: size, height: size, background: tone.bg, color: tone.ink, fontSize: size * 0.5}} aria-hidden="true">
       {card.avatar === 'initial' ? alias.slice(0, 1) : <Icon name={card.avatar} size={Math.round(size * 0.55)} />}
     </span>
   );
@@ -26,10 +29,10 @@ const traits = (c: LocalCard) => [
 ].filter(Boolean) as string[];
 
 export function CardFace({alias, tag, card, stats, compact = false}: {alias: string; tag?: number | null; card: LocalCard; stats?: CardStats; compact?: boolean}) {
-  const tone = colors[card.color] ?? colors[''];
+  const tone = tones(card.color, useStore(shown));
   const list = traits(card);
   return (
-    <article class={`player-card${compact ? ' compact' : ''}`} style={{'--card': tone.bg}} aria-label={`Scheda di ${card.nickname || alias}`}>
+    <article class={`player-card${compact ? ' compact' : ''}`} style={{'--card': tone.bg, '--card-soft': tone.soft, '--card-mid': tone.mid}} aria-label={`Scheda di ${card.nickname || alias}`}>
       <div class={`pc-cover${!card.cover && card.pattern ? ` pattern-${card.pattern}` : ''}`}>{card.cover && <img src={src(card.cover)} alt="Copertina" />}</div>
       <div class="pc-head">
         <Badge card={card} alias={alias} size={compact ? 56 : 72} />
@@ -48,6 +51,7 @@ export function CardFace({alias, tag, card, stats, compact = false}: {alias: str
         {card.emblems.map(e => <li key={e}><Icon name={e} size={20} /></li>)}
       </ul>}
       {list.length > 0 && <ul class="pc-traits">{list.map(t => <li key={t}>{t}</li>)}</ul>}
+      {card.learning && <p class="pc-learning">Sta imparando: <strong>{card.learning}</strong></p>}
       {!compact && stats && (
         <dl class="pc-stats">
           <div><dt>Partite</dt><dd class="num">{stats.played}</dd></div>

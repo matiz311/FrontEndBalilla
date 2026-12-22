@@ -382,7 +382,8 @@
         "team",
         "score",
         "submittedByMe",
-        "participants"
+        "participants",
+        "lineups"
       ]
     },
     {
@@ -778,7 +779,11 @@
           "endedAt"
         ],
         "optional": [
-          "names"
+          "names",
+          "roles",
+          "teamNames",
+          "teamId",
+          "style"
         ]
       },
       "status": 201,
@@ -813,6 +818,69 @@
       "status": 200,
       "response": [
         "deleted"
+      ]
+    },
+    {
+      "id": "listTeams",
+      "method": "GET",
+      "path": "/v1/me/teams",
+      "auth": "session",
+      "status": 200,
+      "response": [
+        "items"
+      ]
+    },
+    {
+      "id": "saveTeam",
+      "method": "POST",
+      "path": "/v1/teams",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id",
+          "name",
+          "members"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "id"
+      ]
+    },
+    {
+      "id": "removeTeam",
+      "method": "POST",
+      "path": "/v1/teams/remove",
+      "auth": "session",
+      "body": {
+        "required": [
+          "id"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "removed"
+      ]
+    },
+    {
+      "id": "setLineup",
+      "method": "POST",
+      "path": "/v1/matches/{matchId}/lineup",
+      "auth": "session",
+      "body": {
+        "required": [
+          "team"
+        ],
+        "optional": [
+          "attackerSlot",
+          "name",
+          "teamId"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "matchId",
+        "lineups"
       ]
     },
     {

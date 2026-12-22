@@ -1,5 +1,7 @@
 # FrontEndBalilla
 
+**Ramo feat/squadre-segnapunti · 22 dicembre 2026.** Segnapunti a due lati, amico avvisato che segna dal suo telefono senza QR, avvisi nell'app, squadre e ruoli, storico e andamento delle amichevoli, stile da imparare, colori della scheda ricavati dal tema ([ADR 0019](docs/adr/0019-segnapunti-a-due-lati-squadre-allenamento.md)). Richiede BackendBalilla con la migrazione 0020. Vitest 141; Playwright sul mock e, per i flussi nuovi, sul Worker locale con D1. Da provare su telefoni fisici.
+
 **Ramo feat/temi-profilo · 22 dicembre 2026.** Tredici temi dell'app più Automatico, sei ispirati ai calcio balilla in vendita, e scheda con motto, titolo, cornice, copertina disegnata ed emblemi ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)). Solo app, nessuna modifica al servizio. Vitest 115, Playwright 21 + 1 saltato sul mock.
 
 **Ramo feat/redesign · 21 dicembre 2026.** Sopra `feat/amici-amichevole`: interfaccia essenziale senza testi esplicativi, Gioca a riquadri con icone, inviti prima della formazione, tutorial di sei schede al primo avvio dell'app ([ADR 0017](docs/adr/0017-redesign-essenziale.md)). Nessuna modifica al contratto API. Verificato su mock (Playwright e Vitest); da provare su telefono.

@@ -123,6 +123,13 @@ export function useMatchSync(matchId: string, linked = false) {
     invalidateMatches();
   }, []);
 
+  /** A change this phone has just saved, shown at once; the next read confirms it. */
+  const patch = useCallback((part: Partial<MatchDetail>) => {
+    if (!alive.current || !dataRef.current) return;
+    commit({...dataRef.current, ...part});
+    invalidateMatches();
+  }, []);
+
   const state: SyncState = !shouldSync(data) ? 'idle' : !online ? 'offline' : failures > 0 ? 'slowed' : 'live';
-  return {data, error, loading, refresh, refreshNow, state, online, syncedAt, renew};
+  return {data, error, loading, refresh, refreshNow, state, online, syncedAt, renew, patch};
 }

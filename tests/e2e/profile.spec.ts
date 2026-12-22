@@ -28,10 +28,17 @@ test('stesso alias con numeri diversi, scheda personalizzata, amicizia e cambio 
   await expect(a.locator('.tabbar')).toBeHidden();
   await a.getByLabel('Soprannome').fill('Punta');
   await expect(a.locator('.editor-preview').getByRole('heading', {name: 'Punta'})).toBeVisible();
-  for (const choice of ['Razzo', 'Oro', 'Attacco', 'Sinistra', 'Rullata']) await btn(a, choice).click();
+  // A ready look first, then the single choices, folded under «Componi il tuo»; the style to learn is on the card too.
+  await btn(a, 'Razzo').click();
+  await a.getByRole('group', {name: 'Abbinamenti pronti'}).getByRole('button', {name: 'Lido'}).click();
+  await a.getByText('Componi il tuo').click();
+  for (const choice of ['Oro', 'Attacco', 'Sinistra']) await btn(a, choice).click();
+  await a.getByRole('group', {name: 'Colpo preferito'}).getByRole('button', {name: 'Rullata'}).click();
+  await a.getByRole('group', {name: 'Stile che vuoi imparare'}).getByRole('button', {name: 'Sponda'}).click();
   await btn(a, 'Salva profilo').click();
   const card = a.locator('.player-card');
   await expect(card.getByRole('heading', {name: 'Punta'})).toBeVisible();
+  await expect(card.getByText('Sta imparando: Sponda')).toBeVisible();
   for (const t of ['Attaccante', 'Mano sinistra', 'Rullata']) await expect(card.getByText(t, {exact: true})).toBeVisible();
   await expect(a.getByText(/La scheda resta su questo telefono/)).toBeVisible();
 

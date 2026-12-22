@@ -133,6 +133,7 @@ Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz31
 - **Partita tra amici.** `GET /v1/matches/{id}` aggiunge `kind` (`ranked` o `friends`) e `proposal`: per `friends`, il punteggio firmato dal creatore (`score`, `alias`, `tag`, `signedAt`), altrimenti null. `GET /v1/me/matches` aggiunge `kind` e `toConfirm` (il creatore ha firmato, io non ancora). La finestra delle firme dopo la prima firma è di 24 ore invece di 15 minuti. Ognuno conferma con la propria dichiarazione firmata. Nessun push: l'avviso compare nell'app.
 - **Amichevole.** Nessun Elo, nessuna firma degli altri, gli altri posti non hanno account.
   - `POST /v1/friendly` (201): `id` scelto dall'app (16–64 caratteri `A-Za-z0-9_-`), `format`, `team`, `score` [A, B] da 0 a 99, `startedAt`, `endedAt`, `names` facoltativo (al massimo 1 nel singolo e 3 nel doppio, 24 caratteri). Ripetere lo stesso contenuto con lo stesso `id` è accettato; un contenuto diverso è 409.
+  - Campi facoltativi dal 22/12/2026: `roles` (nel doppio, in ordine di posto: `attack`, `defence` o `null`), `teamNames` (la tua, l'altra), `teamId`, `style` (24 caratteri).
   - `GET /v1/me/friendly`: `items` dal più recente, con `cursor` e `limit` fino a 100.
   - `POST /v1/friendly/delete`: `id`, risposta `deleted`.
 
@@ -142,9 +143,17 @@ Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz31
 
 - `POST /v1/me/notify` (sessione): `token` di sola lettura (`notify.` + 32 byte). Al massimo 5 per account, il più vecchio lascia il posto.
 - `POST /v1/me/notify/revoke` (sessione): `token` facoltativo, senza revoca tutti; risposta `revoked`.
-- `POST /v1/notify/pending` (senza sessione): `token`; risposta `items` con `matchId`, `expiresAt`, `alias`, `tag`, `score` delle partite tra amici in attesa della firma del titolare. 401 `notify_revoked` se il gettone non vale più. Dal 22/12/2026 anche `requests`: `alias` e `tag` di chi ha chiesto l'amicizia e attende risposta; il tocco apre `balilla://amici`.
+- `POST /v1/notify/pending` (senza sessione): `token`; risposta `items` con `matchId`, `expiresAt`, `alias`, `tag`, `score` delle partite tra amici in attesa della firma del titolare. 401 `notify_revoked` se il gettone non vale più. Dal 22/12/2026 anche `tables` (`matchId`, `format`, `expiresAt`, `alias`, `tag`): partite tra amici appena iniziate con il titolare; e `requests`: `alias` e `tag` di chi ha chiesto l'amicizia e attende risposta; il tocco apre `balilla://amici`.
 - L'app Android chiama `pending` da WorkManager ogni 15 minuti con rete e mostra una notifica per ogni partita nuova; il tocco apre `balilla://partita?id=…`.
 
 ### Versione dell'app · estensione candidata
 
 [ADR 0029 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0029-versione-app-per-giocatore.md). Con una sessione l'app manda `Balilla-App: <versione>[+<build>]; <android|web>`. Il server lo registra, una riga per giocatore, solo su creazione e accettazione di partite, firme, «Metti al tavolo» e amichevoli. Il preflight CORS lo ammette; un server che non lo conosce rifiuta il preflight, quindi il servizio va aggiornato prima dell'app.
+
+## Squadre e schieramento (BackendBalilla ADR 0030)
+
+- `GET /v1/me/teams`: `items` con `id`, `name`, `mine`, `members` (`playerId`, `alias`, `tag`, `label`, `role`, `me`), `matches` e `friendly` (`played`, `won`). Squadre proprie e quelle in cui si è stati messi.
+- `POST /v1/teams`: `id` scelto dall'app (16–64 caratteri), `name` (1–24), `members` (uno o due, ciascuno con `me: true`, oppure `alias` di un amico, oppure `label`; `role` facoltativo). Lo stesso `id` sostituisce nome e componenti. 409 `not_friend`, 404 `team_not_found` se la squadra è di un altro.
+- `POST /v1/teams/remove`: il proprietario elimina, un componente esce; risposta `removed`.
+- `POST /v1/matches/{matchId}/lineup`: `team`, `attackerSlot` (0, 1 o `null`, solo nel doppio), `name`, `teamId`. Per chi gioca in quel lato; nelle partite tra amici il creatore decide per entrambi. 409 `not_your_team`. La risposta e il dettaglio della partita portano `lineups`; anche `GET /v1/me/matches`, mai le viste condivise.
+- `POST /v1/social/sync` aggiunge `data.tables`: `matchId`, `format`, `alias`, `tag`.

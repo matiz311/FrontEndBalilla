@@ -47,7 +47,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   const db = {
     accounts: new Map(), credentials: new Map(), sessions: new Map(), challenges: new Map(),
     recovery: new Map(), matches: new Map(), requests: new Map(), pairings: new Map(), shares: new Map(),
-    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0, friendly: new Map(), notify: new Map(),
+    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0, friendly: new Map(), notify: new Map(), teams: new Map(),
   };
 
   // ---- helpers -------------------------------------------------------------------------------------------------
@@ -114,7 +114,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
 
   function aliasKey(text) {
     if (typeof text !== 'string') fail(400, 'invalid_alias');
-    const display = text.trim(), key = display.normalize('NFKC').toLowerCase();
+    const display = text.replace(/\s+/g, ' ').trim(), key = display.normalize('NFKC').toLowerCase();
     if (display.length < 3 || display.length > 32 || /[\p{Cc}\p{Cf}]/u.test(display)) fail(400, 'invalid_alias');
     return {display, key};
   }
@@ -213,11 +213,25 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     const author = m.participants.find(p => p.team === 'A' && p.slot === 0).playerId, d = m.submissions.get(author);
     return d ? {score: d.score, alias: alias(author), tag: tagOf(author), signedAt: m.signedAt ?? now()} : null;
   };
+  // Teams and line-ups (BackendBalilla ADR 0030): a linked team shows its current name.
+  const lineupsOf = m => [...(m.lineups ?? new Map()).values()].sort((a, b) => a.team.localeCompare(b.team))
+    .map(l => ({...l, name: db.teams.get(l.teamId)?.name ?? l.name, teamId: db.teams.has(l.teamId) ? l.teamId : null}));
+  const text24 = v => {
+    if (typeof v !== 'string') fail(400, 'invalid_input');
+    const t = v.replace(/\s+/g, ' ').trim();
+    if (t.length > 24 || /[\p{Cc}\p{Cf}<>]/u.test(t)) fail(400, 'invalid_input');
+    return t;
+  };
+  const seesTeam = (t, accountId) => t.owner === accountId || t.members.some(x => x.accountId === accountId);
+  const tablesOf = accountId => [...db.matches.values()].filter(m => { refresh(m);
+    return m.kind === 'friends' && ['paired', 'pending'].includes(m.status) && !m.submissions.size && m.participants[0].playerId !== accountId
+      && m.participants.some(p => p.playerId === accountId); })
+    .map(m => { const a = m.participants[0].playerId; return {matchId: m.matchId, format: m.format, alias: alias(a), tag: tagOf(a)}; });
   const matchItem = (m, accountId) => {
     const mine = m.participants.find(p => p.playerId === accountId);
     return {matchId: m.matchId, format: m.format, kind: m.kind ?? 'ranked', toConfirm: !!proposalOf(m) && m.status === 'pending' && !m.submissions.has(accountId),
       status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt, team: mine.team,
-      score: m.status === 'confirmed' ? m.score : null, decidedAt: m.status === 'confirmed' ? m.decidedAt : null, participants: sortParticipants(publicParticipants(m))};
+      score: m.status === 'confirmed' ? m.score : null, decidedAt: m.status === 'confirmed' ? m.decidedAt : null, participants: sortParticipants(publicParticipants(m)), lineups: lineupsOf(m)};
   };
   const historyItems = (accountId, share) => db.events.filter(e => e.changes.some(c => c.accountId === accountId) || (e.voided && e.lastChanges?.some(c => c.accountId === accountId)))
     .sort((a, b) => b.seq - a.seq).map(e => {
@@ -267,7 +281,8 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       contacts.push({alias: peer.alias, tag: peer.tag, relation: 'blocked', ratingMilli: null});
     }
     contacts.sort((x, y) => x.alias.localeCompare(y.alias));
-    return {revision: 'mock-' + db.socialRev, data: {contacts, invites: []}};
+    const tables = tablesOf(accountId);
+    return {revision: `mock-${db.socialRev}-${tables.map(t => t.matchId).join()}`, data: {contacts, invites: [], tables}};
   }
 
   // ---- operations -----------------------------------------------------------------------------------------------
@@ -397,15 +412,55 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
         .map(m => matchItem(m, accountId)).filter(m => m.toConfirm)
         .map(m => ({matchId: m.matchId, expiresAt: m.expiresAt, ...(({alias, tag}) => ({alias, tag}))(proposalOf(db.matches.get(m.matchId))),
           score: proposalOf(db.matches.get(m.matchId)).score}));
-      return {items};
+      const requests = [...db.links.values()].filter(l => !l.accepted && l.recipient === accountId).map(l => ({alias: alias(l.sender), tag: tagOf(l.sender)}));
+      return {items, requests, tables: tablesOf(accountId)};
+    },
+    listTeams(req, {accountId}) {
+      const rec = list => ({played: list.length, won: list.filter(Boolean).length});
+      return {items: [...db.teams.values()].filter(t => seesTeam(t, accountId)).reverse().map(t => ({id: t.id, name: t.name, mine: t.owner === accountId, updatedAt: t.updatedAt,
+        members: t.members.map(x => ({playerId: x.accountId, alias: x.accountId ? alias(x.accountId) : null, tag: x.accountId ? tagOf(x.accountId) : null,
+          label: x.label, role: x.role, me: x.accountId === accountId})),
+        matches: rec([...db.matches.values()].filter(m => m.status === 'confirmed').flatMap(m => lineupsOf(m).filter(l => l.teamId === t.id).map(l => (l.team === 'A') === (m.score[0] > m.score[1])))),
+        friendly: rec([...db.friendly.values()].filter(f => f.owner === accountId && f.teamId === t.id).map(f => f.score[0] !== f.score[1] && (f.team === 'A') === (f.score[0] > f.score[1])))}))};
+    },
+    saveTeam(req, {accountId, body}) {
+      const old = db.teams.get(body.id), name = text24(body.name);
+      if (old && old.owner !== accountId) fail(404, 'team_not_found');
+      if (typeof body.id !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(body.id) || !name || !Array.isArray(body.members) || !body.members.length || body.members.length > 2) fail(400, 'invalid_input');
+      const members = body.members.map(x => {
+        const who = x.me === true ? accountId : x.alias ? findHandle(x.alias).id : null;
+        if (who && who !== accountId && !db.links.get(pairKey(accountId, who))?.accepted) fail(409, 'not_friend');
+        if (![undefined, null, 'attack', 'defence'].includes(x.role)) fail(400, 'invalid_input');
+        return {accountId: who, label: who ? '' : text24(x.label ?? ''), role: x.role ?? null};
+      });
+      if (members.length === 2 && ((members[0].role && members[0].role === members[1].role) || (members[0].accountId && members[0].accountId === members[1].accountId))) fail(400, 'invalid_input');
+      db.teams.set(body.id, {id: body.id, owner: accountId, name, members, updatedAt: now()});
+      return {id: body.id};
+    },
+    removeTeam(req, {accountId, body}) {
+      const t = db.teams.get(body.id);
+      if (!t || !seesTeam(t, accountId)) return {removed: false};
+      if (t.owner === accountId) db.teams.delete(t.id); else for (const x of t.members) if (x.accountId === accountId) x.accountId = null;
+      return {removed: true};
+    },
+    setLineup(req, {params, accountId, body}) {
+      const m = matchFor(params.matchId, accountId), mine = m.participants.find(p => p.playerId === accountId);
+      const {team, attackerSlot = null, name = '', teamId = null} = body;
+      if (!['A', 'B'].includes(team) || ![null, 0, 1].includes(attackerSlot) || (m.format === '1v1' && attackerSlot !== null)) fail(400, 'invalid_input');
+      if (mine.team !== team && !(m.kind === 'friends' && mine.team === 'A' && mine.slot === 0)) fail(409, 'not_your_team');
+      if (teamId !== null && !(db.teams.has(teamId) && seesTeam(db.teams.get(teamId), accountId))) fail(404, 'team_not_found');
+      if (!['invited', 'paired', 'pending'].includes(m.status)) fail(409, 'state_conflict');
+      (m.lineups ??= new Map()).set(team, {team, name: text24(name), teamId, attackerSlot});
+      return {matchId: m.matchId, lineups: lineupsOf(m)};
     },
     saveFriendly(req, {accountId, body}) {
-      const {id, format, team, names = [], score, startedAt, endedAt} = body;
+      const {id, format, team, names = [], score, startedAt, endedAt, roles, teamNames, teamId, style} = body;
       if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{16,64}$/.test(id) || !['1v1', '2v2'].includes(format) || !['A', 'B'].includes(team) ||
           !Array.isArray(names) || names.length > (format === '2v2' ? 3 : 1) || names.some(n => typeof n !== 'string' || n.trim().length > 24) ||
           !Array.isArray(score) || score.length !== 2 || score.some(x => !Number.isSafeInteger(x) || x < 0 || x > 99) ||
           !Number.isSafeInteger(startedAt) || !Number.isSafeInteger(endedAt) || startedAt > endedAt) fail(400, 'invalid_input');
-      const row = {id, format, team, names: names.map(n => n.trim()), score, startedAt, endedAt, owner: accountId};
+      const row = {id, format, team, names: names.map(n => n.trim()), score, startedAt, endedAt, owner: accountId,
+        ...(roles?.some(Boolean) && {roles}), ...(teamNames?.some(Boolean) && {teamNames: teamNames.map(text24)}), ...(teamId && {teamId}), ...(style && {style: text24(style)})};
       const old = db.friendly.get(id);
       if (old && JSON.stringify(old) !== JSON.stringify(row)) fail(409, 'state_conflict');
       db.friendly.set(id, row);
@@ -516,7 +571,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       const m = matchFor(params.matchId, accountId);
       return {matchId: m.matchId, format: m.format, kind: m.kind ?? 'ranked', status: m.status, createdAt: m.createdAt, expiresAt: m.expiresAt,
         team: m.participants.find(p => p.playerId === accountId).team, score: m.status === 'confirmed' ? m.score : null,
-        submittedByMe: m.submissions.has(accountId), proposal: proposalOf(m),
+        submittedByMe: m.submissions.has(accountId), proposal: proposalOf(m), lineups: lineupsOf(m),
         participants: sortParticipants(m.participants.map(p => ({playerId: p.playerId, alias: alias(p.playerId), tag: tagOf(p.playerId), team: p.team, slot: p.slot})))};
     },
     createPairing(req, {body, accountId}) {

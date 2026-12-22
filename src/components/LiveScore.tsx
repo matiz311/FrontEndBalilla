@@ -11,7 +11,10 @@ import type {MatchDetail, Team} from '../lib/types';
 import type {Board} from '../lib/p2p/board';
 import {cardById, myCard, onCards, rememberCard} from '../lib/cards';
 import {Badge} from './PlayerCard';
+import {DuelBoard} from './Duel';
+import {lineupOf, roleAt, roleText} from '../lib/teams';
 
+const BOARD = 'balilla.board.';
 const other = (t: Team): Team => t === 'A' ? 'B' : 'A';
 const authorOf = (m: MatchDetail) => m.participants.find(p => p.team === 'A' && p.slot === 0);
 
@@ -20,13 +23,27 @@ export function useLiveSession(match: MatchDetail | null, me: string | null): Li
   const [, force] = useState(0);
   const author = match ? authorOf(match)?.playerId : undefined;
   const session = useMemo(() => {
-    // A friends' match is scored on the creator's phone alone (ADR 0027 of BackendBalilla): no link between phones.
-    if (match?.kind === 'friends') return null;
     if (!match || !me || !author || match.status !== 'pending' || !p2pSupported()) return liveSessions.get(match?.matchId ?? '') ?? null;
     return liveSessions.ensure(match.matchId, me, author === me ? 'hub' : 'guest');
   }, [match?.matchId, match?.status, me, author]);
   useEffect(() => { session?.setRoster(match?.participants.map(p => ({playerId: p.playerId, team: p.team})) ?? []); }, [session, match?.participants.length]);
   useEffect(() => session?.subscribe(() => force(x => x + 1)), [session]);
+  // Friends' match (ADR 0019): the creator's phone may be the only one at the table, so its board is kept across a restart.
+  const keepId = match?.kind === 'friends' && session?.role === 'hub' ? match.matchId : null;
+  const finishedHere = !!match && (match.status !== 'pending' || match.submittedByMe);
+  useEffect(() => {
+    if (!session || !keepId) return;
+    const key = BOARD + keepId;
+    if (finishedHere) { try { localStorage.removeItem(key); } catch { /* storage off */ } return; }
+    try { session.restore(JSON.parse(localStorage.getItem(key) ?? 'null')); } catch { /* nothing saved */ }
+    let seq = -1;
+    const save = () => {
+      if (session.board.seq === seq) return;
+      seq = session.board.seq;
+      try { localStorage.setItem(key, JSON.stringify(session.board.goals)); } catch { /* storage full or off */ }
+    };
+    return session.subscribe(save);
+  }, [session, keepId, finishedHere]);
   // Player cards (ADR 0015): this phone's card goes to the table; the cards received stay on the phone for later.
   useEffect(() => {
     if (!session || !me) return;
@@ -129,14 +146,25 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
   const undoSub = last ? (last.ownGoal ? 'autogol' : `${last.delta > 0 ? '+1' : '−1'} ${last.team}`) : '—';
   const chip = state.kind === 'won' ? 'Finita' : state.kind === 'deuce' || state.kind === 'advantage' ? 'Ai vantaggi' : null;
   const leaderTeam = 'leader' in state ? state.leader : null;
+  // Friends' match on the creator's phone: both halves score, until a player of the other team links and scores alone.
+  const duel = match.kind === 'friends' && session.role === 'hub' && !closed;
+  const linkedThere = match.participants.filter(p => p.team === theirs && snap.peers.includes(p.playerId));
+  const sideName = (t: Team) => lineupOf(match.lineups, t).name || match.participants.filter(p => p.team === t).map(p => p.playerId === session.me ? 'Tu' : p.alias ?? 'Giocatore').join(' e ');
+  const sideDetail = (t: Team) => match.format === '2v2' ? rolesLine(match, t, session.me) : null;
 
   return (
     <section class={`live${closed ? ' locked' : ''}`} aria-labelledby="live-title">
       <h2 id="live-title" class="sr-only">Segnapunti</h2>
-      {!closed && <p class={`hint sync sync-${session.connected ? 'live' : 'idle'}`} role="status">
+      {!closed && !duel && <p class={`hint sync sync-${session.connected ? 'live' : 'idle'}`} role="status">
         <strong>{status}</strong>
       </p>}
-      <div class="table-side">
+      {duel ? <DuelBoard chip={chip}
+        theirs={{team: theirs, name: sideName(theirs), detail: sideDetail(theirs), value: value(theirs), label: `Gol per ${sideName(theirs)}`,
+          onGoal: canScore ? () => tap(theirs, 1, false) : null,
+          elsewhere: linkedThere.length ? `Segna ${linkedThere.map(p => p.alias ?? 'l’avversario').join(' o ')}` : null}}
+        mine={{team: mine, name: sideName(mine), detail: sideDetail(mine), value: value(mine), label: 'Gol per la tua squadra', onGoal: canScore ? () => tap(mine, 1, false) : null}}
+        undo={{label: undoLabel, sub: undoSub, run: canTap && last ? () => done(session.undo(), -1) : null}} />
+      : <div class="table-side">
       <TeamBar match={match} team={theirs} me={session.me} session={session} />
       <div class="table-board" role="group" aria-label="Punteggio in diretta">
         <div class="board-half">
@@ -152,7 +180,7 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
         </div>
       </div>
       <TeamBar match={match} team={mine} me={session.me} session={session} />
-      </div>
+      </div>}
       <div class="controls-side">
       {!waiting && <p class="sr-only" aria-live="polite">{teamLabel('A')} {board.a}, {teamLabel('B')} {board.b}</p>}
       {said && <p class={`game-state${leaderTeam ? ` team-${leaderTeam}` : ''}`} role="status">{said}</p>}
@@ -181,7 +209,7 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
         ) : <p class="hint" role="status">Il segnapunti è fermo sul {board.a} – {board.b}.</p>
       ) : (
         <>
-          <div class={`goal-dock${finished ? ' finished' : ''}`} role="group" aria-label={finished ? 'Fine partita' : 'Segna'}>
+          {(!duel || finished) && <div class={`goal-dock${finished ? ' finished' : ''}`} role="group" aria-label={finished ? 'Fine partita' : 'Segna'}>
             {finished && 'leader' in state ? (
               <div class="end-card">
                 <p class="end-title"><strong class={`team-${state.leader === 'A' ? 'a' : 'b'}-text`}>Vince la {teamLabel(state.leader)}</strong>
@@ -208,7 +236,7 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
                   aria-label={`Gol per la ${teamLabel(mine)}`} onClick={() => tap(mine, 1, false)}>Gol</button>
               </div>
             )}
-          </div>
+          </div>}
           {disputable && (
             <button type="button" class="link dispute-link" onClick={() => done(session.dispute(disputable.id), 1)}>
               <span class="main">Contesta l’ultimo gol</span><span class="goal-sub">{goalText(disputable)}</span></button>
@@ -262,7 +290,9 @@ export function LiveScoreboard({match, session, onClosed}: {match: MatchDetail; 
 /** One team at the table, like a player bar in a chess app: the opponents above the board, your team below. */
 function TeamBar({match, team, me, session}: {match: MatchDetail; team: Team; me: string; session?: LiveSession}) {
   const players = match.participants.filter(p => p.team === team);
+  const lineup = lineupOf(match.lineups, team);
   const names = players.map(p => p.playerId === me ? `${p.alias ?? 'Tu'} (tu)` : p.alias ?? 'Giocatore').join(' e ') || '—';
+  const roles = match.format === '2v2' ? rolesLine(match, team, me) : null;
   const initial = (players[0]?.alias ?? teamLabel(team).slice(-1)).slice(0, 1);
   // Each player's card when this phone has it (own, received now, or remembered); the team letter otherwise.
   const cards = players.map(p => ({p, card: p.playerId === me ? myCard(me) : session?.cardOf(p.playerId) ?? cardById(p.playerId)?.card}));
@@ -273,10 +303,20 @@ function TeamBar({match, team, me, session}: {match: MatchDetail; team: Team; me
         : <span class={`avatar team-${team}`} aria-hidden="true">{initial}</span>}
       <div class="grow">
         <div class="title ellipsis">{names}</div>
-        <div class="sub">{teamLabel(team)}{team === match.team ? ', la tua' : ''}</div>
+        <div class="sub ellipsis">{lineup.name || teamLabel(team)}{team === match.team ? ', la tua' : ''}{roles ? `. ${roles}` : ''}</div>
       </div>
     </div>
   );
+}
+
+/** «Attacco Luca, difesa Sara», once someone has said who attacks. */
+export function rolesLine(match: MatchDetail, team: Team, me: string): string | null {
+  const l = lineupOf(match.lineups, team);
+  const parts = (['attack', 'defence'] as const).flatMap(role => {
+    const p = match.participants.find(x => x.team === team && roleAt(l, x.slot) === role);
+    return p ? [`${roleText[role].toLowerCase()} ${p.playerId === me ? 'tu' : p.alias ?? 'giocatore'}`] : [];
+  });
+  return parts.length ? parts.join(', ').replace(/^./, c => c.toUpperCase()) : null;
 }
 
 export function Goals({team, value}: {team: Team; value: number | null}) {

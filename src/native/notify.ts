@@ -7,15 +7,24 @@ import {session, sessionEnd} from '../lib/session';
 // Notifications with the app closed, without third-party services (BackendBalilla ADR 0028). Once signed in, the app
 // asks the server for a read-only notify token and hands it to the Android background check (WorkManager, every 15
 // minutes). On sign-out the check stops and the token is revoked.
+import {onAlertsSeen, systemNotices} from '../lib/alerts';
+
 interface State {enabled: boolean; permission: boolean}
 const bridge = registerPlugin<{
   enable(o: {token: string; url: string}): Promise<State>;
   disable(): Promise<State>;
   status(): Promise<State>;
+  /** Checks a few times in the minutes after the app is left: that is when a friend at the table acts. */
+  watch(): Promise<void>;
+  /** Already announced inside the app: the background check stays quiet about them. */
+  seen(o: {keys: string[]}): Promise<void>;
+  /** Asks for the permission, or opens the phone's settings when Android no longer lets the app ask. */
+  turnOn(): Promise<State>;
 }>('BalillaNotify');
 
 const OWNER = 'balilla.notify.account';
 let busy = false;
+const show = (s: State) => systemNotices.set({on: s.permission, turnOn: () => { void bridge.turnOn().then(show, () => undefined); }});
 async function ensure(): Promise<void> {
   const s = session.get();
   if (!s || busy || !/^https:\/\//.test(apiBase())) return;
@@ -23,9 +32,11 @@ async function ensure(): Promise<void> {
   try {
     // Another account on this phone: its token must not keep notifying the previous one.
     const owner = localStorage.getItem(OWNER);
-    if ((await bridge.status()).enabled && owner === s.accountId) return;
+    const now = await bridge.status();
+    show(now);
+    if (now.enabled && owner === s.accountId) return;
     const {token} = await api.notifyCreate(s.sessionToken);
-    await bridge.enable({token, url: apiBase().replace(/\/+$/, '')});
+    show(await bridge.enable({token, url: apiBase().replace(/\/+$/, '')}));
     localStorage.setItem(OWNER, s.accountId);
   } catch { /* older server, no plugin or offline: tried again at the next start or return */ } finally { busy = false; }
 }
@@ -37,6 +48,8 @@ export function startNotifications(): void {
     try { localStorage.removeItem(OWNER); } catch { /* storage off */ }
     void bridge.disable().catch(() => undefined);
   });
+  onAlertsSeen.fn = keys => { void bridge.seen({keys}).catch(() => undefined); };
+  void App.addListener('pause', () => { if (session.get()) void bridge.watch().catch(() => undefined); });
   void App.addListener('resume', () => void ensure());
   void ensure();
 }

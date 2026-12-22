@@ -5,18 +5,20 @@ import {tokenLink} from '../lib/fragment';
 import {authed, usePaged} from '../lib/hooks';
 import {Busy, Copy, Message, Screen, ShareButton, useAction} from '../components/ui';
 import {HistoryLine, MatchLine, MoreButton} from '../components/Lists';
+import {TrainingLog} from '../components/Training';
 import type {ShareScope} from '../lib/types';
 
-export function History() {
-  const [tab, setTab] = useState<'matches' | 'rating'>('matches');
+export function History({initial = 'matches'}: {initial?: 'matches' | 'training'}) {
+  const [tab, setTab] = useState<'matches' | 'training' | 'rating'>(initial);
   return (
     <Screen title="Storico">
       <div class="tabs" role="tablist" aria-label="Vista dello storico">
         <button type="button" role="tab" aria-selected={tab === 'matches'} class={tab === 'matches' ? 'tab active' : 'tab'} onClick={() => setTab('matches')}>Partite</button>
-        <button type="button" role="tab" aria-selected={tab === 'rating'} class={tab === 'rating' ? 'tab active' : 'tab'} onClick={() => setTab('rating')}>Variazioni Elo</button>
+        <button type="button" role="tab" aria-selected={tab === 'training'} class={tab === 'training' ? 'tab active' : 'tab'} onClick={() => setTab('training')}>Amichevoli</button>
+        <button type="button" role="tab" aria-selected={tab === 'rating'} class={tab === 'rating' ? 'tab active' : 'tab'} onClick={() => setTab('rating')}>Elo</button>
       </div>
-      {tab === 'matches' ? <Matches /> : <Rating />}
-      <ShareScopeButton scope="history" label="Condividi il mio storico Elo" title="Storico Elo di calcio balilla" />
+      {tab === 'matches' ? <Matches /> : tab === 'training' ? <TrainingLog /> : <Rating />}
+      {tab !== 'training' && <ShareScopeButton scope="history" label="Condividi il mio storico Elo" title="Storico Elo di calcio balilla" />}
     </Screen>
   );
 }

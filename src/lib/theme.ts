@@ -2,6 +2,8 @@
 // screen follows it; the choice stays on this phone. «Automatico» follows the light or dark setting of the phone.
 // Every theme keeps the contrast of DESIGN.md (4.5:1 for text): tests/unit/theme.test.ts checks it.
 
+import {store} from './store';
+
 export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso'
   | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio' | 'astratto';
 type Tokens = Record<string, string>;
@@ -107,6 +109,9 @@ export function resolve(id: ThemeId): Theme {
   return themes.find(t => t.id === id) ?? themes[0]!;
 }
 
+/** The theme on screen, for what is computed from it (card colours, src/lib/palette.ts). */
+export const shown = store<Theme>(themes[0]!);
+
 const listeners = new Set<(id: ThemeId) => void>();
 export const onTheme = (fn: (id: ThemeId) => void) => { listeners.add(fn); return () => listeners.delete(fn); };
 
@@ -117,6 +122,7 @@ export function applyTheme(id: ThemeId = savedTheme()): void {
   root.style.colorScheme = t.scheme;
   root.dataset.theme = t.id;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.tokens['--ground']!);
+  shown.set(t);
 }
 
 export function setTheme(id: ThemeId): void {

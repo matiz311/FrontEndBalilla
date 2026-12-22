@@ -75,6 +75,14 @@ Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, 
 - Sulla linea di metà campo c'è la pallina, sostituita da un chip «Ai vantaggi» o «Finita».
 - Stato della partita sotto il tavolo: «Palla partita», «Ai vantaggi», «Vantaggio», «Vince». Si gioca a 10; dal 9 pari vince chi va avanti di 2 (`src/lib/game.ts`). È solo una guida: la dichiarazione accetta ogni risultato che accetta il server.
 
+### Segnapunti a due lati
+
+Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti-a-due-lati-squadre-allenamento.md)): due metà identiche per misura e peso, «Gol» sui bordi esterni nel colore della squadra, numeri e aste verso il centro, comandi comuni nella striscia di mezzo. A partita vinta i due «Gol» lasciano il posto a una sola azione.
+
+## Scheda e temi
+
+Una scelta del giocatore è una tinta, mai un colore fisso: le tonalità si calcolano dal tema in `src/lib/palette.ts`. Copertine e cornici usano solo `--card`, `--card-soft`, `--card-mid` e i token del tema. Prima gli abbinamenti pronti, poi le singole scelte.
+
 ## Testi
 
 Dal 21/12/2026 ([ADR 0017](docs/adr/0017-redesign-essenziale.md)): **niente testi che spiegano**. Le spiegazioni vivono nel tutorial iniziale (`src/components/Tutorial.tsx`). Sullo schermo restano solo etichette, stati, scadenze, errori e avvertenze di sicurezza, in una riga. Le azioni principali sono riquadri con icona.

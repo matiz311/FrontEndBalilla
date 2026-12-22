@@ -44,7 +44,7 @@ test('singolo: registrazione, invito QR, dichiarazioni firmate, Elo, condivision
   expect(Number((await rowA.getByRole('cell').nth(2).textContent())!.replace(/\D/g, ''))).toBeGreaterThan(1000);
 
   await a.getByRole('link', {name: 'Storico'}).click();
-  await a.getByRole('tab', {name: 'Variazioni Elo'}).click();
+  await a.getByRole('tab', {name: 'Elo', exact: true}).click();
   await expect(a.getByText(/Elo 1000 → 10\d\d \(\+/)).toBeVisible();
 
   // Read-only share without an account, then revocation.
@@ -369,7 +369,7 @@ test('partita in corso annullata dal segnapunti: si ferma per tutti, senza Elo',
     await expect(p.locator('.rating-value')).toHaveText('1000');
     await expect(p.getByText('Il grafico compare dopo la prima partita confermata.')).toBeVisible();
     await p.getByRole('link', {name: 'Storico', exact: true}).click();
-    await p.getByRole('tab', {name: 'Variazioni Elo'}).click();
+    await p.getByRole('tab', {name: 'Elo', exact: true}).click();
     await expect(p.getByText('Nessuna variazione Elo registrata.')).toBeVisible(SYNC);
     await expect(p.getByText(/Elo \d+ → \d+/)).toHaveCount(0);
   }

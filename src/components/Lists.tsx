@@ -7,9 +7,11 @@ const names = (ps: PublicParticipant[], team: 'A' | 'B') =>
   ps.filter(p => p.team === team).map(p => p.alias ?? 'Giocatore').join(' e ') || '—';
 
 export function MatchLine({m, link}: {m: MatchSummary | SharedMatch; link?: boolean}) {
+  const lineups = 'lineups' in m ? m.lineups : undefined;
+  const side = (t: 'A' | 'B') => { const team = lineups?.find(l => l.team === t)?.name; return team ? <>{team} <span class="side-names">({names(m.participants, t)})</span></> : names(m.participants, t); };
   const body = (
     <>
-      <span class="line-main">{names(m.participants, 'A')} <strong>{m.score ? scoreText(m.score) : 'vs'}</strong> {names(m.participants, 'B')}</span>
+      <span class="line-main">{side('A')} <strong>{m.score ? scoreText(m.score) : 'vs'}</strong> {side('B')}</span>
       <small>{m.format === '1v1' ? 'Singolo' : 'Doppio'}, {m.score ? dateTime(m.decidedAt ?? m.createdAt) : statusLabel[m.status].toLowerCase()}</small>
     </>
   );

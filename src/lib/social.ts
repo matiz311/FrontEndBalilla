@@ -108,24 +108,16 @@ export const avatars: Record<Avatar, string> = {
   initial: 'Iniziale', ball: 'Pallina', star: 'Stella', cup: 'Coppa', bolt: 'Fulmine', flame: 'Fiamma',
   crown: 'Corona', shield: 'Scudo', rocket: 'Razzo', target: 'Bersaglio', heart: 'Cuore', rod: 'Omino',
 };
-/** Colour of the avatar tile and of the card stripe; '' is the app's own blue. `ink` keeps the icon readable on it. */
-export const colors: Record<CardColor, {label: string; bg: string; ink: string}> = {
-  '': {label: 'Azzurro', bg: '#7db7f5', ink: '#0c3324'},
-  felt: {label: 'Panno', bg: '#2c7a55', ink: '#e9efe6'},
-  wood: {label: 'Legno', bg: '#b07a45', ink: '#0c3324'},
-  blue: {label: 'Blu', bg: '#4a7fd6', ink: '#e9efe6'},
-  coral: {label: 'Corallo', bg: '#f59a7b', ink: '#0c3324'},
-  gold: {label: 'Oro', bg: '#e0b44a', ink: '#0c3324'},
-  violet: {label: 'Viola', bg: '#a993e8', ink: '#0c3324'},
-  teal: {label: 'Acqua', bg: '#5cc4b5', ink: '#0c3324'},
-  chalk: {label: 'Gesso', bg: '#e9efe6', ink: '#0c3324'},
+/** Names of the card colours; the actual tones follow the app theme (src/lib/palette.ts, ADR 0019). */
+export const colors: Record<CardColor, string> = {
+  '': 'Del tema', felt: 'Verde', wood: 'Accento chiaro', blue: 'Blu', coral: 'Corallo', gold: 'Oro', violet: 'Viola', teal: 'Acqua', chalk: 'Gesso',
 };
 export const titles: Record<CardTitle, string> = {
   '': 'Nessuno', bomber: 'Bomber', muro: 'Muro', regista: 'Regista', mago: 'Mago della rullata', cecchino: 'Cecchino',
   capitano: 'Capitano', rookie: 'Matricola', veterano: 'Veterano', leggenda: 'Leggenda del bar',
 };
-export const frames: Record<CardFrame, string> = {'': 'Nessuna', gold: 'Dorata', silver: 'Argentata', bronze: 'Bronzea', wood: 'Di legno', neon: 'Luminosa', team: 'Del colore della scheda'};
-export const patterns: Record<CardPattern, string> = {'': 'Tinta unita', stripes: 'Righe', dots: 'Pois', pitch: 'Campo', gradient: 'Sfumato', carbon: 'Carbonio', waves: 'Onde', abstract: 'Astratto'};
+export const frames: Record<CardFrame, string> = {'': 'Nessuna', gold: 'Dorata', silver: 'Argentata', bronze: 'Bronzea', wood: 'Di legno', neon: 'D’accento', team: 'Del colore della scheda'};
+export const patterns: Record<CardPattern, string> = {'': 'Tinta unita', stripes: 'Righe', dots: 'Pois', pitch: 'Campo', gradient: 'Diagonale', carbon: 'Trama', waves: 'Onde', abstract: 'Astratto'};
 export const roles: Record<LocalCard['role'], string> = {any: 'Tutti e due', attack: 'Attacco', defence: 'Difesa'};
 export const hands: Record<LocalCard['hand'], string> = {'': 'Non indicata', right: 'Destra', left: 'Sinistra', both: 'Tutte e due'};
 export const shots: Record<LocalCard['shot'], string> = {

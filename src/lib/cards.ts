@@ -18,6 +18,7 @@ export interface LocalCard {
   frame: CardFrame;          // ring around the badge
   pattern: CardPattern;      // cover drawn when there is no cover photo
   emblems: Emblem[];         // up to three icons shown on the card
+  learning: string;          // style the player wants to learn (ADR 0019), a label of STYLES or a few own words
 }
 export type CardTitle = '' | 'bomber' | 'muro' | 'regista' | 'mago' | 'cecchino' | 'capitano' | 'rookie' | 'veterano' | 'leggenda';
 export type CardFrame = '' | 'gold' | 'silver' | 'bronze' | 'wood' | 'neon' | 'team';
@@ -26,12 +27,15 @@ export const TITLES: CardTitle[] = ['', 'bomber', 'muro', 'regista', 'mago', 'ce
 export const FRAMES: CardFrame[] = ['', 'gold', 'silver', 'bronze', 'wood', 'neon', 'team'];
 export const PATTERNS: CardPattern[] = ['', 'stripes', 'dots', 'pitch', 'gradient', 'carbon', 'waves', 'abstract'];
 export const MOTTO_MAX = 80;
+export const STYLE_MAX = 24;
+/** Styles offered to learn and to practise in friendly matches; the player can also write another. */
+export const STYLES = ['Rullata', 'Tiro a tirare', 'Tiro a spingere', 'Sponda', 'Tiro al volo', 'Passaggi', 'Parate', 'Rilancio dalla difesa'] as const;
 export type Emblem = Exclude<Avatar, 'initial'>;
 export interface SeenCard {playerId: string; alias: string; tag: number | null; card: LocalCard; seenAt: number}
 
 export const emptyCard = (): LocalCard =>
   ({rev: 0, nickname: '', role: 'any', hand: '', shot: '', avatar: 'initial', color: '', photo: '', cover: '',
-    motto: '', title: '', frame: '', pattern: '', emblems: []});
+    motto: '', title: '', frame: '', pattern: '', emblems: [], learning: ''});
 
 const AVATARS: Avatar[] = ['initial', 'ball', 'star', 'cup', 'bolt', 'flame', 'crown', 'shield', 'rocket', 'target', 'heart', 'rod'];
 const COLORS: CardColor[] = ['', 'felt', 'wood', 'blue', 'coral', 'gold', 'violet', 'teal', 'chalk'];
@@ -51,13 +55,14 @@ export function readCard(x: unknown): LocalCard | null {
   if (!AVATARS.includes(str('avatar') as Avatar) || !COLORS.includes(str('color') as CardColor)) return null;
   for (const img of [photo, cover]) if (img && (img.length > IMAGE_MAX || !IMAGE.test(img))) return null;
   // The newer fields are optional: a missing or invalid one falls back to its default, the rest of the card stays.
-  const motto = str('motto') ?? '';
+  const motto = str('motto') ?? '', learning = str('learning') ?? '';
   const pick = <T extends string>(k: string, list: readonly T[]): T => (list.includes(str(k) as T) ? str(k) as T : list[0]!);
   const emblems = Array.isArray(c.emblems) ? [...new Set(c.emblems.filter((e): e is Emblem => AVATARS.includes(e as Avatar) && e !== 'initial'))].slice(0, 3) : [];
   return {rev: c.rev as number, nickname, role: c.role as LocalCard['role'], hand: c.hand as LocalCard['hand'], shot: c.shot as LocalCard['shot'],
     avatar: c.avatar as Avatar, color: c.color as CardColor, photo, cover,
     motto: motto.length <= MOTTO_MAX && !/[\p{Cc}\p{Cf}]/u.test(motto) ? motto : '',
-    title: pick('title', TITLES), frame: pick('frame', FRAMES), pattern: pick('pattern', PATTERNS), emblems};
+    title: pick('title', TITLES), frame: pick('frame', FRAMES), pattern: pick('pattern', PATTERNS), emblems,
+    learning: learning.length <= STYLE_MAX && !/[\p{Cc}\p{Cf}]/u.test(learning) ? learning : ''};
 }
 
 // ---- storage ---------------------------------------------------------------------------------------------------------

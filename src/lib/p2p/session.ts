@@ -48,6 +48,14 @@ export class LiveSession {
     this.roster = new Set(list.map(p => p.playerId).filter(id => id !== this.me));
     this.teams = new Map(list.filter(p => p.team).map(p => [p.playerId, p.team as Team]));
   }
+  /** The board this phone had saved before the app was closed; refused when it does not add up or play has gone on. */
+  restore(goals: unknown): boolean {
+    const saved = this.board.seq === 0 && !this.board.locked ? this.readBoard(goals, false) : null;
+    if (!saved?.seq) return false;
+    this.board = saved;
+    this.broadcast();
+    return true;
+  }
   readonly teamOf = (playerId: string): Team | undefined => this.teams.get(playerId);
 
   private readBoard(goals: unknown, locked: unknown, disputes: unknown = []): Board | null {

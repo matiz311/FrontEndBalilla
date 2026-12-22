@@ -16,6 +16,7 @@ import {useMatchSync} from '../lib/match-sync';
 import {openDisputes, ownGoalsOf} from '../lib/p2p/board';
 import {commentsUnsaved, markSent, recordComments} from '../lib/comments-log';
 import {liveSessions, type LiveSession} from '../lib/p2p/session';
+import {lineupOf, roleAt, roleText} from '../lib/teams';
 import {freeSeats, isAuthor, opponents, validScore, type Seat} from '../lib/roster';
 import {useStore} from '../lib/store';
 import {activeToken, session} from '../lib/session';
@@ -23,6 +24,7 @@ import type {DeclarationInput, MatchDetail, MatchStatus, Participant} from '../l
 import {signChallenge} from '../lib/webauthn';
 import {LiveScoreboard, useLiveSession} from '../components/LiveScore';
 import {SoloScoreboard, writeSolo} from '../components/SoloScore';
+import {LineupPanel} from '../components/Lineup';
 import {QrCode} from '../components/QrCode';
 import {Busy, Copy, Message, Screen, ShareButton, useAction, useNow} from '../components/ui';
 
@@ -113,7 +115,12 @@ export function Match({matchId}: {matchId: string}) {
   const wizard = declarable && (friends
     ? declOpen || !!drafts.get(m!.matchId) || (!creator && !!m!.proposal)
     : !live || declOpen || !!drafts.get(m!.matchId));
-  const solo = friends && creator && declarable && !wizard;
+  // Without a direct link between phones (old WebView) the creator's phone still scores for everybody.
+  const solo = friends && creator && declarable && !wizard && !live;
+  // Who attacks is asked where it matters: before the first goal, on top; later it stays under «Altre azioni».
+  const doubles = !!m && !!me && m.format === '2v2' && WAITING.has(m.status) && !m.submittedByMe && m.expiresAt > now;
+  const askLineup = doubles && !wizard && lineupOf(m!.lineups, m!.team).attackerSlot === null && !(live?.board.seq) && !live?.board.locked;
+  const lineup = m && me && doubles ? <LineupPanel match={m} me={me} onSaved={next => { detail.patch({lineups: next}); live?.hint(); }} /> : null;
   // When the match starts the field comes into view, wherever the page was (the invite QR is further down).
   useEffect(() => { if (inLive) window.scrollTo(0, 0); }, [inLive]);
   const openDeclaration = useCallback(() => {
@@ -128,7 +135,7 @@ export function Match({matchId}: {matchId: string}) {
 
   const declaration = m && me && wizard
     ? <div id="dichiara"><Declaration key={m.matchId} match={m} me={me} live={live} preset={preset} onChange={refresh} onActivity={reportActivity}
-        onBack={live || (friends && creator) ? backToField : undefined} /></div>
+        onBack={(live && !(friends && !creator && m.proposal)) || (friends && creator) ? backToField : undefined} /></div>
     : null;
 
   return (
@@ -139,12 +146,15 @@ export function Match({matchId}: {matchId: string}) {
       {m && live && wizard && declaration}
       {m && !(live && wizard) && (
         <>
+          {askLineup && lineup}
           {inLive && <LiveScoreboard match={m} session={live!} onClosed={openDeclaration} />}
           {solo && <SoloScoreboard id={`match-${m.matchId}`} mine={m.team} names={teamNames(m, me)} closeLabel="Chiudi e firma il risultato"
             onTap={() => reportActivity()} onClose={score => { setPreset(score); openDeclaration(); }} />}
-          {friends && WAITING.has(m.status) && <FriendsNote match={m} creator={creator} onDeclare={openDeclaration} declaring={wizard} />}
+          {friends && creator && live && m.submittedByMe && m.status === 'pending' && <p class="hint">Firmato. Gli amici hanno 24 ore per firmare.</p>}
+          {friends && !live && WAITING.has(m.status) && <FriendsNote match={m} creator={creator} onDeclare={openDeclaration} declaring={wizard} />}
           {declaration}
           {(inLive || solo) && <h2 class="more-title">Altre azioni</h2>}
+          {!askLineup && !wizard && lineup}
           <div class="panel status" aria-live="polite">
             <p class="status-line"><strong>{statusLabel[m.status]}</strong>{m.score && <span class="score"> {scoreText(m.score)}</span>}</p>
             {explanation[m.status] && <p>{explanation[m.status]}</p>}
@@ -191,14 +201,15 @@ function CloseNow({disabled, onClose}: {disabled: boolean; onClose: () => void})
 
 function Roster({match, me}: {match: MatchDetail; me: string | null}) {
   const free = freeSeats(match.format, match.participants);
+  const role = (team: 'A' | 'B', slot: number) => { const r = roleAt(lineupOf(match.lineups, team), slot); return match.format === '2v2' && r ? <span class="sub-role">{roleText[r]}</span> : null; };
   return (
     <div class="panel teams">
       {(['A', 'B'] as const).map(team => (
         <section key={team} class={`team team-${team}`} aria-label={teamLabel(team)}>
-          <h2>{teamLabel(team)}{match.team === team && <span class="badge">la tua</span>}</h2>
+          <h2>{lineupOf(match.lineups, team).name || teamLabel(team)}{match.team === team && <span class="badge">la tua</span>}</h2>
           <ul>
             {match.participants.filter(p => p.team === team).map(p => (
-              <li key={p.playerId}>{p.alias ?? 'Giocatore'}{p.playerId === me && ' (tu)'}</li>
+              <li key={p.playerId}>{p.alias ?? 'Giocatore'}{p.playerId === me && ' (tu)'}{role(team, p.slot)}</li>
             ))}
             {free.filter(s => s.team === team).map(s => <li key={s.slot} class="empty">Posto {s.slot + 1} libero</li>)}
           </ul>

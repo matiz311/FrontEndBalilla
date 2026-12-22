@@ -36,6 +36,15 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.getByRole('link', {name: 'Storico'}).click(); await audit(page, 'storico', found);
     await page.getByRole('link', {name: 'Classifica'}).click(); await audit(page, 'classifica', found);
     await page.getByRole('link', {name: 'Profilo'}).click(); await audit(page, 'profilo', found);
+    await page.getByRole('button', {name: 'Modifica profilo'}).click(); await audit(page, 'modifica profilo', found);
+    await page.getByRole('button', {name: 'Annulla', exact: true}).click();
+    await page.getByRole('link', {name: 'Amici', exact: true}).click();
+    await page.getByRole('link', {name: 'Squadre'}).click(); await audit(page, 'squadre', found);
+    await page.getByRole('button', {name: 'Crea una squadra'}).click(); await audit(page, 'nuova squadra', found);
+    await page.getByRole('link', {name: 'Gioca'}).click();
+    await page.getByRole('link', {name: /^Amichevole/}).click();
+    await page.getByRole('button', {name: 'Doppio'}).click(); await audit(page, 'amichevole', found);
+    await page.getByRole('button', {name: 'Inizia l’amichevole'}).click(); await audit(page, 'segnapunti a due lati', found);
     expect(found).toEqual([]);
   });
 }
