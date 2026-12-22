@@ -38,6 +38,6 @@ describe('pacchetti di temi (ADR 0020)', () => {
   });
   it('nessun nome di club o di campionato', () => {
     const text = [...themes, ...packs].map(x => x.label).join(' ');
-    expect(text).not.toMatch(/juve|inter\b|milan\b|lazio|fiorentina|atalanta|genoa|serie a|\bfc\b|\bac\b/i);
+    expect(text).not.toMatch(/juve|napoli|bologna|cagliari|\broma\b|\btorino\b|inter\b|milan\b|lazio|fiorentina|atalanta|genoa|serie a|\bfc\b|\bac\b/i);
   });
 });

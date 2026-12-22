@@ -8,8 +8,9 @@ I temi diventano 26, troppi per un elenco solo. In «Tema dell'app» si apre un 
 
 ## Colori delle città
 
-- **I Migliori di Italia:** Napoli azzurro, Torino bianconero, Milano nerazzurro, Milano rossonero, Bologna rossoblù, Roma giallorosso.
-- **Italia:** Roma biancoceleste, Firenze viola, Bergamo nerazzurro, Torino granata, Genova rossoblù, Cagliari rossoblù.
+- **I Migliori di Italia:** Vesuvio azzurro, Mole bianconera, Navigli nerazzurri, Duomo rossonero, Due Torri rossoblù, Colosseo giallorosso.
+- **Italia:** Tevere biancoceleste, Ponte Vecchio viola, Città Alta nerazzurra, Cuore granata, Lanterna rossoblù, Isola rossoblù.
+- I nomi richiamano un luogo della città e i colori (richiesta del proprietario), mai la squadra; evitati anche i soprannomi legati a stemmi o mascotte.
 - **Niente stemmi, nomi di club o mascotte:** sono marchi registrati e l'app è pubblica. Vale la regola dell'[ADR 0018](0018-temi-e-scheda-personalizzabile.md): nomi descrittivi, nessun marchio. Un test controlla le etichette. Per usarli serve la licenza dei club.
 - Il **simbolo** è nostro: l'omino del calcio balilla con la maglia nei colori del tema (`src/components/TableMan.tsx`), nel selettore e in alto a destra in ogni schermata.
 - Con questi temi cambiano anche i colori delle due squadre, dei «Gol» e delle aste. Il test chiede 4,5:1 per i testi e per «Gol», 3:1 per squadre e aste sul campo.

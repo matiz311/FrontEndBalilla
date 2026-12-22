@@ -1,4 +1,4 @@
-// Themes in the colours of Italian football cities (ADR 0020). Colours and city names only: no crest, club name or
+// Themes in the colours of Italian football cities (ADR 0020). Colours and places of the city only: no crest, club name or
 // mascot. Their symbol is our own table-football man wearing a shirt in those colours (components/TableMan.tsx).
 import {mix} from './palette';
 import type {Theme} from './theme';
@@ -20,28 +20,28 @@ const build = (id: Theme['id'], label: string, scheme: Theme['scheme'], kit: Kit
 };
 
 export const clubThemes: Theme[] = [
-  build('napoli', 'Napoli azzurro', 'dark', {cut: 'plain', a: '#2d9fe0', b: '#ffffff'},
+  build('napoli', 'Vesuvio azzurro', 'dark', {cut: 'plain', a: '#2d9fe0', b: '#ffffff'},
     {ground: '#062a4a', felt: '#0b4877', chalk: '#f2f9ff', wood: '#7fd0f5', woodText: '#a8dff8', teamA: '#8ed3f7', teamB: '#ffb199'}),
-  build('torino-bn', 'Torino bianconero', 'light', {cut: 'stripes', a: '#111111', b: '#ffffff'},
+  build('torino-bn', 'Mole bianconera', 'light', {cut: 'stripes', a: '#111111', b: '#ffffff'},
     {ground: '#eeeeee', felt: '#ffffff', chalk: '#111111', wood: '#111111', woodText: '#2b2b2b', teamA: '#1a1a1a', teamB: '#8a5f00', bText: '#7d5600'}),
-  build('milano-na', 'Milano nerazzurro', 'dark', {cut: 'stripes', a: '#1767c7', b: '#0a0a0a'},
+  build('milano-na', 'Navigli nerazzurri', 'dark', {cut: 'stripes', a: '#1767c7', b: '#0a0a0a'},
     {ground: '#05070d', felt: '#0b2856', chalk: '#eef4ff', wood: '#4b93f0', woodText: '#93bff8', teamA: '#7db7f5', teamB: '#f2c25b'}),
-  build('milano-rn', 'Milano rossonero', 'dark', {cut: 'stripes', a: '#d3202b', b: '#0a0a0a'},
+  build('milano-rn', 'Duomo rossonero', 'dark', {cut: 'stripes', a: '#d3202b', b: '#0a0a0a'},
     {ground: '#150506', felt: '#211a1a', chalk: '#fbf1f1', wood: '#e8464c', woodText: '#ff9a9a', teamA: '#ff8a85', teamB: '#d9dde3'}),
-  build('bologna', 'Bologna rossoblù', 'dark', {cut: 'stripes', a: '#b3202e', b: '#1b2f5e'},
+  build('bologna', 'Due Torri rossoblù', 'dark', {cut: 'stripes', a: '#b3202e', b: '#1b2f5e'},
     {ground: '#0c1730', felt: '#18294f', chalk: '#f1f4fb', wood: '#e0525d', woodText: '#f7a3a9', teamA: '#93b8f5', teamB: '#f58f95'}),
-  build('roma-gr', 'Roma giallorosso', 'dark', {cut: 'plain', a: '#8e1b2a', b: '#f2b233'},
+  build('roma-gr', 'Colosseo giallorosso', 'dark', {cut: 'plain', a: '#8e1b2a', b: '#f2b233'},
     {ground: '#36090f', felt: '#58101b', chalk: '#fff3ea', wood: '#f2b233', woodText: '#f9cd73', teamA: '#f7bd4a', teamB: '#f0e4dc', focus: '#ffd98a'}),
-  build('roma-bc', 'Roma biancoceleste', 'light', {cut: 'plain', a: '#8fcdf0', b: '#ffffff'},
+  build('roma-bc', 'Tevere biancoceleste', 'light', {cut: 'plain', a: '#8fcdf0', b: '#ffffff'},
     {ground: '#dff0fa', felt: '#ffffff', chalk: '#0d2a40', wood: '#2f86b8', woodText: '#1b5f88', teamA: '#1f6a9c', teamB: '#a8422a'}),
-  build('firenze', 'Firenze viola', 'dark', {cut: 'plain', a: '#5f2da0', b: '#ffffff'},
+  build('firenze', 'Ponte Vecchio viola', 'dark', {cut: 'plain', a: '#5f2da0', b: '#ffffff'},
     {ground: '#1f1038', felt: '#371c60', chalk: '#f6f0ff', wood: '#c7b3ea', woodText: '#ddd0f5', teamA: '#cdb0f8', teamB: '#ffc98f'}),
-  build('bergamo', 'Bergamo nerazzurro', 'light', {cut: 'stripes', a: '#1d5fa8', b: '#111111'},
+  build('bergamo', 'Città Alta nerazzurra', 'light', {cut: 'stripes', a: '#1d5fa8', b: '#111111'},
     {ground: '#e3ecf6', felt: '#ffffff', chalk: '#0c1a2b', wood: '#1d5fa8', woodText: '#184f8c', teamA: '#1d5fa8', teamB: '#3a3a3a'}),
-  build('torino-gr', 'Torino granata', 'dark', {cut: 'plain', a: '#7a1f33', b: '#ffffff'},
+  build('torino-gr', 'Cuore granata', 'dark', {cut: 'plain', a: '#7a1f33', b: '#ffffff'},
     {ground: '#260a11', felt: '#4a1522', chalk: '#fcf0ee', wood: '#e0cdb2', woodText: '#efe2cf', teamA: '#f3a6b0', teamB: '#e3dccf'}),
-  build('genova', 'Genova rossoblù', 'dark', {cut: 'stripes', a: '#a81e2d', b: '#14264f'},
+  build('genova', 'Lanterna rossoblù', 'dark', {cut: 'stripes', a: '#a81e2d', b: '#14264f'},
     {ground: '#0a1430', felt: '#4a101c', chalk: '#fdf1f1', wood: '#7ea4e8', woodText: '#b3caf6', teamA: '#a3c1f6', teamB: '#ffd08a'}),
-  build('cagliari', 'Cagliari rossoblù', 'light', {cut: 'stripes', a: '#b3202e', b: '#1f3f7d'},
+  build('cagliari', 'Isola rossoblù', 'light', {cut: 'stripes', a: '#b3202e', b: '#1f3f7d'},
     {ground: '#f3ece6', felt: '#ffffff', chalk: '#14213f', wood: '#b3202e', woodText: '#9c1c28', teamA: '#1f3f7d', teamB: '#b3202e'}),
 ];
