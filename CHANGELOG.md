@@ -12,6 +12,15 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 ### Novità
 - **Pacchetto Coro sintetico v1:** sei temi con disegni originali, tre dai colori dei video di VIDEOMANCER e tre dal mondo delle voci sintetiche ([ADR 0024](docs/adr/0024-coro-sintetico.md)). Non richiede una nuova versione dell'app.
 
+## [0.5.3] - 2026-12-22
+
+### Correzioni
+- **Pacchetti nuovi:** l'app li cerca da sola all'accesso e quando torna in primo piano, al massimo ogni sei ore, e li segnala sulla scheda Shop. «Cerca nuovi pacchetti» controlla subito. I prossimi pacchetti non richiedono una release ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)).
+
+### Limiti e verifica
+- Un pacchetto appena pubblicato può comparire con cinque minuti di ritardo (cache di GitHub).
+- Nessuna modifica al servizio. Test unitari e flussi sul mock; da provare su telefoni fisici.
+
 ## [0.5.2] - 2026-12-22
 
 ### Correzioni

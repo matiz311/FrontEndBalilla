@@ -17,6 +17,14 @@
 - Un pacchetto è solo dati. Prima di installarlo l'app controlla SHA-256, formato, token ammessi e limiti. I disegni SVG si mostrano solo come immagini, quindi non eseguono codice. Un file rovinato non si installa.
 - Rimosso il pacchetto in uso, l'app torna a un tema suo.
 
+## Pacchetti nuovi senza una release
+
+- Un pacchetto nuovo **non richiede mai una release dell'app** (richiesta del proprietario del 22/12/2026): basta pubblicarlo sul ramo `packs`. Le app dalla 0.5.1 lo trovano alla prima apertura dello Shop dopo l'avvio.
+- Dalla 0.5.3 l'app cerca anche da sola: all'accesso e quando torna in primo piano, al massimo ogni sei ore, e a ogni visita dello Shop. Le novità hanno un numero sulla scheda Shop e la scritta «Nuovo»; **Cerca nuovi pacchetti** controlla subito. La prima volta non si annuncia nulla.
+- È novità un pacchetto mai mostrato, o la versione successiva di uno installato. L'elenco dei pacchetti già visti resta sul telefono (`balilla.packs.seen`). Niente si scarica senza un tocco.
+- GitHub tiene in cache il catalogo per cinque minuti: un pacchetto appena pubblicato può tardare di altrettanto.
+- Serve una release solo se un pacchetto usa qualcosa che l'app non sa ancora mostrare (un campo o un formato nuovo).
+
 ## Acquisti
 
 - Solo predisposti: il catalogo ha `access: free | premium`. Oggi tutto è `free`; un `premium` non si installa.

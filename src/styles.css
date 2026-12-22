@@ -730,6 +730,8 @@ button.pack-auto { margin-bottom: 0.5rem; }
 .pack-row i { flex: 1 1 0; max-width: 14px; height: 22px; border-radius: 3px; }
 .pack-body { padding: 0 0.75rem 0.75rem; display: grid; gap: 0.6rem; }
 .pack.offer { padding: 0.75rem 0.9rem; }
+.pack-new { margin-left: 0.5rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--chalk); color: var(--ground); font-size: 0.75rem; vertical-align: 0.1em; white-space: nowrap; }
+.packs + .error, .packs + .hint, .packs + .secondary { margin-top: 0.75rem; }
 .offer-row { display: flex; align-items: center; gap: 0.75rem; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px; }
 button.swatch { margin: 0; padding: 0; min-width: 0; width: auto; min-height: 48px; border: 1px solid var(--line-strong); border-radius: 4px; }

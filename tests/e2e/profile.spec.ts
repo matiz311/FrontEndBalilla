@@ -170,3 +170,36 @@ test('shop: un pacchetto si scarica, si usa e si rimuove; se arriva rovinato non
   await expect(a.locator('html')).toHaveAttribute('data-theme', 'tavolo');
   await expect(btn(a, 'Scarica Arte moderna')).toBeVisible();
 });
+
+test('shop: un pacchetto uscito dopo l’app si trova da solo, con un segno sulla scheda, o cercandolo', async ({browser}) => {
+  const a = await device(browser, {viewport: {width: 320, height: 700}}), url = '**/packs/catalog.json';
+  let hidden = ['moderna', 'nord'];
+  await a.route(url, async r => { const res = await r.fetch(), body = await res.json(); await r.fulfill({response: res, json: {...body, packs: body.packs.filter((p: {id: string}) => !hidden.includes(p.id))}}); });
+  await signup(a, alias('Curiosa'));
+  const tab = a.getByRole('navigation').getByRole('link', {name: /^Shop/});
+  await tab.click();
+  await expect(btn(a, 'Scarica Arte antica')).toBeVisible();
+  await btn(a, 'Cerca nuovi pacchetti').click();
+  await expect(a.getByText('Nessun pacchetto nuovo.')).toBeVisible();
+  await expect(a.locator('.pack-new')).toHaveCount(0);
+  // By hand, without leaving the Shop.
+  hidden = ['nord'];
+  await btn(a, 'Cerca nuovi pacchetti').click();
+  await expect(a.getByRole('region', {name: 'Arte moderna'})).toContainText('Nuovo');
+  // By itself, at the next start.
+  hidden = [];
+  await a.goto('/');
+  await btn(a, 'Accedi con passkey').click();
+  await expect(tab).toHaveAccessibleName(/una novità/);
+  await tab.click();
+  await expect(a.getByRole('region', {name: 'Amarcord Nord'})).toContainText('Nuovo');
+  await expect(a.locator('.pack-new')).toHaveCount(1);
+  await expect(tab).not.toHaveAccessibleName(/novità/);
+  await btn(a, 'Scarica Amarcord Nord').click();
+  await expect(a.getByRole('group', {name: 'Temi di Amarcord Nord'})).toBeVisible();
+  // Offline the packs already known stay on the page.
+  await a.unroute(url); await a.route(url, r => r.abort());
+  await btn(a, 'Cerca nuovi pacchetti').click();
+  await expect(a.getByRole('alert')).toContainText('Non riesco a scaricare');
+  await expect(btn(a, 'Scarica Arte antica')).toBeVisible();
+});

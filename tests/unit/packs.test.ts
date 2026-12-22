@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {backdropGrounds, compose, distance, overBackdrop, palette, readColors, CHANNELS} from '../../src/lib/compose';
-import {readCatalog, readPack} from '../../src/lib/packs';
+import {newsOf, readCatalog, readPack} from '../../src/lib/packs';
 import {contrast} from '../../src/lib/palette';
 import {builtInIds, builtInPacks, themes} from '../../src/lib/theme';
 import {astratto} from '../../src/lib/theme-astratto';
@@ -35,6 +35,18 @@ describe('pacchetti scaricabili (ADR 0022)', () => {
     expect(Object.keys(readPack(extra)!.themes[0]!)).not.toContain('script');
     expect(readPack(extra)!.themes[0]!.tokens['--evil']).toBeUndefined();
     expect(readCatalog({format: 1, packs: [{...catalog[0], file: '../../altro.json'}, {...catalog[0], access: 'boh'}]})).toEqual([]);
+  });
+});
+
+describe('novità: i pacchetti escono senza una release dell’app', () => {
+  const [a, b] = catalog as [typeof catalog[0], typeof catalog[0]], mine = (p: typeof a, version: number) => [{format: 1 as const, id: p.id, label: p.label, version, themes: []}];
+  it('nuovo è ciò che non è mai stato mostrato, o la versione successiva di uno installato', () => {
+    expect(newsOf([a, b], {[a.id]: a.version}, [])).toEqual([b.id]);
+    expect(newsOf([a, b], {[a.id]: a.version, [b.id]: b.version}, [])).toEqual([]);
+    expect(newsOf([a], {[a.id]: a.version - 1}, []), 'aggiornato ma non installato').toEqual([]);
+    expect(newsOf([a], {[a.id]: a.version - 1}, mine(a, a.version - 1))).toEqual([a.id]);
+    expect(newsOf([a], {[a.id]: a.version}, mine(a, a.version - 1)), 'già annunciato').toEqual([]);
+    expect(newsOf([a], {}, mine(a, a.version))).toEqual([]);
   });
 });
 
