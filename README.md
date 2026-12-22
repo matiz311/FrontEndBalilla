@@ -1,6 +1,6 @@
 # FrontEndBalilla
 
-**Correzioni dopo la 0.5.2 · 22 dicembre 2026 (non pubblicate).** Amichevoli legate all'account che le segna, invii senza perdite, revoca del gettone delle notifiche all'uscita, build Android resistente ai limiti di Maven Central. Storico con Partite ed Elo in una sola scheda e lo stesso riepilogo delle amichevoli. Dettagli nel [CHANGELOG](CHANGELOG.md). Vitest 331.
+**Correzioni dopo la 0.5.2 · 22 dicembre 2026 (non pubblicate).** Amichevoli legate all'account che le segna, invii senza perdite, revoca del gettone delle notifiche all'uscita, build Android resistente ai limiti di Maven Central. Storico con Partite ed Elo in una sola scheda e lo stesso riepilogo delle amichevoli, senza partite scadute o annullate. Dettagli nel [CHANGELOG](CHANGELOG.md). Vitest 332.
 
 **Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
 

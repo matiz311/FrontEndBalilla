@@ -87,7 +87,7 @@ Durante una partita `pending` lo stesso comando si presenta come **Annulla la pa
 
 ## Storico, classifica e condivisione
 
-- **Storico** usa `GET /v1/me/matches` per le partite e `GET /v1/me/history` per le variazioni di rating, unite in una sola scheda «Partite» con il riepilogo delle amichevoli. Mostrare gli eventi annullati come tali. **Classifica** usa `GET /v1/leaderboard` con sessione. Visualizzare i valori Elo a partire dai millesimi restituiti dal server.
+- **Storico** usa `GET /v1/me/matches` per le partite e `GET /v1/me/history` per le variazioni di rating, unite in una sola scheda «Partite» con il riepilogo delle amichevoli. Non mostrare le partite scadute o annullate (decisione del proprietario del 22/12/2026): restano nel database. **Classifica** usa `GET /v1/leaderboard` con sessione. Visualizzare i valori Elo a partire dai millesimi restituiti dal server.
 - Le liste restituiscono `{items, nextCursor}`. Passare `nextCursor` come `cursor` alla pagina successiva della stessa vista e fermarsi a `null`. Una partita con `score: null` mostra il suo stato al posto del punteggio.
 - `POST /v1/shares` con `{scope, subjectId?, ttlMs?}` crea il link. Gli scope sono `match`, `history`, `leaderboard`. Per `match`, `subjectId` indica una partita del titolare. `GET /v1/shares` elenca i link attivi e `DELETE /v1/shares/{shareId}` ne revoca uno. Offrire condivisione di sistema quando disponibile e **Copia link** come alternativa. [Web Share API][share-api]
 - Il destinatario apre il link e la UI chiama `GET /v1/shared` con `Authorization: Bearer share.…`. La vista usa solo la proiezione consentita, con paginazione per storico e classifica. Mostrare **Link non disponibile** su `404` e offrire di chiedere un nuovo link a chi l'ha generato.

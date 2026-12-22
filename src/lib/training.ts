@@ -1,5 +1,5 @@
 // What the matches say about how the player is doing (ADR 0019). Computed on the phone; never touches the Elo.
-import type {FriendlyMatch, HistoryItem, PlayRole, PublicParticipant, Team} from './types';
+import type {FriendlyMatch, HistoryItem, MatchSummary, PlayRole, PublicParticipant, Team} from './types';
 
 export type Outcome = 'win' | 'loss' | 'draw';
 export interface Tally {played: number; won: number; drawn: number; scored: number; conceded: number}
@@ -25,6 +25,11 @@ const formOf = (list: Played[]) => list.slice(0, FORM).map(outcome).reverse();
 export function training(list: FriendlyMatch[]): Training {
   return {...tally(list), form: formOf(list), styles: split(list, f => f.style), roles: split(list, f => f.roles?.[0])};
 }
+
+// Expired, cancelled and voided matches are never listed (owner decision of 22/12/2026): the service keeps them.
+const HIDDEN: ReadonlySet<MatchSummary['status']> = new Set(['expired', 'cancelled', 'voided']);
+export const listed = (m: Pick<MatchSummary, 'status'>) => !HIDDEN.has(m.status);
+export const counted = (h: Pick<HistoryItem, 'voided'>) => !h.voided;
 
 export interface Rated extends Tally {form: Outcome[]; formats: ['Singolo' | 'Doppio', Tally][]; ratingMilli: number | null; formDeltaMilli: number}
 /** The same picture for the matches that moved the Elo. A voided result counts for nothing. */

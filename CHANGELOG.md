@@ -10,7 +10,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 ## [Unreleased]
 
 ### Novità
-- **Storico:** «Partite» ed «Elo» mostravano le stesse partite e diventano una scheda sola. In alto «Come stai andando», come nelle amichevoli, con l'Elo attuale e la variazione delle ultime dieci; ogni partita riporta esito, risultato dal tuo lato e variazione di Elo. I risultati annullati non contano.
+- **Storico:** «Partite» ed «Elo» mostravano le stesse partite e diventano una scheda sola. In alto «Come stai andando», come nelle amichevoli, con l'Elo attuale e la variazione delle ultime dieci; ogni partita riporta esito, risultato dal tuo lato e variazione di Elo. Le partite scadute e annullate non compaiono più nell'app, nemmeno in Gioca e nello storico condiviso: restano solo nel database.
 
 ### Correzioni
 - **Amichevoli:** partita in corso e risultati da inviare restano legati all'account che li ha segnati. Prima, cambiando account sullo stesso telefono, finivano nello storico dell'altro.

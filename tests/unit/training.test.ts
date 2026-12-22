@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {friendlySide, percent, rated, ratedSide, training} from '../../src/lib/training';
+import {friendlySide, listed, percent, rated, ratedSide, training} from '../../src/lib/training';
 import {alertsOf} from '../../src/lib/alerts';
 import {LiveSession} from '../../src/lib/p2p/session';
 import type {FriendlyMatch, HistoryItem, PublicParticipant} from '../../src/lib/types';
@@ -33,6 +33,10 @@ describe('andamento delle partite con Elo', () => {
     expect(r).toMatchObject({played: 2, won: 1, scored: 16, conceded: 17, form: ['loss', 'win'], ratingMilli: 1_005_000, formDeltaMilli: 5_000});
     expect(r.formats.map(([k, t]) => [k, t.played])).toEqual([['Singolo', 1], ['Doppio', 1]]);
     expect(rated([h([1, 0], 5, {voided: true})])).toMatchObject({played: 0, ratingMilli: null});
+  });
+  it('non elenca le partite scadute e annullate', () => {
+    const all = ['invited', 'paired', 'pending', 'confirmed', 'contested', 'expired', 'cancelled', 'voided'] as const;
+    expect(all.filter(status => listed({status}))).toEqual(['invited', 'paired', 'pending', 'confirmed', 'contested']);
   });
   it('la variazione riguarda le stesse dieci partite dell’andamento', () => {
     const r = rated(Array.from({length: 12}, () => h([10, 1], 1_000)));

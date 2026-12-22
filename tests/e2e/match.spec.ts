@@ -107,6 +107,12 @@ test('doppio: tre inviti, quattro dichiarazioni, conferma con 3 su 4', async ({b
   await b1.getByRole('button', {name: 'Contesta questa partita'}).click();
   await b1.getByRole('button', {name: 'Conferma contestazione'}).click();
   await expect(b1.getByText('Risultato annullato').first()).toBeVisible();
+  // Voided matches stay in the database only: neither Gioca nor Storico lists them.
+  await b1.getByRole('link', {name: 'Gioca'}).click();
+  await expect(b1.getByRole('heading', {name: 'Gioca'})).toBeVisible();
+  await expect(b1.getByText(/contro .*, 6 a 10/)).toHaveCount(0);
+  await b1.getByRole('link', {name: 'Storico', exact: true}).click();
+  await expect(b1.getByText('Nessuna partita.')).toBeVisible();
 });
 
 test('risposta persa dopo la firma: la rilettura di submittedByMe evita una seconda firma', async ({browser}) => {
@@ -375,6 +381,7 @@ test('partita in corso annullata dal segnapunti: si ferma per tutti, senza Elo',
     await expect(p.getByText('Il grafico compare dopo la prima partita confermata.')).toBeVisible();
     await p.getByRole('link', {name: 'Storico', exact: true}).click();
     await expect(p.getByText('Nessuna partita.')).toBeVisible(SYNC);
+    await expect(p.getByRole('button', {name: /scadute|annullate/})).toHaveCount(0);
     await expect(p.getByRole('heading', {name: 'Come stai andando'})).toHaveCount(0);
     await expect(p.getByText(/Elo \d+ → \d+/)).toHaveCount(0);
   }
