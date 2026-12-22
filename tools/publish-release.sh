@@ -32,7 +32,7 @@ publish() {
       (cd "$out" && sha256sum "frontend-balilla-$v.tar.gz" BUILD_INFO.json > SHA256SUMS.txt)
     else
       BALILLA_BUILD_ID="$v+app.${GITHUB_RUN_NUMBER}.${commit::12}" tools/app-build.sh
-      (cd android && ./gradlew --no-daemon assembleRelease)
+      (cd android && "$root/tools/gradle-retry.sh" --no-daemon assembleRelease)
       local apk=android/app/build/outputs/apk/release/app-release.apk
       "$apksigner" verify --print-certs "$apk" | tee "$out/certs.txt"
       grep -qi "SHA-256 digest: $expected_key" "$out/certs.txt" || { echo 'APK firmato con una chiave diversa da assetlinks.json'; exit 1; }

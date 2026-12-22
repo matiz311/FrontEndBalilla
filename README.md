@@ -10,6 +10,7 @@
 - Questa integrazione raccoglie i sorgenti della [0.5.2](https://github.com/matiz311/FrontEndBalilla/releases/tag/v0.5.2) e la vetrina. Le precisazioni sui campi di risposta sono descritte in [Unreleased](CHANGELOG.md#unreleased). La versione installabile resta quella di GitHub Releases. Il mock conserva la durata iniziale quando si ripete la creazione dopo un ingresso o una firma.
 
 ## Cronologia tecnica
+**Correzioni dopo la 0.5.2 · 22 dicembre 2026 (non pubblicate).** Amichevoli legate all'account che le segna, invii senza perdite, revoca del gettone delle notifiche all'uscita, build Android resistente ai limiti di Maven Central. Dettagli nel [CHANGELOG](CHANGELOG.md). Vitest 328.
 
 **Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
 

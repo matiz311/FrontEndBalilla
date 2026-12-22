@@ -12,6 +12,15 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 - Il mock accetta la ripetizione della creazione con la durata iniziale anche dopo il cambio di scadenza del tavolo.
 
 - Allineati il contratto v1, i tipi client e il mock ai campi già restituiti per partite, inviti e notifiche. Precisate la cache della bacheca e le regole del doppio.
+### Correzioni
+- **Amichevoli:** partita in corso e risultati da inviare restano legati all'account che li ha segnati. Prima, cambiando account sullo stesso telefono, finivano nello storico dell'altro.
+- **Amichevoli:** un risultato salvato durante un invio non viene più sovrascritto; con la memoria del telefono piena non compare più «salvato» se il servizio non l'ha ricevuto; un risultato rifiutato dal servizio lo dice, invece di restare «in attesa di rete».
+- **Uscita dall'account:** il gettone delle notifiche di questo telefono viene revocato anche sul servizio.
+- **Build:** nuovo tentativo quando Maven Central risponde 429 e un solo APK per ogni push di una PR interna. La ricerca di segreti riconosce anche i gettoni `notify.`.
+
+### Limiti e verifica
+- I gettoni delle notifiche creati fino alla 0.5.2 non si possono revocare dal telefono: lasciano il posto ai nuovi (massimo cinque per account).
+- Nessuna modifica al contratto. Da provare su telefoni fisici.
 
 ## [0.5.2] - 2026-12-22
 
