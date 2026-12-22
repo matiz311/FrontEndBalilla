@@ -9,6 +9,7 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 **Ogni città ha il suo scudetto.**
 
 - I temi del calcio si chiamano come la città e hanno cinquanta scudetti disegnati per Balilla, dal Vesuvio alla Lanterna.
+- Nei temi d'arte il quadro diventa lo sfondo di tutta l'app, leggero dietro i comandi.
 - Bauhaus ha un aspetto nuovo, ispirato ai tessuti al telaio.
 - Apri lo Shop e aggiorna i pacchetti già scaricati per vedere le novità.
 

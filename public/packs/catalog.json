@@ -3,13 +3,13 @@
  "packs": [
   {
    "id": "antica",
-   "version": 1,
+   "version": 2,
    "label": "Arte antica",
    "access": "free",
    "themes": 6,
-   "file": "antica-b7278bf9a2df.json",
-   "bytes": 146578,
-   "sha256": "b7278bf9a2df8cdf9fe854ac6a6d821cd5229c462ce975ea98d309aa4cd1a9b8",
+   "file": "antica-90e9df8a21d3.json",
+   "bytes": 146633,
+   "sha256": "90e9df8a21d3720456bfccd2af41026486eebde225c976401456500a18af4735",
    "swatches": [
     [
      "#33201a",
@@ -43,9 +43,9 @@
    "label": "Arte moderna",
    "access": "free",
    "themes": 9,
-   "file": "moderna-60b9448115b6.json",
-   "bytes": 225917,
-   "sha256": "60b9448115b63f395141daf42b8f440f1ebe7b5dd36c4049e878d34010568d26",
+   "file": "moderna-5e9d3286a500.json",
+   "bytes": 225972,
+   "sha256": "5e9d3286a500bdcf8b8b963dfac4083841383911971feb058260219569bf66cc",
    "swatches": [
     [
      "#fafcfd",

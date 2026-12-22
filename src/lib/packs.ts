@@ -24,10 +24,10 @@ function readTheme(x: unknown): Theme | null {
     if (!obj(k) || (k.cut !== 'stripes' && k.cut !== 'plain') || ![k.a, k.b, k.c ?? k.a].every(c => typeof c === 'string' && HEX.test(c))) return null;
     kit = {cut: k.cut, a: k.a as string, b: k.b as string, ...(k.c !== undefined && {c: k.c as string})};
   }
-  if (x.art !== undefined && !(obj(x.art) && svg(x.art.scene) && svg(x.art.frieze))) return null;
+  if (x.art !== undefined && !(obj(x.art) && svg(x.art.scene) && svg(x.art.frieze) && (x.art.focus === undefined || (typeof x.art.focus === 'number' && x.art.focus >= 0 && x.art.focus <= 100)))) return null;
   const art = x.art as Theme['art'];
   if (x.crest !== undefined && !svg(x.crest)) return null;
-  return {id: x.id, label: x.label, scheme: x.scheme, tokens, ...(kit && {kit}), ...(x.crest !== undefined && {crest: x.crest}), ...(art && {art: {scene: art.scene, frieze: art.frieze}})};
+  return {id: x.id, label: x.label, scheme: x.scheme, tokens, ...(kit && {kit}), ...(x.crest !== undefined && {crest: x.crest}), ...(art && {art: {scene: art.scene, frieze: art.frieze, ...(art.focus !== undefined && {focus: art.focus})}})};
 }
 /** One wrong theme refuses the whole pack: half a pack is never installed. */
 export function readPack(x: unknown): InstalledPack | null {

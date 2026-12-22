@@ -5,7 +5,9 @@ import type {Theme} from '../../src/lib/theme';
 import {drawing} from './drawings';
 
 
-const art = (id: Parameters<typeof drawing>[0], label: string, scheme: Theme['scheme'], s: Parameters<typeof tokensOf>[1]): Theme => ({id, label, scheme, art: drawing(id), tokens: tokensOf(scheme, s)});
+/** The part of each picture framed behind the page of a tall phone; the middle when absent. */
+const focus: Partial<Record<Parameters<typeof drawing>[0], number>> = {classico: 18, bizantino: 22, rinascimento: 40, neoclassico: 33, impressionismo: 73, liberty: 35, futurismo: 72, deco: 26, pop: 20, barocco: 58};
+const art = (id: Parameters<typeof drawing>[0], label: string, scheme: Theme['scheme'], s: Parameters<typeof tokensOf>[1]): Theme => ({id, label, scheme, art: {...drawing(id), ...(focus[id] !== undefined && {focus: focus[id]})}, tokens: tokensOf(scheme, s)});
 
 export const ancient: Theme[] = [
   // Black figures on terracotta, meander.

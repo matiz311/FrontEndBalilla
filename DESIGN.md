@@ -81,7 +81,7 @@ Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti
 
 ## Scheda e temi
 
-I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte, in uno spazio loro, mai dietro il testo e mai durante una partita.
+I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte. Solo in questi temi il quadro fa da sfondo a tutta la pagina, tenue al 20%, e le scritte si adattano per restare a 4,5:1. Riquadri e barra restano pieni. Sul segnapunti a due lati non c'è.
 
 I temi si scelgono nello Shop ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)): elenco verticale, un pacchetto aperto alla volta, niente file orizzontali da scorrere. Un colore scelto per una parte passa sempre da `src/lib/compose.ts`, che ne garantisce il contrasto.
 

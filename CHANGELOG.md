@@ -13,6 +13,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ### Correzioni
 - **Temi delle città:** si chiamano come la città e hanno ognuno uno scudetto originale, al posto dell'omino uguale per tutti ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)). Pacchetti Amarcord v2.
+- **Temi d'arte:** il quadro diventa lo sfondo tenue di tutta l'app, con le scritte adattate per restare leggibili (ADR 0021). Pacchetto Arte antica v2.
 - **Pacchetto Arte moderna v2:** Bauhaus ridisegnato come tessuto al telaio su fondo nero, perché somigliava ad Astratto. Non richiede una nuova versione dell'app.
 
 ### Limiti e verifica

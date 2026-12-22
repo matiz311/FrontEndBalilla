@@ -105,7 +105,7 @@ function Tile({t, on}: {t: Theme; on: boolean}) {
   return (
     <button type="button" class="theme-pick" aria-pressed={on} onClick={() => setTheme(t.id)}
       style={{background: k['--ground'], color: k['--chalk'], borderColor: k['--line-strong'], '--man-edge': k['--chalk'], '--man-rod': k['--wood']}}>
-      {t.art ? <ArtScene art={t.art} class="theme-art" /> : t.crest ? <span class="theme-man" style={{background: k['--felt']}}><Crest svg={t.crest} size={76} /></span> : t.kit ? <span class="theme-man" style={{background: k['--felt']}}><TableMan kit={t.kit} size={44} /></span>
+      {t.art ? <ArtScene art={t.art} /> : t.crest ? <span class="theme-man" style={{background: k['--felt']}}><Crest svg={t.crest} size={76} /></span> : t.kit ? <span class="theme-man" style={{background: k['--felt']}}><TableMan kit={t.kit} size={44} /></span>
         : <span class="theme-table" aria-hidden="true" style={{background: k['--felt']}}>
           {(['--team-b', '--team-a'] as const).map(team => <i key={team} style={{background: k['--wood']}}>{[0, 1, 2].map(n => <b key={n} style={{background: k[team]}} />)}</i>)}
         </span>}

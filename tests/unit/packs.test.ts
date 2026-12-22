@@ -2,7 +2,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
-import {compose, distance, palette, readColors, CHANNELS} from '../../src/lib/compose';
+import {backdropGrounds, compose, distance, overBackdrop, palette, readColors, CHANNELS} from '../../src/lib/compose';
 import {readCatalog, readPack} from '../../src/lib/packs';
 import {contrast} from '../../src/lib/palette';
 import {builtInIds, builtInPacks, themes} from '../../src/lib/theme';
@@ -13,7 +13,7 @@ const file = (f: string) => readFileSync(`public/packs/${f}`, 'utf8');
 const catalog = readCatalog(JSON.parse(file('catalog.json')));
 
 describe('pacchetti scaricabili (ADR 0022)', () => {
-  it('i file pubblicati corrispondono ai sorgenti', () => { execFileSync('node', ['packs/build.mjs', '--check']); expect(drawing('astratto')).toEqual(astratto); });
+  it('i file pubblicati corrispondono ai sorgenti', () => { execFileSync('node', ['packs/build.mjs', '--check']); expect(astratto).toMatchObject(drawing('astratto')); });
   it('ogni pacchetto è integro, leggibile e senza doppioni con l’app', () => {
     expect(catalog).toHaveLength(sources.length);
     expect(readdirSync('public/packs').sort()).toEqual([...catalog.map(p => p.file), 'catalog.json'].sort());
@@ -59,5 +59,15 @@ describe('tavolozze: ogni colore su ogni parte resta leggibile', () => {
     expect(compose(bases[0]!, {})).toBe(bases[0]);
     expect(readColors({ground: 'red', accent: '#12345g', teamA: '#ABCDEF', teamB: '#a1b2c3', altro: '#000000'})).toEqual({teamB: '#a1b2c3'});
     expect(distance('#ff0000', '#ff0000')).toBe(0);
+  });
+});
+
+describe('disegno dietro la pagina (ADR 0021)', () => {
+  const art = [...themes, ...sources.flatMap(p => p.themes)].filter(t => t.art);
+  it('sedici temi d’arte', () => expect(art).toHaveLength(16));
+  for (const t of art) it(`${t.label}: le scritte si leggono sul colore peggiore del disegno`, () => {
+    const k = overBackdrop(t).tokens;
+    for (const g of backdropGrounds(t)) for (const x of ['--chalk', '--muted', '--wood-text', '--team-a-text', '--team-b-text', '--up', '--down']) expect(contrast(k[x]!, g), `${x} ${k[x]} su ${g}`).toBeGreaterThanOrEqual(4.5);
+    for (const x of ['--muted', '--wood-text']) expect(contrast(k[x]!, k['--felt']!), `${x} su un riquadro`).toBeGreaterThanOrEqual(4.5);
   });
 });

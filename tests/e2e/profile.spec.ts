@@ -154,12 +154,12 @@ test('shop: un pacchetto si scarica, si usa e si rimuove; se arriva rovinato non
   // The drawings stay out of a match.
   await a.getByRole('link', {name: 'Gioca'}).click();
   await expect(a.locator('.art-frieze')).toBeVisible();
-  await expect(a.locator('.art-scene')).toBeVisible();
+  await expect(a.locator('.art-backdrop')).toBeVisible();
   await a.getByRole('link', {name: /^Amichevole/}).click();
   await btn(a, 'Inizia l’amichevole').click();
   await expect(btn(a, 'Gol per la tua squadra')).toBeVisible();
   await expect(a.locator('.art-frieze')).toBeHidden();
-  await expect(a.locator('.art-scene')).toBeHidden();
+  await expect(a.locator('.art-backdrop')).toBeHidden();
   await btn(a, 'Annulla l’amichevole').click();
   // Installed packs work offline after a restart; removing the one in use goes back to Tavolo.
   await a.goto('/shop');

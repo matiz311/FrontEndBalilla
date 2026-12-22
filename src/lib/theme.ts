@@ -6,13 +6,13 @@ import {store} from './store';
 import {clubThemes, type Kit} from './theme-clubs';
 import {installed} from './packs';
 import {astratto} from './theme-astratto';
-import {compose, readColors, type Colors} from './compose';
+import {compose, overBackdrop, readColors, type Colors} from './compose';
 
 /** 'auto', a theme of the app or one of an installed pack (src/lib/packs.ts). */
 export type ThemeId = string;
 export type {Kit} from './theme-clubs';
-/** Drawings as SVG text: the picture of the page and the unit of the frieze. */
-export interface ThemeArt {scene: string; frieze: string}
+/** Drawings as SVG text: the picture behind the page and the unit of the frieze; `focus` is the part of the picture to frame, 0 left to 100 right. */
+export interface ThemeArt {scene: string; frieze: string; focus?: number}
 type Tokens = Record<string, string>;
 export interface Theme {id: string; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: colours of the shirt, and the crest (packs older than ADR 0023 have none). */ kit?: Kit; crest?: string; /** Art themes only. */ art?: ThemeArt}
 
@@ -138,7 +138,7 @@ const listeners = new Set<(id: ThemeId) => void>();
 export const onTheme = (fn: (id: ThemeId) => void) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 export function applyTheme(id: ThemeId = savedTheme()): void {
-  const t = compose(resolve(id), savedColors());
+  const t = overBackdrop(compose(resolve(id), savedColors()));
   const root = document.documentElement;
   for (const [k, v] of Object.entries(t.tokens)) root.style.setProperty(k, v);
   root.style.colorScheme = t.scheme;

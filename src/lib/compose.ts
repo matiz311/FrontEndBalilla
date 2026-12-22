@@ -1,6 +1,6 @@
 // Own colours on a theme (ADR 0022), the way colour palettes work in games: the player picks a colour of any palette for
 // one part of the app. A pick is respected as a hue; its lightness moves only as far as the text needs to stay readable.
-import {contrast, fromLch, lch} from './palette';
+import {contrast, fromLch, lch, mix} from './palette';
 import {tokensOf} from './theme-clubs';
 import type {Theme} from './theme';
 
@@ -48,6 +48,18 @@ export function compose(t: Theme, colors: Colors): Theme {
     k[`${name}-text`] = fit(k[name]!, dark, [[felt, 4.5], [ground, 4.5]]);
   }
   return {...t, scheme, tokens: k};
+}
+
+/** How much of an art theme's drawing shows behind the page: a hint of it, the interface stays in front. */
+export const BACKDROP = 0.2;
+/** Every colour the ground can take with the drawing behind it. */
+export const backdropGrounds = (t: Theme): string[] => t.art ? [...new Set(t.art.scene.match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi) ?? [])]
+  .map(c => mix(c.length === 4 ? `#${[...c.slice(1)].map(x => x + x).join('')}` : c, t.tokens['--ground']!, BACKDROP)) : [];
+const ON_GROUND = ['--chalk', '--muted', '--wood-text', '--team-a-text', '--team-b-text', '--up', '--down'];
+/** Text written straight on the page stays readable (4.5:1) on the worst colour of the drawing behind it. */
+export function overBackdrop(t: Theme): Theme {
+  const needs = backdropGrounds(t).map((c): [string, number] => [c, 4.5]);
+  return needs.length ? {...t, tokens: {...t.tokens, ...Object.fromEntries(ON_GROUND.map(k => [k, fit(t.tokens[k]!, t.scheme === 'dark', needs)]))}} : t;
 }
 
 /** How far two colours look from each other (OKLab distance); under 0.1 two teams are easily mixed up. */
