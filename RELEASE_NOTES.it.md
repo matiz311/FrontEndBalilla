@@ -6,16 +6,14 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 ## 0.5.3 — 22 dicembre 2026
 
-**Gli aggiornamenti non interrompono più.**
-
-- La nuova versione si scarica in silenzio e un avviso ti dice quando è pronta.
-- Si installa quando tocchi «Aggiorna ora», oppure da sola quando l'app è ferma. Mai durante una partita.
-- Se scegli «Più tardi», un segno sul Profilo te lo ricorda.
-**La tua città scende in campo.**
+**La tua città scende in campo e lo Shop si riempie di temi.**
 
 - Con un tema delle città lo scudetto riempie lo sfondo, la squadra A gioca con i suoi colori e il «Gol» porta lo scudetto.
-- Nei temi d'arte il fregio in alto resta fermo mentre scorri.
+- Nuovo pacchetto Coro sintetico: dodici temi disegnati come video musicali.
 - Le città ora si scaricano dallo Shop e Astratto è in Arte moderna. Se ne usavi uno, torna da solo appena c'è rete.
+- Quando esce un pacchetto di temi vedi un numero sulla scheda Shop, senza aggiornare l'app.
+- Gli aggiornamenti non interrompono più: si installano quando tocchi «Aggiorna ora» o quando l'app è ferma, mai durante una partita.
+- Le amichevoli restano legate al tuo account, anche se sullo stesso telefono entra qualcun altro.
 
 **Distribuzione:** GitHub Release v0.5.3, aggiornamento facoltativo dall'app.
 

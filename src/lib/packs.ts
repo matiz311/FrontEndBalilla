@@ -72,6 +72,36 @@ export async function loadCatalog(): Promise<void> {
   try { text = await get(CATALOG); } catch { throw new PackError('offline'); }
   try { catalog.set(readCatalog(JSON.parse(text))); } catch { throw new PackError('broken'); }
 }
+
+// ---- News: packs are published without a release of the app, so the app looks for them by itself (ADR 0022)
+const SEEN = 'balilla.packs.seen', EVERY = 6 * 60 * 60 * 1000;
+export type Seen = Record<string, number>;
+function readSeen(): Seen | null {
+  try { const v: unknown = JSON.parse(localStorage.getItem(SEEN) ?? 'null'); return obj(v) ? Object.fromEntries(Object.entries(v).filter((x): x is [string, number] => ID.test(x[0]) && Number.isSafeInteger(x[1]))) : null; } catch { return null; }
+}
+/** Packs never shown to this player, and newer versions of those installed. */
+export const newsOf = (offers: CatalogPack[], seen: Seen, mine: InstalledPack[]): string[] => offers.filter(p => {
+  const known = seen[p.id], own = mine.find(m => m.id === p.id);
+  return own ? own.version < p.version && (known ?? 0) < p.version : known === undefined;
+}).map(p => p.id);
+export const news = store<string[]>([]);
+/** The Shop has shown the catalogue: nothing in it is news any more. */
+export function markSeen(): void {
+  const offers = catalog.get(); if (!offers) return;
+  try { localStorage.setItem(SEEN, JSON.stringify({...readSeen(), ...Object.fromEntries(offers.map(p => [p.id, p.version]))})); } catch { /* no room: announced again next time */ }
+  news.set([]);
+}
+let checkedAt = 0;
+/** Reads the catalogue again and says what is new. On its own at most every six hours, and silent when offline. */
+export async function checkPacks(asked = false): Promise<string[]> {
+  if (!asked && Date.now() - checkedAt < EVERY) return news.get();
+  const before = checkedAt; checkedAt = Date.now();
+  try { await loadCatalog(); } catch (err) { checkedAt = before; if (asked) throw err; return news.get(); }
+  const seen = readSeen();
+  // The first time there is no past to compare with: everything is simply there.
+  if (!seen) markSeen(); else news.set(newsOf(catalog.get()!, seen, installed.get()));
+  return news.get();
+}
 export async function installPack(p: CatalogPack, builtIn: ReadonlySet<string>): Promise<void> {
   // Paid packs need a proof of purchase from the service, which does not exist yet: the app never opens one by itself.
   if (p.access !== 'free') throw new PackError('locked');

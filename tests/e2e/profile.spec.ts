@@ -154,7 +154,7 @@ test('shop: un pacchetto si scarica, si usa e si rimuove; se arriva rovinato non
   await a.unroute('**/packs/moderna-*.json');
   await btn(a, 'Scarica Arte moderna').click();
   await btn(a, 'Surrealismo').click();
-  for (const pack of ['I Migliori di Italia', 'Italia', 'Amarcord Nord', 'Amarcord Centro-Sud', 'Arte antica']) {
+  for (const pack of ['I Migliori di Italia', 'Italia', 'Amarcord Nord', 'Amarcord Centro-Sud', 'Arte antica', 'Coro sintetico']) {
     await btn(a, `Scarica ${pack}`).click();
     await expect(a.getByRole('group', {name: `Temi di ${pack}`})).toBeVisible();
     expect(await a.evaluate(() => [...document.querySelectorAll('.theme-pick, .pack, .slot, .tabbar a')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent))).toEqual([]);
@@ -181,4 +181,57 @@ test('shop: un pacchetto si scarica, si usa e si rimuove; se arriva rovinato non
   await btn(a, 'Rimuovi Arte moderna').click();
   await expect(a.locator('html')).toHaveAttribute('data-theme', 'tavolo');
   await expect(btn(a, 'Scarica Arte moderna')).toBeVisible();
+});
+
+test('shop: il catalogo si controlla ogni volta che si entra', async ({browser}) => {
+  const a = await device(browser), search = btn(a, 'Cerca nuovi pacchetti');
+  await signup(a, alias('Assidua'));
+  await a.waitForLoadState('networkidle');
+  let asked = 0;
+  a.on('request', r => { if (r.url().endsWith('/packs/catalog.json')) asked++; });
+  const nav = a.getByRole('navigation');
+  for (const visit of [1, 2, 3]) {
+    await nav.getByRole('link', {name: /^Shop/}).click();
+    await expect.poll(() => asked, {message: `ingresso ${visit}`}).toBe(visit);
+    await expect(search).toBeEnabled();
+    await nav.getByRole('link', {name: 'Gioca'}).click();
+  }
+  // Back to the app left on the Shop.
+  await nav.getByRole('link', {name: /^Shop/}).click();
+  await expect.poll(() => asked).toBe(4);
+  await a.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(() => asked).toBe(5);
+});
+
+test('shop: un pacchetto uscito dopo l’app si trova da solo, con un segno sulla scheda, o cercandolo', async ({browser}) => {
+  const a = await device(browser, {viewport: {width: 320, height: 700}}), url = '**/packs/catalog.json';
+  let hidden = ['moderna', 'nord'];
+  await a.route(url, async r => { const res = await r.fetch(), body = await res.json(); await r.fulfill({response: res, json: {...body, packs: body.packs.filter((p: {id: string}) => !hidden.includes(p.id))}}); });
+  await signup(a, alias('Curiosa'));
+  const tab = a.getByRole('navigation').getByRole('link', {name: /^Shop/});
+  await tab.click();
+  await expect(btn(a, 'Scarica Arte antica')).toBeVisible();
+  await btn(a, 'Cerca nuovi pacchetti').click();
+  await expect(a.getByText('Nessun pacchetto nuovo.')).toBeVisible();
+  await expect(a.locator('.pack-new')).toHaveCount(0);
+  // By hand, without leaving the Shop.
+  hidden = ['nord'];
+  await btn(a, 'Cerca nuovi pacchetti').click();
+  await expect(a.getByRole('region', {name: 'Arte moderna'})).toContainText('Nuovo');
+  // By itself, at the next start.
+  hidden = [];
+  await a.goto('/');
+  await btn(a, 'Accedi con passkey').click();
+  await expect(tab).toHaveAccessibleName(/una novità/);
+  await tab.click();
+  await expect(a.getByRole('region', {name: 'Amarcord Nord'})).toContainText('Nuovo');
+  await expect(a.locator('.pack-new')).toHaveCount(1);
+  await expect(tab).not.toHaveAccessibleName(/novità/);
+  await btn(a, 'Scarica Amarcord Nord').click();
+  await expect(a.getByRole('group', {name: 'Temi di Amarcord Nord'})).toBeVisible();
+  // Offline the packs already known stay on the page.
+  await a.unroute(url); await a.route(url, r => r.abort());
+  await btn(a, 'Cerca nuovi pacchetti').click();
+  await expect(a.getByRole('alert')).toContainText('Non riesco a scaricare');
+  await expect(btn(a, 'Scarica Arte antica')).toBeVisible();
 });

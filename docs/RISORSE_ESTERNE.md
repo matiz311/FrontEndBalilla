@@ -35,6 +35,17 @@ Consultati come regole e anti-pattern per evitare un'interfaccia dall'aspetto «
   - Bianco e argento e Faggio: Bonzini B90 ([bianco e argento](https://bonzini.com/en/b90-models/167-b90-white-silver.html), [catalogo](https://www.bonzini.com/en/2-notre-catalogue)).
 - [Sito GitHub Pages del progetto](https://matiz311.github.io/FrontEndBalilla/): i colori di partenza del tema Tavolo.
 
+## Disegni dei temi
+
+Strumenti per i [quadri nello stile dei video](../DESIGN.md#quadri-nello-stile-dei-video). Servono solo a generare i pacchetti, mai dentro l'app ([ADR 0026](adr/0026-strumenti-per-i-disegni.md)).
+
+- [three.js](https://github.com/mrdoob/three.js) (MIT): modelli low-poly, luci, ombre e materiali. Si usa attraverso `packs/render/kit.js`.
+- [perfect-freehand](https://github.com/steveruizok/perfect-freehand) di Steve Ruiz (MIT): tratti a inchiostro a larghezza variabile.
+- [Playwright](https://playwright.dev) (Apache 2.0), già usato per i test: apre Chromium, che sviluppa le scene e le salva in WebP (`npm run packs:render`). Pittura, bagliori, sfocature e grana sono nostri, sul [canvas 2D del browser](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API).
+- [MengTo/Skills](https://github.com/MengTo/Skills/tree/main/agent-skills/illustration) di Meng To (MIT): guide di illustrazione, una per stile. Da leggere **prima** di disegnare. Se ne seguono le tecniche, non si copiano scene o codice.
+
+Provati e non usati: [Rough.js](https://github.com/pshihn/rough), [points-on-path](https://github.com/pshihn/points-on-path) e [SVGO](https://github.com/svg/svgo), utili solo ai disegni vettoriali scartati. Valutati e mai installati: [d3-delaunay](https://github.com/d3/d3-delaunay), [Trianglify](https://github.com/qrohlf/trianglify) (GPL-3.0), [p5.brush](https://github.com/acamposuribe/p5.brush). I motivi sono nell'ADR 0026.
+
 ## Librerie dell'app
 
 Le versioni sono in `package.json`.

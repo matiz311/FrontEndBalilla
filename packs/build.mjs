@@ -22,7 +22,7 @@ const catalog = {format: 1, packs: sources.map(p => {
   return {id: p.id, version: p.version, label: p.label, access: p.access, themes: p.themes.length, file, bytes: Buffer.byteLength(body), sha256,
     swatches: p.themes.slice(0, 8).map(t => [t.kit?.a ?? t.tokens['--felt'], t.kit?.b ?? t.tokens['--wood']])};
 })};
-// The catalogue changes name when apps already out could not install what it offers: catalog.json stays as it was for 0.5.1 and 0.5.2.
+// The catalogue changes name when apps already out could not install what it offers: catalog.json, for 0.5.1 and 0.5.2, lives on the packs branch (packs/branch.mjs).
 files.set('catalog-2.json', JSON.stringify(catalog, null, 1) + '\n');
 
 if (check) {

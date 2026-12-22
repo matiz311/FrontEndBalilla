@@ -1,6 +1,6 @@
 # ADR 0024 — Aggiornamenti Android che non interrompono
 
-Stato: proposta del 22 dicembre 2026, su richiesta del proprietario. Modifica il punto 6 dell'[ADR 0004](0004-app-android.md).
+Stato: accettata il 22 dicembre 2026, su richiesta del proprietario. Modifica il punto 6 dell'[ADR 0004](0004-app-android.md).
 
 ## Contesto
 

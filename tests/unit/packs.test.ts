@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {backdropGrounds, cityLook, compose, distance, hexes, overBackdrop, palette, readColors, CHANNELS} from '../../src/lib/compose';
-import {readCatalog, readPack} from '../../src/lib/packs';
+import {newsOf, readCatalog, readPack} from '../../src/lib/packs';
 import {contrast, mix} from '../../src/lib/palette';
 import {builtInIds, builtInPacks, themes} from '../../src/lib/theme';
 import {sources} from '../../packs/src';
@@ -37,6 +37,18 @@ describe('pacchetti scaricabili (ADR 0022)', () => {
   });
 });
 
+describe('novità: i pacchetti escono senza una release dell’app', () => {
+  const [a, b] = catalog as [typeof catalog[0], typeof catalog[0]], mine = (p: typeof a, version: number) => [{format: 1 as const, id: p.id, label: p.label, version, themes: []}];
+  it('nuovo è ciò che non è mai stato mostrato, o la versione successiva di uno installato', () => {
+    expect(newsOf([a, b], {[a.id]: a.version}, [])).toEqual([b.id]);
+    expect(newsOf([a, b], {[a.id]: a.version, [b.id]: b.version}, [])).toEqual([]);
+    expect(newsOf([a], {[a.id]: a.version - 1}, []), 'aggiornato ma non installato').toEqual([]);
+    expect(newsOf([a], {[a.id]: a.version - 1}, mine(a, a.version - 1))).toEqual([a.id]);
+    expect(newsOf([a], {[a.id]: a.version}, mine(a, a.version - 1)), 'già annunciato').toEqual([]);
+    expect(newsOf([a], {}, mine(a, a.version))).toEqual([]);
+  });
+});
+
 describe('tavolozze: ogni colore su ogni parte resta leggibile', () => {
   const colors = [...new Set([...builtInPacks, ...sources].flatMap(p => palette(p.themes)))], bases = ['tavolo', 'gesso', 'torino-bn', 'milano-na'].map(id => [...themes, ...sources.flatMap(p => p.themes)].find(t => t.id === id)!);
   const check = (k: Record<string, string>, name: string) => {
@@ -63,7 +75,7 @@ describe('tavolozze: ogni colore su ogni parte resta leggibile', () => {
 
 describe('disegno dietro la pagina (ADR 0021)', () => {
   const art = [...themes, ...sources.flatMap(p => p.themes)].filter(t => t.art);
-  it('sedici temi d’arte', () => expect(art).toHaveLength(16));
+  it('sedici temi d’arte e dodici del Coro sintetico', () => expect(art).toHaveLength(28));
   for (const t of art) it(`${t.label}: le scritte si leggono sul colore peggiore del disegno`, () => {
     const k = overBackdrop(t).tokens;
     for (const g of backdropGrounds(t)) for (const x of ['--chalk', '--muted', '--wood-text', '--team-a-text', '--team-b-text', '--up', '--down']) expect(contrast(k[x]!, g), `${x} ${k[x]} su ${g}`).toBeGreaterThanOrEqual(4.5);

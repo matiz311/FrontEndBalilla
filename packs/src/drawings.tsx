@@ -1,29 +1,9 @@
 import type {ComponentChildren, VNode} from 'preact';
+import {choirFriezes, choirPictures, type ChoirId} from './choir';
+import {Bg, chance, Clip, curve, f, H, Marks, n, on, pencil, poly, ring, slice, W, type P} from './draw';
 
 // Drawings of the art themes (ADR 0021), turned into text by packs/build.mjs. Abstract compositions: no figure and no face, only
 // the colours, the marks and the density of detail of each movement. Flat colours. Original drawings, never after an existing work.
-const W = 360, H = 130;
-const n = (count: number) => Array.from({length: count}, (_, i) => i);
-const f = (x: number) => String(Math.round(x * 10) / 10);
-type P = readonly [number, number];
-/** Repeatable chance: the same drawing at every build. */
-const chance = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const poly = (pts: readonly P[]) => `M${pts.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}z`;
-const on = (x: number, y: number, r: number, a: number): P => [x + r * Math.cos(a), y + r * Math.sin(a)];
-const ring = (x: number, y: number, r: number) => `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0`;
-/** A slice of ring between two radii and two angles. */
-const slice = (x: number, y: number, r1: number, r2: number, a: number, b: number) => { const big = b - a > Math.PI ? 1 : 0, [p, q, r, s] = [on(x, y, r2, a), on(x, y, r2, b), on(x, y, r1, b), on(x, y, r1, a)];
-  return `M${p.map(f).join(' ')}A${f(r2)} ${f(r2)} 0 ${big} 1 ${q.map(f).join(' ')}L${r.map(f).join(' ')}A${f(r1)} ${f(r1)} 0 ${big} 0 ${s.map(f).join(' ')}z`; };
-/** A smooth line through points. */
-const curve = (pts: readonly P[]) => pts.slice(0, -1).reduce((d, p1, i) => { const p0 = pts[i - 1] ?? p1, p2 = pts[i + 1]!, p3 = pts[i + 2] ?? p2;
-  return `${d}C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }, `M${f(pts[0]![0])} ${f(pts[0]![1])}`);
-const Bg = ({c}: {c: string}) => <rect width={W} height={H} fill={c} />;
-const Clip = ({id, d, children}: {id: string; d: string; children: ComponentChildren}) => <><clipPath id={id}><path d={d} /></clipPath><g clip-path={`url(#${id})`}>{children}</g></>;
-/** One path per colour: thousands of marks stay light. */
-class Marks { by = new Map<string, string[]>(); add(c: string, d: string) { const l = this.by.get(c); if (l) l.push(d); else this.by.set(c, [d]); }
-  fill = () => [...this.by].map(([c, d]) => <path key={c} d={d.join('')} fill={c} />);
-  line = (w: number, cap: 'round' | 'butt' = 'round') => [...this.by].map(([c, d]) => <path key={c} d={d.join('')} fill="none" stroke={c} stroke-width={w} stroke-linecap={cap} />); }
-
 function Classico() {
   // Vase painting without the scene: rays, tongues, waves and meander, cut large, with incised lines and crackle.
   const k = '#17100c', t = '#c8693c', hi = '#e39a68', r = chance(4), crack = n(46).map(() => { const x = r() * W, y = r() * H; return `M${f(x)} ${f(y)}l${f(r() * 14 - 7)} ${f(r() * 9)}l${f(r() * 12 - 6)} ${f(r() * 9)}`; }).join('');
@@ -167,7 +147,6 @@ function Astratto() {
 }
 
 /** Pencil that looks for the line: the same curve gone over, never quite in the same place. */
-const pencil = (r: () => number, pts: readonly P[], passes: number, off: number) => n(passes).map(() => curve(pts.map(([x, y]) => [x + (r() - 0.5) * off, y + (r() - 0.5) * off] as P))).join('');
 
 function Bozzetto() {
   // A concept artist's sheet of the game: dry grey washes, searching pencil, planes of warm and navy paint, the ball with its rust-red trail.
@@ -286,10 +265,11 @@ function Pop() {
 const SCENES = {classico: Classico, bizantino: Bizantino, gotico: Gotico, rinascimento: Rinascimento, barocco: Barocco, neoclassico: Neoclassico,
   impressionismo: Impressionismo, liberty: Liberty, futurismo: Futurismo, astratto: Astratto, deco: Deco, bauhaus: Bauhaus, surrealismo: Surrealismo, pop: Pop,
   africana: Africana, bozzetto: Bozzetto};
-export type ArtId = keyof typeof SCENES;
+export type ArtId = keyof typeof SCENES | ChoirId;
 
 /** Repeated ornament under the status bar: [unit width, ground, drawing], 16 units tall. */
 const FRIEZES: Record<ArtId, [number, string, ComponentChildren]> = {
+  ...choirFriezes,
   classico: [20, '#c8693c', <path d="M0 14V3h16v9H7V7h4" fill="none" stroke="#17100c" stroke-width="2.4" />],
   bizantino: [16, '#6b4a17', <><path d="M.7.7h6.6v6.6H.7zM8.7 8.7h6.6v6.6H8.7z" fill="#d9ab3c" /><path d="M8.7.7h6.6v6.6H8.7z" fill="#1c6e86" /><path d="M.7 8.7h6.6v6.6H.7z" fill="#a8322d" /></>],
   gotico: [18, '#22263c', <><path d="M1 16V9Q1 3 9 0q8 3 8 9v7z" fill="#2f5fc4" stroke="#8b90a8" stroke-width="2" /><circle cx="9" cy="8" r="2.6" fill="#e8c25a" /></>],
@@ -323,5 +303,5 @@ function markup(node: unknown): string {
 export function drawing(id: ArtId): {scene: string; frieze: string} {
   const [w, ground, unit] = FRIEZES[id];
   const svg = (width: number, height: number, body: unknown) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${markup(body)}</svg>`;
-  return {scene: svg(W, H, SCENES[id]()), frieze: svg(w, 16, [<rect width={w} height="16" fill={ground} />, unit])};
+  return {scene: id in choirPictures ? choirPictures[id as ChoirId] : svg(W, H, SCENES[id as keyof typeof SCENES]()), frieze: svg(w, 16, [<rect width={w} height="16" fill={ground} />, unit])};
 }

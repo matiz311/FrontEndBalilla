@@ -17,6 +17,7 @@ import {Friendly} from './screens/Friendly';
 import {Shop} from './screens/Shop';
 import {Teams} from './screens/Teams';
 import {ArtBackdrop, ArtFrieze, CrestBackdrop} from './components/ThemeArt';
+import {checkPacks, news} from './lib/packs';
 import {shown} from './lib/theme';
 import {Alerts} from './components/Alerts';
 import {Shared} from './screens/Shared';
@@ -39,8 +40,15 @@ export function App() {
   const s = useStore(session);
   const visit = useStore(visitStore);
   const online = useOnline(), {art, crest} = useStore(shown);
+  const packs = useStore(news).length;
   const requests = useStore(social).contacts.filter(c => c.relation === 'incoming').length;
   useEffect(() => { if (s) void syncSocial().catch(() => {}); }, [s, r.name]);
+  useEffect(() => {
+    if (!s) return;
+    const look = () => { if (document.visibilityState === 'visible') void checkPacks(); };
+    look(); document.addEventListener('visibilitychange', look);
+    return () => document.removeEventListener('visibilitychange', look);
+  }, [s]);
 
   const publicView = ['shared', 'device', 'info', 'privacy', 'terms'].includes(r.name);
   let content;
@@ -79,7 +87,7 @@ export function App() {
       {s && !publicView && (
         <nav class="tabbar" aria-label="Navigazione principale">
           {tabs.map(t => (
-            <Link key={t.label} to={t.to} class={t.match.includes(r.name) ? 'active' : ''} current={t.match.includes(r.name)}><Icon name={t.icon} />{t.label}{t.to.name === 'friends' && requests > 0 && <span class="tab-count" aria-label={`, ${requests} da accettare`}>{requests}</span>}{t.to.name === 'profile' && <UpdateMark />}</Link>
+            <Link key={t.label} to={t.to} class={t.match.includes(r.name) ? 'active' : ''} current={t.match.includes(r.name)}><Icon name={t.icon} />{t.label}{t.to.name === 'friends' && requests > 0 && <span class="tab-count" aria-label={`, ${requests} da accettare`}>{requests}</span>}{t.to.name === 'shop' && packs > 0 && <span class="tab-count" aria-label={`, ${packs === 1 ? 'una novità' : `${packs} novità`}`}>{packs}</span>}{t.to.name === 'profile' && <UpdateMark />}</Link>
           ))}
         </nav>
       )}

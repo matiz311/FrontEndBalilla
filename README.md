@@ -7,12 +7,11 @@
 - `src/`, `android/` e `contract/` contengono l'app e il contratto pubblico. Il telefono del creatore distribuisce i gol ai partecipanti. Il servizio verifica le firme e calcola l'Elo. Nel doppio tutti e quattro dichiarano il risultato e almeno tre punteggi devono coincidere.
 - `site/` e `tools/site-build.mjs` generano la vetrina su GitHub Pages. Il download segue la release pubblicata.
 - `release/app` pubblica gli APK. Il ramo `packs` distribuisce il catalogo dei temi indipendentemente dall'APK.
-- Questa integrazione raccoglie i sorgenti della [0.5.2](https://github.com/matiz311/FrontEndBalilla/releases/tag/v0.5.2) e la vetrina. Le precisazioni sui campi di risposta sono descritte in [Unreleased](CHANGELOG.md#unreleased). La versione installabile resta quella di GitHub Releases. Il mock conserva la durata iniziale quando si ripete la creazione dopo un ingresso o una firma.
+- La versione installabile è quella di [GitHub Releases](https://github.com/matiz311/FrontEndBalilla/releases/latest). Le modifiche di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
 
 ## Cronologia tecnica
-**Correzioni dopo la 0.5.2 · 22 dicembre 2026 (non pubblicate).** Amichevoli legate all'account che le segna, invii senza perdite, revoca del gettone delle notifiche all'uscita, build Android resistente ai limiti di Maven Central. Dettagli nel [CHANGELOG](CHANGELOG.md). Vitest 328.
-**Versione 0.5.3 · 22 dicembre 2026.** Aggiornamenti Android scaricati in silenzio e installati solo su richiesta o ad app ferma, con avviso più visibile ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)). Vitest 336. Installazione da provare su telefoni fisici.
-**Versione 0.5.3, non ancora pubblicata · 22 dicembre 2026.** Scudetto come sfondo e sul «Gol» della squadra A, fregio fisso, nell'app solo Tavoli e Atmosfere (ADR 0022, ADR 0023). Vitest 353.
+
+**Versione 0.5.3 · 22 dicembre 2026.** Riunisce le PR #55, #57, #58, #59 e #61 e il contratto allineato di `main`. Aggiornamenti Android discreti ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)); scudetto come sfondo e sul «Gol», nell'app solo Tavoli e Atmosfere, ricerca automatica dei pacchetti ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md), ADR 0023); pacchetto Coro sintetico ([ADR 0025](docs/adr/0025-coro-sintetico.md)); amichevoli legate all'account e revoca delle notifiche all'uscita. Vitest 414. Da provare su telefoni fisici.
 
 **Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
 
