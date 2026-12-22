@@ -188,7 +188,7 @@ test('shop: il catalogo si controlla ogni volta che si entra', async ({browser})
   await signup(a, alias('Assidua'));
   await a.waitForLoadState('networkidle');
   let asked = 0;
-  a.on('request', r => { if (r.url().endsWith('/packs/catalog.json')) asked++; });
+  a.on('request', r => { if (r.url().endsWith('/packs/catalog-2.json')) asked++; });
   const nav = a.getByRole('navigation');
   for (const visit of [1, 2, 3]) {
     await nav.getByRole('link', {name: /^Shop/}).click();
@@ -204,7 +204,7 @@ test('shop: il catalogo si controlla ogni volta che si entra', async ({browser})
 });
 
 test('shop: un pacchetto uscito dopo l’app si trova da solo, con un segno sulla scheda, o cercandolo', async ({browser}) => {
-  const a = await device(browser, {viewport: {width: 320, height: 700}}), url = '**/packs/catalog.json';
+  const a = await device(browser, {viewport: {width: 320, height: 700}}), url = '**/packs/catalog-2.json';
   let hidden = ['moderna', 'nord'];
   await a.route(url, async r => { const res = await r.fetch(), body = await res.json(); await r.fulfill({response: res, json: {...body, packs: body.packs.filter((p: {id: string}) => !hidden.includes(p.id))}}); });
   await signup(a, alias('Curiosa'));
