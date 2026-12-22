@@ -16,7 +16,7 @@ import {Friends} from './screens/Friends';
 import {Friendly} from './screens/Friendly';
 import {Shop} from './screens/Shop';
 import {Teams} from './screens/Teams';
-import {ArtBackdrop, ArtFrieze} from './components/ThemeArt';
+import {ArtBackdrop, ArtFrieze, CrestBackdrop} from './components/ThemeArt';
 import {shown} from './lib/theme';
 import {Alerts} from './components/Alerts';
 import {Shared} from './screens/Shared';
@@ -38,7 +38,7 @@ export function App() {
   const r = useStore(routeStore);
   const s = useStore(session);
   const visit = useStore(visitStore);
-  const online = useOnline(), art = useStore(shown).art;
+  const online = useOnline(), {art, crest} = useStore(shown);
   const requests = useStore(social).contacts.filter(c => c.relation === 'incoming').length;
   useEffect(() => { if (s) void syncSocial().catch(() => {}); }, [s, r.name]);
 
@@ -72,6 +72,7 @@ export function App() {
       {import.meta.env.VITE_BALILLA_PREVIEW === '1' && <p class="preview-banner" role="note">Anteprima con dati sintetici: nessun collegamento al servizio reale, tutto si azzera ricaricando.</p>}
       <UpdateBanner />
       {s && !publicView && <Alerts key={s.accountId} account={s.accountId} />}
+      {crest && <CrestBackdrop svg={crest} />}
       {art && <><ArtBackdrop art={art} /><ArtFrieze art={art} /></>}
       <main id="main">{content}</main>
       {s && <TutorialHost auto={!publicView} />}

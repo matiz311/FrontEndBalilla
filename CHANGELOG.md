@@ -32,6 +32,17 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 - Il controllo di Google Play Protect su un APK nuovo dipende da Android e non si può disattivare dall'app. Compare solo quando l'installazione parte.
 - Il passaggio da 0.5.2 a 0.5.3 usa ancora il vecchio comportamento: le novità valgono dall'aggiornamento successivo.
 - Nessuna modifica al servizio. Test unitari con un installatore simulato; installazione e Play Protect da provare su telefoni fisici.
+## [0.5.3] - 2026-12-22
+
+### Correzioni
+- **Fregio dei temi d'arte:** resta fisso in alto mentre si scorre.
+- **Temi delle città:** lo scudetto fa da sfondo tenue a tutta l'app; la squadra A prende il colore principale della città e il suo «Gol» ha lo scudetto dietro la parola ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)).
+- **Pacchetti:** nell'app restano solo Tavoli e Atmosfere. I Migliori di Italia e Italia si scaricano dallo Shop; Astratto passa in Arte moderna v3 ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)).
+- **Astratto:** «Gol» più leggibili.
+
+### Limiti e verifica
+- Chi usava un tema uscito dall'app lo ritrova dopo il primo avvio con la rete; fino ad allora vede Tavolo.
+- Nessuna modifica al servizio. Test unitari e flussi sul mock; da provare su telefoni fisici.
 
 ## [0.5.2] - 2026-12-22
 

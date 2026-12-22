@@ -11,6 +11,11 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 - La nuova versione si scarica in silenzio e un avviso ti dice quando è pronta.
 - Si installa quando tocchi «Aggiorna ora», oppure da sola quando l'app è ferma. Mai durante una partita.
 - Se scegli «Più tardi», un segno sul Profilo te lo ricorda.
+**La tua città scende in campo.**
+
+- Con un tema delle città lo scudetto riempie lo sfondo, la squadra A gioca con i suoi colori e il «Gol» porta lo scudetto.
+- Nei temi d'arte il fregio in alto resta fermo mentre scorri.
+- Le città ora si scaricano dallo Shop e Astratto è in Arte moderna. Se ne usavi uno, torna da solo appena c'è rete.
 
 **Distribuzione:** GitHub Release v0.5.3, aggiornamento facoltativo dall'app.
 

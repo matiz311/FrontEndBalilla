@@ -32,7 +32,7 @@ describe('pacchetti di temi (ADR 0020)', () => {
   it('ogni tema sta in un solo pacchetto', () => {
     expect(packs.flatMap(p => p.themes.map(t => t.id)).sort()).toEqual(themes.map(t => t.id).sort());
   });
-  for (const t of themes.filter(x => x.kit || (x.art && x.id !== 'astratto'))) it(`${t.label}: squadre, «Gol» e aste si distinguono`, () => {
+  for (const t of themes.filter(x => x.kit || (x.art))) it(`${t.label}: squadre, «Gol» e aste si distinguono`, () => {
     const k = t.tokens;
     for (const team of ['--team-a', '--team-b']) {
       expect(ratio(k['--ground']!, k[team]!), `Gol su ${team}`).toBeGreaterThanOrEqual(4.5);

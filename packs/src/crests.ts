@@ -1,5 +1,5 @@
-// Crests of the Amarcord cities: same rules as src/lib/crest.ts (ADR 0023).
-import {make, p, s, times, type Charge} from '../../src/lib/crest';
+// Crests of the Amarcord cities: same rules as crest.ts (ADR 0023).
+import {make, p, s, times, type Charge} from './crest';
 
 const waves = (y: number, c: string, n = 2) => s(times(n, i => `M-20 ${y + i * 5}q5-4 10 0t10 0 10 0 10 0`), c, 2);
 const merlons = (x: number, y: number, n: number, c: string, w = 3, g = 2) => p(times(n, i => `M${x + i * (w + g)} ${y}h${w}v4h${-w}z`), c);

@@ -57,9 +57,11 @@ function keep(list: InstalledPack[]) {
 export const removePack = (id: string) => keep(installed.get().filter(p => p.id !== id));
 
 // ---- Catalogue and download
+/** Until 0.5.2 apps read catalog.json, which keeps the packs they can install (packs/build.mjs). */
+const CATALOG = 'catalog-2.json';
 const base = (): string => (import.meta.env.VITE_PACKS_URL || '/packs').replace(/\/+$/, '');
 async function get(file: string): Promise<string> {
-  const r = await fetch(`${base()}/${file}`, {credentials: 'omit', referrerPolicy: 'no-referrer', cache: file === 'catalog.json' ? 'no-store' : 'default'});
+  const r = await fetch(`${base()}/${file}`, {credentials: 'omit', referrerPolicy: 'no-referrer', cache: file === CATALOG ? 'no-store' : 'default'});
   if (!r.ok) throw new PackError('offline');
   return r.text();
 }
@@ -67,7 +69,7 @@ export class PackError extends Error { constructor(readonly code: 'offline' | 'b
 export const catalog = store<CatalogPack[] | null>(null);
 export async function loadCatalog(): Promise<void> {
   let text: string;
-  try { text = await get('catalog.json'); } catch { throw new PackError('offline'); }
+  try { text = await get(CATALOG); } catch { throw new PackError('offline'); }
   try { catalog.set(readCatalog(JSON.parse(text))); } catch { throw new PackError('broken'); }
 }
 export async function installPack(p: CatalogPack, builtIn: ReadonlySet<string>): Promise<void> {

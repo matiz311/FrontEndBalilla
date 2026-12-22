@@ -5,7 +5,7 @@
 ## Due pacchetti
 
 - **Arte antica:** Classico, Bizantino, Gotico, Rinascimento, Barocco, Neoclassico.
-- **Arte moderna:** Impressionismo, Liberty, Futurismo, Déco, Bauhaus, Surrealismo, Pop art, Pittura africana, Bozzetto. Astratto resta in Atmosfere, dentro l'app.
+- **Arte moderna:** Impressionismo, Liberty, Futurismo, Déco, Bauhaus, Surrealismo, Pop art, Pittura africana, Bozzetto. Astratto è in Arte moderna dalla 0.5.3 (prima in Atmosfere, dentro l'app).
 - I due pacchetti si scaricano dallo Shop ([ADR 0022](0022-shop-tavolozze-e-pacchetti-scaricabili.md)).
 - **Pittura africana** e **Bozzetto** partono da due immagini indicate dal proprietario: ne riprendono i colori e il modo di disegnare (bande fitte di segni, nero spesso, pennellata su rosso e giallo; matita ripassata, grigi a secco, piani di colore tagliati), non i soggetti.
 

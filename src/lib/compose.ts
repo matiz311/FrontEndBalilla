@@ -1,7 +1,7 @@
 // Own colours on a theme (ADR 0022), the way colour palettes work in games: the player picks a colour of any palette for
 // one part of the app. A pick is respected as a hue; its lightness moves only as far as the text needs to stay readable.
 import {contrast, fromLch, lch, mix} from './palette';
-import {tokensOf} from './theme-clubs';
+import {tokensOf} from './theme-seed';
 import type {Theme} from './theme';
 
 export const CHANNELS = ['ground', 'accent', 'teamA', 'teamB'] as const;
@@ -50,10 +50,46 @@ export function compose(t: Theme, colors: Colors): Theme {
   return {...t, scheme, tokens: k};
 }
 
-/** How much of an art theme's drawing shows behind the page: a hint of it, the interface stays in front. */
+// ---- City themes: team A wears the city (ADR 0023)
+/** Set only by a city theme: ground, text and crest of the «Gol» of team A. */
+export const CITY_VARS = ['--goal-a', '--goal-a-ink', '--goal-a-edge', '--goal-a-art', '--goal-a-art-opacity'] as const;
+const grey = (c: string) => lch(c)[1] < 0.03;
+/** The colour people call the team by: the first strong one that stands out on the field, else black or white. */
+export function mainColor(t: Theme): string {
+  const k = t.kit!, felt = t.tokens['--felt']!, all = [k.a, k.b, ...(k.c ? [k.c] : [])], strong = all.filter(c => !grey(c));
+  return strong.find(c => contrast(c, felt) >= 2) ?? strong[0] ?? all.sort((x, y) => contrast(y, felt) - contrast(x, felt))[0]!;
+}
+export const hexes = (svg: string): string[] => [...new Set(svg.match(/#[0-9a-f]{6}\b/gi) ?? [])];
+export function cityLook(t: Theme, own: Colors): Theme {
+  if (!t.crest || !t.kit) return t;
+  const k = {...t.tokens}, dark = t.scheme === 'dark', felt = k['--felt']!, ground = k['--ground']!, was = k['--team-a']!;
+  const fill = own.teamA ? was : mainColor(t);
+  if (!own.teamA) {
+    k['--team-a'] = fit(fill, dark, [[ground, 4.5], [felt, 3]]);
+    k['--team-a-text'] = fit(fill, dark, [[ground, 4.5], [felt, 4.5]]);
+    // The other team must not look like it: neither on the field nor on the two buttons.
+    const far = (c: string) => Math.min(distance(c, k['--team-a']!), distance(c, fill));
+    if (!own.teamB && far(k['--team-b']!) < 0.16) {
+      const others = [k['--team-b']!, was, k['--chalk']!, ...['#e0a020', '#2f86d0', '#2f9a5f'].map(c => fit(c, dark, [[ground, 4.5], [felt, 3]]))];
+      const pick = others.find(c => far(c) >= 0.16) ?? others.sort((x, y) => far(y) - far(x))[0]!;
+      k['--team-b'] = pick; k['--team-b-text'] = fit(pick, dark, [[ground, 4.5], [felt, 4.5]]);
+    }
+  }
+  // «Gol»: the team's true colour, its crest behind the word, as visible as the word allows.
+  const paints = hexes(t.crest);
+  let best: [string, string, number] = [fill, '#ffffff', 0];
+  search: for (const ground2 of [fill, ...[5.4, 6, 6.6, 7.2].flatMap(r => [fit(fill, false, [['#ffffff', r]]), fit(fill, true, [['#101218', r]])])]) for (const a of [0.3, 0.26, 0.22, 0.18, 0.14]) for (const ink of ['#ffffff', '#101218'])
+    if ([ground2, ...paints.map(c => mix(c, ground2, a))].every(c => contrast(ink, c) >= 4.5)) { best = [ground2, ink, a]; break search; }
+  k['--goal-a'] = best[0]; k['--goal-a-ink'] = best[1]; k['--goal-a-art-opacity'] = String(best[2]);
+  k['--goal-a-edge'] = contrast(best[0], felt) >= 3 && contrast(best[0], ground) >= 3 ? 'transparent' : k['--team-a-text']!;
+  k['--goal-a-art'] = `url("data:image/svg+xml,${encodeURIComponent(t.crest)}")`;
+  return {...t, tokens: k};
+}
+
+/** How much of the drawing (art themes) or of the crest (cities) shows behind the page: a hint of it, the interface stays in front. */
 export const BACKDROP = 0.2;
 /** Every colour the ground can take with the drawing behind it. */
-export const backdropGrounds = (t: Theme): string[] => t.art ? [...new Set(t.art.scene.match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi) ?? [])]
+export const backdropGrounds = (t: Theme): string[] => t.art || t.crest ? [...new Set((t.art?.scene ?? t.crest!).match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi) ?? [])]
   .map(c => mix(c.length === 4 ? `#${[...c.slice(1)].map(x => x + x).join('')}` : c, t.tokens['--ground']!, BACKDROP)) : [];
 const ON_GROUND = ['--chalk', '--muted', '--wood-text', '--team-a-text', '--team-b-text', '--up', '--down'];
 /** Text written straight on the page stays readable (4.5:1) on the worst colour of the drawing behind it. */
