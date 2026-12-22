@@ -3,11 +3,13 @@
 // Every theme keeps the contrast of DESIGN.md (4.5:1 for text): tests/unit/theme.test.ts checks it.
 
 import {store} from './store';
+import {clubThemes, type Kit} from './theme-clubs';
 
 export type ThemeId = 'auto' | 'tavolo' | 'notte' | 'oceano' | 'legno' | 'neon' | 'bordeaux' | 'gesso'
-  | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio' | 'astratto';
+  | 'rovere' | 'cremisi' | 'torneo' | 'estate' | 'argento' | 'faggio' | 'astratto'
+  | 'napoli' | 'torino-bn' | 'milano-na' | 'milano-rn' | 'bologna' | 'roma-gr' | 'roma-bc' | 'firenze' | 'bergamo' | 'torino-gr' | 'genova' | 'cagliari';
 type Tokens = Record<string, string>;
-export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens}
+export interface Theme {id: Exclude<ThemeId, 'auto'>; label: string; scheme: 'dark' | 'light'; tokens: Tokens; /** City themes only: the shirt of their symbol. */ kit?: Kit}
 
 const dark = (t: Partial<Tokens>): Tokens => ({
   '--team-a': '#7db7f5', '--team-b': '#f59a7b', '--team-a-text': '#a9d0f9', '--team-b-text': '#f9bba3',
@@ -88,7 +90,18 @@ export const themes: Theme[] = [
     '--team-a': '#2a6fc2', '--team-b': '#c4502f', '--team-a-text': '#1d5aa3', '--team-b-text': '#a63f22',
     '--up': '#1c6a3b', '--down': '#a63f22', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e2efe6', '--notice-bg': '#fbf0cc',
     '--focus': '#b36b00'}},
+  ...clubThemes,
 ];
+
+/** Themes come in packs (ADR 0020): one is opened at a time, so the list stays short. Every theme is in exactly one. */
+export interface ThemePack {id: string; label: string; themes: Theme['id'][]}
+export const packs: ThemePack[] = [
+  {id: 'tavoli', label: 'Tavoli', themes: ['tavolo', 'legno', 'rovere', 'cremisi', 'torneo', 'estate', 'argento', 'faggio']},
+  {id: 'atmosfere', label: 'Atmosfere', themes: ['notte', 'oceano', 'neon', 'bordeaux', 'gesso', 'astratto']},
+  {id: 'grandi', label: 'Grandi sfide', themes: ['napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr']},
+  {id: 'citta', label: 'Città in campo', themes: ['roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari']},
+];
+export const packOf = (id: ThemeId) => packs.find(p => (p.themes as ThemeId[]).includes(id)) ?? packs[0]!;
 
 export const themeChoices: {id: ThemeId; label: string}[] = [{id: 'auto', label: 'Automatico'}, ...themes.map(t => ({id: t.id, label: t.label}))];
 const KEY = 'balilla.theme';

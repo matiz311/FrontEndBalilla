@@ -96,3 +96,20 @@ test('stesso alias con numeri diversi, scheda personalizzata, amicizia e cambio 
 
   expect(contractViolations).toEqual([]);
 });
+
+test('temi a pacchetti: si apre un pacchetto, si sceglie un tema, resta dopo il riavvio', async ({browser}) => {
+  const a = await device(browser, {viewport: {width: 360, height: 780}});
+  await signup(a, alias('Tifoso'));
+  await a.getByRole('link', {name: 'Profilo'}).click();
+  await btn(a, 'Modifica profilo').click();
+  const packs = a.getByRole('group', {name: 'Pacchetti di temi'});
+  await expect(packs.getByRole('button', {name: 'Tavoli'})).toHaveAttribute('aria-pressed', 'true');
+  await expect(btn(a, 'Napoli azzurro')).toHaveCount(0);
+  for (const [pack, themes] of [['Città in campo', ['Firenze viola', 'Cagliari rossoblù']], ['Grandi sfide', ['Torino bianconero', 'Napoli azzurro']]] as const) {
+    await packs.getByRole('button', {name: pack}).click();
+    for (const t of themes) { await btn(a, t).click(); await expect(btn(a, t)).toHaveAttribute('aria-pressed', 'true'); }
+  }
+  await expect(a.locator('html')).toHaveAttribute('data-theme', 'napoli');
+  await a.goto('/');
+  await expect(a.locator('html')).toHaveAttribute('data-theme', 'napoli');
+});

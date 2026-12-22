@@ -2,6 +2,9 @@ import type {ComponentChildren} from 'preact';
 import {useCallback, useEffect, useRef, useState} from 'preact/hooks';
 import {errorMessage} from '../lib/errors';
 import {navigate, type Route, href} from '../lib/router';
+import {shown} from '../lib/theme';
+import {TableMan} from './TableMan';
+import {useStore} from '../lib/store';
 import {Icon} from './icons';
 
 export function Link({to, children, class: cls, current, label}: {to: Route; children: ComponentChildren; class?: string; current?: boolean; label?: string}) {
@@ -17,6 +20,7 @@ export function Link({to, children, class: cls, current, label}: {to: Route; chi
 /** `onBack` is for a view inside the same screen (an editor, a list): it goes back without changing the route. */
 export function Screen({title, children, back, onBack}: {title: string; children: ComponentChildren; back?: Route; onBack?: () => void}) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const {kit} = useStore(shown);
   useEffect(() => { document.title = `${title} · Balilla`; heading.current?.focus(); }, [title]);
   return (
     <section class="screen">
@@ -24,6 +28,7 @@ export function Screen({title, children, back, onBack}: {title: string; children
         {back && <Link to={back} class="back" label="Indietro"><Icon name="back" /></Link>}
         {!back && onBack && <button type="button" class="back" aria-label="Indietro" onClick={onBack}><Icon name="back" /></button>}
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
+        {kit && <TableMan kit={kit} size={36} />}
       </header>
       {children}
     </section>

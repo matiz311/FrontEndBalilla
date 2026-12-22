@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {themes} from '../../src/lib/theme';
+import {packs, themes} from '../../src/lib/theme';
 
 // WCAG 2.x contrast ratio between two #rrggbb colours.
 const lum = (hex: string) => {
@@ -21,4 +21,23 @@ describe('temi dell’app (ADR 0018): contrasto del testo 4.5:1', () => {
       expect(ratio(k['--wood-text']!, k['--felt-deep']!), `${t.id} titolo`).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+describe('pacchetti di temi (ADR 0020)', () => {
+  it('ogni tema sta in un solo pacchetto', () => {
+    expect(packs.flatMap(p => p.themes).sort()).toEqual(themes.map(t => t.id).sort());
+  });
+  for (const t of themes.filter(x => x.kit)) it(`${t.label}: squadre, «Gol» e aste si distinguono`, () => {
+    const k = t.tokens;
+    for (const team of ['--team-a', '--team-b']) {
+      expect(ratio(k['--ground']!, k[team]!), `Gol su ${team}`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio(k[team]!, k['--felt']!), `${team} sul campo`).toBeGreaterThanOrEqual(3);
+    }
+    expect(ratio(k['--wood']!, k['--felt']!), 'aste').toBeGreaterThanOrEqual(3);
+    expect(k['--team-a']).not.toBe(k['--team-b']);
+  });
+  it('nessun nome di club o di campionato', () => {
+    const text = [...themes, ...packs].map(x => x.label).join(' ');
+    expect(text).not.toMatch(/juve|inter\b|milan\b|lazio|fiorentina|atalanta|genoa|serie a|\bfc\b|\bac\b/i);
+  });
 });

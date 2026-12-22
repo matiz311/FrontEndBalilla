@@ -7,7 +7,7 @@ import {session} from '../lib/session';
 import {useStore} from '../lib/store';
 import {avatars, colors, frames, handle, hands, patterns, roles, shots, tagText, titles, thumbnail, comparisons, changeContact, social, syncSocial, staleSocial} from '../lib/social';
 import {cardByHandle, emptyCard, myCard, onCards, saveMyCard, seenCards, MOTTO_MAX, type Emblem, type LocalCard} from '../lib/cards';
-import {onTheme, savedTheme, setTheme, resolve, shown as shownTheme, themeChoices, themes, type ThemeId} from '../lib/theme';
+import {onTheme, savedTheme, setTheme, resolve, packOf, packs, shown as shownTheme, themes, type ThemeId} from '../lib/theme';
 import {LOOKS, lookOf, tones} from '../lib/palette';
 import {liveSessions} from '../lib/p2p/session';
 import {forgetViews, invalidateMatches, myHistory} from '../lib/views';
@@ -19,6 +19,7 @@ import type {Seat} from '../lib/roster';
 import {Icon} from './icons';
 import {Badge, CardFace, type CardStats} from './PlayerCard';
 import {Link} from './ui';
+import {TableMan} from './TableMan';
 import {StyleChoice} from './StyleChoice';
 import {systemNotices} from '../lib/alerts';
 import {Busy, Copy, Message, useAction, useNow, useRefreshOnResume} from './ui';
@@ -205,36 +206,42 @@ export function ProfileEditor({profile, onDone}: {profile: Profile; onDone: () =
   );
 }
 
-const byScheme = (scheme: 'dark' | 'light') => themeChoices.filter(c => themes.find(t => t.id === c.id)?.scheme === scheme);
-
-/** App theme (ADR 0018): applied at once, kept on this phone, separate from the card. */
+/** App theme (ADR 0018), in packs (ADR 0020): applied at once, kept on this phone, separate from the card. */
 export function ThemePicker() {
   const [current, set] = useState<ThemeId>(savedTheme);
+  const [open, setOpen] = useState(() => packOf(current).id);
   useEffect(() => onTheme(set), []);
+  const pack = packs.find(p => p.id === open)!;
+  const theme = (id: ThemeId, label: string) => {
+    const t = resolve(id), k = t.tokens;
+    return (
+      <button key={id} type="button" class="theme-pick" aria-pressed={current === id} onClick={() => setTheme(id)}
+        style={{background: k['--ground'], color: k['--chalk'], borderColor: k['--line-strong'], '--man-edge': k['--chalk'], '--man-rod': k['--wood']}}>
+        {t.kit ? <span class="theme-man" style={{background: k['--felt']}}><TableMan kit={t.kit} size={44} /></span>
+          /* A small table in the theme's own colours: felt, wood and the two teams. */
+          : <span class="theme-table" aria-hidden="true" style={{background: k['--felt']}}>
+            {(['--team-b', '--team-a'] as const).map(team => <i key={team} style={{background: k['--wood']}}>{[0, 1, 2].map(n => <b key={n} style={{background: k[team]}} />)}</i>)}
+          </span>}
+        {label}
+      </button>
+    );
+  };
   return (
     <section class="panel">
       <h2>Tema dell’app</h2>
-      <div role="group" aria-label="Tema dell’app">
-        {([['Automatico', themeChoices.filter(c => c.id === 'auto')], ['Scuri', byScheme('dark')], ['Chiari', byScheme('light')]] as const).map(([name, list]) => (
-          <div key={name}>
-            {name !== 'Automatico' && <h3>{name}</h3>}
-            <div class="theme-grid">
-              {list.map(c => {
-                const t = c.id === 'auto' ? resolve('auto') : themes.find(x => x.id === c.id)!, k = t.tokens;
-                return (
-                  <button key={c.id} type="button" class="theme-pick" aria-pressed={current === c.id} onClick={() => setTheme(c.id)}
-                    style={{background: k['--ground'], color: k['--chalk'], borderColor: k['--line-strong']}}>
-                    {/* A small table in the theme's own colours: felt, wood and the two teams. */}
-                    <span class="theme-table" aria-hidden="true" style={{background: k['--felt']}}>
-                      {(['--team-b', '--team-a'] as const).map(team => <i key={team} style={{background: k['--wood']}}>{[0, 1, 2].map(n => <b key={n} style={{background: k[team]}} />)}</i>)}
-                    </span>
-                    {c.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+      <div class="theme-grid">{theme('auto', 'Automatico')}</div>
+      <h3>Pacchetti</h3>
+      <div class="pack-grid" role="group" aria-label="Pacchetti di temi">
+        {packs.map(p => (
+          <button key={p.id} type="button" class="pack-pick" aria-pressed={open === p.id} onClick={() => setOpen(p.id)}>
+            <span class="pack-row" aria-hidden="true">{p.themes.map(id => { const t = themes.find(x => x.id === id)!;
+              return <i key={id} style={{background: `linear-gradient(90deg, ${t.kit?.a ?? t.tokens['--felt']} 50%, ${t.kit?.b ?? t.tokens['--wood']} 50%)`}} />; })}</span>
+            {p.label}
+          </button>
         ))}
+      </div>
+      <div class="theme-grid" role="group" aria-label={`Temi del pacchetto ${pack.label}`}>
+        {pack.themes.map(id => theme(id, themes.find(t => t.id === id)!.label))}
       </div>
     </section>
   );

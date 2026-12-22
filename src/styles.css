@@ -691,3 +691,14 @@ form > .choice + button.primary { margin-top: 1rem; }
 .split thead th { color: var(--muted); font-size: 0.8125rem; }
 .split th:first-child { text-align: left; overflow-wrap: anywhere; }
 .split tbody tr { border-top: 1px solid var(--line); }
+
+/* ---- Theme packs and city themes (ADR 0020) ------------------------------------------------------------------------ */
+.theme-pick { text-align: left; }
+.theme-man { display: grid; place-items: center; width: 100%; padding: 4px; border-radius: var(--r-chip); }
+.table-man { flex: none; display: block; }
+.pack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.75rem; }
+button.pack-pick { margin: 0; min-width: 0; min-height: 64px; padding: 0.6rem; display: grid; gap: 0.4rem; justify-items: start; text-align: left; background: var(--felt-deep); color: var(--chalk); border: 1px solid var(--line-strong); }
+button.pack-pick[aria-pressed="true"] { background: var(--chalk); color: var(--ground); }
+.pack-row { display: flex; gap: 3px; width: 100%; }
+.pack-row i { flex: 1 1 0; max-width: 18px; height: 18px; border-radius: 3px; border: 1px solid var(--line-strong); }
+.screen-head .table-man { margin-left: auto; }

@@ -1,5 +1,7 @@
 # FrontEndBalilla
 
+**Ramo feat/pacchetti-temi · 22 dicembre 2026.** Temi raccolti in quattro pacchetti, dodici nuovi nei colori delle città del calcio, senza marchi ([ADR 0020](docs/adr/0020-pacchetti-di-temi-e-colori-delle-citta.md)). Vitest 179.
+
 **Ramo feat/squadre-segnapunti · 22 dicembre 2026.** Segnapunti a due lati, amico avvisato che segna dal suo telefono senza QR, avvisi nell'app, squadre e ruoli, storico e andamento delle amichevoli, stile da imparare, colori della scheda ricavati dal tema ([ADR 0019](docs/adr/0019-segnapunti-a-due-lati-squadre-allenamento.md)). Richiede BackendBalilla con la migrazione 0020. Vitest 141; Playwright sul mock e, per i flussi nuovi, sul Worker locale con D1. Da provare su telefoni fisici.
 
 **Ramo feat/temi-profilo · 22 dicembre 2026.** Tredici temi dell'app più Automatico, sei ispirati ai calcio balilla in vendita, e scheda con motto, titolo, cornice, copertina disegnata ed emblemi ([ADR 0018](docs/adr/0018-temi-e-scheda-personalizzabile.md)). Solo app, nessuna modifica al servizio. Vitest 115, Playwright 21 + 1 saltato sul mock.
