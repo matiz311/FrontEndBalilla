@@ -31,7 +31,12 @@ export function Shop() {
     checkPacks(true).then(ids => { setFresh(old => [...new Set([...old, ...ids])]); markSeen(); setSearched(byHand && !ids.length); })
       .catch(e => { if (byHand || !catalog.get()) setNote({id: 'catalog', text: problem(e)}); }).finally(() => setBusy(null));
   };
-  useEffect(() => refresh(false), []);
+  // Every time the Shop is entered, also by coming back to the app left on it.
+  useEffect(() => {
+    const enter = () => { if (document.visibilityState === 'visible') refresh(false); };
+    enter(); document.addEventListener('visibilitychange', enter);
+    return () => document.removeEventListener('visibilitychange', enter);
+  }, []);
 
   const get = async (p: CatalogPack) => {
     setBusy(p.id); setNote(null);

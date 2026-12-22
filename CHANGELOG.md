@@ -15,7 +15,7 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 ## [0.5.3] - 2026-12-22
 
 ### Correzioni
-- **Pacchetti nuovi:** l'app li cerca da sola all'accesso e quando torna in primo piano, al massimo ogni sei ore, e li segnala sulla scheda Shop. «Cerca nuovi pacchetti» controlla subito. I prossimi pacchetti non richiedono una release ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)).
+- **Pacchetti nuovi:** l'app li cerca da sola all'accesso e quando torna in primo piano, al massimo ogni sei ore, e sempre a ogni ingresso nello Shop, e li segnala sulla scheda Shop. «Cerca nuovi pacchetti» controlla subito. I prossimi pacchetti non richiedono una release ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)).
 
 ### Limiti e verifica
 - Un pacchetto appena pubblicato può comparire con cinque minuti di ritardo (cache di GitHub).

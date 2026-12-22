@@ -171,6 +171,26 @@ test('shop: un pacchetto si scarica, si usa e si rimuove; se arriva rovinato non
   await expect(btn(a, 'Scarica Arte moderna')).toBeVisible();
 });
 
+test('shop: il catalogo si controlla ogni volta che si entra', async ({browser}) => {
+  const a = await device(browser), search = btn(a, 'Cerca nuovi pacchetti');
+  await signup(a, alias('Assidua'));
+  await a.waitForLoadState('networkidle');
+  let asked = 0;
+  a.on('request', r => { if (r.url().endsWith('/packs/catalog.json')) asked++; });
+  const nav = a.getByRole('navigation');
+  for (const visit of [1, 2, 3]) {
+    await nav.getByRole('link', {name: /^Shop/}).click();
+    await expect.poll(() => asked, {message: `ingresso ${visit}`}).toBe(visit);
+    await expect(search).toBeEnabled();
+    await nav.getByRole('link', {name: 'Gioca'}).click();
+  }
+  // Back to the app left on the Shop.
+  await nav.getByRole('link', {name: /^Shop/}).click();
+  await expect.poll(() => asked).toBe(4);
+  await a.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(() => asked).toBe(5);
+});
+
 test('shop: un pacchetto uscito dopo l’app si trova da solo, con un segno sulla scheda, o cercandolo', async ({browser}) => {
   const a = await device(browser, {viewport: {width: 320, height: 700}}), url = '**/packs/catalog.json';
   let hidden = ['moderna', 'nord'];
