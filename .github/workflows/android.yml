@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   apk:
+    # A PR from this repository is already built by the push of its branch: one download of the dependencies, not two.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -54,7 +56,7 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           if [ -n "$BALILLA_KEYSTORE" ]; then task=assembleRelease; else task=assembleDebug; fi
-          ./gradlew --no-daemon "$task"
+          ../tools/gradle-retry.sh --no-daemon "$task"
           rm -f "$RUNNER_TEMP/balilla.p12"
       - name: APK e checksum
         run: |

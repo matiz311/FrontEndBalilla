@@ -14,6 +14,9 @@ export function activeToken(now = Date.now()): string | null {
   return s.sessionToken;
 }
 
+/** Android only: what must be undone on the service while the session is still valid. Never blocks the logout. */
+export const beforeLogout: {fn: ((token: string) => Promise<unknown>) | null} = {fn: null};
+
 export function clearSession(reason: 'expired' | 'logout' = 'logout'): void {
   if (!session.get()) return;
   sessionEnd.set(reason);

@@ -11,7 +11,7 @@ import {tokenLink} from '../lib/fragment';
 import {dateTime, elo, eloDelta, fingerprint, remaining} from '../lib/format';
 import {authed, useResource} from '../lib/hooks';
 import {useStore} from '../lib/store';
-import {activeToken, clearSession, session} from '../lib/session';
+import {activeToken, beforeLogout, clearSession, session} from '../lib/session';
 import type {ShareItem, TransferStatus} from '../lib/types';
 import {usePasskey} from '../lib/webauthn';
 import {playerSummary} from '../lib/p2p/dispute-log';
@@ -33,7 +33,7 @@ export function Profile() {
   const logout = useAction(async () => {
     const token = activeToken();
     // The cards of the players met stay with the account that met them: another account on this phone starts empty.
-    try { if (token) await api.logout(token); } finally { clearAll(); forgetCards(); clearSession('logout'); }
+    try { if (token) { await beforeLogout.fn?.(token).catch(() => undefined); await api.logout(token); } } finally { clearAll(); forgetCards(); clearSession('logout'); }
   });
   // The profile opens editor, friends, head to head and other players' cards as views of its own: one thing per screen,
   // back to the profile with the arrow. Each view starts at the top.

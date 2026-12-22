@@ -4,9 +4,9 @@ useDefault = true
 
 [[rules]]
 id = "balilla-bearer-token"
-description = "Balilla session, share, recovery, pairing or transfer token"
-regex = '''\b(session|share|recovery|pairing|transfer)\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]\b'''
-keywords = ["session.", "share.", "recovery.", "pairing.", "transfer."]
+description = "Balilla session, share, recovery, pairing, transfer or notify token"
+regex = '''\b(session|share|recovery|pairing|transfer|notify)\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]\b'''
+keywords = ["session.", "share.", "recovery.", "pairing.", "transfer.", "notify."]
 
 [[rules]]
 id = "balilla-keyring"
