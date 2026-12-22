@@ -4,12 +4,12 @@
 
 ## Pacchetti
 
-I temi diventano 26, troppi per un elenco solo. In «Tema dell'app» si apre un pacchetto alla volta: **Tavoli**, **Atmosfere**, **Grandi sfide**, **Città in campo**. «Automatico» resta fuori, in cima. All'apertura è già scelto il pacchetto del tema in uso. Ogni tema sta in un solo pacchetto (test).
+I temi diventano 26, troppi per un elenco solo. In «Tema dell'app» si apre un pacchetto alla volta: **Tavoli**, **Atmosfere**, **I Migliori di Italia**, **Italia**. «Automatico» resta fuori, in cima. All'apertura è già scelto il pacchetto del tema in uso. Ogni tema sta in un solo pacchetto (test).
 
 ## Colori delle città
 
-- **Grandi sfide:** Napoli azzurro, Torino bianconero, Milano nerazzurro, Milano rossonero, Bologna rossoblù, Roma giallorosso.
-- **Città in campo:** Roma biancoceleste, Firenze viola, Bergamo nerazzurro, Torino granata, Genova rossoblù, Cagliari rossoblù.
+- **I Migliori di Italia:** Napoli azzurro, Torino bianconero, Milano nerazzurro, Milano rossonero, Bologna rossoblù, Roma giallorosso.
+- **Italia:** Roma biancoceleste, Firenze viola, Bergamo nerazzurro, Torino granata, Genova rossoblù, Cagliari rossoblù.
 - **Niente stemmi, nomi di club o mascotte:** sono marchi registrati e l'app è pubblica. Vale la regola dell'[ADR 0018](0018-temi-e-scheda-personalizzabile.md): nomi descrittivi, nessun marchio. Un test controlla le etichette. Per usarli serve la licenza dei club.
 - Il **simbolo** è nostro: l'omino del calcio balilla con la maglia nei colori del tema (`src/components/TableMan.tsx`), nel selettore e in alto a destra in ogni schermata.
 - Con questi temi cambiano anche i colori delle due squadre, dei «Gol» e delle aste. Il test chiede 4,5:1 per i testi e per «Gol», 3:1 per squadre e aste sul campo.

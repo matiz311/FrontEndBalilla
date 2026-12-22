@@ -98,8 +98,8 @@ export interface ThemePack {id: string; label: string; themes: Theme['id'][]}
 export const packs: ThemePack[] = [
   {id: 'tavoli', label: 'Tavoli', themes: ['tavolo', 'legno', 'rovere', 'cremisi', 'torneo', 'estate', 'argento', 'faggio']},
   {id: 'atmosfere', label: 'Atmosfere', themes: ['notte', 'oceano', 'neon', 'bordeaux', 'gesso', 'astratto']},
-  {id: 'grandi', label: 'Grandi sfide', themes: ['napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr']},
-  {id: 'citta', label: 'Città in campo', themes: ['roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari']},
+  {id: 'grandi', label: 'I Migliori di Italia', themes: ['napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr']},
+  {id: 'citta', label: 'Italia', themes: ['roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari']},
 ];
 export const packOf = (id: ThemeId) => packs.find(p => (p.themes as ThemeId[]).includes(id)) ?? packs[0]!;
 
