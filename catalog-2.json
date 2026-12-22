@@ -1,0 +1,297 @@
+{
+ "format": 1,
+ "packs": [
+  {
+   "id": "grandi",
+   "version": 1,
+   "label": "I Migliori di Italia",
+   "access": "free",
+   "themes": 6,
+   "file": "grandi-e5b45aa6f6ab.json",
+   "bytes": 12734,
+   "sha256": "e5b45aa6f6ab3d1b57afd439ae402c1ca959d85317b5e171890f2aad8c995c9f",
+   "swatches": [
+    [
+     "#2d9fe0",
+     "#ffffff"
+    ],
+    [
+     "#111111",
+     "#ffffff"
+    ],
+    [
+     "#1767c7",
+     "#0a0a0a"
+    ],
+    [
+     "#d3202b",
+     "#0a0a0a"
+    ],
+    [
+     "#b3202e",
+     "#1b2f5e"
+    ],
+    [
+     "#8e1b2a",
+     "#f2b233"
+    ]
+   ]
+  },
+  {
+   "id": "citta",
+   "version": 1,
+   "label": "Italia",
+   "access": "free",
+   "themes": 14,
+   "file": "citta-2dc279d1a13e.json",
+   "bytes": 29696,
+   "sha256": "2dc279d1a13e6ffca29f515b8e11b618190ffe452960b543ddeb5d56d7074141",
+   "swatches": [
+    [
+     "#8fcdf0",
+     "#ffffff"
+    ],
+    [
+     "#5f2da0",
+     "#ffffff"
+    ],
+    [
+     "#1d5fa8",
+     "#111111"
+    ],
+    [
+     "#7a1f33",
+     "#ffffff"
+    ],
+    [
+     "#a81e2d",
+     "#14264f"
+    ],
+    [
+     "#b3202e",
+     "#1f3f7d"
+    ],
+    [
+     "#ffffff",
+     "#111111"
+    ],
+    [
+     "#f5d033",
+     "#1b3f94"
+    ]
+   ]
+  },
+  {
+   "id": "antica",
+   "version": 2,
+   "label": "Arte antica",
+   "access": "free",
+   "themes": 6,
+   "file": "antica-90e9df8a21d3.json",
+   "bytes": 146633,
+   "sha256": "90e9df8a21d3720456bfccd2af41026486eebde225c976401456500a18af4735",
+   "swatches": [
+    [
+     "#33201a",
+     "#d9733f"
+    ],
+    [
+     "#123a4a",
+     "#d9ab3c"
+    ],
+    [
+     "#22263c",
+     "#a9aec4"
+    ],
+    [
+     "#fbf6ea",
+     "#a5542f"
+    ],
+    [
+     "#351419",
+     "#d6a545"
+    ],
+    [
+     "#fafbfc",
+     "#8a6d2f"
+    ]
+   ]
+  },
+  {
+   "id": "moderna",
+   "version": 3,
+   "label": "Arte moderna",
+   "access": "free",
+   "themes": 10,
+   "file": "moderna-c4e96dfaf92a.json",
+   "bytes": 231073,
+   "sha256": "c4e96dfaf92a476aeb4985ae6f1b59752785e569944f204027d3372ba9beacdc",
+   "swatches": [
+    [
+     "#fafcfd",
+     "#5b6fae"
+    ],
+    [
+     "#f9f8ec",
+     "#5d7a43"
+    ],
+    [
+     "#262a3b",
+     "#f0692e"
+    ],
+    [
+     "#17302e",
+     "#cfa957"
+    ],
+    [
+     "#262729",
+     "#ee5a42"
+    ],
+    [
+     "#20415a",
+     "#e8a95f"
+    ],
+    [
+     "#ffffff",
+     "#d81e6a"
+    ],
+    [
+     "#3a1c13",
+     "#f7bf17"
+    ]
+   ]
+  },
+  {
+   "id": "nord",
+   "version": 2,
+   "label": "Amarcord Nord",
+   "access": "free",
+   "themes": 14,
+   "file": "nord-e19163197893.json",
+   "bytes": 29431,
+   "sha256": "e1916319789340dcd21bfa8cab7cf8a872eb7c1ccaf5c4420f6376632232d1ee",
+   "swatches": [
+    [
+     "#f7cf1d",
+     "#1c4a9c"
+    ],
+    [
+     "#1d3f8f",
+     "#f5cf2a"
+    ],
+    [
+     "#f3d23a",
+     "#2456b0"
+    ],
+    [
+     "#1f5fc4",
+     "#ffffff"
+    ],
+    [
+     "#c4202c",
+     "#a3a8ae"
+    ],
+    [
+     "#cf1f2b",
+     "#ffffff"
+    ],
+    [
+     "#c8202d",
+     "#ffffff"
+    ],
+    [
+     "#ffffff",
+     "#c8202d"
+    ]
+   ]
+  },
+  {
+   "id": "sud",
+   "version": 2,
+   "label": "Amarcord Centro-Sud",
+   "access": "free",
+   "themes": 16,
+   "file": "sud-801a2b0f55ad.json",
+   "bytes": 34516,
+   "sha256": "801a2b0f55adcf961789f42a150c150b5aacbc0eac99a514cc2183455b594ce2",
+   "swatches": [
+    [
+     "#c4202c",
+     "#ffffff"
+    ],
+    [
+     "#111111",
+     "#ffffff"
+    ],
+    [
+     "#ffffff",
+     "#cf1f2b"
+    ],
+    [
+     "#f2c12e",
+     "#b51f2a"
+    ],
+    [
+     "#d0222e",
+     "#3c9be0"
+    ],
+    [
+     "#c4202e",
+     "#1d3f8c"
+    ],
+    [
+     "#1f78c8",
+     "#ffffff"
+    ],
+    [
+     "#8a1838",
+     "#ffffff"
+    ]
+   ]
+  },
+  {
+   "id": "coro",
+   "version": 1,
+   "label": "Coro sintetico",
+   "access": "free",
+   "themes": 12,
+   "file": "coro-dcbca0fa5521.json",
+   "bytes": 537122,
+   "sha256": "dcbca0fa5521f1617fd2fbc64dcefe91ad177499acd27d40f851c63800ab4b47",
+   "swatches": [
+    [
+     "#fffaf0",
+     "#b8325c"
+    ],
+    [
+     "#3f1a3a",
+     "#f2e02c"
+    ],
+    [
+     "#fffcec",
+     "#8a4a28"
+    ],
+    [
+     "#14424a",
+     "#f2894e"
+    ],
+    [
+     "#262a72",
+     "#f5d04a"
+    ],
+    [
+     "#382a48",
+     "#f2b441"
+    ],
+    [
+     "#45209a",
+     "#ff7abc"
+    ],
+    [
+     "#fbfdff",
+     "#c03328"
+    ]
+   ]
+  }
+ ]
+}

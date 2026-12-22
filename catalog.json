@@ -168,6 +168,50 @@
      "#ffffff"
     ]
    ]
+  },
+  {
+   "id": "coro",
+   "version": 1,
+   "label": "Coro sintetico",
+   "access": "free",
+   "themes": 12,
+   "file": "coro-dcbca0fa5521.json",
+   "bytes": 537122,
+   "sha256": "dcbca0fa5521f1617fd2fbc64dcefe91ad177499acd27d40f851c63800ab4b47",
+   "swatches": [
+    [
+     "#fffaf0",
+     "#b8325c"
+    ],
+    [
+     "#3f1a3a",
+     "#f2e02c"
+    ],
+    [
+     "#fffcec",
+     "#8a4a28"
+    ],
+    [
+     "#14424a",
+     "#f2894e"
+    ],
+    [
+     "#262a72",
+     "#f5d04a"
+    ],
+    [
+     "#382a48",
+     "#f2b441"
+    ],
+    [
+     "#45209a",
+     "#ff7abc"
+    ],
+    [
+     "#fbfdff",
+     "#c03328"
+    ]
+   ]
   }
  ]
 }
