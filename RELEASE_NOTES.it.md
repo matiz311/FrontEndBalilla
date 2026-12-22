@@ -4,6 +4,16 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.3 — 22 dicembre 2026
+
+**Gli aggiornamenti non interrompono più.**
+
+- La nuova versione si scarica in silenzio e un avviso ti dice quando è pronta.
+- Si installa quando tocchi «Aggiorna ora», oppure da sola quando l'app è ferma. Mai durante una partita.
+- Se scegli «Più tardi», un segno sul Profilo te lo ricorda.
+
+**Distribuzione:** GitHub Release v0.5.3, aggiornamento facoltativo dall'app.
+
 ## 0.5.2 — 22 dicembre 2026
 
 **Ogni città ha il suo scudetto.**

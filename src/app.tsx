@@ -21,7 +21,7 @@ import {shown} from './lib/theme';
 import {Alerts} from './components/Alerts';
 import {Shared} from './screens/Shared';
 import {Info, Privacy, Terms} from './screens/Info';
-import {UpdateBanner} from './components/Updates';
+import {UpdateBanner, UpdateMark} from './components/Updates';
 import {TutorialHost} from './components/Tutorial';
 import {Icon, type IconName} from './components/icons';
 
@@ -78,7 +78,7 @@ export function App() {
       {s && !publicView && (
         <nav class="tabbar" aria-label="Navigazione principale">
           {tabs.map(t => (
-            <Link key={t.label} to={t.to} class={t.match.includes(r.name) ? 'active' : ''} current={t.match.includes(r.name)}><Icon name={t.icon} />{t.label}{t.to.name === 'friends' && requests > 0 && <span class="tab-count" aria-label={`, ${requests} da accettare`}>{requests}</span>}</Link>
+            <Link key={t.label} to={t.to} class={t.match.includes(r.name) ? 'active' : ''} current={t.match.includes(r.name)}><Icon name={t.icon} />{t.label}{t.to.name === 'friends' && requests > 0 && <span class="tab-count" aria-label={`, ${requests} da accettare`}>{requests}</span>}{t.to.name === 'profile' && <UpdateMark />}</Link>
           ))}
         </nav>
       )}

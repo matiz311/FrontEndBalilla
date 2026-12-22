@@ -221,6 +221,10 @@ button.wood svg { color: var(--wood-text); }
   background: var(--info-bg); border-bottom: 1px solid var(--line); }
 .update-banner p { margin: 0 0 0.4rem; max-width: 40rem; }
 .update-banner .row { max-width: 40rem; }
+/* An update that waits for the player: same weight as the notices of ADR 0019. */
+.update-banner.call { background: var(--notice-bg); border-bottom: 2px solid var(--wood); }
+.update-banner.call > p:first-child { font-size: 1.0625rem; }
+.update-banner.call svg { vertical-align: -0.35em; margin-right: 0.5rem; color: var(--wood-text); }
 .update-banner.mandatory { background: var(--notice-bg); }
 .update-banner.done { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 button.link { width: auto; min-height: 48px; border: 0; background: none; text-decoration: underline; color: inherit; margin: 0; padding-inline: 0.25rem; font-weight: 400; }

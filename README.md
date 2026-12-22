@@ -11,6 +11,7 @@
 
 ## Cronologia tecnica
 **Correzioni dopo la 0.5.2 · 22 dicembre 2026 (non pubblicate).** Amichevoli legate all'account che le segna, invii senza perdite, revoca del gettone delle notifiche all'uscita, build Android resistente ai limiti di Maven Central. Dettagli nel [CHANGELOG](CHANGELOG.md). Vitest 328.
+**Versione 0.5.3 · 22 dicembre 2026.** Aggiornamenti Android scaricati in silenzio e installati solo su richiesta o ad app ferma, con avviso più visibile ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)). Vitest 336. Installazione da provare su telefoni fisici.
 
 **Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
 

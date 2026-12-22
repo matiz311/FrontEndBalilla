@@ -30,7 +30,9 @@ import java.util.concurrent.Executors;
 /**
  * Self-update of the Android app (FrontEndBalilla issue #7).
  *
- * Downloads the APK of a FrontEndBalilla release, checks its size and SHA-256 and installs it with PackageInstaller.
+ * download() fetches the APK of a FrontEndBalilla release into the cache and checks its size and SHA-256. install() is a
+ * separate step (ADR 0024), so the app chooses a moment without activities: it checks the file again and hands it to
+ * PackageInstaller. Google Play Protect may then analyse the new APK: that check belongs to Android and is not bypassed.
  * On Android 12+ the session asks for USER_ACTION_NOT_REQUIRED: an app updating itself, with REQUEST_INSTALL_PACKAGES
  * granted and a recent targetSdk, is installed without the confirmation dialog. Otherwise Android reports
  * STATUS_PENDING_USER_ACTION and InstallStatusReceiver shows the standard confirmation. Android itself refuses an APK
@@ -86,22 +88,45 @@ public class BalillaUpdaterPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void install(PluginCall call) {
+    public void download(PluginCall call) {
         String url = call.getString("url");
         String sha256 = call.getString("sha256");
-        Double sizeValue = call.getDouble("size");
-        if (url == null || !url.startsWith(ALLOWED_PREFIX) || !url.endsWith(".apk") || sha256 == null || !sha256.matches("[0-9a-f]{64}")
-            || sizeValue == null || sizeValue <= 0 || sizeValue > MAX_SIZE) {
+        Double size = call.getDouble("size");
+        if (url == null || !url.startsWith(ALLOWED_PREFIX) || !url.endsWith(".apk") || !validFile(sha256, size)) {
             call.reject("invalid update");
             return;
         }
-        long size = sizeValue.longValue();
+        run(call, "ready", () -> {
+            // Already downloaded, for example before the app was closed.
+            if (!matches(apkFile(), size.longValue(), sha256)) download(url, size.longValue(), sha256);
+        });
+    }
+
+    @PluginMethod
+    public void install(PluginCall call) {
+        String sha256 = call.getString("sha256");
+        Double size = call.getDouble("size");
+        if (!validFile(sha256, size)) {
+            call.reject("invalid update");
+            return;
+        }
+        run(call, "installing", () -> {
+            File apk = apkFile();
+            if (!matches(apk, size.longValue(), sha256)) throw new IOException("update not downloaded");
+            commit(apk);
+        });
+    }
+
+    private interface Work {
+        void run() throws Exception;
+    }
+
+    private void run(PluginCall call, String done, Work work) {
         executor.execute(() -> {
             JSObject result = new JSObject();
             try {
-                File apk = download(url, size, sha256);
-                commit(apk);
-                result.put("status", "installing");
+                work.run();
+                result.put("status", done);
             } catch (Exception e) {
                 result.put("status", "failed");
                 result.put("message", e.getMessage());
@@ -110,10 +135,35 @@ public class BalillaUpdaterPlugin extends Plugin {
         });
     }
 
-    private File download(String url, long size, String sha256) throws Exception {
+    private static boolean validFile(String sha256, Double size) {
+        return sha256 != null && sha256.matches("[0-9a-f]{64}") && size != null && size > 0 && size <= MAX_SIZE;
+    }
+
+    private File apkFile() throws IOException {
         File dir = new File(getContext().getCacheDir(), "updates");
         if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cache unavailable");
-        File apk = new File(dir, "balilla-update.apk");
+        return new File(dir, "balilla-update.apk");
+    }
+
+    private static String hex(byte[] bytes) {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : bytes) hex.append(String.format(Locale.ROOT, "%02x", b));
+        return hex.toString();
+    }
+
+    private static boolean matches(File apk, long size, String sha256) throws Exception {
+        if (!apk.isFile() || apk.length() != size) return false;
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new FileInputStream(apk)) {
+            byte[] buffer = new byte[64 * 1024];
+            int read;
+            while ((read = in.read(buffer)) != -1) digest.update(buffer, 0, read);
+        }
+        return hex(digest.digest()).equals(sha256);
+    }
+
+    private void download(String url, long size, String sha256) throws Exception {
+        File apk = apkFile();
         URL current = new URL(url);
         HttpURLConnection connection = null;
         // Follow at most 5 redirects, HTTPS only, from the FrontEndBalilla release to GitHub's asset storage.
@@ -153,14 +203,11 @@ public class BalillaUpdaterPlugin extends Plugin {
             connection.disconnect();
         }
         if (total != size) throw new IOException("incomplete download");
-        StringBuilder hex = new StringBuilder();
-        for (byte b : digest.digest()) hex.append(String.format(Locale.ROOT, "%02x", b));
-        if (!hex.toString().equals(sha256)) {
+        if (!hex(digest.digest()).equals(sha256)) {
             //noinspection ResultOfMethodCallIgnored
             apk.delete();
             throw new IOException("checksum mismatch");
         }
-        return apk;
     }
 
     private void commit(File apk) throws IOException {

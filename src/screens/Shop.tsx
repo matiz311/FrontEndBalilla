@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'preact/hooks';
 import {channelNames, CHANNELS, distance, palette, type Channel} from '../lib/compose';
+import {duringCritical} from '../lib/critical';
 import {catalog, installed, installPack, loadCatalog, PackError, removePack, type CatalogPack} from '../lib/packs';
 import {allPacks, applyTheme, builtInIds, onTheme, resolve, savedColors, savedTheme, setColors, setTheme, shown, type Theme, type ThemePack} from '../lib/theme';
 import {useStore} from '../lib/store';
@@ -29,7 +30,7 @@ export function Shop() {
 
   const get = async (p: CatalogPack) => {
     setBusy(p.id); setNote(null);
-    try { await installPack(p, builtInIds); applyTheme(); setOpen(p.id); } catch (e) { setNote({id: p.id, text: problem(e)}); }
+    try { await duringCritical('pacchetto', () => installPack(p, builtInIds)); applyTheme(); setOpen(p.id); } catch (e) { setNote({id: p.id, text: problem(e)}); }
     setBusy(null);
   };
   const drop = (p: ThemePack) => {
