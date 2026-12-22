@@ -105,5 +105,10 @@ export interface SeatInvite {
 }
 /** A match a friend has just started with me at the table (BackendBalilla ADR 0030); absent from older services. */
 export interface TableNotice {matchId: string; format: Format; alias: string | null; tag: number | null}
+export interface PendingNotifications {
+  items: {matchId: string; expiresAt: number; alias: string | null; tag?: number | null; score: [number, number]}[];
+  requests: {alias: string; tag: number}[];
+  tables: (TableNotice & {expiresAt: number})[];
+}
 export interface SocialList {contacts: Contact[]; invites: SeatInvite[]; tables?: TableNotice[]}
 export interface SocialReply {revision: string; data: SocialList|null}

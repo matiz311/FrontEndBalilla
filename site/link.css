@@ -1,0 +1,16 @@
+/* Pages that open a link in the app (invitation, new device). What is shown depends on classes set by open-app.js:
+   has-token (the link is complete), android, no-app (Android came back because the app is not installed). */
+.when-valid, .when-invalid, .when-android, .when-other, .when-no-app { display: none; }
+body.has-token .when-valid, body:not(.has-token) .when-invalid { display: block; }
+body.has-token.android .when-android, body.has-token:not(.android) .when-other, body.has-token.no-app .when-no-app { display: block; }
+
+.open { display: inline-flex; align-items: center; min-height: 3.5rem; padding: 0.6rem 1.6rem; margin-top: 1.75rem; border-radius: 999px;
+  background: var(--chalk); color: var(--felt); text-decoration: none; font-weight: 700; font-size: 1.15rem; }
+.top .fine { font-size: 0.95rem; color: #c9dacd; margin-top: 0.9rem; max-width: 40ch; }
+.download { display: inline-flex; flex-direction: column; justify-content: center; min-height: 3.5rem; padding: 0.6rem 1.4rem; margin-top: 0.9rem;
+  border-radius: 999px; background: var(--felt); color: var(--chalk); text-decoration: none; font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
+.download small { font-weight: 400; font-size: 0.85rem; color: #c9dacd; }
+.alert { margin: 0 0 2rem; padding: 1rem 1.25rem; border-left: 4px solid var(--team-b); background: var(--panel); max-width: 44rem; }
+.install { padding-block: 2.75rem 4rem; }
+.install h2 { font-size: clamp(2.2rem, 4.5vw, 3rem); }
+.note { margin-top: 2rem; padding: 1rem 1.25rem; border-left: 4px solid var(--wood); background: var(--panel); max-width: 44rem; }

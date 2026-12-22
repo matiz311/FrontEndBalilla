@@ -36,6 +36,9 @@ export const updates = store<UpdateState>({
   appliedElsewhere: false, justUpdated: null, failure: null,
 });
 
+/** A newer version waits for the player: shown by the banner, by the Profile tab and by the version panel. */
+export const pending = (s: UpdateState): boolean => !!s.available && !!s.kind && ['ready', 'permission', 'error'].includes(s.status);
+
 const patch = (p: Partial<UpdateState>) => updates.set({...updates.get(), ...p});
 export const patchUpdates = patch;
 

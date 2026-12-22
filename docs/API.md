@@ -1,6 +1,6 @@
 # API pubblica /v1
 
-Contratto HTTP tra la PWA e il servizio Balilla, versione `0.1.0` dell'API `v1`. La fonte leggibile dalle macchine è [`contract/v1.json`](../contract/v1.json). Il client (`src/lib/api.ts`), il mock sintetico (`mock/`) e i test end-to-end la usano per verificare percorsi, autenticazione, chiavi dei body e campi delle risposte.
+Contratto HTTP tra i client Android e web e il servizio Balilla, versione `0.1.0` dell'API `v1`. La fonte leggibile dalle macchine è [`contract/v1.json`](../contract/v1.json). Il client (`src/lib/api.ts`), il mock sintetico (`mock/`) e i test end-to-end la usano per verificare percorsi, autenticazione, chiavi dei body e campi delle risposte.
 
 Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontEndBalilla inoltra le richieste al servizio interno tramite Service Binding. Il servizio non ha indirizzi pubblici propri.
 
@@ -9,7 +9,7 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 - I `POST` hanno `Content-Type: application/json` e un oggetto fino a 32 KiB, anche vuoto (`{}`). Chiavi non previste: `400 invalid_body`.
 - L'autenticazione usa `Authorization: Bearer session.…` per le route con sessione e `Authorization: Bearer share.…` per la lettura dei link condivisi.
 - Gli errori hanno la forma `{error: {code}}`. Stati: `400` input non valido, `401` sessione o passkey non valida, `403` origine non ammessa, `404` risorsa non disponibile, `409` conflitto di stato, `413` body troppo grande, `415` JSON richiesto, `429` troppe richieste, `503` servizio non disponibile.
-- I tempi sono in millisecondi Unix. Ogni risposta ha `Cache-Control: no-store`.
+- I tempi sono in millisecondi Unix. Le risposte usano `Cache-Control: no-store` salvo la bacheca pubblica restituita con successo (`public, max-age=30`).
 - Le liste accettano `cursor` e `limit` in query e rispondono `{items, nextCursor}`. Il client passa `nextCursor` come `cursor` fino a `null`.
 - Token di invito, trasferimento e condivisione viaggiano nel fragment dei link della PWA e nel body o nell'header delle richieste. Non vanno mai nella query string né nei log.
 
@@ -79,14 +79,14 @@ Il browser chiama `/v1` sullo stesso host della PWA. La Pages Function di FrontE
 
 ## Semantica essenziale
 
-- **Partite.** `format` vale `1v1` o `2v2`. Chi crea occupa `A/0` e invita gli altri posti con un token per posto, anche raggruppabile nel QR del tavolo, valido per una sola accettazione. Gli stati sono `invited` → `paired` → `pending` → `confirmed`, `contested`, `expired`, `cancelled` o `voided`. Riusando lo stesso `requestId` la creazione restituisce la stessa partita. `ttlMs` fissa il tempo per completare la squadra: l'app usa 10 minuti, il server senza valore 60. Quando la squadra è completa (`pending`) `expiresAt` diventa l'ultima attività più 30 minuti: `POST .../activity` la sposta a ogni modifica, finché nessuno ha firmato. La prima firma la fissa ad adesso più 15 minuti (BackendBalilla ADR 0020). L'autore di un invito ancora attivo può chiederne uno nuovo per lo stesso posto, e il precedente smette di funzionare. Un invito attivo creato da un altro partecipante occupa il posto (`409`).
+- **Partite.** `format` vale `1v1` o `2v2`. Chi crea occupa `A/0` e invita gli altri posti con un token per posto, anche raggruppabile nel QR del tavolo, valido per una sola accettazione. Gli stati sono `invited` → `paired` → `pending` → `confirmed`, `contested`, `expired`, `cancelled` o `voided`. Riusando lo stesso `requestId` la creazione restituisce la stessa partita. `ttlMs` fissa il tempo per completare la squadra: l'app usa 10 minuti, il server senza valore 60. Quando la squadra è completa (`pending`) `expiresAt` diventa l'ultima attività più 30 minuti: `POST .../activity` può rinnovare la scadenza quando si gioca negli ultimi cinque minuti. La prima firma fissa la finestra a 15 minuti nelle classificate o 24 ore tra amici. L'autore di un invito ancora attivo può chiederne uno nuovo per lo stesso posto, e il precedente smette di funzionare. Un invito attivo creato da un altro partecipante occupa il posto (`409`).
 - **Bacheca pubblica.** `GET /v1/public/board` serve al sito vetrina e non richiede account (BackendBalilla ADR 0021). Contiene:
   - la classifica, primi 100;
   - le partite in corso (`pending`, non scadute) con `since`, `signing` e i giocatori;
   - le partite confermate oggi nel fuso Europe/Rome, con punteggio e `deltaMilli` per giocatore.
 
   Mostra solo alias, mai ID o dati del profilo. Risponde a qualsiasi origine con `Cache-Control: public, max-age=30` e `X-Robots-Tag: noindex`.
-- **Dichiarazioni.** `input` è `{score: [A, B], praisedPlayer, praise, ownGoals, tableIssue?}`: due interi diversi tra 0 e 99, un avversario del roster, un testo fino a 500 caratteri e da 0 a 99 autogol. La prima bozza è immutabile. Il client firma la `challenge` con la passkey e la invia a `confirm`. Dopo una risposta persa, `submittedByMe` nel dettaglio dice se la firma è registrata. Il consenso richiede 2 dichiarazioni su 2 nel singolo e almeno 3 su 4 nel doppio.
+- **Dichiarazioni.** `input` è `{score: [A, B], praisedPlayer, praise, ownGoals, tableIssue?}`: due interi diversi tra 0 e 99, un avversario del roster, un testo fino a 500 caratteri e da 0 a 99 autogol. La prima bozza è immutabile. Il client firma la `challenge` con la passkey o la chiave del telefono e la invia a `confirm`. Dopo una risposta persa, `submittedByMe` nel dettaglio dice se la firma è registrata. Tutti devono firmare, anche tra amici. Servono due punteggi uguali nel singolo o almeno tre uguali su quattro dichiarazioni nel doppio. Con tre sole firme il doppio rimane in attesa fino alla scadenza.
 - **Contestazione.** Su una partita non ancora iniziata (`invited`, `paired`) la annulla per tutti e revoca gli inviti aperti (`kind: cancelled`, nessuna contestazione registrata; dal 13/12/2026, BackendBalilla #25). Su una partita `pending` la annulla (`cancelled`). Su un risultato `confirmed` lo annulla (`voided`) e l'Elo viene ricalcolato. Su `contested` o `expired` viene solo registrata.
 - **Associazione.** Gli stati sono `awaiting_candidate`, `awaiting_approval`, `awaiting_proof` e `completed`. Il token dura 5 minuti. Il dispositivo autorizzato confronta `candidateKeySha256` con quello mostrato sul nuovo prima di approvare.
 
@@ -126,11 +126,11 @@ Ogni giocatore ha un `tag` da 1 a 9999, unico per alias, che l'app mostra a quat
 
 I contatti riportano alias, tag, relation (friend, incoming, outgoing, blocked) e ratingMilli valorizzato solo per gli amici. Ogni invito indica id, alias e tag della controparte, direction (sent o received), matchId, format, team, slot ed expiresAt. Nessun segreto di pairing viene restituito. 404 per scheda non visibile o invito indisponibile, 409 per conflitto, 400 per dati non validi.
 
-## Partite tra amici e amichevoli · estensione candidata
+## Partite tra amici e amichevoli
 
 Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0027-partite-tra-amici-e-amichevoli.md). Additiva: i client che non la conoscono ignorano i campi nuovi.
 
-- **Partita tra amici.** `GET /v1/matches/{id}` aggiunge `kind` (`ranked` o `friends`) e `proposal`: per `friends`, il punteggio firmato dal creatore (`score`, `alias`, `tag`, `signedAt`), altrimenti null. `GET /v1/me/matches` aggiunge `kind` e `toConfirm` (il creatore ha firmato, io non ancora). La finestra delle firme dopo la prima firma è di 24 ore invece di 15 minuti. Ognuno conferma con la propria dichiarazione firmata. Nessun push: l'avviso compare nell'app.
+- **Partita tra amici.** `GET /v1/matches/{id}` aggiunge `kind` (`ranked` o `friends`) e `proposal`: per `friends`, il punteggio firmato dal creatore (`score`, `alias`, `tag`, `signedAt`), altrimenti null. `GET /v1/me/matches` aggiunge `kind` e `toConfirm` (il creatore ha firmato, io non ancora). La finestra delle firme dopo la prima firma è di 24 ore invece di 15 minuti. Ognuno conferma con la propria dichiarazione firmata. Gli avvisi compaiono nell'app e tramite controlli periodici su Android.
 - **Amichevole.** Nessun Elo, nessuna firma degli altri, gli altri posti non hanno account.
   - `POST /v1/friendly` (201): `id` scelto dall'app (16–64 caratteri `A-Za-z0-9_-`), `format`, `team`, `score` [A, B] da 0 a 99, `startedAt`, `endedAt`, `names` facoltativo (al massimo 1 nel singolo e 3 nel doppio, 24 caratteri). Ripetere lo stesso contenuto con lo stesso `id` è accettato; un contenuto diverso è 409.
   - Campi facoltativi dal 22/12/2026: `roles` (nel doppio, in ordine di posto: `attack`, `defence` o `null`), `teamNames` (la tua, l'altra), `teamId`, `style` (24 caratteri).

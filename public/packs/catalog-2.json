@@ -2,6 +2,86 @@
  "format": 1,
  "packs": [
   {
+   "id": "grandi",
+   "version": 1,
+   "label": "I Migliori di Italia",
+   "access": "free",
+   "themes": 6,
+   "file": "grandi-e5b45aa6f6ab.json",
+   "bytes": 12734,
+   "sha256": "e5b45aa6f6ab3d1b57afd439ae402c1ca959d85317b5e171890f2aad8c995c9f",
+   "swatches": [
+    [
+     "#2d9fe0",
+     "#ffffff"
+    ],
+    [
+     "#111111",
+     "#ffffff"
+    ],
+    [
+     "#1767c7",
+     "#0a0a0a"
+    ],
+    [
+     "#d3202b",
+     "#0a0a0a"
+    ],
+    [
+     "#b3202e",
+     "#1b2f5e"
+    ],
+    [
+     "#8e1b2a",
+     "#f2b233"
+    ]
+   ]
+  },
+  {
+   "id": "citta",
+   "version": 1,
+   "label": "Italia",
+   "access": "free",
+   "themes": 14,
+   "file": "citta-2dc279d1a13e.json",
+   "bytes": 29696,
+   "sha256": "2dc279d1a13e6ffca29f515b8e11b618190ffe452960b543ddeb5d56d7074141",
+   "swatches": [
+    [
+     "#8fcdf0",
+     "#ffffff"
+    ],
+    [
+     "#5f2da0",
+     "#ffffff"
+    ],
+    [
+     "#1d5fa8",
+     "#111111"
+    ],
+    [
+     "#7a1f33",
+     "#ffffff"
+    ],
+    [
+     "#a81e2d",
+     "#14264f"
+    ],
+    [
+     "#b3202e",
+     "#1f3f7d"
+    ],
+    [
+     "#ffffff",
+     "#111111"
+    ],
+    [
+     "#f5d033",
+     "#1b3f94"
+    ]
+   ]
+  },
+  {
    "id": "antica",
    "version": 2,
    "label": "Arte antica",
@@ -39,13 +119,13 @@
   },
   {
    "id": "moderna",
-   "version": 2,
+   "version": 3,
    "label": "Arte moderna",
    "access": "free",
-   "themes": 9,
-   "file": "moderna-5e9d3286a500.json",
-   "bytes": 225972,
-   "sha256": "5e9d3286a500bdcf8b8b963dfac4083841383911971feb058260219569bf66cc",
+   "themes": 10,
+   "file": "moderna-c4e96dfaf92a.json",
+   "bytes": 231073,
+   "sha256": "c4e96dfaf92a476aeb4985ae6f1b59752785e569944f204027d3372ba9beacdc",
    "swatches": [
     [
      "#fafcfd",
@@ -166,6 +246,50 @@
     [
      "#8a1838",
      "#ffffff"
+    ]
+   ]
+  },
+  {
+   "id": "coro",
+   "version": 1,
+   "label": "Coro sintetico",
+   "access": "free",
+   "themes": 12,
+   "file": "coro-dcbca0fa5521.json",
+   "bytes": 537122,
+   "sha256": "dcbca0fa5521f1617fd2fbc64dcefe91ad177499acd27d40f851c63800ab4b47",
+   "swatches": [
+    [
+     "#fffaf0",
+     "#b8325c"
+    ],
+    [
+     "#3f1a3a",
+     "#f2e02c"
+    ],
+    [
+     "#fffcec",
+     "#8a4a28"
+    ],
+    [
+     "#14424a",
+     "#f2894e"
+    ],
+    [
+     "#262a72",
+     "#f5d04a"
+    ],
+    [
+     "#382a48",
+     "#f2b441"
+    ],
+    [
+     "#45209a",
+     "#ff7abc"
+    ],
+    [
+     "#fbfdff",
+     "#c03328"
     ]
    ]
   }

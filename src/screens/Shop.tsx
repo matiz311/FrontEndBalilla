@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'preact/hooks';
 import {channelNames, CHANNELS, distance, palette, type Channel} from '../lib/compose';
-import {catalog, installed, installPack, loadCatalog, PackError, removePack, type CatalogPack} from '../lib/packs';
+import {duringCritical} from '../lib/critical';
+import {catalog, checkPacks, installed, installPack, markSeen, PackError, removePack, type CatalogPack} from '../lib/packs';
 import {allPacks, applyTheme, builtInIds, onTheme, resolve, savedColors, savedTheme, setColors, setTheme, shown, type Theme, type ThemePack} from '../lib/theme';
 import {useStore} from '../lib/store';
 import {Icon} from '../components/icons';
@@ -24,12 +25,23 @@ export function Shop() {
   const [part, setPart] = useState<Channel | null>(null);
   const [open, setOpen] = useState<string | null>(() => allPacks().find(p => p.themes.some(t => t.id === savedTheme()))?.id ?? null);
   const [busy, setBusy] = useState<string | null>(null), [note, setNote] = useState<{id: string; text: string} | null>(null);
-  const refresh = () => { setBusy('catalog'); setNote(null); loadCatalog().catch(e => setNote({id: 'catalog', text: problem(e)})).finally(() => setBusy(null)); };
-  useEffect(() => { if (!catalog.get()) refresh(); }, []);
+  const [fresh, setFresh] = useState<string[]>([]), [searched, setSearched] = useState(false);
+  // Packs come out without a release of the app: the catalogue is read again at every visit, and on request.
+  const refresh = (byHand: boolean) => {
+    setBusy('catalog'); setNote(null); setSearched(false);
+    checkPacks(true).then(ids => { setFresh(old => [...new Set([...old, ...ids])]); markSeen(); setSearched(byHand && !ids.length); })
+      .catch(e => { if (byHand || !catalog.get()) setNote({id: 'catalog', text: problem(e)}); }).finally(() => setBusy(null));
+  };
+  // Every time the Shop is entered, also by coming back to the app left on it.
+  useEffect(() => {
+    const enter = () => { if (document.visibilityState === 'visible') refresh(false); };
+    enter(); document.addEventListener('visibilitychange', enter);
+    return () => document.removeEventListener('visibilitychange', enter);
+  }, []);
 
   const get = async (p: CatalogPack) => {
     setBusy(p.id); setNote(null);
-    try { await installPack(p, builtInIds); applyTheme(); setOpen(p.id); } catch (e) { setNote({id: p.id, text: problem(e)}); }
+    try { await duringCritical('pacchetto', () => installPack(p, builtInIds)); applyTheme(); setOpen(p.id); } catch (e) { setNote({id: p.id, text: problem(e)}); }
     setBusy(null);
   };
   const drop = (p: ThemePack) => {
@@ -67,7 +79,7 @@ export function Shop() {
           return (
             <section key={p.id} class="pack">
               <h3><button type="button" aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? null : p.id)}>
-                <span class="grow">{p.label}<span class="sub">{p.themes.length} temi</span></span><Strip pairs={p.themes.slice(0, 8).map(pairOf)} /><Icon name="chevron" size={20} /></button></h3>
+                <span class="grow">{p.label}<span class="sub">{p.themes.length} temi{update && ', da aggiornare'}</span></span><Strip pairs={p.themes.slice(0, 8).map(pairOf)} /><Icon name="chevron" size={20} /></button></h3>
               {open === p.id && <div class="pack-body">
                 {part ? <Swatches part={part} pack={p} value={colors[part]} onPick={v => { const next = {...colors}; if (v) next[part] = v; else delete next[part]; setColors(next); }} />
                   : <div class="theme-grid" role="group" aria-label={`Temi di ${p.label}`}>{p.themes.map(t => <Tile key={t.id} t={t} on={current === t.id} />)}</div>}
@@ -81,18 +93,19 @@ export function Shop() {
       </div>
 
       <h2>Da scaricare</h2>
-      {busy === 'catalog' && <p role="status">Caricamento…</p>}
-      {note?.id === 'catalog' && <><p class="error" role="alert">{note.text}</p><button type="button" class="secondary" onClick={refresh}>Riprova</button></>}
       {offers && !toGet.length && <p class="hint">Hai già tutti i pacchetti.</p>}
       <div class="packs">
         {toGet.map(p => (
           <section key={p.id} class="pack offer" aria-label={p.label}>
-            <div class="offer-row"><h3 class="grow">{p.label}<span class="sub">{p.themes} temi, {size(p.bytes)}</span></h3><Strip pairs={p.swatches} /></div>
+            <div class="offer-row"><h3 class="grow">{p.label}{fresh.includes(p.id) && <span class="pack-new">Nuovo</span>}<span class="sub">{p.themes} temi, {size(p.bytes)}</span></h3><Strip pairs={p.swatches} /></div>
             {p.access === 'free' ? <Busy busy={busy === p.id} class="secondary" aria-label={`Scarica ${p.label}`} onClick={() => void get(p)}>Scarica</Busy> : <p class="hint">In arrivo</p>}
             {note?.id === p.id && <p class="error" role="alert">{note.text}</p>}
           </section>
         ))}
       </div>
+      {note?.id === 'catalog' && <p class="error" role="alert">{note.text}</p>}
+      {searched && <p class="hint" role="status">Nessun pacchetto nuovo.</p>}
+      <Busy busy={busy === 'catalog'} class="secondary" onClick={() => refresh(true)}>Cerca nuovi pacchetti</Busy>
     </Screen>
   );
 }

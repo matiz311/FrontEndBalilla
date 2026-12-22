@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invito a una partita — Balilla</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f5132">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../link.css">
+<script src="../open-app.js" defer></script>
+</head>
+<body data-kind="pairing" data-host="invito">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../"><img src="../icon-192.png" alt="" width="36" height="36">Balilla</a>
+    <div class="when-valid">
+      <h1>Ti hanno invitato a una partita</h1>
+      <p class="lead">Apri l'invito con l'app Balilla per prendere il tuo posto al tavolo.</p>
+      <div class="when-android">
+        <a class="open" data-open-app href="#">Apri in Balilla</a>
+        <p class="fine">Se non si apre niente, Balilla non è installata su questo telefono: la scarichi qui sotto.</p>
+      </div>
+      <p class="lead when-other">Apri questo link dal telefono Android con cui giochi. Su iPhone Balilla non è ancora disponibile.</p>
+    </div>
+    <div class="when-invalid">
+      <h1>Invito non valido</h1>
+      <p class="lead">Il link è incompleto. Chiedi a chi ti ha invitato di mostrarti di nuovo il QR.</p>
+    </div>
+    <noscript><p class="lead">Per aprire l'invito serve JavaScript.</p></noscript>
+  </div>
+</header>
+
+<main class="wrap install">
+  <p class="alert when-no-app">Balilla non è installata su questo telefono. Installala, poi torna a questa pagina.</p>
+  <h2>Non hai ancora l'app?</h2>
+  <p class="measure">Due minuti, una volta sola. Poi torna qui per entrare nella partita.</p>
+  <ol class="abacus">
+    <li><span class="bead" aria-hidden="true">1</span><h3>Scarica Balilla</h3><p>Dal telefono Android su cui vuoi giocare.</p>
+      <a class="download" data-apk href="{{APK_URL}}">Scarica per Android<small data-apk-meta>Versione {{VERSION}}, gratis</small></a></li>
+    <li><span class="bead" aria-hidden="true">2</span><h3>Consenti l'installazione</h3><p>Android chiede di consentire al browser di installare app: tocca <b>Impostazioni</b> e attiva <b>Consenti da questa fonte</b>.</p></li>
+    <li><span class="bead" aria-hidden="true">3</span><h3>Crea la tua passkey</h3><p>Apri Balilla, scegli un alias e conferma con l'impronta o il blocco schermo. Salva il codice di recupero.</p></li>
+    <li><span class="bead" aria-hidden="true">4</span><h3>Entra nella partita</h3><p>Torna a questa pagina e tocca <b>Apri in Balilla</b>, oppure in Balilla tocca <b>Scansiona QR</b> e inquadra di nuovo l'invito.</p></li>
+  </ol>
+  <p class="note">Un invito vale per un solo posto ed entro 10 minuti dalla creazione della partita. Se è scaduto, chiedine uno nuovo.</p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Balilla</b>, il calcio balilla tra amici. Progetto pilota.</p>
+    <p><a href="../">Cos'è Balilla</a></p>
+  </div>
+</footer>
+</body>
+</html>

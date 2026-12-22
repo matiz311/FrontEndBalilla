@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'preact/hooks';
-import {api} from '../lib/api';
+import {api, ApiError} from '../lib/api';
+import {currentFriendly, dropFriendly, keepCurrent, queueFriendly, sendFriendly, unsentFriendly} from '../lib/friendly-outbox';
 import {authed, useResource} from '../lib/hooks';
 import {useCritical} from '../lib/critical';
 import {requestId} from '../lib/ids';
@@ -19,21 +20,13 @@ import {Link, Message, Screen, useAction} from '../components/ui';
 // account, no Elo. The result is saved for the player who kept it. The match in progress and the results not yet sent
 // stay on this phone, so a restart or a missing network loses nothing.
 interface Current extends Pick<FriendlyMatch, 'roles' | 'teamNames' | 'teamId' | 'style'> {id: string; format: Format; names: string[]; startedAt: number}
-const CURRENT = 'balilla.friendly.current';
-const UNSENT = 'balilla.friendly.unsent';
-const read = <T,>(key: string, fallback: T): T => { try { return (JSON.parse(localStorage.getItem(key) ?? 'null') as T) ?? fallback; } catch { return fallback; } };
-const write = (key: string, v: unknown) => { try { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch { /* storage off */ } };
-
+// 400 and 409: the service has read the result and does not take it (too old, log full). Anything else is tried again.
+const refusedBy = (e: unknown) => e instanceof ApiError && (e.status === 400 || e.status === 409);
 /** Results saved on the phone and not yet on the server: sent again at every opening. */
-async function sendUnsent(): Promise<number> {
-  const unsent = read<FriendlyMatch[]>(UNSENT, []);
-  const left: FriendlyMatch[] = [];
-  for (const f of unsent) {
-    try { await authed(t => api.saveFriendly(t, f)); } catch { left.push(f); }
-  }
-  write(UNSENT, left.length ? left : null);
-  return left.length;
-}
+const sendUnsent = (account: string) => sendFriendly(account, f => authed(t => {
+  if (session.get()?.accountId !== account) throw new ApiError(401, 'account_changed');
+  return api.saveFriendly(t, f);
+}), refusedBy);
 
 const clean = (n: string) => n.replace(/\s+/g, ' ').trim().slice(0, 24);
 const flip = (r: PlayRole | null): PlayRole | null => (r === 'attack' ? 'defence' : r === 'defence' ? 'attack' : null);
@@ -47,7 +40,7 @@ function detail(c: Current, side: 'mine' | 'theirs'): string | undefined {
 
 export function Friendly() {
   const me = session.get()?.accountId ?? '';
-  const [current, setCurrent] = useState<Current | null>(() => read<Current | null>(CURRENT, null));
+  const [current, setCurrent] = useState<Current | null>(() => currentFriendly<Current>(me));
   const [format, setFormat] = useState<Format>('1v1');
   const [names, setNames] = useState<[string, string, string]>(['', '', '']);
   const name = (i: 0 | 1 | 2, v: string) => setNames(old => old.map((n, j) => (j === i ? v : n)) as [string, string, string]);
@@ -57,13 +50,15 @@ export function Friendly() {
   const [theirRole, setTheirRole] = useState<PlayRole | null>(null);   // of the first opponent
   const [style, setStyle] = useState(() => myCard(me).learning);
   const [done, setDone] = useState<string | null>(null);
-  const [unsent, setUnsent] = useState(() => read<FriendlyMatch[]>(UNSENT, []).length);
+  const [unsent, setUnsent] = useState(() => unsentFriendly(me).length);
+  const [refused, setRefused] = useState<string[]>([]);
+  const flush = async () => { const r = await sendUnsent(me); setUnsent(r.waiting); setRefused(r.refused); return r; };
   useCritical(!!current, 'amichevole');
   const list = useResource(() => authed(t => api.myFriendly(t, null, 3)), []);
   // Teams and friends only make the form quicker: without them (or with an older service) names are typed as before.
   const teams = useResource(() => authed(myTeams).catch(() => ({items: [] as SavedTeam[]})), []);
   const friends = useStore(social).contacts.filter(c => c.relation === 'friend');
-  useEffect(() => { void syncSocial().catch(() => undefined); if (unsent) void sendUnsent().then(n => { setUnsent(n); list.reload(); }); }, []);
+  useEffect(() => { void syncSocial().catch(() => undefined); if (unsent) void flush().then(() => list.reload()); }, []);
 
   const mineTeams = (teams.data?.items ?? []).filter(t => t.members.some(m => m.me));
   const pickTeam = (t: SavedTeam) => {
@@ -76,19 +71,19 @@ export function Friendly() {
     const doubles = format === '2v2', roles = [myRole, flip(myRole), theirRole, flip(theirRole)], teamNames = [team?.name ?? '', clean(theirTeam)], practised = clean(style);
     const c: Current = {id: requestId(), format, names: (doubles ? names : names.slice(1, 2)).map(clean), startedAt: Date.now(),
       ...(doubles && roles.some(Boolean) && {roles}), ...(doubles && teamNames.some(Boolean) && {teamNames}), ...(doubles && team && {teamId: team.id}), ...(practised && {style: practised})};
-    write(CURRENT, c); setCurrent(c); setDone(null);
+    keepCurrent(me, c); setCurrent(c); setDone(null);
   };
   const save = useAction(async (score: [number, number], startedAt: number) => {
     const f: FriendlyMatch = {...current!, team: 'A', score, startedAt, endedAt: Math.max(startedAt, Date.now())};
-    write(UNSENT, [...read<FriendlyMatch[]>(UNSENT, []).filter(x => x.id !== f.id), f]);
-    write(CURRENT, null); writeSolo(`friendly-${f.id}`, null); setCurrent(null);
-    const left = await sendUnsent();
-    setUnsent(left);
+    // No room on the phone: the result goes straight to the service, and if that fails the match stays on screen.
+    if (!queueFriendly(me, f)) await authed(t => api.saveFriendly(t, f));
+    keepCurrent(me, null); writeSolo(`friendly-${f.id}`, null); setCurrent(null);
+    const {refused: no} = await flush(), left = unsentFriendly(me).some(x => x.id === f.id);
     if (f.teamId) forgetTeams();
-    setDone(left ? `Risultato ${score[0]} – ${score[1]} salvato sul telefono: lo invio appena torna la rete.` : `Risultato ${score[0]} – ${score[1]} salvato.`);
+    setDone(no.includes(f.id) ? null : left ? `Risultato ${score[0]} – ${score[1]} salvato sul telefono: lo invio appena torna la rete.` : `Risultato ${score[0]} – ${score[1]} salvato.`);
     list.reload();
   });
-  const quit = () => { if (!current) return; writeSolo(`friendly-${current.id}`, null); write(CURRENT, null); setCurrent(null); };
+  const quit = () => { if (!current) return; writeSolo(`friendly-${current.id}`, null); keepCurrent(me, null); setCurrent(null); };
 
   if (current) {
     return (
@@ -96,6 +91,7 @@ export function Friendly() {
         <SoloScoreboard id={`friendly-${current.id}`} mine="A" closeLabel="Chiudi e salva"
           names={{A: friendlySide(current, 'mine'), B: friendlySide(current, 'theirs')}} details={{A: detail(current, 'mine'), B: detail(current, 'theirs')}}
           onClose={(score, at) => void save.run(score, at)} />
+        <Message error={save.error} />
         <h2 class="more-title">Altre azioni</h2>
         <button type="button" class="link" onClick={quit}>Annulla l’amichevole</button>
       </Screen>
@@ -118,7 +114,11 @@ export function Friendly() {
   return (
     <Screen title="Amichevole" back={{name: 'play'}}>
       <Message error={save.error} info={done} />
-      {unsent > 0 && <p class="hint" role="status">{unsent === 1 ? 'Un risultato' : `${unsent} risultati`} in attesa di rete.</p>}
+      {unsent > 0 && <p class="hint" role="status">{unsent === 1 ? 'Un risultato' : `${unsent} risultati`} in attesa di invio.</p>}
+      {refused.length > 0 && <div class="panel notice" role="alert">
+        <p>{refused.length === 1 ? 'Un risultato non è stato accettato' : `${refused.length} risultati non sono stati accettati`} dal servizio: troppo vecchio, oppure storico pieno. Resta solo su questo telefono.</p>
+        <button type="button" class="secondary" onClick={() => { dropFriendly(me, refused); setRefused([]); }}>Rimuovi dal telefono</button>
+      </div>}
       <fieldset class="choice">
         <legend>Formato</legend>
         <div class="chips">

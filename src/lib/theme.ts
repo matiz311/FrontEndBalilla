@@ -3,14 +3,13 @@
 // Every theme keeps the contrast of DESIGN.md (4.5:1 for text): tests/unit/theme.test.ts checks it.
 
 import {store} from './store';
-import {clubThemes, type Kit} from './theme-clubs';
-import {installed} from './packs';
-import {astratto} from './theme-astratto';
-import {compose, overBackdrop, readColors, type Colors} from './compose';
+import type {Kit} from './theme-seed';
+import {catalog, installed, installPack, loadCatalog} from './packs';
+import {CITY_VARS, cityLook, compose, overBackdrop, readColors, type Colors} from './compose';
 
 /** 'auto', a theme of the app or one of an installed pack (src/lib/packs.ts). */
 export type ThemeId = string;
-export type {Kit} from './theme-clubs';
+export type {Kit} from './theme-seed';
 /** Drawings as SVG text: the picture behind the page and the unit of the frieze; `focus` is the part of the picture to frame, 0 left to 100 right. */
 export interface ThemeArt {scene: string; frieze: string; focus?: number}
 type Tokens = Record<string, string>;
@@ -84,19 +83,12 @@ export const themes: Theme[] = [
     '--focus': '#a35f00'}},
   // Abstract (owner's request of 22/12/2026, from a cubist-style poster): cream paper, black lines, slate blue and
   // burnt orange. Its picture is in components/ThemeArt.tsx.
-  {id: 'astratto', label: 'Astratto', scheme: 'light', art: astratto, tokens: {
-    '--ground': '#efe3c8', '--felt': '#f8f0de', '--felt-alt': '#f4ead3', '--felt-deep': '#e7d8b8', '--line': '#cbb892', '--line-strong': '#1d1d1b',
-    '--chalk': '#1d1d1b', '--muted': '#4a463e', '--wood': '#c4561a', '--wood-text': '#9a4212',
-    '--team-a': '#56728a', '--team-b': '#d0711f', '--team-a-text': '#3b5468', '--team-b-text': '#8f4510',
-    '--up': '#2f5d3a', '--down': '#8f4510', '--error': '#8a1f0f', '--error-bg': '#f9ddd2', '--info-bg': '#e3e6e3', '--notice-bg': '#f6e6b8',
-    '--focus': '#3b5468'}},
   {id: 'gesso', label: 'Gesso', scheme: 'light', tokens: {
     '--ground': '#f3f0e8', '--felt': '#ffffff', '--felt-alt': '#f8f6f0', '--felt-deep': '#e9e4d8', '--line': '#d8d1c1', '--line-strong': '#9c927c',
     '--chalk': '#1b2a21', '--muted': '#4c5a50', '--wood': '#8a5a2b', '--wood-text': '#7a4c20',
     '--team-a': '#286bbd', '--team-b': '#b94726', '--team-a-text': '#1d5aa3', '--team-b-text': '#a63f22',
     '--up': '#1c6a3b', '--down': '#a63f22', '--error': '#8a1f0f', '--error-bg': '#fde4dd', '--info-bg': '#e2efe6', '--notice-bg': '#fbf0cc',
     '--focus': '#b36b00'}},
-  ...clubThemes,
 ];
 
 /** Themes come in packs (ADR 0020): these are part of the app, the others are downloaded from the Shop (ADR 0022). */
@@ -104,10 +96,7 @@ export interface ThemePack {id: string; label: string; themes: Theme[]; version?
 const pick = (...ids: string[]) => ids.map(id => themes.find(t => t.id === id)!);
 export const builtInPacks: ThemePack[] = [
   {id: 'tavoli', label: 'Tavoli', themes: pick('tavolo', 'legno', 'rovere', 'cremisi', 'torneo', 'estate', 'argento', 'faggio')},
-  {id: 'atmosfere', label: 'Atmosfere', themes: pick('notte', 'oceano', 'neon', 'bordeaux', 'gesso', 'astratto')},
-  {id: 'grandi', label: 'I Migliori di Italia', themes: pick('napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr')},
-  {id: 'citta', label: 'Italia', themes: pick('roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari',
-    'udine', 'parma', 'lecce', 'sassuolo', 'como', 'monza', 'venezia', 'frosinone')},
+  {id: 'atmosfere', label: 'Atmosfere', themes: pick('notte', 'oceano', 'neon', 'bordeaux', 'gesso')},
 ];
 export const builtInIds: ReadonlySet<string> = new Set(themes.map(t => t.id));
 export const allPacks = (): ThemePack[] => [...builtInPacks, ...installed.get()];
@@ -138,8 +127,9 @@ const listeners = new Set<(id: ThemeId) => void>();
 export const onTheme = (fn: (id: ThemeId) => void) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 export function applyTheme(id: ThemeId = savedTheme()): void {
-  const t = overBackdrop(compose(resolve(id), savedColors()));
+  const own = savedColors(), t = overBackdrop(cityLook(compose(resolve(id), own), own));
   const root = document.documentElement;
+  for (const k of CITY_VARS) if (!t.tokens[k]) root.style.removeProperty(k);
   for (const [k, v] of Object.entries(t.tokens)) root.style.setProperty(k, v);
   root.style.colorScheme = t.scheme;
   root.dataset.theme = t.id;
@@ -163,8 +153,26 @@ export function setTheme(id: ThemeId): void {
   listeners.forEach(fn => fn(id));
 }
 
+// Themes that were part of the app until 0.5.2 and now come in a pack (ADR 0022).
+const MOVED: Record<string, string> = {astratto: 'moderna', ...Object.fromEntries(['napoli', 'torino-bn', 'milano-na', 'milano-rn', 'bologna', 'roma-gr'].map(t => [t, 'grandi'])),
+  ...Object.fromEntries(['roma-bc', 'firenze', 'bergamo', 'torino-gr', 'genova', 'cagliari', 'udine', 'parma', 'lecce', 'sassuolo', 'como', 'monza', 'venezia', 'frosinone'].map(t => [t, 'citta']))};
+/** Who was using one of them gets it back: its pack is downloaded once, quietly; without a network it is tried at the next start. */
+export async function restoreMoved(): Promise<void> {
+  const wanted = () => { try { return localStorage.getItem(KEY); } catch { return null; } }, id = wanted();
+  if (!id || !Object.hasOwn(MOVED, id) || find(id)) return;
+  try {
+    await loadCatalog();
+    const p = catalog.get()?.find(x => x.id === MOVED[id]);
+    if (p) await installPack(p, builtInIds);
+  } catch { return; }
+  if (wanted() !== id || !find(id)) return;
+  applyTheme(id);
+  listeners.forEach(fn => fn(id));
+}
+
 /** At start, before the first frame; «Automatico» follows the phone when it switches between light and dark. */
 export function startThemes(): void {
   applyTheme();
+  void restoreMoved();
   try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (savedTheme() === 'auto') applyTheme('auto'); }); } catch { /* old WebView */ }
 }

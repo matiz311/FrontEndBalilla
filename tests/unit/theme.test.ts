@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {builtInPacks, themes as builtIn} from '../../src/lib/theme';
+import {distance} from '../../src/lib/compose';
 import {sources} from '../../packs/src';
 
 // The themes of the app and those of the packs published apart (ADR 0022) follow the same rules.
@@ -32,7 +33,7 @@ describe('pacchetti di temi (ADR 0020)', () => {
   it('ogni tema sta in un solo pacchetto', () => {
     expect(packs.flatMap(p => p.themes.map(t => t.id)).sort()).toEqual(themes.map(t => t.id).sort());
   });
-  for (const t of themes.filter(x => x.kit || (x.art && x.id !== 'astratto'))) it(`${t.label}: squadre, «Gol» e aste si distinguono`, () => {
+  for (const t of themes.filter(x => x.kit || (x.art))) it(`${t.label}: squadre, «Gol» e aste si distinguono`, () => {
     const k = t.tokens;
     for (const team of ['--team-a', '--team-b']) {
       expect(ratio(k['--ground']!, k[team]!), `Gol su ${team}`).toBeGreaterThanOrEqual(4.5);
@@ -59,5 +60,16 @@ describe('pacchetti di temi (ADR 0020)', () => {
     }
     expect(new Set(cities.map(t => t.crest)).size).toBe(50);
     expect(themes.filter(t => !t.kit && t.crest)).toEqual([]);
+  });
+  it('Coro sintetico: quadri verticali, squadre ben distinte, nessun marchio, personaggio, autore o brano nei nomi (ADR 0025)', () => {
+    const pack = sources.find(p => p.id === 'coro')!;
+    for (const t of pack.themes) {
+      expect(distance(t.tokens['--team-a']!, t.tokens['--team-b']!), t.id).toBeGreaterThan(0.1);
+      expect(t.art!.scene, `${t.id} in verticale`).toContain('viewBox="0 0 180 390"');
+      // One picture, carried inside: nothing is ever loaded from elsewhere. Its colours are declared, or the contrast could not be checked.
+      expect(t.art!.scene, t.id).toMatch(/^<svg [^>]+>(<path d="M0 0" fill="#[0-9a-f]{6}"\/>){3,}<image width="180" height="390" preserveAspectRatio="none" href="data:image\/webp;base64,[A-Za-z0-9+/=]+"\/><\/svg>$/);
+      expect(t.art!.frieze, t.id).not.toMatch(/NaN|undefined|<text|<image|href/);
+    }
+    expect([pack, ...pack.themes].map(t => t.label).join(' | ')).not.toMatch(/vocaloid|teto|miku|gumi|\brin\b|\blen\b|luka|kaito|meiko|utau|synthesizer|videomancer|seven dollars|paperwork|remember to breathe|mesmerizer|psycho mode|birdbrain|machine love|fukkireta|clout|thousand nights|mille notti|jamie paige|levia/i);
   });
 });
