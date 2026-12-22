@@ -1,6 +1,6 @@
 # FrontEndBalilla
 
-**Ramo feat/pacchetto-vocaloid · 22 dicembre 2026.** Pacchetto Coro sintetico, sei temi con disegni originali ([ADR 0024](docs/adr/0024-coro-sintetico.md)); non ancora sul ramo `packs`. Nessuna modifica all'app. Vitest 340.
+**Ramo feat/pacchetto-vocaloid · 22 dicembre 2026.** Pacchetto Coro sintetico, dodici temi con disegni originali e verticali ([ADR 0025](docs/adr/0025-coro-sintetico.md)); non ancora sul ramo `packs`. Nessuna modifica all'app. Vitest 358.
 
 **Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
 

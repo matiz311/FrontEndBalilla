@@ -45,8 +45,8 @@ export const modern: Theme[] = [
   art('bozzetto', 'Bozzetto', 'light', {ground: '#ebeae8', felt: '#ffffff', chalk: '#2a2523', wood: '#b8472a', woodText: '#983a20', teamA: '#2c4a66', teamB: '#a93d22'}),
 ];
 
-/** The world of singing synthesizers and of who makes music with them (ADR 0024, owner's request of 22/12/2026). The first three take their mood
- *  from the colours of videos by VIDEOMANCER: names and drawings are ours; no character, frame, title or logo. */
+/** The world of singing synthesizers and of who makes music with them (ADR 0025, owner's request of 22/12/2026). Most take their mood
+ *  from the colours of a music video, listed in the ADR: names and drawings are ours; no character, frame, title or logo. */
 export const choir: Theme[] = [
   // Mustard day, navy night, magenta; stickers.
   art('straordinari', 'Straordinari', 'light', {ground: '#f5d590', felt: '#fffaf0', chalk: '#16233f', wood: '#b8325c', woodText: '#97234a', teamA: '#a3264f', teamB: '#2b4a80'}),
@@ -60,4 +60,16 @@ export const choir: Theme[] = [
   art('palco', 'Palco', 'dark', {ground: '#12123a', felt: '#262a72', chalk: '#f2f4ff', wood: '#f5d04a', woodText: '#f9df80', teamA: '#6be0da', teamB: '#ff9dbf'}),
   // A signal out of register.
   art('interferenza', 'Interferenza', 'dark', {ground: '#1a1420', felt: '#382a48', chalk: '#fbf4f8', wood: '#f2b441', woodText: '#f8cd7c', teamA: '#ff8ea6', teamB: '#7fdbe4'}),
+  // On air alone: polka dots, pink and yellow in the dark.
+  art('diretta', 'In diretta', 'dark', {ground: '#24105a', felt: '#45209a', chalk: '#fdf4ff', wood: '#ff7abc', woodText: '#ffa6d2', teamA: '#6fdcf3', teamB: '#ffe05a'}),
+  // Sky, branches, red and mustard feathers.
+  art('piccioni', 'Piccioni', 'light', {ground: '#d3e7f6', felt: '#fbfdff', chalk: '#1b2a36', wood: '#c03328', woodText: '#9a261d', teamA: '#a92a22', teamB: '#6b5200'}),
+  // A screen in the dark, red and white roses.
+  art('silicio', 'Cuore di silicio', 'dark', {ground: '#16122e', felt: '#2f2760', chalk: '#f7f3ff', wood: '#ff6f78', woodText: '#ffa3a8', teamA: '#ff989e', teamB: '#c3c0ff'}),
+  // Salmon pink and crust.
+  art('panetteria', 'Panetteria', 'light', {ground: '#fbd6cd', felt: '#fff9f5', chalk: '#431c28', wood: '#b03e5e', woodText: '#8a2a47', teamA: '#a0304f', teamB: '#7a4a14'}),
+  // Red, black and white ink.
+  art('fama', 'Quindici minuti', 'dark', {ground: '#7a0f13', felt: '#231012', chalk: '#fffaf7', wood: '#ff5a50', woodText: '#ffb0aa', teamA: '#ffffff', teamB: '#ffb35c'}),
+  // Midnight woods, a cream moon, embers.
+  art('bosco', 'Bosco di mezzanotte', 'dark', {ground: '#0c161c', felt: '#1d3a45', chalk: '#f4f8f6', wood: '#ff9a3c', woodText: '#ffc084', teamA: '#ffcf8f', teamB: '#84dccb'}),
 ];
