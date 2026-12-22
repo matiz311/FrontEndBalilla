@@ -1,6 +1,6 @@
 # DESIGN.md — Balilla, variante Tavolo
 
-Sistema di design dell'app (PWA e Android). Vale per persone e agenti: chi cambia l'interfaccia segue questo file, come `AGENTS.md` per il codice. Il formato segue la convenzione DESIGN.md di Google Labs. I valori sono in `src/styles.css`.
+Sistema di design dell'app (PWA e Android). Vale per persone e agenti: chi cambia l'interfaccia segue questo file, come `AGENTS.md` per il codice. Il formato segue la convenzione DESIGN.md di Google Labs. I valori sono in `src/styles.css`. Le fonti consultate (skill di design, font, icone) sono in [docs/RISORSE_ESTERNE.md](docs/RISORSE_ESTERNE.md).
 
 ## Idea
 

@@ -81,7 +81,7 @@ La PWA `0.1.0` copre i flussi della candidata backend 0.1.0 al commit `e8b981c`.
 
 ## Sviluppo
 
-Node.js 22 o superiore.
+Node.js 22 o superiore. Repository, font, librerie e strumenti esterni usati sono elencati in [docs/RISORSE_ESTERNE.md](docs/RISORSE_ESTERNE.md).
 
 ```sh
 npm ci
