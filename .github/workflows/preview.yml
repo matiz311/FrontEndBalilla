@@ -1,0 +1,45 @@
+# Isolated PR previews on Cloudflare Pages, disabled by default. The preview build runs the synthetic mock inside the
+# browser tab (VITE_BALILLA_PREVIEW=1): no request reaches /v1, the preview environment has no Service Binding and no
+# real data. Enable only after the owner's authorization by setting the repository variable PREVIEWS_ENABLED=true and
+# the secrets CLOUDFLARE_API_TOKEN (Pages: Edit only) and CLOUDFLARE_ACCOUNT_ID (docs/CLOUDFLARE.md).
+name: Frontend preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: vars.PREVIEWS_ENABLED == 'true' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: preview
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build di anteprima con dati sintetici
+        env:
+          VITE_BALILLA_PREVIEW: '1'
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          BALILLA_BUILD_ID="${version}+pr.${{ github.event.pull_request.number }}.${GITHUB_SHA::12}" npm run build
+          grep -rq 'balilla-synthetic-mock' dist || { echo 'Il build di anteprima deve contenere il mock'; exit 1; }
+      - name: Pubblica l'anteprima del ramo
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT }}
+        run: npx --yes wrangler@4.171.0 pages deploy dist --project-name "$PAGES_PROJECT" --branch "pr-${{ github.event.pull_request.number }}" --commit-dirty=true

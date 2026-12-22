@@ -1,0 +1,40 @@
+{
+  "comment": "Versioni pubblicate prima della pubblicazione automatica: il workflow Publish le crea una sola volta dal commit indicato, senza segnarle come ultima release. Vedi VERSIONING_POLICY.md.",
+  "releases": [
+    {
+      "version": "0.1.0",
+      "kind": "web",
+      "commit": "93c6ad4e6030a0064b22800d4e8be36773b0bcb8"
+    },
+    {
+      "version": "0.2.0",
+      "kind": "app",
+      "commit": "9b1fc49cdbec0c7d3e01ebddc994167c4b726960"
+    },
+    {
+      "version": "0.3.2",
+      "kind": "app",
+      "commit": "1a6810d926081bd4b3fe55ed2ce2972420fa233c"
+    },
+    {
+      "version": "0.3.3",
+      "kind": "app",
+      "commit": "344b7b8c891f2477b71ed02ad684df9f90ffc637"
+    },
+    {
+      "version": "0.3.4",
+      "kind": "app",
+      "commit": "0ea7e70691f4323dca6e7972b057253d7fb66cc0"
+    },
+    {
+      "version": "0.3.5",
+      "kind": "app",
+      "commit": "449f8fcfdbe756cf6d0923d5e40ed580ee69d55b"
+    },
+    {
+      "version": "0.3.6",
+      "kind": "app",
+      "commit": "b2f1c6ba31cabe376fcd946e68d3ba757494a58f"
+    }
+  ]
+}

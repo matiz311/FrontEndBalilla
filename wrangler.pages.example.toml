@@ -1,0 +1,14 @@
+# Configurazione del progetto Cloudflare Pages di FrontEndBalilla per il pilota. Copiare in wrangler.toml (escluso da Git)
+# e sostituire SOSTITUIRE. Il deploy richiede l'autorizzazione del proprietario (budget 0 EUR, piano Free).
+name = "SOSTITUIRE"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# Service Binding verso il Worker interno di BackendBalilla (stesso account): nome del Worker del pilota.
+# Vale per il deploy principale e per `wrangler pages dev`.
+[[services]]
+binding = "BACKEND"
+service = "SOSTITUIRE"
+
+# Le anteprime non ereditano il binding: /v1 risponde 503 e resta separato dal backend del pilota.
+[env.preview]

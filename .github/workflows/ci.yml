@@ -1,0 +1,128 @@
+# Public CI of FrontEndBalilla: no secrets, no backend access, no deploy. End-to-end tests run against the synthetic
+# mock of the public contract (mock/). Tests against the private BackendBalilla Worker run in BackendBalilla.
+name: Frontend CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+    outputs:
+      artifact_name:
+        value: ${{ jobs.verify.outputs.artifact_name }}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact_name: ${{ steps.package.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Controlla l'aggiornamento dello stato tecnico
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA" HEAD -- src functions public mock contract tools release package.json package-lock.json .github/workflows; then
+            if git diff --quiet "$BASE_SHA" HEAD -- README.md; then
+              echo 'Aggiorna lo stato tecnico in README.md per questa modifica.'
+              exit 1
+            fi
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Type check della Pages Function
+        run: npx tsc --noEmit -p functions
+      - name: Gateway del pilota (ADR 0005)
+        run: |
+          npx tsc --noEmit -p gateway/functions
+          node tools/gateway-build.mjs "$RUNNER_TEMP/gateway" ci
+          bash -n tools/verify-gateway.sh
+      - run: npm test
+      - name: Build con identificativo CI
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          export BALILLA_BUILD_ID="${version}+ci.${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}.${GITHUB_SHA::12}"
+          npm run build
+      - name: Il bundle di produzione non contiene il mock né riferimenti locali
+        run: |
+          if grep -rl 'balilla-synthetic-mock' dist; then echo 'Mock presente nel build di produzione'; exit 1; fi
+          if grep -rlE 'localhost:8787|\.dev\.vars' dist; then echo 'Riferimenti di sviluppo nel build'; exit 1; fi
+      - name: Prepara l'artefatto del build
+        id: package
+        run: |
+          out="${RUNNER_TEMP}/frontend-balilla"
+          mkdir -p "$out"
+          cp -r dist "$out/dist"
+          cp -r functions "$out/functions"
+          cp contract/v1.json "$out/contract-v1.json"
+          (cd "$out" && find dist functions contract-v1.json -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt)
+          cp dist/version.json "$out/BUILD_INFO.json"
+          echo "name=frontend-balilla-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.package.outputs.name }}
+          path: ${{ runner.temp }}/frontend-balilla/
+          if-no-files-found: error
+          retention-days: ${{ inputs.release && 30 || 7 }}
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Test end-to-end contro il mock sintetico del contratto
+        env:
+          E2E_WEBKIT: '1'
+        run: |
+          npm run mock > "${RUNNER_TEMP}/mock.log" 2>&1 &
+          npx playwright test
+      - name: Log del mock
+        if: failure()
+        run: tail -n 200 "${RUNNER_TEMP}/mock.log"
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: Vulnerabilità delle dipendenze (blocca alta e critica)
+        run: |
+          npm audit --audit-level=high --omit=dev
+          npm audit --audit-level=critical
+      - name: Ricerca di segreti in tutta la cronologia
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.0 git /repo --config /repo/.gitleaks.toml --redact --verbose --exit-code 1

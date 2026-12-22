@@ -1,0 +1,19 @@
+# Secret scanning for FrontEndBalilla (gitleaks default rules plus Balilla tokens).
+[extend]
+useDefault = true
+
+[[rules]]
+id = "balilla-bearer-token"
+description = "Balilla session, share, recovery, pairing or transfer token"
+regex = '''\b(session|share|recovery|pairing|transfer)\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]\b'''
+keywords = ["session.", "share.", "recovery.", "pairing.", "transfer."]
+
+[[rules]]
+id = "balilla-keyring"
+description = "BackendBalilla key configuration"
+regex = '''BALILLA_(CURSOR|PROFILE)_KEYS\s*=\s*\{'''
+keywords = ["BALILLA_CURSOR_KEYS", "BALILLA_PROFILE_KEYS"]
+
+[allowlist]
+description = "Synthetic test tokens"
+regexes = ['''(pairing|share)\.A{42}[QB]''']
