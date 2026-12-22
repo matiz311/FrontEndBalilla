@@ -24,9 +24,11 @@ import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** One background check (BackendBalilla ADR 0028): a notification for each friends' match newly waiting for my signature. */
+/** One background check (BackendBalilla ADR 0028): a notification for each new fact that waits for this player. */
 public final class NotifyWorker extends Worker {
     private static final String CHANNEL = "conferme";
+    /** Things that happen now, at the table: shown over the other apps. The importance of an existing channel cannot be raised. */
+    private static final String NOW = "inviti";
 
     public NotifyWorker(@NonNull Context context, @NonNull WorkerParameters params) { super(context, params); }
 
@@ -83,6 +85,21 @@ public final class NotifyWorker extends Worker {
                 now.add(key);
                 if (!seen.contains(key)) showTable(c, t);
             }
+            // Invitations received, and those of mine a friend declined (22/12/2026).
+            JSONArray invites = response.optJSONArray("invites");
+            if (invites != null) for (int i = 0; i < invites.length(); i++) {
+                JSONObject v = invites.getJSONObject(i);
+                String key = "inv:" + v.getString("id");
+                now.add(key);
+                if (!seen.contains(key)) post(c, key.hashCode(), NOW, name(v) + " ti invita a " + ("2v2".equals(v.optString("format")) ? "un doppio" : "un singolo"), "Tocca per rispondere", "balilla://gioca");
+            }
+            JSONArray declined = response.optJSONArray("declined");
+            if (declined != null) for (int i = 0; i < declined.length(); i++) {
+                JSONObject d = declined.getJSONObject(i);
+                String key = "dec:" + d.getString("id");
+                now.add(key);
+                if (!seen.contains(key)) post(c, key.hashCode(), CHANNEL, name(d) + " ha rifiutato l’invito", "Tocca per invitare un altro amico", match(d.getString("matchId")));
+            }
             p.edit().putStringSet("seen", now).apply(); // forget matches already signed or closed
             return Result.success();
         } catch (Exception e) {
@@ -100,57 +117,41 @@ public final class NotifyWorker extends Worker {
         return out.toString("UTF-8");
     }
 
+    private static String name(JSONObject o) throws Exception { return o.isNull("alias") ? "Un amico" : o.getString("alias"); }
+    private static String match(String id) { return "balilla://partita?id=" + Uri.encode(id); }
+
     private static void showTable(Context c, JSONObject t) throws Exception {
-        channel(c);
-        String id = t.getString("matchId"), who = t.isNull("alias") ? "Un amico" : t.getString("alias");
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("balilla://partita?id=" + Uri.encode(id)), c, MainActivity.class);
-        PendingIntent tap = PendingIntent.getActivity(c, ("tab:" + id).hashCode(), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        NotificationCompat.Builder n = new NotificationCompat.Builder(c, CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(who + " ha iniziato una partita con te")
-            .setContentText("Tocca per segnare i tuoi gol")
-            .setContentIntent(tap)
-            .setAutoCancel(true);
+        String id = t.getString("matchId");
         // The same number as the later «Partita firmata: confermi?», which takes its place.
-        try { NotificationManagerCompat.from(c).notify(id.hashCode(), n.build()); } catch (SecurityException ignored) { /* permission off */ }
+        post(c, id.hashCode(), NOW, name(t) + " ha iniziato una partita con te", "Tocca per segnare i tuoi gol", match(id));
     }
 
     private static void showRequest(Context c, String who) {
-        channel(c);
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("balilla://amici"), c, MainActivity.class);
-        PendingIntent tap = PendingIntent.getActivity(c, ("req:" + who).hashCode(), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        NotificationCompat.Builder n = new NotificationCompat.Builder(c, CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Richiesta di amicizia")
-            .setContentText(who + " vuole giocare con te")
-            .setContentIntent(tap)
-            .setAutoCancel(true);
-        try { NotificationManagerCompat.from(c).notify(("req:" + who).hashCode(), n.build()); } catch (SecurityException ignored) { /* permission off */ }
-    }
-
-    private static void channel(Context c) {
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Partite e amici", NotificationManager.IMPORTANCE_DEFAULT);
-            c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
-        }
+        post(c, ("req:" + who).hashCode(), CHANNEL, "Richiesta di amicizia", who + " vuole giocare con te", "balilla://amici");
     }
 
     private static void show(Context c, JSONObject m) throws Exception {
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Partite da confermare", NotificationManager.IMPORTANCE_DEFAULT);
-            c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
-        }
-        String who = m.isNull("alias") ? "Un amico" : m.getString("alias");
         JSONArray s = m.getJSONArray("score");
         String id = m.getString("matchId");
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("balilla://partita?id=" + Uri.encode(id)), c, MainActivity.class);
-        PendingIntent tap = PendingIntent.getActivity(c, id.hashCode(), open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        NotificationCompat.Builder n = new NotificationCompat.Builder(c, CHANNEL)
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Partita firmata: confermi?")
-            .setContentText(who + " ha firmato " + s.getInt(0) + " – " + s.getInt(1))
+        post(c, id.hashCode(), CHANNEL, "Partita firmata: confermi?", name(m) + " ha firmato " + s.getInt(0) + " – " + s.getInt(1), match(id));
+    }
+
+    private static void post(Context c, int number, String channel, String title, String text, String link) {
+        boolean now = NOW.equals(channel);
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel ch = new NotificationChannel(channel, now ? "Inviti e partite iniziate" : "Conferme e amici",
+                now ? NotificationManager.IMPORTANCE_HIGH : NotificationManager.IMPORTANCE_DEFAULT);
+            c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        }
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(link), c, MainActivity.class);
+        PendingIntent tap = PendingIntent.getActivity(c, number, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        NotificationCompat.Builder n = new NotificationCompat.Builder(c, channel)
+            .setSmallIcon(R.drawable.ic_notify)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setPriority(now ? NotificationCompat.PRIORITY_HIGH : NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(tap)
             .setAutoCancel(true);
-        try { NotificationManagerCompat.from(c).notify(id.hashCode(), n.build()); } catch (SecurityException ignored) { /* permission off */ }
+        try { NotificationManagerCompat.from(c).notify(number, n.build()); } catch (SecurityException ignored) { /* permission off */ }
     }
 }

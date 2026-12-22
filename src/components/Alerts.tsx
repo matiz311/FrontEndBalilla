@@ -39,13 +39,13 @@ export function Alerts({account}: {account: string}) {
   useEffect(() => { if (shown) navigator.vibrate?.([60, 60, 60]); }, [shown?.key]);
   const accept = useAction(async (a: Alert) => { await changeContact(a.who, 'accept'); close([a.key]); });
   if (!shown) return null;
-  const go = () => { close([shown.key]); navigate(shown.kind === 'request' ? {name: 'friends'} : shown.kind === 'table' ? {name: 'match', matchId: shown.matchId!} : {name: 'play'}); };
+  const go = () => { close([shown.key]); navigate(shown.kind === 'request' ? {name: 'friends'} : shown.kind === 'table' || shown.kind === 'declined' ? {name: 'match', matchId: shown.matchId!} : {name: 'play'}); };
   const game = shown.format === '2v2' ? 'un doppio' : 'un singolo';
   return (
     <aside class="alert-bar" role="alert" aria-label="Avviso">
       <div class="alert-in">
         <Icon name={shown.kind === 'request' ? 'friends' : 'play'} />
-        <p><strong>{shown.who}</strong> {shown.kind === 'request' ? 'ti chiede l’amicizia' : shown.kind === 'table' ? `ha iniziato ${game} con te` : `ti invita a ${game}`}</p>
+        <p><strong>{shown.who}</strong> {shown.kind === 'request' ? 'ti chiede l’amicizia' : shown.kind === 'table' ? `ha iniziato ${game} con te` : shown.kind === 'declined' ? 'ha rifiutato l’invito' : `ti invita a ${game}`}</p>
         <div class="alert-actions">
           {shown.kind === 'request' && <Busy busy={accept.busy} class="primary" onClick={() => void accept.run(shown)}>Accetta</Busy>}
           <button type="button" class={shown.kind === 'request' ? 'secondary' : 'primary'} onClick={go}>{shown.kind === 'request' ? 'Vedi' : shown.kind === 'table' ? 'Segna i tuoi gol' : 'Apri'}</button>

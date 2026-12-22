@@ -105,10 +105,14 @@ export interface SeatInvite {
 }
 /** A match a friend has just started with me at the table (BackendBalilla ADR 0030); absent from older services. */
 export interface TableNotice {matchId: string; format: Format; alias: string | null; tag: number | null}
+/** An invitation I sent that the friend declined; absent from older services. */
+export interface DeclinedInvite {id: string; matchId: string; alias: string; tag?: number; team: Team; slot: number}
 export interface PendingNotifications {
   items: {matchId: string; expiresAt: number; alias: string | null; tag?: number | null; score: [number, number]}[];
   requests: {alias: string; tag: number}[];
   tables: (TableNotice & {expiresAt: number})[];
+  invites: {id: string; matchId: string; format: Format; expiresAt: number; alias: string; tag: number}[];
+  declined: {id: string; matchId: string; alias: string; tag: number}[];
 }
-export interface SocialList {contacts: Contact[]; invites: SeatInvite[]; tables?: TableNotice[]}
+export interface SocialList {contacts: Contact[]; invites: SeatInvite[]; tables?: TableNotice[]; declined?: DeclinedInvite[]}
 export interface SocialReply {revision: string; data: SocialList|null}
