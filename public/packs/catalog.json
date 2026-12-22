@@ -175,21 +175,21 @@
    "label": "VOCALOID",
    "access": "free",
    "themes": 6,
-   "file": "vocaloid-c4b204d4dd74.json",
-   "bytes": 70187,
-   "sha256": "c4b204d4dd7444745fa2689ad2cf954f460e1b82473b1c554bc8cf49b161ed08",
+   "file": "vocaloid-93f1ebaecd1f.json",
+   "bytes": 75665,
+   "sha256": "93f1ebaecd1f29f3b1f88d3e91da4c9e3957cfa7f95810888608cffe8875384e",
    "swatches": [
     [
-     "#fff8ea",
+     "#fffaf0",
      "#b8325c"
     ],
     [
-     "#371a5c",
-     "#8bd05c"
+     "#3f1a3a",
+     "#f2e02c"
     ],
     [
-     "#fffdf2",
-     "#a04a26"
+     "#fffcec",
+     "#8a4a28"
     ],
     [
      "#14424a",

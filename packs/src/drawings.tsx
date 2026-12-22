@@ -294,42 +294,53 @@ const facets = (seed: number, step: number, color: (x: number, y: number, chance
 };
 const pickOf = <T,>(list: readonly T[], q: number): T => list[Math.min(list.length - 1, Math.max(0, Math.floor(q * list.length)))]!;
 
-function Posta() {
-  // Unanswered mail: folded envelopes tumbling over each other, among hard magenta splinters.
-  const shard = (x: number, y: number, s: number, a: number) => { const p = (q: number, b: number) => on(x, y, s * q, a + b), tip = p(1.6, 0), l = p(0.62, 2.1), rr = p(0.62, -2.1), c = p(0.2, 0.5), e = p(0.8, Math.PI);
-    return <g key={`${x}`}><path d={poly([tip, c, l])} fill="#d2496f" /><path d={poly([tip, rr, c])} fill="#a62a52" /><path d={poly([l, c, e])} fill="#b8325c" /><path d={poly([rr, e, c])} fill="#7d1c3e" /></g>; };
-  const paper = [['#fff6e6', '#f3e2cf', '#e2c8b6', '#fffaf0'], ['#f6c9d0', '#eab0bc', '#d98fa2', '#fbdde1'], ['#c23a64', '#a62a52', '#7d1c3e', '#d2496f'], ['#8fa9bd', '#7391a8', '#56758d', '#a9c0d0']];
-  const letter = (x: number, y: number, s: number, tilt: number, tone: number, open = false) => { const [front, left, low, flap] = paper[tone]!; return <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}>
-    <path d="M-24-13L25-16 27 18-22 20z" fill="#c98f35" />{open && <><path d="M-25-15L-1-36 24-17z" fill={low} /><path d="M-18-27L17-29 18-6-17-4z" fill="#fffaf0" /><path d="M-13-22l24-1.5M-13-17l19-1.2M-12-12l22-1.5" stroke="#7391a8" stroke-width="1.7" /></>}
-    <path d="M-25-15L24-17 25 16-24 17z" fill={front} /><path d="M-25-15L1 3-24 17z" fill={left} /><path d="M24-17L1 3 25 16z" fill={left} /><path d="M-24 17L1-1 25 16z" fill={low} /><path d="M1-1L25 16 3 16.5z" fill={left} />
-    {!open && <><path d="M-25-15L24-17 1 6z" fill={flap} /><path d="M24-17L1 6-1-16z" fill={front} /><path d={poly(n(6).map(i => on(1, 4, 4.6, i * Math.PI / 3)))} fill={tone === 2 ? '#fff6e6' : '#b8325c'} /></>}</g>; };
-  return <>{facets(5, 26, (x, y, q) => pickOf(['#e0aa48', '#e8b757', '#eec268', '#f2cd7c'], (x / W + 1 - y / H) / 2 + (q - 0.5) * 0.5))}
-    {shard(20, 22, 15, -2.2)}{shard(338, 20, 13, 0.9)}{shard(120, 16, 9, -1)}{shard(238, 66, 8, 2.4)}
-    {letter(64, 34, 0.9, -16, 3)}{letter(282, 32, 1, 14, 1)}{letter(196, 24, 0.8, 24, 2)}{letter(26, 104, 1.1, 19, 2)}{letter(330, 96, 1.2, -18, 0)}{letter(92, 92, 1.2, -8, 1)}{letter(250, 108, 1.15, 9, 3)}{letter(170, 84, 1.7, 5, 0, true)}{letter(128, 124, 0.9, -21, 2)}{letter(212, 126, 0.8, 16, 1)}</>;
+function Straordinari() {
+  // Working late: mustard day against navy night, and the things on the desk cut out like stickers with a white edge.
+  const night = (x: number, y: number) => x > 196 + (65 - y) * 0.7;
+  const sticker = (x: number, y: number, s: number, tilt: number, edge: string, body: ComponentChildren) => <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}><path d={edge} fill="#fffaf0" stroke="#fffaf0" stroke-width="6" stroke-linejoin="round" />{body}</g>;
+  const coin = (x: number, y: number, s: number, tilt: number) => { const edge = poly(n(10).map(i => on(0, 0, 12, i * Math.PI / 5))); return sticker(x, y, s, tilt, edge, <><path d={edge} fill="#c98a2b" /><path d={poly(n(10).map(i => on(-1, -1, 10, i * Math.PI / 5)))} fill="#f2c65c" /><path d={poly(n(6).map(i => on(-1, -1, 10, Math.PI + i * Math.PI / 5)))} fill="#fbe09a" /><path d={poly(n(10).map(i => on(-1, -1, 5.5, i * Math.PI / 5)))} fill="#dba53f" /></>); };
+  const letter = (x: number, y: number, s: number, tilt: number) => sticker(x, y, s, tilt, 'M-22-14H22V14H-22z', <><path d="M-22-14H22V14H-22z" fill="#b8325c" /><path d="M-22-14L0 4-22 14zM22-14L0 4 22 14z" fill="#a32a50" /><path d="M-22 14L0-2 22 14z" fill="#8c2144" /><path d="M-22-14H22L0 6z" fill="#d2496f" /></>);
+  const mug = 'M-13-14H11V14H-11zM11-8L20-6 19 6 11 8z';
+  const clock = poly(n(12).map(i => on(0, 0, 21, i * Math.PI / 6))) + 'M-19-16L-10-25-5-20-15-11zM19-16L10-25 5-20 15-11zM-14 15L-18 25-11 21zM14 15L18 25 11 21z';
+  const moon = 'M4-28L-14-24-26-8-25 10-13 24 6 28 20 20 5 15-5 3-6-11 1-22z', pointer = 'M0 0L0 27 7 21 12 32 18 29 13 19 22 18z';
+  return <>{facets(5, 22, (x, y, q) => night(x, y) ? pickOf(['#16233f', '#1b2c4e', '#21365e', '#294170'], (1 - y / H) * 0.7 + q * 0.4) : pickOf(['#e3b155', '#e9bb62', '#eec570', '#f3d083'], (1 - y / H) * 0.6 + q * 0.4))}
+    <path d={n(26).map(i => { const x = 226 + (i * 53) % 134, y = 4 + (i * 37) % 122, s = 1 + (i % 3) * 0.5; return poly([[x, y - s * 2], [x + s, y], [x, y + s * 2], [x - s, y]]); }).join('')} fill="#f3d083" />
+    {sticker(298, 46, 1.15, 12, moon, <><path d={moon} fill="#f6e6bd" /><path d="M-26-8L-25 10-13 24-5 3-6-11zM-14-24L1-22-6-11z" fill="#e3c988" /><path d="M-13 24L6 28 20 20 5 15-5 3z" fill="#cfb06c" /></>)}
+    {sticker(62, 44, 1.2, -9, clock, <><path d={clock} fill="#8c2144" /><path d={poly(n(12).map(i => on(0, 0, 21, i * Math.PI / 6)))} fill="#b8325c" /><path d={poly(n(7).map(i => on(0, 0, 21, Math.PI + i * Math.PI / 6)))} fill="#d2496f" /><path d={poly(n(12).map(i => on(0, 0, 15.5, i * Math.PI / 6)))} fill="#fffaf0" /><path d={n(12).map(i => `M${on(0, 0, 13.5, i * Math.PI / 6).map(f).join(' ')}L${on(0, 0, i % 3 ? 12 : 10, i * Math.PI / 6).map(f).join(' ')}`).join('')} stroke="#1b2c4e" stroke-width="1.6" /><path d="M0 0L-7-6M0 0L4-10" stroke="#1b2c4e" stroke-width="3" stroke-linecap="round" /></>)}
+    {sticker(186, 82, 1.45, 5, mug, <><path d="M11-8L20-6 19 6 11 8 11 4 15 3 15.5-3 11-4z" fill="#56758d" /><path d="M-13-14H11V14H-11z" fill="#8fa9bd" /><path d="M-13-14H-2L-3 14H-11z" fill="#b4c8d6" /><path d="M-13-14H11L9-9H-11z" fill="#4a1f1a" /></>)}
+    {sticker(118, 62, 1, -6, pointer, <><path d={pointer} fill="#1b2c4e" /><path d="M0 0L0 27 7 21 9 15z" fill="#294170" /></>)}
+    {letter(112, 24, 0.95, 14)}{letter(262, 102, 1.15, -12)}{letter(20, 102, 0.9, 18)}{letter(222, 20, 0.7, -20)}
+    {coin(70, 104, 1, 10)}{coin(94, 112, 1.1, 40)}{coin(136, 116, 0.8, 0)}{coin(226, 58, 0.8, 20)}{coin(316, 112, 1.1, 0)}{coin(342, 96, 0.9, 50)}{coin(16, 16, 0.9, 30)}</>;
 }
 
-function Respiro() {
-  // Breath held and let go: broken rings opening out, green on one side and violet on the other.
-  const x = 150, y = 64, r = chance(19), sides = 18, m = new Marks(), green = ['#0f2f1a', '#1a5a2c', '#2f8f3f', '#6cc04c', '#b4e36a'], violet = ['#25103f', '#43186e', '#6b2aa6', '#9a4fdc', '#d08cf5'];
-  const radii = [0, 9, 17, 29, 38, 54, 65, 86, 100, 126, 144, 176, 200, 240], at = radii.map((q, j) => n(sides).map(i => on(x, y, q * (0.94 + r() * 0.12), (i + (j % 2) * 0.5) * 2 * Math.PI / sides)));
-  for (const j of n(radii.length - 1)) for (const i of n(sides)) { const o = j % 2, a = at[j]![i]!, b = at[j]![(i + 1) % sides]!, c = at[j + 1]![(i + o) % sides]!, d = at[j + 1]![(i + o + sides - 1) % sides]!, e = at[j + 1]![(i + o) % sides]!;
-    for (const t of [[a, c, d], [a, b, e]] as P[][]) { const cx = (t[0]![0] + t[1]![0] + t[2]![0]) / 3, cy = (t[0]![1] + t[1]![1] + t[2]![1]) / 3, side = cx + (cy - y) * 0.45 < x ? green : violet; m.add(side[j % 2 ? Math.min(4, 2 + Math.floor(r() * 3 - j / 14)) : Math.floor(r() * 1.7)]!, poly(t)); } }
-  return <><Bg c="#1c0d30" />{[...m.by].map(([c, d]) => <path key={c} d={d.join('')} fill={c} stroke={c} stroke-width=".6" />)}
-    <path d={n(26).map(i => { const a = r() * 2 * Math.PI, q = 70 + r() * 140, [u, v] = on(x, y, q, a), s = 1.5 + r() * 3; return poly([on(u, v, s * 2, a), on(u, v, s, a + 2.2), on(u, v, s, a - 2.2)]); }).join('')} fill="#f3e9ff" />
-    <path d={poly(n(7).map(i => on(x, y, 6.5, i * 2 * Math.PI / 7)))} fill="#f3e9ff" /></>;
+function Pista() {
+  // A dance floor with nobody left on it: a mirror ball throwing one loud colour after another.
+  const x = 172, y = 40, R = 27, r = chance(23), m = new Marks(), rays = [['#f2e02c', '#c9b41a'], ['#f28a22', '#c4661a'], ['#e82bc4', '#a81b92'], ['#62d13a', '#3a9426']] as const;
+  for (const i of n(20)) { const a = i * Math.PI / 10 + 0.08, b = a + Math.PI / 10 * 0.62, [light, deep] = rays[i % 4]!, mid = a + (b - a) * (0.4 + r() * 0.3); m.add(light, poly([[x, y], on(x, y, 260, a), on(x, y, 260, mid)])); m.add(deep, poly([[x, y], on(x, y, 260, mid), on(x, y, 260, b)])); }
+  const floor = new Marks(), top = 88, rows = [88, 93, 100, 110, 124, 140], at = (i: number, yy: number): P => [x + (i - 9) * (10 + (yy - top) * 0.75), yy];
+  for (const j of n(rows.length - 1)) for (const i of n(18)) { const [light, deep] = rays[(i * 3 + j * 5 + Math.floor(r() * 2)) % 4]!, a = at(i, rows[j]!), b = at(i + 1, rows[j]!), c = at(i + 1, rows[j + 1]!), d = at(i, rows[j + 1]!); if ((i + j) % 2) { floor.add('#2a222b', poly([a, b, c, d])); } else { floor.add(light, poly([a, b, d])); floor.add(deep, poly([b, c, d])); } }
+  const ball = new Marks(), greys = ['#f7f2f6', '#cfc6d0', '#9d92a1', '#6a5f70', '#453c4a'], lat = 7, lon = 9;
+  for (const j of n(lat)) for (const i of n(lon)) { const p = (u: number, v: number): P => { const t = (v / lat - 0.5) * Math.PI, s = (u / lon - 0.5) * Math.PI; return [x + R * Math.cos(t) * Math.sin(s), y + R * Math.sin(t)]; }; const q = (i / lon) * 0.55 + (j / lat) * 0.45 + (r() - 0.5) * 0.35, c = r() < 0.24 ? rays[Math.floor(r() * 4)]![0] : pickOf(greys, q); ball.add(c, poly([p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)])); }
+  return <><Bg c="#1c161c" />{m.fill()}<path d="M0 88h360v42H0z" fill="#1c161c" />{floor.fill()}<path d="M0 87h360" stroke="#1c161c" stroke-width="3" />
+    <path d={`M${x} 0V${y - R}`} stroke="#1c161c" stroke-width="3" /><path d={ring(x, y, R + 2.5)} fill="#1c161c" /><g stroke="#1c161c" stroke-width=".9">{ball.fill()}</g>
+    <path d={n(40).map(() => { const u = r() * W, v = r() * 84, s = 1.4 + r() * 2.4, k = (r() - 0.5) * s; return Math.hypot(u - x, v - y) < R + 8 ? '' : poly([[u - s, v - s + k], [u + s, v - s], [u + s, v + s - k], [u - s, v + s]]); }).join('')} fill="#fbf6fa" /></>;
 }
 
-function Scartoffie() {
-  // An office after the storm: sheets in the air, stamps, stacks of files.
-  const r = chance(33), ink = '#5d6b76';
-  const sheet = (x: number, y: number, s: number, tilt: number, bend: number) => <g key={`${x}-${y}`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}><path d={`M-11-15L${2 + bend}-17 0 1-12 0z`} fill="#dfe5e8" /><path d={`M${2 + bend}-17L12-13 11 2 0 1z`} fill="#c3ccd2" /><path d={`M-12 0L0 1 ${1 - bend} 16-10 15z`} fill="#cfd7dc" /><path d={`M0 1L11 2 13 14 ${1 - bend} 16z`} fill="#a9b5bd" />
-    <path d="M-8-11l9-1M-8-7l8-1M-9-3l8 0M-9 4l8 1M-8 8l7 1M4-11l5 1M4-6l5 1M3 6l6 0" stroke={ink} stroke-width="1.1" /></g>;
-  const pile = (x: number, w: number, count: number) => n(count).map(i => { const o = (r() - 0.5) * 7, y = 130 - (i + 1) * 5.4, c = ['#8c3f22', '#c3ccd2', '#b5592f', '#dfe5e8', '#3d4f6b', '#c3ccd2'][(i + Math.floor(x)) % 6]!; return <g key={i}><path d={`M${f(x + o)} ${f(y)}h${w}v5h${-w}z`} fill={c} /><path d={`M${f(x + o + w * 0.62)} ${f(y)}h${f(w * 0.38)}v5h${f(-w * 0.38 - 4)}z`} fill="#4a2417" opacity=".25" /></g>; });
-  const stamp = (x: number, y: number, s: number, a: number) => <g transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`} fill="none" stroke="#b5592f"><path d={poly(n(10).map(i => on(0, 0, 15, i * Math.PI / 5)))} stroke-width="2.4" /><path d={poly(n(10).map(i => on(0, 0, 11, i * Math.PI / 5)))} stroke-width="1" /><path d="M-8-3H8M-6 3H6" stroke-width="2.6" /></g>;
-  return <>{facets(34, 24, (x, y, q) => pickOf(['#e6d587', '#eedf9c', '#f4e9b2', '#faf3cd'], 1 - y / H + (q - 0.5) * 0.6))}{stamp(62, 30, 1.1, -14)}{stamp(292, 66, 1.3, 11)}
-    {([[24, 58, 1.1, -24, 3], [98, 62, 1.25, 16, -2], [140, 22, 0.95, -38, 4], [186, 54, 1.4, 9, 3], [232, 20, 1, 33, -3], [246, 88, 1.1, -19, 2], [322, 26, 1.25, 21, 4], [346, 86, 1, -30, -3], [8, 14, 0.8, 40, 2], [284, 14, 0.7, -52, 2]] as const).map(([x, y, s, a, b]) => sheet(x, y, s, a, b))}
-    {pile(20, 58, 6)}{pile(92, 52, 4)}{pile(150, 64, 7)}{pile(272, 60, 8)}
-    <path d={n(18).map(() => { const x = r() * W, y = r() * 90, a = r() * 6; return poly([on(x, y, 3.4, a), on(x, y, 2, a + 2), on(x, y, 2.4, a + 4)]); }).join('')} fill="#8c3f22" /></>;
+function Celeste() {
+  // The paperwork of the heavens: a torn parchment under black space, quills, seals, and forms in orbit.
+  const r = chance(41), ink = '#5a3322', edge = n(25).map((i): P => [i * 15, 66 + Math.sin(i * 0.8) * 7 + (r() - 0.5) * 9]), px = 246, py = 40;
+  const planet = new Marks(), tones = ['#e8c878', '#cf9a4c', '#a86a34', '#74432a', '#472a22'];
+  for (const j of n(6)) for (const i of n(8)) { const p = (u: number, v: number): P => { const t = (v / 6 - 0.5) * Math.PI, s = (u / 8 - 0.5) * Math.PI; return [px + 25 * Math.cos(t) * Math.sin(s), py + 25 * Math.sin(t)]; }, q = (i / 8) * 0.6 + (j / 6) * 0.4; planet.add(pickOf(tones, q + (r() - 0.5) * 0.22), poly([p(i, j), p(i + 1, j), p(i, j + 1)])); planet.add(pickOf(tones, q + 0.08 + (r() - 0.5) * 0.22), poly([p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)])); }
+  const form = (a: number, i: number) => { const u = px + Math.cos(a) * 62, v = py + Math.sin(a) * 15 - Math.cos(a) * 12, s = 0.62 + Math.sin(a) * 0.2; return <g key={i} transform={`translate(${f(u)} ${f(v)}) rotate(${f(a * 40 + i * 23)}) scale(${f(s)})`}><path d="M-8-11L7-12 9 0-7 1z" fill="#fbf3cf" /><path d="M-7 1L9 0 7 12-9 11z" fill="#dccb8c" /><path d="M-5-7l9-1M-5-3l10-1M-5 5l9 0" stroke={ink} stroke-width="1.6" /></g>; };
+  const orbit = n(14).map(i => i * Math.PI / 7 + 0.15), quill = (x: number, y: number, s: number, tilt: number, light: string, deep: string) => <g transform={`translate(${x} ${y}) rotate(${tilt}) scale(${s})`}><path d="M0 34L-3 20-11 8-12-10-6-28 2-42 3-8z" fill={light} /><path d="M0 34L4 18 11 4 12-14 8-30 2-42 1-8z" fill={deep} /><path d="M-11 8l8-2M-12-4l9-2M11 4l-8-2M12-8l-8-1" stroke="#0f0d14" stroke-width="1.6" /><path d="M2-40L0 34-2 48" fill="none" stroke="#fbf3cf" stroke-width="1.6" /></g>;
+  const seal = (x: number, y: number, s: number) => <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-5 6L-9 22-3 18 1 23 3 6z" fill="#8a2436" /><path d={poly(n(18).map(i => on(0, 0, i % 2 ? 11 : 13.5, i * Math.PI / 9)))} fill="#b8324a" /><path d={poly(n(8).map(i => on(0, 0, 8, i * Math.PI / 4)))} fill="#d9566a" /><path d={poly(n(8).map(i => on(0, 0, i % 2 ? 2.4 : 6, i * Math.PI / 4)))} fill="#8a2436" /></g>;
+  const script = (x: number, y: number, w: number) => { let d = `M${x} ${y}`; for (let u = 0; u < w;) { const k = 3 + r() * 4; d += r() < 0.18 ? `m${f(k)} 0` : `q${f(k / 2)} ${f(-3 - r() * 4)} ${f(k)} 0`; u += k; } return d; };
+  return <><Bg c="#0f0d14" /><path d={n(90).map(() => { const u = r() * W, v = r() * 72, s = 0.5 + r() * r() * 1.8; return poly([[u, v - s * 1.8], [u + s, v], [u, v + s * 1.8], [u - s, v]]); }).join('')} fill="#fbf3cf" />
+    {orbit.map((a, i) => Math.sin(a) < 0 ? form(a, i) : null)}{planet.fill()}{orbit.map((a, i) => Math.sin(a) < 0 ? null : form(a, i))}
+    <Clip id="p" d={`M0 130L${edge.map(p => p.map(f).join(' ')).join('L')}L360 130z`}>{facets(42, 24, (x, y, q) => pickOf(['#e9d78a', '#f0e09a', '#f5e9ae', '#faf1c6'], q * 0.75 + (1 - y / H) * 0.4))}</Clip><path d={curve(edge)} fill="none" stroke="#c9ae5c" stroke-width="2.4" />
+    <path d={[[96, 86, 92], [92, 97, 112], [98, 108, 84], [92, 119, 104], [262, 90, 66], [256, 101, 84], [262, 112, 58]].map(([x, y, w]) => script(x!, y!, w!)).join('')} fill="none" stroke={ink} stroke-width="1.7" stroke-linecap="round" />
+    {quill(56, 56, 1.15, 24, '#8d97a8', '#5d6679')}{quill(196, 78, 0.95, -28, '#e8c878', '#b98238')}
+    <path d="M14 98L36 98 42 108 42 128 8 128 8 108z" fill="#2c3f63" /><path d="M14 98L22 98 18 128 8 128 8 108z" fill="#47608c" /><path d="M17 91h16v8H17z" fill="#b98238" />{seal(232, 104, 0.95)}{seal(336, 100, 1.1)}</>;
 }
 
 function Spartito() {
@@ -369,7 +380,7 @@ function Interferenza() {
 const SCENES = {classico: Classico, bizantino: Bizantino, gotico: Gotico, rinascimento: Rinascimento, barocco: Barocco, neoclassico: Neoclassico,
   impressionismo: Impressionismo, liberty: Liberty, futurismo: Futurismo, astratto: Astratto, deco: Deco, bauhaus: Bauhaus, surrealismo: Surrealismo, pop: Pop,
   africana: Africana, bozzetto: Bozzetto,
-  posta: Posta, respiro: Respiro, scartoffie: Scartoffie, spartito: Spartito, palco: Palco, interferenza: Interferenza};
+  straordinari: Straordinari, pista: Pista, celeste: Celeste, spartito: Spartito, palco: Palco, interferenza: Interferenza};
 export type ArtId = keyof typeof SCENES;
 
 /** Repeated ornament under the status bar: [unit width, ground, drawing], 16 units tall. */
@@ -390,9 +401,9 @@ const FRIEZES: Record<ArtId, [number, string, ComponentChildren]> = {
   africana: [72, '#16110f', <><path d="M0 0h36v5H0z" fill="#f04b2b" /><path d="M36 0h36v5H36z" fill="#f9bd17" /><path d="M2 0h4v5H2zM12 0h4v5h-4zM22 0h4v5h-4z" fill="#fbf6ea" /><path d="M40 0v5M46 0v5M52 0v5M58 0v5M64 0v5M70 0v5" stroke="#16110f" stroke-width="2" /><path d="M2 15l4-7 4 7zM13 15l4-7 4 7z" fill="none" stroke="#fbf6ea" stroke-width="1.8" /><path d="M25 7h15v9H25z" fill="#1f5a96" /><path d="M28 7v9M32 7v9M36 7v9" stroke="#16110f" stroke-width="1.6" /><circle cx="47" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><circle cx="56" cy="11.5" r="3" fill="none" stroke="#fbf6ea" stroke-width="1.7" /><path d="M62 7h9v9h-9z" fill="#1f8f6a" /><path d="M62 7l9 9M71 7l-9 9" stroke="#16110f" stroke-width="1.4" /></>],
   bozzetto: [90, '#fbfafa', <><path d={n(12).map(i => `M${2 + i * 1.8} ${i % 3}v${13 - (i * 5) % 6}`).join('')} stroke="#c4c1be" stroke-width="1.7" /><path d="M30 13Q38 1 62 5q12 2 18 7-20-5-32-3T30 13z" fill="#b63d1a" /><path d="M34 14Q42 7 58 9t22 3q-14 4-24 3t-22-1z" fill="#3a1d1c" /><path d="M0 10q12-9 24-2t22-1 20 1 24 2M0 9q10-6 24 0t24-2 18 2 24 0M28 14Q38 0 64 5" fill="none" stroke="#1d181b" stroke-width=".7" /></>],
   pop: [16, '#ffd400', <><circle cx="4" cy="4" r="3" fill="#d81e6a" /><circle cx="12" cy="12" r="3" fill="#d81e6a" /></>],
-  posta: [36, '#e8b757', <><path d="M2 2.500h20v11.500H2z" fill="#f2b8c6" stroke="#4a1a2c" stroke-width="1.600" /><path d="M2 2.500l10 7 10-7" fill="none" stroke="#4a1a2c" stroke-width="1.600" /><path d="M25 13l4-10 4 10z" fill="#b8325c" /><path d="M29 3l4 10h-4z" fill="#7d1c3e" /></>],
-  respiro: [32, '#25103f', <><path d="M0 8l8-8 8 8-8 8z" fill="#2f8f3f" /><path d="M8 0l8 8-8 8z" fill="#6cc04c" /><path d="M16 8l8-8 8 8-8 8z" fill="#6b2aa6" /><path d="M24 0l8 8-8 8z" fill="#9a4fdc" /></>],
-  scartoffie: [40, '#f3e6a4', <><path d="M3 3l11-2 2 13-11 1z" fill="#c3ccd2" /><path d="M6 5l6-1M6.500 8l6-1M7 11l6-1" stroke="#5d6b76" stroke-width="1.200" /><path d="M20 12h18v4H20z" fill="#8c3f22" /><path d="M22 8h15v4H22z" fill="#dfe5e8" /><path d="M21 4h16v4H21z" fill="#3d4f6b" /></>],
+  straordinari: [56, '#eec570', <><path d="M28 0h28v16H28z" fill="#1b2c4e" /><path d="M4 3h18v11H4z" fill="#b8325c" stroke="#fffaf0" stroke-width="2" /><path d="M4 3l9 7 9-7" fill="none" stroke="#fffaf0" stroke-width="1.6" /><path d="M43 1l-6 3-2 5 3 5 6 1-3-4-1-5z" fill="#f6e6bd" /><path d="M50 4l1.2 2.5-1.2 2.5-1.2-2.5z" fill="#f3d083" /></>],
+  pista: [48, '#1c161c', <><path d="M0 0h12L6 16z" fill="#f2e02c" /><path d="M12 0h12l-6 16z" fill="#f28a22" /><path d="M24 0h12l-6 16z" fill="#e82bc4" /><path d="M36 0h12l-6 16z" fill="#62d13a" /></>],
+  celeste: [44, '#0f0d14', <><path d="M0 16V11l6-2 7 2 8-3 7 2 8-2 8 3v5z" fill="#f0e09a" /><path d="M8 2l1 2-1 2-1-2zM30 1l1.5 3-1.5 3-1.5-3z" fill="#fbf3cf" /><path d="M18 2l4 1-1 3-4-1zM39 3l3-1 1 3-3 1z" fill="#cf9a4c" /></>],
   spartito: [48, '#0e2f36', <><path d="M0 5.500h48M0 10.500h48" stroke="#2f6a72" stroke-width=".8" /><path d="M1 11h13v4H1zM30 6h10v4H30z" fill="#35b5ac" /><path d="M16 1h12v4H16z" fill="#f2894e" /><path d="M42 11h5v4h-5z" fill="#b9f0e6" /></>],
   palco: [40, '#12123a', <g stroke-width="2.600" stroke-linecap="round"><path d="M4 14l2-10M28 14l-1-9" stroke="#4fd6d0" /><path d="M12 14l-2-8" stroke="#f5d04a" /><path d="M20 14l2-11" stroke="#f06a9b" /><path d="M36 14l1-8" stroke="#f58a3c" /></g>],
   interferenza: [42, '#1a1420', <><path d="M0 2h12v4H0zM24 10h16v4H24z" fill="#e23d63" /><path d="M10 6h14v4H10z" fill="#f4eef2" /><path d="M26 2h12v4H26zM2 10h10v4H2z" fill="#3fc3cf" /></>],

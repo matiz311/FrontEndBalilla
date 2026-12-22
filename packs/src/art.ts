@@ -6,7 +6,7 @@ import {drawing} from './drawings';
 
 
 /** The part of each picture framed behind the page of a tall phone; the middle when absent. */
-const focus: Partial<Record<Parameters<typeof drawing>[0], number>> = {classico: 18, bizantino: 22, rinascimento: 40, neoclassico: 33, impressionismo: 73, liberty: 35, futurismo: 72, deco: 26, pop: 20, barocco: 58, posta: 82, respiro: 38, scartoffie: 52, spartito: 36, palco: 50, interferenza: 46};
+const focus: Partial<Record<Parameters<typeof drawing>[0], number>> = {classico: 18, bizantino: 22, rinascimento: 40, neoclassico: 33, impressionismo: 73, liberty: 35, futurismo: 72, deco: 26, pop: 20, barocco: 58, straordinari: 11, pista: 47, celeste: 70, spartito: 36, palco: 50, interferenza: 46};
 const art = (id: Parameters<typeof drawing>[0], label: string, scheme: Theme['scheme'], s: Parameters<typeof tokensOf>[1]): Theme => ({id, label, scheme, art: {...drawing(id), ...(focus[id] !== undefined && {focus: focus[id]})}, tokens: tokensOf(scheme, s)});
 
 export const ancient: Theme[] = [
@@ -48,12 +48,12 @@ export const modern: Theme[] = [
 /** The world of singing synthesizers and of who makes music with them (ADR 0024, owner's request of 22/12/2026). The first three take their mood
  *  from the colours of videos by VIDEOMANCER: names and drawings are ours; no character, frame, title or logo. */
 export const vocaloid: Theme[] = [
-  // Mustard and magenta, envelopes.
-  art('posta', 'Posta in arrivo', 'light', {ground: '#f7dc9c', felt: '#fff8ea', chalk: '#3d1424', wood: '#b8325c', woodText: '#97234a', teamA: '#a3264f', teamB: '#3a5f7d'}),
-  // Violet against green.
-  art('respiro', 'Respiro', 'dark', {ground: '#1c0d30', felt: '#371a5c', chalk: '#f7efff', wood: '#8bd05c', woodText: '#b0e58a', teamA: '#9ade6e', teamB: '#d9a4fb'}),
-  // Cream paper, rust and slate.
-  art('scartoffie', 'Scartoffie', 'light', {ground: '#f8f0c4', felt: '#fffdf2', chalk: '#33211a', wood: '#a04a26', woodText: '#87391a', teamA: '#93401f', teamB: '#3d5478'}),
+  // Mustard day, navy night, magenta; stickers.
+  art('straordinari', 'Straordinari', 'light', {ground: '#f5d590', felt: '#fffaf0', chalk: '#16233f', wood: '#b8325c', woodText: '#97234a', teamA: '#a3264f', teamB: '#2b4a80'}),
+  // A dark club under acid lights.
+  art('pista', 'Pista da ballo', 'dark', {ground: '#1c161c', felt: '#3f1a3a', chalk: '#fdf5fb', wood: '#f2e02c', woodText: '#f7ea6a', teamA: '#8fe05f', teamB: '#ff94e2'}),
+  // Parchment and brown ink under black space.
+  art('celeste', 'Burocrazia celeste', 'light', {ground: '#f5e9ae', felt: '#fffcec', chalk: '#2e1a14', wood: '#8a4a28', woodText: '#733a1d', teamA: '#8a3c20', teamB: '#2c4a86'}),
   // The editor of a voice: deep teal, orange cursor.
   art('spartito', 'Spartito digitale', 'dark', {ground: '#0b262c', felt: '#14424a', chalk: '#ecfaf8', wood: '#f2894e', woodText: '#ffb48a', teamA: '#5fd8cd', teamB: '#ffb27f'}),
   // Glow sticks in the dark.
