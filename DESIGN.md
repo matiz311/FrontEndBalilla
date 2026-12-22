@@ -83,7 +83,7 @@ Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti
 
 I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte. Solo in questi temi il quadro fa da sfondo a tutta la pagina, tenue al 20%, e le scritte si adattano per restare a 4,5:1. Riquadri e barra restano pieni. Sul segnapunti a due lati non c'è.
 
-I quadri nuovi si disegnano in verticale, 180 × 390, con gli attrezzi di `packs/src/ink.tsx` ([ADR 0026](docs/adr/0026-strumenti-per-i-disegni.md)): contorni a tratti di pennello, colore appena sfalsato, ombre a tratteggio. Mai una linea uniforme intorno a ogni forma.
+I quadri nuovi si disegnano in verticale, 180 × 390, con gli attrezzi di `packs/src/ink.tsx` ([ADR 0026](docs/adr/0026-strumenti-per-i-disegni.md)): forme nette, contorno continuo, una sola ombra piatta, pochi oggetti grandi e spazio vuoto. Mai tratteggi, schizzi o contorni spezzati.
 
 I temi si scelgono nello Shop ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md)): elenco verticale, un pacchetto aperto alla volta, niente file orizzontali da scorrere. Un colore scelto per una parte passa sempre da `src/lib/compose.ts`, che ne garantisce il contrasto.
 

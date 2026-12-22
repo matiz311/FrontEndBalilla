@@ -175,9 +175,9 @@
    "label": "Coro sintetico",
    "access": "free",
    "themes": 12,
-   "file": "coro-4fd476929f96.json",
-   "bytes": 556250,
-   "sha256": "4fd476929f968029ee2f3fb98584f54204ac2075736f2d5e3670b89e55523557",
+   "file": "coro-e10c840fa168.json",
+   "bytes": 131413,
+   "sha256": "e10c840fa1683d9f1efc84e9a0af7a746d49f1c0e8f1d887f785c6a07c9895d7",
    "swatches": [
     [
      "#fffaf0",

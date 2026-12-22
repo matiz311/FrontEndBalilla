@@ -39,9 +39,9 @@ Consultati come regole e anti-pattern per evitare un'interfaccia dall'aspetto «
 
 Usate solo per generare i pacchetti, mai dentro l'app ([ADR 0026](adr/0026-strumenti-per-i-disegni.md)). Chi disegna un tema le usa attraverso `packs/src/ink.tsx`.
 
-- [MengTo/Skills](https://github.com/MengTo/Skills/tree/main/agent-skills/illustration) di Meng To (MIT): guide di illustrazione SVG, una per stile. Da leggere **prima** di disegnare: `illustration-outlined-cartoon`, `illustration-ink-sketch`, `illustration-bold-pop`, `illustration-halftone-line`. Se ne seguono le tecniche, non si copiano scene o codice.
-- [perfect-freehand](https://github.com/steveruizok/perfect-freehand) di Steve Ruiz (MIT): tratti di pennello a larghezza variabile.
-- [Rough.js](https://github.com/rough-stuff/rough) di Preet Shihn (MIT), con [points-on-path](https://github.com/pshihn/points-on-path): tratteggio a mano.
+- [MengTo/Skills](https://github.com/MengTo/Skills/tree/main/agent-skills/illustration) di Meng To (MIT): guide di illustrazione SVG, una per stile. Da leggere **prima** di disegnare: `illustration-outlined-cartoon`, `illustration-bold-pop`, `illustration-flat`. Se ne seguono le tecniche, non si copiano scene o codice.
+- [perfect-freehand](https://github.com/steveruizok/perfect-freehand) di Steve Ruiz (MIT): tratti a larghezza variabile.
+- [points-on-path](https://github.com/pshihn/points-on-path) di Preet Shihn (MIT): punti lungo una curva.
 - [SVGO](https://github.com/svg/svgo) (MIT): alleggerisce gli SVG.
 
 ## Librerie dell'app
