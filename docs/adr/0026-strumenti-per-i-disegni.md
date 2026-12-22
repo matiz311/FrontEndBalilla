@@ -18,6 +18,7 @@ Lo stile dei video sta in luce, materia, grana, profondità e stampa. Un SVG a t
 - `npm run packs` non sviluppa le scene: usa le immagini salvate, così la stessa sorgente dà sempre lo stesso file. Lo sviluppo può variare di poco tra computer diversi, quindi le immagini si salvano nel repository.
 - Sono **dipendenze di sviluppo**: l'app non le contiene.
 - Limiti dell'app: 90 KB a quadro, 600 KB a pacchetto. Il più pesante è 47 KB; il pacchetto 525 KB. **Il Coro sintetico è quasi pieno:** un altro tema ci sta, dal successivo serve un secondo pacchetto o immagini più leggere.
+- Stile approvato dal proprietario il 22/12/2026: [DESIGN.md](../../DESIGN.md#quadri-nello-stile-dei-video).
 
 ## Provate e scartate
 
