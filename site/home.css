@@ -12,8 +12,8 @@
 .scene::after { content: ""; position: absolute; inset: auto 0 15%; height: 5px; background: var(--chalk); opacity: 0.75; }
 .rod { position: absolute; inset: 0; z-index: 1; }
 .rod::after { content: ""; position: absolute; left: 0; right: 0; top: var(--y); height: var(--thick); transform: translateY(-50%); background: var(--steel); }
-.rod.back { --y: 38%; --man: clamp(76px, 12vw, 156px); --thick: clamp(6px, 0.9vw, 11px); --team: var(--team-b); --reach: -34px; }
-.rod.front { z-index: 2; --y: 46%; --man: clamp(118px, 19vw, 250px); --thick: clamp(10px, 1.5vw, 19px); --team: var(--team-a); --reach: 46px; }
+.rod.back { --y: 38%; --man: clamp(76px, 12vw, 156px); --thick: clamp(6px, 0.9vw, 11px); --team: var(--team-b); --reach: max(-34px, -2.7vw); }
+.rod.front { z-index: 2; --y: 46%; --man: clamp(118px, 19vw, 250px); --thick: clamp(10px, 1.5vw, 19px); --team: var(--team-a); --reach: min(46px, 3.6vw); }
 .men { position: absolute; inset: 0; transform: translateX(calc(var(--slide) * var(--reach))); transition: transform 0.4s cubic-bezier(.2, .7, .2, 1); }
 .men svg { position: absolute; top: calc(var(--y) - var(--man) * 0.82); width: var(--man); }
 .back svg:nth-child(1) { left: 19%; } .back svg:nth-child(2) { left: 55%; }
