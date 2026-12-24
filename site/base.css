@@ -1,65 +1,72 @@
-/* Shared by every page of the showcase website: fonts (SIL OFL, licences in fonts/), colours, type and footer. */
+/* Shared by every page of the showcase website: fonts (SIL OFL, licences in fonts/), tables, type, buttons, footer. */
 @font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-display: swap; src: url(fonts/display-800.woff2) format("woff2"); }
 @font-face { font-family: "Big Shoulders Display"; font-weight: 600; font-display: swap; src: url(fonts/display-600.woff2) format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 400; font-display: swap; src: url(fonts/text-400.woff2) format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-weight: 700; font-display: swap; src: url(fonts/text-700.woff2) format("woff2"); }
 
-:root {
-  --felt: #0f5132;
-  --felt-light: #146240;
-  --chalk: #e9efe6;
-  --wood: #b07a45;
-  --team-a: #7db7f5;
-  --team-b: #f59a7b;
-  --paper: #f4f6f4;
-  --ink: #17201b;
-  --ink-soft: #46554c;
-  --rule: #cdd6d0;
-  --focus: #f0a500;
-  --display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --text: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --accent: #0f5132;     /* green text and links on paper */
-  --panel: #e8eee9;
-  --down: #9a4a2e;
-  --muted: #8a968f;
-  color-scheme: light dark;
-}
-/* Dark theme of the phone or computer: the paper turns dark, felt, wood and team colours stay. Declaring it also keeps
-   the browser from inverting the page on its own. */
-@media (prefers-color-scheme: dark) {
-  :root { --paper: #0e1612; --ink: #e6ece7; --ink-soft: #a9b8ae; --rule: #26332c; --accent: #8fd3ad; --panel: #15211b; --down: #f0a080; --muted: #6f7d75; }
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 var(--text); }
-a { color: var(--accent); text-underline-offset: 0.18em; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
-.wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
-.measure { max-width: 38rem; }
+/* The tables: same names and values as the themes of the app (src/lib/theme.ts, checked by tests/unit/site.test.ts).
+   theme.js puts data-table on <html>; the small tables of the picker carry their own. */
+:root, [data-table="tavolo"] { color-scheme: dark;
+  --ground: #0c3324; --felt: #0f5132; --felt-deep: #0a2b1e; --line: #1d6a47; --chalk: #e9efe6; --muted: #b9cbbf; --wood: #b07a45;
+  --team-a: #7db7f5; --team-b: #f59a7b; --team-a-text: #a9d0f9; --team-b-text: #f9bba3; --focus: #f0a500; }
+[data-table="cremisi"] { color-scheme: dark;
+  --ground: #1c0708; --felt: #3a0d10; --felt-deep: #140405; --line: #5c1a1e; --chalk: #fdeeee; --muted: #e3bfc0; --wood: #c9c9cf;
+  --team-a: #8fc1f7; --team-b: #ffcf5a; --team-a-text: #b9d8fa; --team-b-text: #ffe08f; --focus: #f0a500; }
+[data-table="torneo"] { color-scheme: dark;
+  --ground: #0b0b0b; --felt: #1a1a1a; --felt-deep: #070707; --line: #2e2e2e; --chalk: #f4f4f4; --muted: #b8b8b8; --wood: #ff5fa2;
+  --team-a: #ffd23f; --team-b: #bfc7d1; --team-a-text: #ffe27a; --team-b-text: #dde3ea; --focus: #f0a500; }
+[data-table="estate"] { color-scheme: dark;
+  --ground: #05283a; --felt: #0a4761; --felt-deep: #031d2a; --line: #16688a; --chalk: #eef9fd; --muted: #bfe0ec; --wood: #7ed957;
+  --team-a: #cfe6fb; --team-b: #ffb199; --team-a-text: #dcedfc; --team-b-text: #ffc9b8; --focus: #f0a500; }
+[data-table="faggio"] { color-scheme: only light;
+  --ground: #f1e4cf; --felt: #fbf4e8; --felt-deep: #e8d6b8; --line: #dcc7a4; --chalk: #2b1d0e; --muted: #5a4831; --wood: #2f6b3a;
+  --team-a: #1f5fae; --team-b: #c0392b; --team-a-text: #1b529a; --team-b-text: #9e3520; --focus: #a35f00; }
+[data-table="bordeaux"] { color-scheme: dark;
+  --ground: #230a12; --felt: #3d1220; --felt-deep: #18060c; --line: #5e2235; --chalk: #fbecef; --muted: #dcbcc4; --wood: #d9a24c;
+  --team-a: #7db7f5; --team-b: #f59a7b; --team-a-text: #a9d0f9; --team-b-text: #f9bba3; --focus: #f0a500; }
+:root { --steel: #c9ced1; --display: "Big Shoulders Display", "Arial Narrow", sans-serif; --text: "Atkinson Hyperlegible", system-ui, sans-serif; }
 
-h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 0.95; letter-spacing: 0.005em; margin: 0; }
-h2 { font-size: clamp(2.4rem, 5vw, 3.6rem); }
-h3 { font-size: 1.6rem; font-weight: 600; line-height: 1.1; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--ground); }
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; margin: 0; background: var(--ground); color: var(--chalk); font: 1.125rem/1.5 var(--text); }
+main { flex: 1 0 auto; }
+a { color: inherit; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
+.measure { max-width: 38rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1; margin: 0; text-wrap: balance; }
+h2 { font-size: 3.5rem; }
+h3 { font-size: 1.875rem; line-height: 1.05; }
 p { margin: 0.75rem 0 0; }
 
-footer { background: var(--felt); color: var(--chalk); padding-block: 2.5rem; font-size: 0.95rem; }
-footer a { color: var(--chalk); }
-footer p { margin: 0.35rem 0 0; }
+.brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 3rem; font-family: var(--display); font-weight: 800; font-size: 1.875rem; line-height: 1; color: var(--chalk); text-decoration: none; }
+.brand img { width: 2.5rem; height: 2.5rem; border-radius: 0.55rem; }
+
+/* The main action is chalk on the felt; the second one is only an outline. */
+.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 3.75rem; padding: 0.6rem 1.9rem; border: 0; border-radius: 10px; background: var(--chalk); color: var(--ground); font: 700 1.25rem/1.2 var(--text); text-decoration: none; cursor: pointer; }
+.cta:hover { text-decoration: underline; }
+.quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.4rem 1.2rem; border: 2px solid var(--muted); border-radius: 10px; background: none; color: var(--chalk); font: 700 1rem/1.2 var(--text); text-decoration: none; cursor: pointer; }
+.small { display: block; margin-top: 0.5rem; font-size: 1rem; color: var(--muted); }
+
+/* Steps: a ruled list; numbered on the pages that are opened from a link. */
+.steps { list-style: none; margin: 1.25rem 0 0; padding: 0; counter-reset: step; }
+.steps li { padding: 0.9rem 0; border-top: 1px solid var(--line); }
+.steps p { margin: 0; color: var(--muted); }
+.steps.numbered { max-width: 44rem; }
+.steps.numbered li { counter-increment: step; position: relative; padding-left: 3.25rem; }
+.steps.numbered li::before { content: counter(step); position: absolute; left: 0.25rem; top: 0.75rem; font: 800 2rem/1 var(--display); color: var(--team-a-text); }
+.steps.numbered li:nth-child(even)::before { color: var(--team-b-text); }
+
+footer { background: var(--felt-deep); padding-block: 3rem; font-size: 1rem; color: var(--muted); }
+footer a, footer b { color: var(--chalk); }
+footer a, .link { display: inline-flex; align-items: center; min-height: 3rem; }
+footer p { margin: 0; }
 
 /* Header of the inner pages: the felt band with the brand back to the home. */
-.top { background: var(--felt); color: var(--chalk); padding-block: 1.5rem 2.25rem; }
-.top .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--display); font-weight: 600; font-size: 1.35rem; color: var(--chalk); text-decoration: none; }
-.top .brand img { width: 2.25rem; height: 2.25rem; border-radius: 0.55rem; }
-.top h1 { font-size: clamp(2.8rem, 8vw, 5rem); margin-top: 1.5rem; max-width: 14ch; }
-.top .lead { font-size: 1.2rem; line-height: 1.45; color: #ffffff; margin-top: 0.75rem; max-width: 34ch; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-
-/* The score abacus: beads on a wire, used for steps that are a real sequence. */
-.abacus { list-style: none; margin: 2.25rem 0 0; padding: 0; position: relative; max-width: 44rem; }
-.abacus::before { content: ""; position: absolute; left: 1.05rem; top: 0.9rem; bottom: 0.9rem; width: 3px; background: var(--wood); border-radius: 2px; }
-.abacus li { position: relative; padding: 0 0 1.75rem 3.5rem; }
-.abacus li:last-child { padding-bottom: 0; }
-.bead { position: absolute; left: 0; top: 0.1rem; width: 2.35rem; height: 1.75rem; border-radius: 999px; background: var(--team-a); border: 3px solid var(--paper); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.05rem; color: #17201b; }
-.abacus li:nth-child(even) .bead { background: var(--team-b); }
-.abacus h3 { font-size: 1.45rem; }
-.abacus p { margin-top: 0.3rem; color: var(--ink-soft); }
+.top { background: var(--felt); padding-block: 1.25rem 2.5rem; }
+.top h1 { font-size: clamp(2.9rem, 8vw, 5rem); line-height: 0.95; margin-top: 1.5rem; max-width: 14ch; }
+.top .lead { font-size: 1.25rem; line-height: 1.45; margin-top: 0.9rem; max-width: 34ch; }

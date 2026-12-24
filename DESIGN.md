@@ -88,6 +88,15 @@ La B di Balilla vista dall'alto: la stecca con la boccola di gesso e due giocato
 
 Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti-a-due-lati-squadre-allenamento.md)): due metà identiche per misura e peso, «Gol» sui bordi esterni nel colore della squadra, numeri e aste verso il centro, comandi comuni nella striscia di mezzo. A partita vinta i due «Gol» lasciano il posto a una sola azione.
 
+## Sito vetrina
+
+Decisioni del proprietario del 24/12/2026. Vale per `site/`.
+
+- Il protagonista sono gli **omini** sulla stecca, con lo stesso disegno in apertura e in «Come si gioca». **Niente segnapunti né pallottoliere** sul sito: solo i risultati finali del giorno e la classifica, dalla bacheca pubblica.
+- «Scegli il tavolo» ricolora tutte le pagine con sei temi dell'app. I token hanno nomi e valori di `src/lib/theme.ts`: `tests/unit/site.test.ts` li confronta e controlla il contrasto.
+- Le stecche scorrono solo con il mouse o con il dito, mai da sole; ferme con «Riduci animazioni».
+- Titoli in Big Shoulders Display 800, testo in Atkinson Hyperlegible. Script e stili solo in file: la CSP non ammette codice nella pagina.
+
 ## Scheda e temi
 
 I temi d'arte ([ADR 0021](docs/adr/0021-temi-d-arte.md)) hanno un fregio e un quadro propri: disegni originali a tinte piatte. Il fregio resta fisso in alto mentre si scorre. In questi temi il quadro, e nei temi delle città lo scudetto, fa da sfondo a tutta la pagina, tenue al 20%, e le scritte si adattano per restare a 4,5:1. Riquadri e barra restano pieni. Sul segnapunti a due lati non c'è.
