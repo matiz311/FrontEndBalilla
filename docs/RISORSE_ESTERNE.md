@@ -1,6 +1,6 @@
 # Risorse esterne
 
-Repository, font, librerie e strumenti esterni usati per l'app Balilla: per il design «Tavolo» ([DESIGN.md](../DESIGN.md)), per lavorare con agenti AI e per sviluppo e verifica. Solo risorse pubbliche. Aggiornato al 22 dicembre 2026.
+Repository, font, librerie e strumenti esterni usati per l'app Balilla: per il design «Tavolo» ([DESIGN.md](../DESIGN.md)), per lavorare con agenti AI e per sviluppo e verifica. Solo risorse pubbliche. Aggiornato al 24 dicembre 2026.
 
 ## Regole
 
@@ -10,6 +10,7 @@ Repository, font, librerie e strumenti esterni usati per l'app Balilla: per il d
 4. Se usi una risorsa diversa da quelle di riferimento, scrivi il motivo. Diventa di riferimento solo con l'approvazione del proprietario.
 5. Se non puoi scrivere nella repository, o la richiesta non la modifica, riporta la stessa riga nella risposta in chat.
 6. Non inserire credenziali, dati personali o dati di clienti. Nelle repository pubbliche non citare repository private.
+7. Nessun codice o dato del progetto su servizi cloud di indicizzazione, compressione o handoff senza autorizzazione esplicita del proprietario (dalla PR #42). La documentazione delle librerie si legge solo da fonti pubbliche.
 
 ## Risorse di riferimento per lo sviluppo
 
@@ -29,6 +30,7 @@ In caso di conflitto Git tra due PR si tengono tutte le righe.
 | Data | Agente | Richiesta | Strumenti esterni | Repository pubbliche | Uso e scostamenti |
 |---|---|---|---|---|---|
 | 2026-12-22 | Claude Code (cloud) | Introdurre questo registro, su richiesta del proprietario | API di GitHub tramite `gh` | Nessuna usata. everything-claude-code, Ponytail, Graphify, Playwright MCP: solo verifica della versione | Lettura di file e PR aperte, apertura della PR |
+| 2026-12-24 | Claude Code (cloud) | Nuovo logo e nuovo sito vetrina (PR #69 e #70), riordino delle PR | API di GitHub tramite `gh`; Playwright e axe-core in locale; `aapt2` da Google Maven; tela di design di Claude per le bozze, con soli testi pubblici e dati inventati | everything-claude-code: sola lettura di `verification-loop` e `frontend-patterns` | Disegni originali, nessun codice esterno copiato |
 
 Git, editor e shell non contano come strumenti esterni. Le librerie del progetto restano nei file delle dipendenze.
 
