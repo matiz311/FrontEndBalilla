@@ -7,6 +7,7 @@
 - `src/`, `android/` e `contract/` contengono l'app e il contratto pubblico. Il telefono del creatore distribuisce i gol ai partecipanti. Il servizio verifica le firme e calcola l'Elo. Nel doppio tutti e quattro dichiarano il risultato e almeno tre punteggi devono coincidere.
 - `site/` e `tools/site-build.mjs` generano la vetrina su GitHub Pages. Il download segue la release pubblicata.
 - `release/app` pubblica gli APK. Il ramo `packs` distribuisce il catalogo dei temi indipendentemente dall'APK.
+- `npm run icons` (`tools/icons.py`, richiede Pillow) genera il logo: icone Android e PWA, schermata di avvio, `favicon.ico` e testata del sito. Regole in [DESIGN.md](DESIGN.md).
 - La versione installabile è quella di [GitHub Releases](https://github.com/matiz311/FrontEndBalilla/releases/latest). Le modifiche di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
 
 ## Cronologia tecnica
