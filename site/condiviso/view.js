@@ -37,7 +37,7 @@
     const c = el('div', 'centre');
     if (score) {
       const [a, b] = score;
-      c.append(el('span', a > b ? 'won' : 'lost', String(a)), document.createTextNode('–'), el('span', b > a ? 'won' : 'lost', String(b)));
+      c.append(`${a}–${b}`);
     } else c.append(el('span', 'state', text));
     return c;
   }

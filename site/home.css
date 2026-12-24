@@ -1,0 +1,71 @@
+/* Home of the showcase website. */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-top: 1.25rem; }
+.bar nav { display: flex; gap: 1.75rem; }
+.bar nav a { display: inline-flex; align-items: center; min-height: 3rem; }
+.intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; padding-block: 2.25rem 0.5rem; }
+.intro h1 { flex: 1 1 21rem; max-width: 13em; font-size: clamp(2.875rem, 6.4vw, 5.25rem); line-height: 0.94; }
+
+/* The table seen from the players' side: three men of team A in front of two of team B. The rods slide with the mouse
+   or the finger (home.js sets --slide, from -1 to 1). */
+.scene { position: relative; height: clamp(310px, 43vw, 570px); overflow: hidden; touch-action: pan-y; --slide: 0; }
+.scene::before { content: ""; position: absolute; inset: auto 0 0; height: 33%; background: var(--felt); }
+.scene::after { content: ""; position: absolute; inset: auto 0 15%; height: 5px; background: var(--chalk); opacity: 0.75; }
+.rod { position: absolute; inset: 0; z-index: 1; }
+.rod::after { content: ""; position: absolute; left: 0; right: 0; top: var(--y); height: var(--thick); transform: translateY(-50%); background: var(--steel); }
+.rod.back { --y: 38%; --man: clamp(76px, 12vw, 156px); --thick: clamp(6px, 0.9vw, 11px); --team: var(--team-b); --reach: -34px; }
+.rod.front { z-index: 2; --y: 46%; --man: clamp(118px, 19vw, 250px); --thick: clamp(10px, 1.5vw, 19px); --team: var(--team-a); --reach: 46px; }
+.men { position: absolute; inset: 0; transform: translateX(calc(var(--slide) * var(--reach))); transition: transform 0.4s cubic-bezier(.2, .7, .2, 1); }
+.men svg { position: absolute; top: calc(var(--y) - var(--man) * 0.82); width: var(--man); }
+.back svg:nth-child(1) { left: 19%; } .back svg:nth-child(2) { left: 55%; }
+.front svg:nth-child(1) { left: max(-3%, -38px); } .front svg:nth-child(2) { left: 33%; } .front svg:nth-child(3) { left: 68%; }
+.handle { position: absolute; z-index: 1; right: 0; top: var(--y); width: clamp(34px, 8vw, 108px); height: clamp(26px, 4vw, 52px); transform: translateY(-50%); background: var(--wood); border-radius: 12px 0 0 12px; }
+.ball { position: absolute; z-index: 3; left: 54%; bottom: 5%; width: clamp(28px, 4.2vw, 54px); aspect-ratio: 1; border-radius: 50%; background: #ffffff; border: 3px solid var(--chalk); }
+@media (prefers-reduced-motion: reduce) { .men { transition: none; } }
+
+.man { display: block; aspect-ratio: 1 / 2; overflow: visible; }
+.man-team { fill: var(--team); }
+.man-skin { fill: #deae7b; }
+.man-number { fill: var(--ground); font: 800 80px var(--display); text-anchor: middle; }
+
+section { padding-block: 4.5rem; }
+#come { padding-bottom: 2.5rem; overflow: hidden; }
+.moves { position: relative; }
+.moves::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: 6.5rem; height: 0.75rem; background: var(--steel); }
+.moves ol { position: relative; list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.25rem 1.25rem; }
+.moves li { display: flex; flex-direction: column; align-items: center; text-align: center; --team: var(--team-a); }
+.moves li:nth-child(even) { --team: var(--team-b); }
+.moves .man { width: 8.25rem; }
+.moves h3 { margin-top: 1.1rem; }
+.moves p { margin-top: 0.4rem; color: var(--muted); }
+
+.columns { display: flex; flex-wrap: wrap; gap: 3rem 4.5rem; }
+.columns > :first-child { flex: 1.3 1 21rem; min-width: 0; }
+.columns > :last-child { flex: 1 1 18.5rem; min-width: 0; }
+#oggi { min-height: 32rem; }
+
+#tavoli { background: var(--felt-deep); }
+.tables { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem 1rem; margin-top: 1.75rem; }
+.tables button { display: flex; flex-direction: column; gap: 0.75rem; padding: 0; border: 0; background: none; color: var(--chalk); font: 700 1rem/1.4 var(--text); text-align: left; cursor: pointer; }
+.tables svg { display: block; width: 100%; border-radius: 10px; }
+.tables span { display: block; border-radius: 10px; outline: 3px solid transparent; outline-offset: 3px; }
+.tables button:hover span { outline-color: var(--line); }
+.tables [aria-pressed="true"] span { outline-color: var(--chalk); }
+.tables button:focus-visible { outline-offset: 8px; }
+.t-wood { fill: var(--wood); } .t-felt { fill: var(--felt); } .t-a { fill: var(--team-a); } .t-b { fill: var(--team-b); }
+.t-lines { fill: none; stroke: var(--chalk); stroke-width: 1.5; opacity: 0.7; }
+.t-rods { stroke: var(--steel); stroke-width: 3; }
+
+#scarica .cta { margin-top: 1.25rem; }
+.news { font-size: 1.375rem; line-height: 1.35; margin: 0.5rem 0 1.1rem; }
+.news-when { margin-top: 1.25rem; color: var(--muted); }
+footer h2 { font-size: 1.875rem; color: var(--chalk); }
+footer h2 + p { margin-top: 0.6rem; }
+footer ul { list-style: none; margin: 0; padding: 0; }
+
+@media (max-width: 960px) { .tables { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .bar nav, .moves::before { display: none; }
+  .moves ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) { .tables { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 359px) { .moves ol { column-gap: 0.75rem; } .moves .man { width: 6.5rem; } }

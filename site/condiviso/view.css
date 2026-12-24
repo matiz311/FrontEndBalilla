@@ -1,5 +1,5 @@
-.shared { padding-block: 2.5rem 4rem; max-width: 46rem; }
+.shared { padding-block: 2.5rem 4.5rem; max-width: 46rem; }
 .shared .matches { margin-top: 0; }
-.more { font: inherit; font-weight: 700; color: var(--accent); background: none; border: 2px solid var(--accent); border-radius: 999px; padding: 0.45rem 1.2rem; margin-top: 1.25rem; cursor: pointer; }
-.centre .state { display: block; font-size: 1rem; font-weight: 600; color: var(--ink-soft); }
+.more { margin-top: 1.25rem; min-height: 3rem; padding: 0.4rem 1.2rem; border: 2px solid var(--muted); border-radius: 10px; background: none; color: var(--chalk); font: 700 1rem/1.2 var(--text); cursor: pointer; }
+.centre .state { display: block; font: 600 1rem/1.2 var(--text); color: var(--muted); }
 .match.voided .centre { color: var(--muted); }
