@@ -28,7 +28,7 @@ Per ogni prova annotare modello, versione di sistema e browser, modalità (brows
 | 9 | Contestazione | Qualsiasi | Su una partita in corso porta ad «Annullata». Su un risultato confermato porta a «Risultato annullato» e storico e classifica si aggiornano |
 | 10 | Risposta persa | A1 | Modalità aereo subito dopo «Firma e invia», poi rete di nuovo attiva e «Aggiorna»: nessuna seconda richiesta di firma se la dichiarazione è registrata |
 | 11 | Rete instabile | A2, I2 | Senza rete compare il banner «Sei offline» e le azioni mostrano un errore di connessione senza perdere il modulo. Al ritorno della rete «Aggiorna» riprende |
-| 12 | Storico e classifica | A1, I1 | «Carica altri» funziona. Le partite annullate sono barrate |
+| 12 | Storico e classifica | A1, I1 | «Carica altri» funziona. Le partite scadute e annullate non compaiono e non contano nel riepilogo |
 | 13 | Condivisione | A1 → I1 senza accesso | Il link si apre senza account. Dopo la revoca dal Profilo mostra «Link non disponibile» |
 | 14 | Recupero | I1 | Con il codice si crea una nuova passkey e compare un nuovo codice. Il vecchio dispositivo torna all'accesso |
 | 15 | Secondo dispositivo | A2 ↔ I2, in entrambi i sensi | QR dal Profilo, passkey creata sul nuovo, impronte identiche sui due schermi, approvazione, conferma. Il nuovo accede allo stesso alias e il vecchio continua ad accedere. Provare anche l'annullamento e la scadenza dopo 5 minuti |

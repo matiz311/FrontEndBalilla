@@ -1,5 +1,6 @@
 import {FriendInbox} from '../components/Social';
 import {beforeInvite} from '../lib/match-traffic';
+import {counted} from '../lib/training';
 import {myProfile, myMatches, myHistory, invalidateMatches, forgetViews} from '../lib/views';
 import {useCallback, useRef, useState} from 'preact/hooks';
 import {api} from '../lib/api';
@@ -102,7 +103,8 @@ export function Play() {
   const recent = useResource(() => authed(myHistory), []);
   const refreshAll = useCallback(() => { open.reload(); recent.reload(); }, [open.reload, recent.reload]);
   useRefreshOnResume(refreshAll);
-  const rated = recent.data?.items.find(h => !h.voided);
+  const played = recent.data?.items.filter(counted) ?? [];
+  const rated = played[0];
 
   return (
     <Screen title="Gioca">
@@ -156,12 +158,12 @@ export function Play() {
       </div>
       <button type="button" class="link" onClick={() => { forgetViews(); refreshAll(); profile.reload(); }}>Aggiorna</button>
 
-      {recent.data && recent.data.items.length > 0 && (
+      {played.length > 0 && (
         <>
           <h2 class="section-title">Ultime partite</h2>
           <div class="group">
             <ul class="list">
-              {recent.data.items.slice(0, 3).map(h => <li key={h.eventSeq}><RecentRow h={h} /></li>)}
+              {played.slice(0, 3).map(h => <li key={h.eventSeq}><RecentRow h={h} /></li>)}
             </ul>
           </div>
           <Link to={{name: 'history'}} class="button secondary">Tutto lo storico</Link>
@@ -208,13 +210,12 @@ function RecentRow({h}: {h: HistoryItem}) {
   const won = mine > theirs;
   return (
     <div class="group-row" style="min-height: 56px">
-      {h.voided ? <span class="result-badge" style="background: var(--muted)" aria-label="Annullata">–</span>
-        : <span class={`result-badge ${won ? 'win' : 'loss'}`} aria-label={won ? 'Vittoria' : 'Sconfitta'}>{won ? 'V' : 'S'}</span>}
+      <span class={`result-badge ${won ? 'win' : 'loss'}`} aria-label={won ? 'Vittoria' : 'Sconfitta'}>{won ? 'V' : 'S'}</span>
       <div class="grow">
         <div>{against(h.participants, h.team).trim() || 'Partita'}{h.score ? `, ${mine} a ${theirs}` : ''}</div>
-        <div class="sub">{h.voided ? 'Annullata, Elo non applicato' : dateTime(h.decidedAt)}</div>
+        <div class="sub">{dateTime(h.decidedAt)}</div>
       </div>
-      {!h.voided && <span class={`num ${h.deltaMilli < 0 ? 'delta-down' : 'delta-up'}`}>{eloDelta(h.deltaMilli)}</span>}
+      <span class={`num ${h.deltaMilli < 0 ? 'delta-down' : 'delta-up'}`}>{eloDelta(h.deltaMilli)}</span>
     </div>
   );
 }

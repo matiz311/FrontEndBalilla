@@ -142,7 +142,6 @@ legend { font-weight: 700; padding: 0 0.25rem; }
 .item { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.75rem 0; color: inherit; text-decoration: none; min-height: 48px; }
 a.item:hover .line-main { text-decoration: underline; }
 .item small { color: var(--muted); font-size: 0.875rem; }
-.item.voided .line-main { text-decoration: line-through; }
 .group { background: var(--felt); border-radius: var(--r-group); overflow: hidden; margin: 0 0 1rem; }
 .group .list li + li { border-top-color: var(--line); }
 .group-row { display: flex; align-items: center; gap: 0.75rem; min-height: 60px; padding: 0.55rem 0.9rem; color: var(--chalk); text-decoration: none; }
@@ -684,6 +683,10 @@ form > .choice + button.primary { margin-top: 1rem; }
 .form-title { margin: 1rem 0 0.4rem; color: var(--muted); font-size: 0.875rem; }
 .form { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; }
 .result-badge.draw { background: var(--muted); }
+.result-badge.none { background: none; border: 1px solid var(--line-strong); color: var(--muted); }
+.rating-now { margin: 0.25rem 0 0; }
+.rating-now strong { font: 800 1.5rem/1 var(--display); margin-inline: 0.15rem; }
+.group-row .line-main { display: block; overflow-wrap: anywhere; }
 .split { width: 100%; border-collapse: collapse; margin-top: 1rem; }
 .split caption { text-align: left; font-weight: 700; padding-bottom: 0.25rem; }
 .split th, .split td { padding: 0.45rem 0; text-align: right; font-weight: 400; }

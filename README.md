@@ -11,6 +11,8 @@
 
 ## Cronologia tecnica
 
+**Dopo la 0.5.3 · 22 dicembre 2026 (non pubblicato).** Storico con Partite ed Elo in una sola scheda e lo stesso riepilogo delle amichevoli, senza partite scadute o annullate. Vitest 418.
+
 **Versione 0.5.3 · 22 dicembre 2026.** Riunisce le PR #55, #57, #58, #59 e #61 e il contratto allineato di `main`. Aggiornamenti Android discreti ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)); scudetto come sfondo e sul «Gol», nell'app solo Tavoli e Atmosfere, ricerca automatica dei pacchetti ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md), ADR 0023); pacchetto Coro sintetico ([ADR 0025](docs/adr/0025-coro-sintetico.md)); amichevoli legate all'account e revoca delle notifiche all'uscita. Vitest 414. Da provare su telefoni fisici.
 
 **Release 0.5.2 · 22 dicembre 2026.** Temi delle città con il nome della città e cinquanta scudetti originali ([ADR 0023](docs/adr/0023-nomi-e-scudetti-delle-citta.md)); quadri d'arte come sfondo tenue dell'app; Bauhaus ridisegnato. Vitest 321.
