@@ -68,6 +68,14 @@ Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, 
 - **Avviso di aggiornamento** ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)): fondo `--notice-bg`, filetto di legno, una sola azione principale. Dopo «Più tardi» resta il segno sulla scheda Profilo. Mai sopra una partita.
 - **Orologio**: chip da 4 px con testo tabellare.
 
+## Logo
+
+La B di Balilla vista dall'alto: la stecca con la boccola di gesso e due giocatori, uno azzurro e uno corallo, cioè le due squadre. Disegno originale, su fondo panno `#0f5132`.
+
+- Si genera con `npm run icons` (`tools/icons.py`): i file non si ritoccano a mano.
+- **Completo**, con la stecca da bordo a bordo: icone dell'app e della PWA. **Compatto**, senza stecca: testata del sito e favicon da 32 e 48 px. **16 px**: versione allineata ai pixel.
+- **Monocromo**: solo per le icone a tema di Android, colorate dal telefono.
+
 ## Pallottoliere
 
 - Ogni squadra ha un'asta di legno con 10 palline. I gol segnati scivolano a destra nel colore della squadra, quelle libere restano color `--line-strong`.
