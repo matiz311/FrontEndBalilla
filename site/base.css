@@ -51,15 +51,22 @@ p { margin: 0.75rem 0 0; }
 .cta:hover { text-decoration: underline; }
 .quiet { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.4rem 1.2rem; border: 2px solid var(--muted); border-radius: 10px; background: none; color: var(--chalk); font: 700 1rem/1.2 var(--text); text-decoration: none; cursor: pointer; }
 .small { display: block; margin-top: 0.5rem; font-size: 1rem; color: var(--muted); }
+/* What to expect after the tap on Android, next to the button (download.js). */
+.download-help { max-width: 30rem; margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 10px; background: var(--felt-deep); font-size: 1rem; }
+.download-help p { margin: 0; color: var(--chalk); overflow-wrap: anywhere; }
+.download-help ol { margin: 0.5rem 0; padding-left: 1.25rem; }
+.download-help li { margin-top: 0.4rem; }
+.download-help .retry { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.download-help a { display: inline-flex; align-items: center; min-height: 3rem; color: var(--chalk); }
 
 /* Steps: a ruled list; numbered on the pages that are opened from a link. */
 .steps { list-style: none; margin: 1.25rem 0 0; padding: 0; counter-reset: step; }
-.steps li { padding: 0.9rem 0; border-top: 1px solid var(--line); }
-.steps p { margin: 0; color: var(--muted); }
+.steps > li { padding: 0.9rem 0; border-top: 1px solid var(--line); }
+.steps > li > p { margin: 0; color: var(--muted); }
 .steps.numbered { max-width: 44rem; }
-.steps.numbered li { counter-increment: step; position: relative; padding-left: 3.25rem; }
-.steps.numbered li::before { content: counter(step); position: absolute; left: 0.25rem; top: 0.75rem; font: 800 2rem/1 var(--display); color: var(--team-a-text); }
-.steps.numbered li:nth-child(even)::before { color: var(--team-b-text); }
+.steps.numbered > li { counter-increment: step; position: relative; padding-left: 3.25rem; }
+.steps.numbered > li::before { content: counter(step); position: absolute; left: 0.25rem; top: 0.75rem; font: 800 2rem/1 var(--display); color: var(--team-a-text); }
+.steps.numbered > li:nth-child(even)::before { color: var(--team-b-text); }
 
 footer { background: var(--felt-deep); padding-block: 3rem; font-size: 1rem; color: var(--muted); }
 footer a, footer b { color: var(--chalk); }
