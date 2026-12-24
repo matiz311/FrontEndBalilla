@@ -64,6 +64,11 @@ describe('sito vetrina: build', () => {
     expect(home).toContain('Versione 0.5.3, 22 dicembre 2026');
     expect(home).toContain('/releases/download/v0.5.3/balilla-0.5.3.apk');
   });
+  it('ogni pagina con il pulsante di download ha l’aiuto', () => {
+    const withButton = pages.filter(p => readFileSync(join(out, p), 'utf8').includes('data-apk '));
+    expect(withButton.sort()).toEqual(['dispositivo/index.html', 'index.html', 'invito/index.html']);
+    for (const p of withButton) expect(readFileSync(join(out, p), 'utf8'), p).toMatch(/<script src="(\.\.\/)?download\.js" defer>/);
+  });
   it('niente segnapunti, niente codice nella pagina', () => {
     for (const p of pages) {
       const html = readFileSync(join(out, p), 'utf8');
