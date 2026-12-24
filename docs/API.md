@@ -143,7 +143,7 @@ Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz31
 
 - `POST /v1/me/notify` (sessione): `token` di sola lettura (`notify.` + 32 byte). Al massimo 5 per account, il più vecchio lascia il posto.
 - `POST /v1/me/notify/revoke` (sessione): `token` facoltativo, senza revoca tutti; risposta `revoked`.
-- `POST /v1/notify/pending` (senza sessione): `token`; risposta `items` con `matchId`, `expiresAt`, `alias`, `tag`, `score` delle partite tra amici in attesa della firma del titolare. 401 `notify_revoked` se il gettone non vale più. Dal 22/12/2026 anche `tables` (`matchId`, `format`, `expiresAt`, `alias`, `tag`): partite tra amici appena iniziate con il titolare; e `requests`: `alias` e `tag` di chi ha chiesto l'amicizia e attende risposta; il tocco apre `balilla://amici`.
+- `POST /v1/notify/pending` (senza sessione): `token`; risposta `items` con `matchId`, `expiresAt`, `alias`, `tag`, `score` delle partite tra amici in attesa della firma del titolare. 401 `notify_revoked` se il gettone non vale più. Dal 22/12/2026 anche `tables` (`matchId`, `format`, `expiresAt`, `alias`, `tag`): partite tra amici appena iniziate con il titolare; e `requests`: `alias` e `tag` di chi ha chiesto l'amicizia e attende risposta; il tocco apre `balilla://amici`. Per la 0.5.4 anche `invites` (`id`, `matchId`, `format`, `expiresAt`, `alias`, `tag`): inviti ricevuti e in attesa, il tocco apre `balilla://gioca`; e `declined` (`id`, `matchId`, `alias`, `tag`): inviti inviati e rifiutati.
 - L'app Android chiama `pending` da WorkManager ogni 15 minuti con rete e mostra una notifica per ogni partita nuova; il tocco apre `balilla://partita?id=…`.
 
 ### Versione dell'app · estensione candidata
@@ -156,4 +156,4 @@ Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz31
 - `POST /v1/teams`: `id` scelto dall'app (16–64 caratteri), `name` (1–24), `members` (uno o due, ciascuno con `me: true`, oppure `alias` di un amico, oppure `label`; `role` facoltativo). Lo stesso `id` sostituisce nome e componenti. 409 `not_friend`, 404 `team_not_found` se la squadra è di un altro.
 - `POST /v1/teams/remove`: il proprietario elimina, un componente esce; risposta `removed`.
 - `POST /v1/matches/{matchId}/lineup`: `team`, `attackerSlot` (0, 1 o `null`, solo nel doppio), `name`, `teamId`. Per chi gioca in quel lato; nelle partite tra amici il creatore decide per entrambi. 409 `not_your_team`. La risposta e il dettaglio della partita portano `lineups`; anche `GET /v1/me/matches`, mai le viste condivise.
-- `POST /v1/social/sync` aggiunge `data.tables`: `matchId`, `format`, `alias`, `tag`.
+- `POST /v1/social/sync` aggiunge `data.tables`: `matchId`, `format`, `alias`, `tag`; e `data.declined`: `id`, `matchId`, `alias`, `tag`, `team`, `slot` degli inviti rifiutati, finché la partita è aperta e l'invito non viene sostituito.

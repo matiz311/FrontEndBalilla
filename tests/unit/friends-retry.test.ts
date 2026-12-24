@@ -4,7 +4,7 @@ import {createApi} from '../../src/lib/api';
 // @ts-expect-error plain ESM module shared with the development server
 import {createMockBackend} from '../../mock/core.mjs';
 
-it('keeps the initial match duration through seating and signing, and moves alerts from tables to items', async () => {
+function setup() {
   const handle = createMockBackend({contract}) as (r: Request) => Promise<Response>;
   const api = createApi({base: 'https://test.invalid/v1', timeoutMs: 2000,
     fetch: (input, init) => handle(new Request(input, init))});
@@ -15,6 +15,28 @@ it('keeps the initial match duration through seating and signing, and moves aler
     const {challenge} = await api.signupOptions(alias);
     return api.signupVerify(proof(alias, 'webauthn.create', challenge));
   }
+  return {api, proof, register};
+}
+
+it('rings for an invitation and tells the sender when it is declined', async () => {
+  const {api, register} = setup();
+  const {sessionToken: a} = await register('PlayerA'), {sessionToken: b} = await register('PlayerB');
+  const bellA = (await api.notifyCreate(a)).token, bellB = (await api.notifyCreate(b)).token;
+  await api.socialContact(a, 'PlayerB', 'request'); await api.socialContact(b, 'PlayerA', 'accept');
+  const {matchId} = await api.createMatch(a, '1v1', 'testMatchRequest0002');
+  const {id} = await api.socialInvite(a, 'PlayerB', matchId, 'B', 0);
+  expect((await api.notifyPending(bellB)).invites).toMatchObject([{id, matchId, format: '1v1', alias: 'PlayerA'}]);
+  await api.socialAnswer(b, id, 'decline');
+  expect((await api.notifyPending(bellB)).invites).toEqual([]);
+  expect((await api.notifyPending(bellA)).declined).toMatchObject([{id, matchId, alias: 'PlayerB'}]);
+  expect((await api.socialSync(a)).data).toMatchObject({invites: [], declined: [{id, matchId, alias: 'PlayerB', team: 'B', slot: 0}]});
+  await expect(api.socialAnswer(b, id, 'join')).rejects.toMatchObject({status: 404});
+  await api.socialInvite(a, 'PlayerB', matchId, 'B', 0);
+  expect((await api.socialSync(a)).data!.declined).toEqual([]);
+});
+
+it('keeps the initial match duration through seating and signing, and moves alerts from tables to items', async () => {
+  const {api, proof, register} = setup();
   const {sessionToken: a} = await register('PlayerA');
   const {sessionToken: b, accountId} = await register('PlayerB');
   const {token} = await api.notifyCreate(b);

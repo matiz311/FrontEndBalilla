@@ -5,7 +5,7 @@ import {login, remember} from './identity';
 import {session} from '../lib/session';
 import type {Session} from '../lib/types';
 import {startAppUpdates, type UpdaterPlugin} from './updater';
-import {isFriendsLink, parseDeepLink, parseMatchLink} from './deep-link';
+import {isFriendsLink, isPlayLink, parseDeepLink, parseMatchLink} from './deep-link';
 import {startNotifications} from './notify';
 import {navigate, tokens, visit} from '../lib/router';
 
@@ -51,6 +51,7 @@ function openDeepLinks(): void {
     const matchId = url ? parseMatchLink(url) : null;
     if (matchId) { navigate({name: 'match', matchId}); return; }
     if (url && isFriendsLink(url)) { navigate({name: 'friends'}); return; }
+    if (url && isPlayLink(url)) { navigate({name: 'play'}); return; }
     const link = url ? parseDeepLink(url) : null;
     if (!link) return;
     tokens[link.kind].set(link.token);

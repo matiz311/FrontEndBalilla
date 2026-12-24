@@ -57,6 +57,8 @@ describe('avvisi', () => {
       contacts: [{alias: 'Mario Rossi', tag: 7, relation: 'incoming', ratingMilli: null}, {alias: 'Sara', tag: 1, relation: 'outgoing', ratingMilli: null}],
       invites: [], tables: [{matchId: 'm1', format: '1v1', alias: 'Ada', tag: 2}]});
     expect(list.map(a => a.key)).toEqual(['tab:m1', 'req:Mario Rossi#0007']);
+    expect(alertsOf({contacts: [], invites: [], declined: [{id: 'i1', matchId: 'm2', alias: 'Sara', tag: 1, team: 'B', slot: 0}]}))
+      .toEqual([{key: 'dec:i1', kind: 'declined', who: 'Sara', matchId: 'm2'}]);
     expect(alertsOf({contacts: [], invites: []})).toEqual([]);           // older service: no tables
   });
 });

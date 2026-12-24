@@ -929,7 +929,9 @@
       "response": [
         "items",
         "requests",
-        "tables"
+        "tables",
+        "invites",
+        "declined"
       ]
     }
   ]
