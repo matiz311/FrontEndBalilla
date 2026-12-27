@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useState} from 'preact/hooks';
-import {api} from '../lib/api';
+import {api, ApiError} from '../lib/api';
 import {authed, useResource} from '../lib/hooks';
 import {useCritical} from '../lib/critical';
 import {dateTime, elo, remaining} from '../lib/format';
@@ -573,8 +573,9 @@ export function FriendInbox() {
   );
 }
 
+const ANSWER_POLL_MS = 8_000;
 export function DirectInvites({match, free, now, onSeated}: {match: MatchDetail; free: Seat[]; now: number; onSeated?: (status: string) => void}) {
-  const {contacts, invites} = useStore(social);
+  const {contacts, invites, declined = []} = useStore(social);
   const [show, toggle] = useState(() =>
     invites.some((i) => i.matchId === match.matchId && i.direction === 'sent' && i.expiresAt > now),
   );
@@ -583,6 +584,14 @@ export function DirectInvites({match, free, now, onSeated}: {match: MatchDetail;
     toggle(true);
   });
   const sent = invites.filter((i) => i.direction === 'sent' && i.matchId === match.matchId && i.expiresAt > now);
+  // Waiting for an answer: the invitation can be declined, and nothing else on this screen would say so.
+  const waiting = sent.length > 0;
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => { if (!document.hidden && navigator.onLine) void syncSocial(true).catch(() => undefined); }, ANSWER_POLL_MS);
+    return () => clearInterval(timer);
+  }, [waiting]);
+  const refused = declined.filter(d => d.matchId === match.matchId && !sent.some(i => i.alias === d.alias && i.tag === d.tag));
   const options = contacts.filter(
     (c) =>
       c.relation === 'friend' &&
@@ -616,7 +625,8 @@ export function DirectInvites({match, free, now, onSeated}: {match: MatchDetail;
     onSeated?.(r.status);
   });
   const revoke = useAction(async (id: string) => {
-    await authed((t) => api.socialAnswer(t, id, 'revoke'));
+    try { await authed((t) => api.socialAnswer(t, id, 'revoke')); }
+    catch (e) { if (!(e instanceof ApiError && e.code === 'pairing_unavailable')) throw e; }   // answered meanwhile: the list says how
     staleSocial();
     await syncSocial(true);
   });
@@ -625,6 +635,7 @@ export function DirectInvites({match, free, now, onSeated}: {match: MatchDetail;
       <Busy busy={refresh.busy} onClick={() => refresh.run()}>
         {show ? 'Aggiorna amici' : 'Gioca con gli amici, senza QR'}
       </Busy>
+      {refused.map(d => <p key={d.id} class="notice" role="status">{d.alias} ha rifiutato l’invito.</p>)}
       <Message error={refresh.error ?? seatNow.error ?? send.error ?? revoke.error} />
       {show && (
         <div>

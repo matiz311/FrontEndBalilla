@@ -4,7 +4,7 @@ import type {SocialList} from './types';
 
 // What deserves a notice inside the app (ADR 0019): a friend request, a match just started with me, an invitation. Each
 // is announced once per phone; what is still waiting stays visible in its own screen.
-export interface Alert {key: string; kind: 'request' | 'table' | 'invite'; who: string; matchId?: string; format?: '1v1' | '2v2'}
+export interface Alert {key: string; kind: 'request' | 'table' | 'invite' | 'declined'; who: string; matchId?: string; format?: '1v1' | '2v2'}
 
 /** Keys shared with the Android background check (NotifyWorker.java), so the same fact never rings twice. */
 export function alertsOf(list: SocialList): Alert[] {
@@ -12,6 +12,7 @@ export function alertsOf(list: SocialList): Alert[] {
     ...(list.tables ?? []).map((t): Alert => ({key: 'tab:' + t.matchId, kind: 'table', who: t.alias ?? 'Un amico', matchId: t.matchId, format: t.format})),
     ...list.contacts.filter(c => c.relation === 'incoming').map((c): Alert => ({key: 'req:' + handle(c.alias, c.tag), kind: 'request', who: handle(c.alias, c.tag)})),
     ...list.invites.filter(i => i.direction === 'received').map((i): Alert => ({key: 'inv:' + i.id, kind: 'invite', who: i.alias, matchId: i.matchId, format: i.format})),
+    ...(list.declined ?? []).map((d): Alert => ({key: 'dec:' + d.id, kind: 'declined', who: d.alias, matchId: d.matchId})),
   ];
 }
 const KEY = 'balilla.alerts.';

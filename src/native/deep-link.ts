@@ -13,6 +13,9 @@ export interface DeepLink {kind: TokenKind; route: 'invite' | 'device' | 'shared
 /** balilla://amici, from a notification of a friend request. */
 export const isFriendsLink = (url: string) => /^balilla:\/\/amici\/?$/i.test(url.trim());
 
+/** balilla://gioca, from a notification of an invitation to a match. */
+export const isPlayLink = (url: string) => /^balilla:\/\/gioca\/?$/i.test(url.trim());
+
 /** balilla://partita?id=<matchId>, from a notification of a friends' match to confirm. */
 export function parseMatchLink(url: string): string | null {
   const m = /^balilla:\/\/partita\/?\?(.*)$/i.exec(url.trim());

@@ -104,6 +104,35 @@ test('partita tra amici: il creatore mette l’amico al tavolo, segna e firma; l
   expect(contractViolations).toEqual([]);
 });
 
+test('invito rifiutato: chi ha invitato lo vede subito e può invitare di nuovo', async ({browser}) => {
+  const [a, b] = await Promise.all([device(browser), device(browser)]);
+  const nameA = alias('Capo'), nameB = alias('Amico');
+  await signup(a, nameA); await signup(b, nameB);
+  await friends(a, b, nameA);
+  await createMatch(a, '1v1');
+  await btn(a, 'Gioca con gli amici, senza QR').click();
+  const invite = async () => {
+    const pick = a.getByLabel(/Amico per B/);
+    await pick.selectOption((await pick.locator('option', {hasText: nameB}).getAttribute('value'))!);
+    await btn(a, 'Oppure manda un invito da accettare').click();
+    await expect(a.getByText(`Invito inviato a ${nameB}`)).toBeVisible();
+  };
+  await invite();
+  await b.getByRole('link', {name: 'Gioca'}).click();
+  await btn(b, 'Controlla inviti').click();
+  await btn(b, 'Rifiuta invito').click();
+  await expect(btn(b, 'Rifiuta invito')).toBeHidden();
+  // Without touching anything on the sender's phone.
+  await expect(a.getByText(`${nameB} ha rifiutato l’invito.`)).toBeVisible({timeout: 15_000});
+  await expect(a.getByText(/scaduto/)).toHaveCount(0);
+  await invite();
+  await expect(a.getByText(`${nameB} ha rifiutato l’invito.`)).toBeHidden();
+  await btn(b, 'Controlla inviti').click();
+  await btn(b, 'Entra senza QR').click();
+  await expect(a.getByRole('heading', {name: 'Segnapunti'})).toBeVisible(SYNC);
+  expect(contractViolations).toEqual([]);
+});
+
 async function friends(a: Page, b: Page, nameA: string) {
   await b.getByRole('link', {name: /^Amici/}).click();
   await b.getByLabel('Cerca un giocatore').fill(nameA);

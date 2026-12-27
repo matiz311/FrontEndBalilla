@@ -47,7 +47,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
   const db = {
     accounts: new Map(), credentials: new Map(), sessions: new Map(), challenges: new Map(),
     recovery: new Map(), matches: new Map(), requests: new Map(), pairings: new Map(), shares: new Map(),
-    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0, friendly: new Map(), notify: new Map(), teams: new Map(),
+    transfers: new Map(), events: [], seq: 0, links: new Map(), blocks: new Set(), socialRev: 0, friendly: new Map(), notify: new Map(), teams: new Map(), seats: new Map(),
   };
 
   // ---- helpers -------------------------------------------------------------------------------------------------
@@ -268,6 +268,17 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
     for (const k of ['photo', 'cover']) if (card[k] && (card[k].length > 13800 || !/^UklGR/.test(card[k]))) bad();
   }
   const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+  // Named invitations of matches still forming; a declined one stays until the sender replaces or revokes it.
+  function seatsOf(accountId) {
+    const live = [...db.seats.values()].filter(s => s.expiresAt > now() && ['invited', 'paired'].includes(refresh(db.matches.get(s.matchId)).status));
+    const view = s => { const peer = s.sender === accountId ? s.recipient : s.sender;
+      return {id: s.id, matchId: s.matchId, team: s.team, slot: s.slot, alias: alias(peer), tag: tagOf(peer)}; };
+    return {
+      invites: live.filter(s => !s.declined && [s.sender, s.recipient].includes(accountId))
+        .map(s => ({...view(s), expiresAt: s.expiresAt, format: db.matches.get(s.matchId).format, direction: s.sender === accountId ? 'sent' : 'received'})),
+      declined: live.filter(s => s.declined && s.sender === accountId).map(view),
+    };
+  }
   function socialState(accountId) {
     const contacts = [];
     for (const l of db.links.values()) {
@@ -281,8 +292,8 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       contacts.push({alias: peer.alias, tag: peer.tag, relation: 'blocked', ratingMilli: null});
     }
     contacts.sort((x, y) => x.alias.localeCompare(y.alias));
-    const tables = tablesOf(accountId);
-    return {revision: `mock-${db.socialRev}-${tables.map(t => t.matchId).join()}`, data: {contacts, invites: [], tables}};
+    const tables = tablesOf(accountId), {invites, declined} = seatsOf(accountId);
+    return {revision: `mock-${db.socialRev}-${[...tables, ...invites].map(t => t.matchId).join()}`, data: {contacts, invites, declined, tables}};
   }
 
   // ---- operations -----------------------------------------------------------------------------------------------
@@ -337,7 +348,7 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       return {alias: display, tag, aliasChangedAt: a.aliasChangedAt, nextAliasChangeAt: a.aliasChangedAt + ALIAS_CHANGE_MS};
     },
 
-    // ---- player cards and contacts (ADR 0025, 0026): the rules the app relies on, no invitations ----------------
+    // ---- player cards, contacts and named invitations (ADR 0025, 0026, 0028): the rules the app relies on --------
     socialSync: (req, {accountId}) => socialState(accountId),
     socialContact(req, {accountId, body}) {
       const other = findHandle(body.alias).id;
@@ -377,8 +388,31 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       Object.assign(a, {card: body.card, visibility: body.visibility, revision: id()});
       return {revision: a.revision};
     },
-    socialAnswer: () => fail(503, 'service_unavailable'),
-    socialInvite: () => fail(503, 'service_unavailable'),
+    socialInvite(req, {accountId, body}) {
+      const friend = findHandle(body.alias).id, {matchId, team, slot} = body, m = db.matches.get(matchId);
+      if (!m || m.participants[0].playerId !== accountId) fail(404, 'match_not_found');
+      refresh(m);
+      const held = [...db.seats.values()].filter(s => s.matchId === matchId && (s.recipient === friend || (s.team === team && s.slot === slot)));
+      if (!db.links.get(pairKey(accountId, friend))?.accepted || !['invited', 'paired'].includes(m.status)
+        || m.participants.some(p => p.playerId === friend || (p.team === team && p.slot === slot)) || held.some(s => !s.declined && s.recipient === friend)) fail(409, 'state_conflict');
+      for (const s of held) db.seats.delete(s.id);
+      const seat = {id: crypto.randomUUID(), matchId, sender: accountId, recipient: friend, team, slot, expiresAt: Math.min(now() + 600_000, m.expiresAt), declined: false};
+      db.seats.set(seat.id, seat); db.socialRev++;
+      return {id: seat.id, expiresAt: seat.expiresAt};
+    },
+    socialAnswer(req, {accountId, body}) {
+      const s = db.seats.get(body.id), m = s && refresh(db.matches.get(s.matchId)), revoke = body.action === 'revoke';
+      if (!s || (revoke ? s.sender : s.recipient) !== accountId || (!revoke && (s.declined || s.expiresAt <= now()))) fail(404, 'pairing_unavailable');
+      db.socialRev++;
+      if (body.action === 'decline') { s.declined = true; return {seat: null}; }
+      db.seats.delete(s.id);
+      if (revoke) return {seat: null};
+      if (!['invited', 'paired'].includes(m.status)) fail(404, 'pairing_unavailable');
+      m.participants.push({playerId: accountId, team: s.team, slot: s.slot});
+      m.status = m.participants.length === seats(m.format) ? 'pending' : 'paired';
+      if (m.status === 'pending') m.expiresAt = now() + INACTIVITY_MS;
+      return {seat: {matchId: m.matchId, team: s.team, slot: s.slot, status: m.status}};
+    },
     // ADR 0027: the creator seats a friend directly; the match becomes a friends' match.
     socialSeat(req, {accountId, body}) {
       const friend = findHandle(body.alias).id, {matchId, team, slot} = body;
@@ -414,7 +448,10 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
           score: proposalOf(db.matches.get(m.matchId)).score}));
       const requests = [...db.links.values()].filter(l => !l.accepted && l.recipient === accountId).map(l => ({alias: alias(l.sender), tag: tagOf(l.sender)}));
       const tables = tablesOf(accountId).map(t => ({...t, expiresAt: db.matches.get(t.matchId).expiresAt}));
-      return {items: items.slice(0, 20), requests: requests.slice(0, 20), tables: tables.slice(0, 10)};
+      const {invites, declined} = seatsOf(accountId);
+      return {items: items.slice(0, 20), requests: requests.slice(0, 20), tables: tables.slice(0, 10),
+        invites: invites.filter(i => i.direction === 'received').map(({id, matchId, format, expiresAt, alias, tag}) => ({id, matchId, format, expiresAt, alias, tag})),
+        declined: declined.map(({id, matchId, alias, tag}) => ({id, matchId, alias, tag}))};
     },
     listTeams(req, {accountId}) {
       const rec = list => ({played: list.length, won: list.filter(Boolean).length});
