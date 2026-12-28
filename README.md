@@ -7,11 +7,12 @@
 - `src/`, `android/` e `contract/` contengono l'app e il contratto pubblico. Il telefono del creatore distribuisce i gol ai partecipanti. Il servizio verifica le firme e calcola l'Elo. Nel doppio tutti e quattro dichiarano il risultato e almeno tre punteggi devono coincidere.
 - `site/` e `tools/site-build.mjs` generano la vetrina su GitHub Pages. Il download segue la release pubblicata.
 - `release/app` pubblica gli APK. Il ramo `packs` distribuisce il catalogo dei temi indipendentemente dall'APK.
+- `npm run icons` (`tools/icons.py`, richiede Pillow) genera il logo: icone Android e PWA, schermata di avvio, `favicon.ico` e testata del sito. Regole in [DESIGN.md](DESIGN.md).
 - La versione installabile è quella di [GitHub Releases](https://github.com/matiz311/FrontEndBalilla/releases/latest). Le modifiche di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
 
 ## Cronologia tecnica
 
-**Dopo la 0.5.3 · 22 dicembre 2026 (non pubblicato).** Storico con Partite ed Elo in una sola scheda e lo stesso riepilogo delle amichevoli, senza partite scadute o annullate. Notifica del telefono per gli inviti e avviso a chi ha invitato quando l'amico rifiuta: serve il servizio aggiornato. Vitest 420.
+**Versione 0.5.4 · 28 dicembre 2026.** Riunisce le PR #65 e #68 e il nuovo logo di `main` (PR #69). Storico con Partite ed Elo in una sola scheda e lo stesso riepilogo delle amichevoli, senza partite scadute o annullate. Notifica del telefono per gli inviti e avviso a chi ha invitato quando l'amico rifiuta, con il servizio già aggiornato. Vitest 436. Da provare su telefoni fisici.
 
 **Versione 0.5.3 · 22 dicembre 2026.** Riunisce le PR #55, #57, #58, #59 e #61 e il contratto allineato di `main`. Aggiornamenti Android discreti ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)); scudetto come sfondo e sul «Gol», nell'app solo Tavoli e Atmosfere, ricerca automatica dei pacchetti ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md), ADR 0023); pacchetto Coro sintetico ([ADR 0025](docs/adr/0025-coro-sintetico.md)); amichevoli legate all'account e revoca delle notifiche all'uscita. Vitest 414. Da provare su telefoni fisici.
 
@@ -43,7 +44,7 @@ Applicazione per il calcio balilla. Dalla 0.2.0 è un'**app Android** costruita 
 
 ## Sito vetrina
 
-[matiz311.github.io/FrontEndBalilla](https://matiz311.github.io/FrontEndBalilla/) presenta l'app, il suo funzionamento, l'installazione e le ultime note di rilascio, e offre il download dell'APK più recente. Il sito vive sul ramo `main` (`site/`, `tools/site-build.mjs`, workflow Site) ed è pubblicato con GitHub Actions; dopo ogni release il workflow Publish lo ricostruisce con le note e l'APK della nuova versione.
+[matiz311.github.io/FrontEndBalilla](https://matiz311.github.io/FrontEndBalilla/) presenta l'app, il suo funzionamento, le partite di oggi, la classifica, l'installazione e la novità dell'ultima versione, e offre il download dell'APK più recente, con un aiuto dopo il tocco su Android. Dal 24 dicembre 2026 è disegnato sugli omini del calcio balilla: chi lo visita sceglie tra sei tavoli dell'app e i colori cambiano in tutte le pagine. Regole in [DESIGN.md](DESIGN.md#sito-vetrina). Il sito vive sul ramo `main` (`site/`, `tools/site-build.mjs`, workflow Site) ed è pubblicato con GitHub Actions; dopo ogni release il workflow Publish lo ricostruisce con le note e l'APK della nuova versione.
 
 ## App Android — 0.3.1 al 20 dicembre 2026
 

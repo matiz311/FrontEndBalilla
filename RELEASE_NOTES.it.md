@@ -4,6 +4,18 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.4 — 28 dicembre 2026
+
+**Inviti che si fanno sentire e uno Storico più chiaro.**
+
+- Quando un amico ti invita a una partita arriva la notifica del telefono, non solo l'avviso nell'app.
+- Se un amico rifiuta il tuo invito lo vedi subito e puoi invitarne un altro.
+- Lo Storico ha una scheda sola: in alto come stai andando e il tuo Elo, sotto le partite con il risultato dal tuo lato.
+- Le partite scadute e annullate non compaiono più.
+- Balilla ha un nuovo logo.
+
+**Distribuzione:** GitHub Release v0.5.4, aggiornamento facoltativo dall'app.
+
 ## 0.5.3 — 22 dicembre 2026
 
 **La tua città scende in campo e lo Shop si riempie di temi.**

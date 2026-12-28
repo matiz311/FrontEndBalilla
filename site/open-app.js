@@ -15,16 +15,6 @@
   body.classList.toggle('android', android);
   body.classList.toggle('no-app', noApp);
 
-  // Latest APK from the public GitHub API; without it the links keep the version the page was built with.
-  fetch('https://api.github.com/repos/matiz311/FrontEndBalilla/releases/latest', {headers: {Accept: 'application/vnd.github+json'}})
-    .then(r => r.ok ? r.json() : null).then(release => {
-      const apk = release && (release.assets || []).find(a => /\.apk$/.test(a.name));
-      if (!apk || !/^https:\/\/github\.com\/matiz311\/FrontEndBalilla\/releases\/download\//.test(apk.browser_download_url)) return;
-      const version = String(release.tag_name || '').replace(/^v/, '');
-      document.querySelectorAll('[data-apk]').forEach(a => { a.href = apk.browser_download_url; });
-      document.querySelectorAll('[data-apk-meta]').forEach(e => { e.textContent = `Versione ${version}, ${(apk.size / 1048576).toFixed(1).replace('.', ',')} MB, gratis`; });
-    }).catch(() => {});
-
   if (!token) return;
   const deep = `balilla://${host}?t=${encodeURIComponent(token)}`;
   const fallback = `${location.origin}${location.pathname}?app=0#${token}`;
