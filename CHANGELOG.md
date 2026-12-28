@@ -9,6 +9,20 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-28
+
+### Correzioni
+- **Storico:** «Partite» ed «Elo» mostravano le stesse partite e diventano una scheda sola. In alto «Come stai andando», come nelle amichevoli, con l'Elo attuale e la variazione delle ultime dieci; ogni partita riporta esito, risultato dal tuo lato e variazione di Elo. Le partite scadute e annullate non compaiono più nell'app, nemmeno in Gioca e nello storico condiviso: restano solo nel database.
+- **Inviti a una partita:** ora arriva anche la notifica del telefono. Prima il controllo in background riguardava solo amicizie, partite iniziate e conferme.
+- **Invito rifiutato:** chi ha invitato lo vede nella partita, negli avvisi dell'app e con una notifica, e può invitare di nuovo. Prima l'invito restava in attesa e toccandolo risultava scaduto.
+- **Notifiche:** inviti e partite iniziate compaiono sopra le altre app; icona leggibile nella barra di stato.
+- **Logo:** la B con la stecca e due giocatori, su icona dell'app, icone a tema e schermata di avvio. Regole in [DESIGN.md](DESIGN.md).
+
+### Limiti e verifica
+- Con l'app chiusa le notifiche possono tardare 15 minuti o più, mentre un invito scade dopo 10 (ADR 0028 di BackendBalilla).
+- Su alcuni telefoni la vecchia icona può restare nella schermata Home fino al riavvio.
+- Test unitari e flussi sul mock; da provare su telefoni fisici, in particolare notifiche e rifiuto di un invito.
+
 ## [0.5.3] - 2026-12-22
 
 ### Correzioni

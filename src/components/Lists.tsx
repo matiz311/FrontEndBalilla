@@ -20,10 +20,10 @@ export function MatchLine({m, link}: {m: MatchSummary | SharedMatch; link?: bool
 
 export function HistoryLine({h}: {h: HistoryItem}) {
   return (
-    <div class={h.voided ? 'item voided' : 'item'}>
+    <div class="item">
       <span class="line-main">{names(h.participants, 'A')} <strong>{h.score ? scoreText(h.score) : '—'}</strong> {names(h.participants, 'B')}</span>
       <small>
-        {dateTime(h.decidedAt)}, {teamLabel(h.team)}<br />{h.voided ? 'Annullata, Elo non applicato' : <>Elo {elo(h.beforeMilli)} → {elo(h.afterMilli)} (<span class={h.deltaMilli < 0 ? 'delta-down' : 'delta-up'}>{eloDelta(h.deltaMilli)}</span>)</>}
+        {dateTime(h.decidedAt)}, {teamLabel(h.team)}<br />Elo {elo(h.beforeMilli)} → {elo(h.afterMilli)} (<span class={h.deltaMilli < 0 ? 'delta-down' : 'delta-up'}>{eloDelta(h.deltaMilli)}</span>)
       </small>
     </div>
   );

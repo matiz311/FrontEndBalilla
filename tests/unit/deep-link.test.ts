@@ -30,6 +30,13 @@ describe('link di una notifica (partita da confermare)', () => {
   });
 });
 
+describe('link di una notifica (invito)', () => {
+  it('riconosce balilla://gioca', async () => {
+    const {isPlayLink} = await import('../../src/native/deep-link');
+    expect(['balilla://gioca', 'balilla://gioca/', 'balilla://gioca?x=1', 'https://x/gioca'].map(isPlayLink)).toEqual([true, true, false, false]);
+  });
+});
+
 describe('link di una notifica (richiesta di amicizia)', () => {
   it('riconosce balilla://amici', async () => {
     const {isFriendsLink} = await import('../../src/native/deep-link');

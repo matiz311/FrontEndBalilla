@@ -4,6 +4,7 @@ import {useStore} from '../lib/store';
 import {tokens} from '../lib/router';
 import type {HistoryItem, LeaderboardItem, SharedView} from '../lib/types';
 import {Message, Screen} from '../components/ui';
+import {counted} from '../lib/training';
 import {HistoryLine, LeaderboardTable, MatchLine, MoreButton} from '../components/Lists';
 
 /** Read-only projection opened from a link, without an account: GET /v1/shared with the share bearer. */
@@ -43,7 +44,7 @@ export function Shared() {
       {loading && !view && <p role="status">Caricamento…</p>}
       {view?.scope === 'match' && (view.match ? <div class="panel"><MatchLine m={view.match} /></div> : <p>Partita non disponibile.</p>)}
       {view?.scope === 'history' && (
-        <div class="panel"><ul class="list">{(items as HistoryItem[]).map(h => <li key={h.eventSeq}><HistoryLine h={h} /></li>)}</ul></div>
+        <div class="panel"><ul class="list">{(items as HistoryItem[]).filter(counted).map(h => <li key={h.eventSeq}><HistoryLine h={h} /></li>)}</ul></div>
       )}
       {view?.scope === 'leaderboard' && <div class="panel"><LeaderboardTable items={items as LeaderboardItem[]} /></div>}
       {view && view.scope !== 'match' && <MoreButton done={!cursor} loading={loading} onMore={() => load(cursor)} />}

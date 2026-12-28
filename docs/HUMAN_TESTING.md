@@ -28,13 +28,15 @@ Per ogni prova annotare modello, versione di sistema e browser, modalità (brows
 | 9 | Contestazione | Qualsiasi | Su una partita in corso porta ad «Annullata». Su un risultato confermato porta a «Risultato annullato» e storico e classifica si aggiornano |
 | 10 | Risposta persa | A1 | Modalità aereo subito dopo «Firma e invia», poi rete di nuovo attiva e «Aggiorna»: nessuna seconda richiesta di firma se la dichiarazione è registrata |
 | 11 | Rete instabile | A2, I2 | Senza rete compare il banner «Sei offline» e le azioni mostrano un errore di connessione senza perdere il modulo. Al ritorno della rete «Aggiorna» riprende |
-| 12 | Storico e classifica | A1, I1 | «Carica altri» funziona. Le partite annullate sono barrate |
+| 12 | Storico e classifica | A1, I1 | «Carica altri» funziona. Le partite scadute e annullate non compaiono e non contano nel riepilogo |
 | 13 | Condivisione | A1 → I1 senza accesso | Il link si apre senza account. Dopo la revoca dal Profilo mostra «Link non disponibile» |
 | 14 | Recupero | I1 | Con il codice si crea una nuova passkey e compare un nuovo codice. Il vecchio dispositivo torna all'accesso |
 | 15 | Secondo dispositivo | A2 ↔ I2, in entrambi i sensi | QR dal Profilo, passkey creata sul nuovo, impronte identiche sui due schermi, approvazione, conferma. Il nuovo accede allo stesso alias e il vecchio continua ad accedere. Provare anche l'annullamento e la scadenza dopo 5 minuti |
 | 16 | Aggiornamento | A2, I2 | Dopo un nuovo deploy: banner «Aggiornamento disponibile» al ritorno in primo piano o con «Controlla aggiornamenti». «Più tardi» lo nasconde. «Aggiorna ora» ricarica una volta e mostra la nuova versione. Serve un nuovo accesso |
 | 17 | Aggiornamento differito | A2 | Con un QR di invito aperto, «Aggiorna ora» rimanda l'aggiornamento al termine. Uscendo dalla partita l'app si aggiorna |
 | 17b | Aggiornamento Android ([ADR 0024](adr/0024-aggiornamenti-discreti.md)) | A1, dalla 0.5.3 a una versione successiva | L'avviso compare senza finestre di Android. In partita o amichevole non compare nulla. «Aggiorna ora» apre l'installazione; Play Protect può analizzare l'app. Annullando, la richiesta non torna da sola. Senza toccare l'app per un minuto su Gioca, l'installazione parte |
+| 17c | Notifica di un invito | Due telefoni Android, notifiche attive | Con l'app appena chiusa sul secondo telefono, il primo lo invita: la notifica arriva al controllo successivo (dopo 1, 3, 6 o 10 minuti) e il tocco apre Gioca. Con il risparmio energetico può tardare |
+| 17d | Invito rifiutato | Due telefoni Android | Chi rifiuta chiude l'invito; chi ha invitato legge «ha rifiutato l'invito» entro pochi secondi, senza toccare nulla, e può invitare di nuovo |
 | 18 | Rollback | A2, I2 | Dopo il rollback del deploy compare «Versione ripristinata disponibile» e l'app torna alla versione precedente senza reinstallazione |
 | 19 | Accessibilità | A1 con TalkBack, I1 con VoiceOver | Titoli, stati e pulsanti letti correttamente, ordine di navigazione logico, messaggi di errore annunciati. Con testo ingrandito al 200% nessun contenuto tagliato |
 | 20 | Link diretti e indietro | A2, I2 | I link di invito, dispositivo e condivisione aprono l'app installata o il browser in modo coerente. Il tasto Indietro non riapre i token rimossi dall'indirizzo |
