@@ -31,6 +31,7 @@ In caso di conflitto Git tra due PR si tengono tutte le righe.
 |---|---|---|---|---|---|
 | 2026-12-22 | Claude Code (cloud) | Introdurre questo registro, su richiesta del proprietario | API di GitHub tramite `gh` | Nessuna usata. everything-claude-code, Ponytail, Graphify, Playwright MCP: solo verifica della versione | Lettura di file e PR aperte, apertura della PR |
 | 2026-12-24 | Claude Code (cloud) | Nuovo logo e nuovo sito vetrina (PR #69 e #70), riordino delle PR | API di GitHub tramite `gh`; Playwright e axe-core in locale; `aapt2` da Google Maven; tela di design di Claude per le bozze, con soli testi pubblici e dati inventati | everything-claude-code: sola lettura di `verification-loop` e `frontend-patterns` | Disegni originali, nessun codice esterno copiato |
+| 2026-12-28 | Claude Code (cloud) | Storico, notifiche degli inviti e versione 0.5.4 (PR #65 e #68 e PR della 0.5.4) | API di GitHub tramite `gh`; Playwright e axe-core in locale; connettore Cloudflare per la verifica del servizio | everything-claude-code: sola lettura delle linee guida | Nessun codice esterno copiato |
 
 Git, editor e shell non contano come strumenti esterni. Le librerie del progetto restano nei file delle dipendenze.
 
