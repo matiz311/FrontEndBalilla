@@ -68,6 +68,14 @@ Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, 
 - **Avviso di aggiornamento** ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)): fondo `--notice-bg`, filetto di legno, una sola azione principale. Dopo «Più tardi» resta il segno sulla scheda Profilo. Mai sopra una partita.
 - **Orologio**: chip da 4 px con testo tabellare.
 
+## Logo
+
+La B di Balilla vista dall'alto: la stecca con la boccola di gesso e due giocatori, uno azzurro e uno corallo, cioè le due squadre. Disegno originale, su fondo panno `#0f5132`.
+
+- Si genera con `npm run icons` (`tools/icons.py`): i file non si ritoccano a mano.
+- **Completo**, con la stecca da bordo a bordo: icone dell'app e della PWA. **Compatto**, senza stecca: testata del sito e favicon da 32 e 48 px. **16 px**: versione allineata ai pixel.
+- **Monocromo**: solo per le icone a tema di Android, colorate dal telefono.
+
 ## Pallottoliere
 
 - Ogni squadra ha un'asta di legno con 10 palline. I gol segnati scivolano a destra nel colore della squadra, quelle libere restano color `--line-strong`.
@@ -79,6 +87,15 @@ Un solo tema: il panno è l'identità, non una modalità scura. Mai fondo nero, 
 ### Segnapunti a due lati
 
 Quando un solo telefono segna per il tavolo ([ADR 0019](docs/adr/0019-segnapunti-a-due-lati-squadre-allenamento.md)): due metà identiche per misura e peso, «Gol» sui bordi esterni nel colore della squadra, numeri e aste verso il centro, comandi comuni nella striscia di mezzo. A partita vinta i due «Gol» lasciano il posto a una sola azione.
+
+## Sito vetrina
+
+Decisioni del proprietario del 24/12/2026. Vale per `site/`.
+
+- Il protagonista sono gli **omini** sulla stecca, con lo stesso disegno in apertura e in «Come si gioca». **Niente segnapunti né pallottoliere** sul sito: solo i risultati finali del giorno e la classifica, dalla bacheca pubblica.
+- «Scegli il tavolo» ricolora tutte le pagine con sei temi dell'app. I token hanno nomi e valori di `src/lib/theme.ts`: `tests/unit/site.test.ts` li confronta e controlla il contrasto.
+- Le stecche scorrono solo con il mouse o con il dito, mai da sole; ferme con «Riduci animazioni».
+- Titoli in Big Shoulders Display 800, testo in Atkinson Hyperlegible. Script e stili solo in file: la CSP non ammette codice nella pagina.
 
 ## Scheda e temi
 
