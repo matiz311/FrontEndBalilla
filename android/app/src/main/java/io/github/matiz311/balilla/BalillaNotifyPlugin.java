@@ -29,8 +29,8 @@ import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Notifications with the app closed, without third-party services (BackendBalilla ADR 0028): WorkManager checks every
- * 15 minutes, with network, whether friends' matches wait for this player's signature. The token only allows that read.
+ * Notifications with the app closed (BackendBalilla ADR 0028): WorkManager checks every 15 minutes, with network, whether
+ * something waits for this player. The token only allows that read. PushService runs the same check at once.
  */
 @CapacitorPlugin(name = "BalillaNotify", permissions = {
     @Permission(alias = "notifications", strings = {Manifest.permission.POST_NOTIFICATIONS})
@@ -41,6 +41,15 @@ public final class BalillaNotifyPlugin extends Plugin {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
+    @Override
+    public void load() { PushService.start(getContext()); }
+
+    @Override
+    protected void handleOnResume() { PushService.onScreen = true; }
+
+    @Override
+    protected void handleOnPause() { PushService.onScreen = false; }
+
     @PluginMethod
     public void enable(PluginCall call) {
         String token = call.getString("token"), url = call.getString("url");
@@ -50,6 +59,7 @@ public final class BalillaNotifyPlugin extends Plugin {
         }
         prefs(getContext()).edit().putString("token", token).putString("url", url).apply();
         schedule(getContext());
+        PushService.start(getContext());
         if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notifications") != PermissionState.GRANTED) {
             requestPermissionForAlias("notifications", call, "permissionDone");
         } else {
@@ -65,6 +75,7 @@ public final class BalillaNotifyPlugin extends Plugin {
         prefs(getContext()).edit().clear().apply();
         WorkManager.getInstance(getContext()).cancelUniqueWork(WORK);
         WorkManager.getInstance(getContext()).cancelAllWorkByTag(WORK);
+        PushService.stop(getContext());
         call.resolve(state());
     }
 

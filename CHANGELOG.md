@@ -9,6 +9,9 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+### Correzioni
+- **Notifiche immediate:** predisposto l'avviso con Firebase per inviti, rifiuti, partite iniziate, amicizie e conferme ([ADR 0027](docs/adr/0027-avviso-immediato.md)). Spento finché mancano la configurazione e il servizio aggiornato.
+
 ## [0.5.4] - 2026-12-28
 
 ### Correzioni

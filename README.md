@@ -12,6 +12,8 @@
 
 ## Cronologia tecnica
 
+**Avviso immediato · 29 dicembre 2026 (candidato, spento).** Firebase sveglia il telefono, che esegue il controllo delle notifiche già esistente ([ADR 0027](docs/adr/0027-avviso-immediato.md)). Richiede `google-services.json` e BackendBalilla con la migrazione 0021. Da provare su telefoni fisici.
+
 **Versione 0.5.4 · 28 dicembre 2026.** Riunisce le PR #65 e #68 e il nuovo logo di `main` (PR #69). Storico con Partite ed Elo in una sola scheda e lo stesso riepilogo delle amichevoli, senza partite scadute o annullate. Notifica del telefono per gli inviti e avviso a chi ha invitato quando l'amico rifiuta, con il servizio già aggiornato. Vitest 436. Da provare su telefoni fisici.
 
 **Versione 0.5.3 · 22 dicembre 2026.** Riunisce le PR #55, #57, #58, #59 e #61 e il contratto allineato di `main`. Aggiornamenti Android discreti ([ADR 0024](docs/adr/0024-aggiornamenti-discreti.md)); scudetto come sfondo e sul «Gol», nell'app solo Tavoli e Atmosfere, ricerca automatica dei pacchetti ([ADR 0022](docs/adr/0022-shop-tavolozze-e-pacchetti-scaricabili.md), ADR 0023); pacchetto Coro sintetico ([ADR 0025](docs/adr/0025-coro-sintetico.md)); amichevoli legate all'account e revoca delle notifiche all'uscita. Vitest 414. Da provare su telefoni fisici.

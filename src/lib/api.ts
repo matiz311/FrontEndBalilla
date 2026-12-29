@@ -143,6 +143,8 @@ export function createApi(transport: Transport = defaultTransport()) {
     notifyCreate: (s: string) => call<{token: string}>('POST', '/me/notify', {bearer: s, body: {}}),
     /** What the Android background check reads (also usable from the web for a check on demand). */
     notifyPending: (token: string) => call<PendingNotifications>('POST', '/notify/pending', {body: {token}}),
+    /** Called by PushService.java, outside the WebView. */
+    notifyPush: (token: string, push: string) => call<{status: 'registered'}>('POST', '/notify/push', {body: {token, push}}),
     notifyRevoke: (s: string, token?: string) => call<{revoked: number}>('POST', '/me/notify/revoke', {bearer: s, body: token ? {token} : {}}),
 
     // Friendly matches (no Elo)

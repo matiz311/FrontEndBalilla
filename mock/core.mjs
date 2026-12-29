@@ -439,6 +439,10 @@ export function createMockBackend({contract, rpId = null, now = () => Date.now()
       for (const [t, a] of db.notify) if (a === accountId && (!body.token || body.token === t)) { db.notify.delete(t); revoked++; }
       return {revoked};
     },
+    notifyPush(req, {body}) {   // the mock never rings: no Firebase here
+      if (!db.notify.has(body.token)) fail(401, 'notify_revoked');
+      return {status: 'registered'};
+    },
     notifyPending(req, {body}) {
       const accountId = db.notify.get(body.token);
       if (!accountId) fail(401, 'notify_revoked');
