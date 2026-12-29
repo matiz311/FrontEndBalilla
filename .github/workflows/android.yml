@@ -51,10 +51,13 @@ jobs:
       - name: Gradle
         working-directory: android
         env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.BALILLA_GOOGLE_SERVICES_JSON }}
           BALILLA_KEYSTORE: ${{ steps.key.outputs.path }}
           BALILLA_KEYSTORE_PASSWORD: ${{ secrets.BALILLA_KEYSTORE_PASSWORD }}
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
+          # Without it Firebase stays off and only the periodic check runs (ADR 0027).
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json; fi
           if [ -n "$BALILLA_KEYSTORE" ]; then task=assembleRelease; else task=assembleDebug; fi
           ../tools/gradle-retry.sh --no-daemon "$task"
           rm -f "$RUNNER_TEMP/balilla.p12"

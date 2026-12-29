@@ -1,6 +1,6 @@
 # ADR 0027 · Avviso immediato con Firebase
 
-- Stato: **accettata**, spenta finché manca la configurazione. Data: 29/12/2026. Origine: piano approvato dal proprietario. Decisione sul servizio nell'[ADR 0031 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0031-avviso-immediato-firebase.md).
+- Stato: **accettata**. Data: 29/12/2026. Origine: piano approvato dal proprietario. Decisione sul servizio nell'[ADR 0031 di BackendBalilla](https://github.com/matiz311/BackendBalilla/blob/main/docs/adr/0031-avviso-immediato-firebase.md).
 
 ## Decisione
 
@@ -17,4 +17,6 @@
 
 ## Attivazione
 
-Serve `android/app/google-services.json` nel build: senza, Firebase non parte. Il file contiene identificativi e una chiave API che finiscono comunque in ogni APK. Prima di aggiungerlo alla repository pubblica servono la conferma del proprietario e la restrizione della chiave a questa app. La chiave del servizio non entra mai qui.
+La configurazione Firebase sta nel segreto GitHub `BALILLA_GOOGLE_SERVICES_JSON`, scelta del proprietario del 29/12/2026: il contenuto intero di `google-services.json`. `android.yml` e `publish.yml` scrivono il file solo durante la compilazione; Git lo ignora. Senza il segreto `android.yml` produce un APK con Firebase spento, mentre `publish.yml` si ferma.
+
+Il file contiene identificativi e una chiave API che finiscono comunque in ogni APK. La chiave API accetta solo il pacchetto `io.github.matiz311.balilla` firmato con la chiave del progetto, e solo le API di registrazione alle notifiche: un APK di debug non riceve quindi l'avviso immediato. La chiave del servizio non entra mai qui.

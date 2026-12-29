@@ -32,6 +32,7 @@ publish() {
       (cd "$out" && sha256sum "frontend-balilla-$v.tar.gz" BUILD_INFO.json > SHA256SUMS.txt)
     else
       BALILLA_BUILD_ID="$v+app.${GITHUB_RUN_NUMBER}.${commit::12}" tools/app-build.sh
+      if [ -n "${GOOGLE_SERVICES_JSON:-}" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; fi
       (cd android && "$root/tools/gradle-retry.sh" --no-daemon assembleRelease)
       local apk=android/app/build/outputs/apk/release/app-release.apk
       "$apksigner" verify --print-certs "$apk" | tee "$out/certs.txt"

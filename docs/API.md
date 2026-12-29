@@ -144,7 +144,7 @@ Proposta del 21/12/2026, [ADR 0027 di BackendBalilla](https://github.com/matiz31
 - `POST /v1/me/notify` (sessione): `token` di sola lettura (`notify.` + 32 byte). Al massimo 5 per account, il più vecchio lascia il posto.
 - `POST /v1/me/notify/revoke` (sessione): `token` facoltativo, senza revoca tutti; risposta `revoked`.
 - `POST /v1/notify/pending` (senza sessione): `token`; risposta `items` con `matchId`, `expiresAt`, `alias`, `tag`, `score` delle partite tra amici in attesa della firma del titolare. 401 `notify_revoked` se il gettone non vale più. Dal 22/12/2026 anche `tables` (`matchId`, `format`, `expiresAt`, `alias`, `tag`): partite tra amici appena iniziate con il titolare; e `requests`: `alias` e `tag` di chi ha chiesto l'amicizia e attende risposta; il tocco apre `balilla://amici`. Per la 0.5.4 anche `invites` (`id`, `matchId`, `format`, `expiresAt`, `alias`, `tag`): inviti ricevuti e in attesa, il tocco apre `balilla://gioca`; e `declined` (`id`, `matchId`, `alias`, `tag`): inviti inviati e rifiutati.
-- `POST /v1/notify/push` (senza sessione): `token` e `push`, l'identificativo Firebase dell'installazione (16–64 caratteri `A-Za-z0-9_-`); risposta `status`. 401 `notify_revoked` se il gettone non vale più. Candidata: la chiama solo l'app Android.
+- `POST /v1/notify/push` (senza sessione): `token` e `push`, l'identificativo Firebase dell'installazione (16–64 caratteri `A-Za-z0-9_-`); risposta `status`. 401 `notify_revoked` se il gettone non vale più. La chiama solo l'app Android.
 - L'app Android chiama `pending` da WorkManager ogni 15 minuti con rete e mostra una notifica per ogni partita nuova; il tocco apre `balilla://partita?id=…`.
 
 ### Versione dell'app · estensione candidata

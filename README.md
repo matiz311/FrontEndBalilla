@@ -12,7 +12,7 @@
 
 ## Cronologia tecnica
 
-**Avviso immediato · 29 dicembre 2026 (candidato, spento).** Firebase sveglia il telefono, che esegue il controllo delle notifiche già esistente ([ADR 0027](docs/adr/0027-avviso-immediato.md)). Richiede `google-services.json` e BackendBalilla con la migrazione 0021. Da provare su telefoni fisici.
+**Versione 0.5.5 · 29 dicembre 2026.** Avviso immediato: Firebase sveglia il telefono, che esegue il controllo delle notifiche già esistente ([ADR 0027](docs/adr/0027-avviso-immediato.md)). Configurazione nel segreto GitHub `BALILLA_GOOGLE_SERVICES_JSON`, con la chiave limitata a questa app. Il servizio ha già la migrazione 0021; l'invio parte quando il proprietario attiva la chiave. Da provare su telefoni fisici.
 
 **Versione 0.5.4 · 28 dicembre 2026.** Riunisce le PR #65 e #68 e il nuovo logo di `main` (PR #69). Storico con Partite ed Elo in una sola scheda e lo stesso riepilogo delle amichevoli, senza partite scadute o annullate. Notifica del telefono per gli inviti e avviso a chi ha invitato quando l'amico rifiuta, con il servizio già aggiornato. Vitest 436. Da provare su telefoni fisici.
 
