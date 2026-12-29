@@ -933,6 +933,22 @@
         "invites",
         "declined"
       ]
+    },
+    {
+      "id": "notifyPush",
+      "method": "POST",
+      "path": "/v1/notify/push",
+      "auth": "none",
+      "body": {
+        "required": [
+          "token",
+          "push"
+        ]
+      },
+      "status": 200,
+      "response": [
+        "status"
+      ]
     }
   ]
 }
