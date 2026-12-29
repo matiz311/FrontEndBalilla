@@ -4,6 +4,16 @@ Note per chi gioca. I dettagli tecnici e i limiti sono in [CHANGELOG.md](CHANGEL
 
 > **Importante:** l'app Android non passa dal Play Store. Si installa dall'APK delle [release di FrontEndBalilla](https://github.com/matiz311/FrontEndBalilla/releases), firmato con la chiave del progetto. Puoi cercare gli aggiornamenti dall’app. Android può chiedere una conferma.
 
+## 0.5.5 — 29 dicembre 2026
+
+**Le notifiche arrivano subito.**
+
+- Inviti, rifiuti, partite iniziate, richieste di amicizia e risultati da confermare ti avvisano subito, anche con Balilla chiusa.
+- Per farlo l'app usa le notifiche di Google, che non riceve nomi, partite o punteggi.
+- Sui telefoni senza servizi Google le notifiche arrivano come prima, con qualche minuto di ritardo.
+
+**Distribuzione:** GitHub Release v0.5.5, aggiornamento facoltativo dall'app.
+
 ## 0.5.4 — 28 dicembre 2026
 
 **Inviti che si fanno sentire e uno Storico più chiaro.**

@@ -9,6 +9,16 @@ Il testo di ogni sezione diventa la descrizione della GitHub Release `vX.Y.Z`. L
 
 ## [Unreleased]
 
+## [0.5.5] - 2026-12-29
+
+### Correzioni
+- **Notifiche immediate:** inviti, rifiuti, partite iniziate, amicizie e conferme arrivano subito anche ad app chiusa. Firebase sveglia il telefono e l'app esegue il controllo già esistente; a Google non arrivano nomi, partite o punteggi ([ADR 0027](docs/adr/0027-avviso-immediato.md)).
+
+### Limiti e verifica
+- Senza servizi Google, dopo un arresto forzato o se Firebase non risponde resta il controllo ogni 15 minuti o più.
+- L'avviso immediato parte solo quando la chiave di invio è attiva sul servizio.
+- Test unitari, flussi sul mock e compilazione; la ricezione di un avviso vero è da provare su telefoni fisici.
+
 ## [0.5.4] - 2026-12-28
 
 ### Correzioni

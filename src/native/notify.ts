@@ -4,7 +4,7 @@ import {api} from '../lib/api';
 import {apiBase} from '../lib/platform';
 import {beforeLogout, session, sessionEnd} from '../lib/session';
 
-// Notifications with the app closed, without third-party services (BackendBalilla ADR 0028). Once signed in, the app
+// Notifications with the app closed (BackendBalilla ADR 0028 and 0031). Once signed in, the app
 // asks the server for a read-only notify token and hands it to the Android background check (WorkManager, every 15
 // minutes). On sign-out the check stops and the token is revoked.
 import {onAlertsSeen, systemNotices} from '../lib/alerts';

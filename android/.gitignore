@@ -86,6 +86,9 @@ lint/outputs/
 lint/tmp/
 # lint/reports/
 
+# Firebase configuration, written by the build from a GitHub secret (ADR 0027)
+app/google-services.json
+
 # Android Profiling
 *.hprof
 

@@ -60,6 +60,8 @@ dependencies {
     implementation 'com.google.android.gms:play-services-nearby:19.5.1'
     // Background check for friends' matches to confirm (BackendBalilla ADR 0028).
     implementation 'androidx.work:work-runtime:2.10.5'
+    // Immediate wake-up (BackendBalilla ADR 0031). Off without google-services.json.
+    implementation 'com.google.firebase:firebase-messaging:26.0.3'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
